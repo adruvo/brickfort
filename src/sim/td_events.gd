@@ -1,0 +1,53 @@
+class_name TdEvents
+extends RefCounted
+## What happened during the last steps, for the view (sounds, effects, number pops).
+## A flat float buffer so the sim allocates nothing per event. The view reads and clears.
+
+enum Kind {
+	FIRE,  ## a = tower index, b c = target position, d = 1 on a critical hit
+	IMPACT,  ## a = projectile kind, b c = position, d = radius
+	DIED,  ## a = enemy kind, b c = position, d = coins
+	LEAKED,  ## a = enemy kind, b c = position, d = lives lost
+	WAVE_STARTED,  ## a = wave
+	WAVE_CLEARED,  ## a = wave, d = bonus coins
+	STUD_COINS,  ## b c = cell center, d = coins
+	WON,
+	LOST,
+}
+
+const STRIDE: int = 5
+
+var data: PackedFloat32Array = PackedFloat32Array()
+
+
+func push(kind: int, a: float = 0.0, b: float = 0.0, c: float = 0.0, d: float = 0.0) -> void:
+	data.append(float(kind))
+	data.append(a)
+	data.append(b)
+	data.append(c)
+	data.append(d)
+
+
+func count() -> int:
+	@warning_ignore("integer_division")
+	return data.size() / STRIDE
+
+
+func kind_at(index: int) -> int:
+	return int(data[index * STRIDE])
+
+
+## Value 0-3 (a, b, c, d) of an event.
+func value(index: int, field: int) -> float:
+	return data[index * STRIDE + 1 + field]
+
+
+func has_kind(kind: int) -> bool:
+	for index: int in count():
+		if kind_at(index) == kind:
+			return true
+	return false
+
+
+func clear() -> void:
+	data.clear()
