@@ -1,0 +1,315 @@
+class_name Game
+extends Control
+## One run of Brickfort: builds the room view and the HUD around a TdSim, steps the sim
+## at a fixed rate, turns sim events into effects and sound, saves the run in every build
+## phase and books the result at the end. All rules are in src/sim.
+
+const SPEEDS: Array[int] = [1, 2]
+
+## The speed the player chose last, kept between runs.
+static var chosen_speed: int = 1
+
+var sim: TdSim
+var room: RoomView = RoomView.new()
+var hud: GameHud = GameHud.new()
+var build: BuildInput = BuildInput.new()
+var daily_key: String = ""
+## Extra speed for the scripted playtest and the tests.
+var time_boost: int = 1
+## Set by the scripted playtest: plays the build phases.
+var bot: TdBot
+
+var _ticker: FixedTick = FixedTick.new(TdSim.TICKS_PER_SECOND, 40)
+var _shake: ScreenShake = ScreenShake.new()
+var _pause_menu: PauseMenu
+var _picker: StickerPicker
+var _results: ResultsScreen
+var _leaving: bool = false
+
+
+func _ready() -> void:
+	GameSfx.register()
+	GameSfx.start_music()
+	sim = _create_sim()
+	add_child(room)
+	add_child(hud)
+	add_child(build)
+	room.bind(sim)
+	build.bind(sim, room, hud)
+	build.changed.connect(_on_build_changed)
+	hud.start_pressed.connect(start_wave)
+	hud.speed_pressed.connect(_on_speed)
+	hud.pause_pressed.connect(open_pause)
+	hud.speed = chosen_speed
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	build.update_view()
+	_save_run()
+	UiOverlay.focus(hud.first_focus())
+	_check_sticker.call_deferred()
+
+
+func _process(delta: float) -> void:
+	var ticks: int = 0
+	if sim.phase == TdSim.Phase.WAVE:
+		ticks = _ticker.advance(delta * float(chosen_speed * time_boost))
+		for tick: int in ticks:
+			sim.step()
+			_play_events()
+			if sim.phase != TdSim.Phase.WAVE:
+				break
+	elif bot != null and sim.phase == TdSim.Phase.BUILD and _picker == null:
+		_bot_build()
+	var alpha: float = _ticker.alpha() if sim.phase == TdSim.Phase.WAVE else 1.0
+	var still: bool = Juice.reduced_motion
+	_shake.strength = 0.0 if still else Settings.data.screen_shake
+	room.frame(alpha, delta, _shake.update(delta))
+	if ticks > 0:
+		hud.refresh(sim)
+
+
+func _input(event: InputEvent) -> void:
+	if build.handle_input(event):
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause") and _pause_menu == null:
+		get_viewport().set_input_as_handled()
+		open_pause()
+		return
+	build.handle_room_input(event)
+
+
+func _notification(what: int) -> void:
+	# Pause when the window loses focus or the app goes to the background.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if is_node_ready() and not DevTools.is_automated():
+			open_pause()
+
+
+func is_pause_open() -> bool:
+	return _pause_menu != null
+
+
+func sticker_picker() -> StickerPicker:
+	return _picker
+
+
+func results() -> ResultsScreen:
+	return _results
+
+
+func start_wave() -> void:
+	if not sim.start_wave():
+		return
+	MetaProgress.mark_hint(Save.data, "start")
+	if sim.wave >= 2:
+		MetaProgress.mark_hint(Save.data, "maze")
+	if sim.entry_active(1):
+		MetaProgress.mark_hint(Save.data, "door")
+	_ticker.reset()
+	build.reset()
+	room.refresh()
+	_play_events()
+
+
+func open_pause() -> void:
+	if _pause_menu != null or _leaving or _results != null or SceneRouter.is_transitioning:
+		return
+	build.reset()
+	build.blocked = true
+	get_tree().paused = true
+	Events.pause_changed.emit(true)
+	_pause_menu = PauseMenu.new()
+	_pause_menu.resumed.connect(_on_resumed)
+	_pause_menu.menu_requested.connect(_on_menu_requested)
+	UiOverlay.open(hud, _pause_menu, self)
+
+
+## Steps the sim without waiting for real time (tests and the scripted playtest).
+func fast_forward(ticks: int) -> void:
+	for tick: int in ticks:
+		if sim.phase != TdSim.Phase.WAVE:
+			return
+		sim.step()
+		_play_events()
+
+
+func _create_sim() -> TdSim:
+	var mode: RunRequest.Mode = RunRequest.mode
+	var forced: int = RunRequest.forced_seed
+	RunRequest.reset()
+	var full_game: bool = Platform.entitlements.is_full_game()
+	if mode == RunRequest.Mode.CONTINUE and MetaProgress.has_saved_run(Save.data):
+		var saved: Dictionary = MetaProgress.saved_run(Save.data)
+		var loaded: TdSim = TdSim.from_dict(SimJson.dict_of(saved.get("sim")))
+		if loaded != null:
+			daily_key = str(saved.get("daily", ""))
+			return loaded
+	if mode == RunRequest.Mode.DAILY:
+		var today: Dictionary = Time.get_date_dict_from_system(true)
+		var year: int = today["year"]
+		var month: int = today["month"]
+		var day: int = today["day"]
+		daily_key = MetaProgress.date_key(year, month, day)
+		# The same toys and bricks for everyone, so the scores can be compared.
+		var fair: RunSetup = RunSetup.everything() if full_game else RunSetup.new()
+		return TdSim.new(SimRng.daily_seed(year, month, day), fair)
+	var seed_value: int = forced
+	if seed_value == 0:
+		seed_value = int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
+	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(Save.data), full_game)
+	return TdSim.new(seed_value, setup)
+
+
+func _layout() -> void:
+	var full: Vector2 = get_viewport_rect().size
+	var portrait: bool = full.y > full.x
+	hud.layout(portrait)
+	room.fit(hud.free_rect(), full.x / full.y, not portrait)
+
+
+func _play_events() -> void:
+	var events: TdEvents = sim.events
+	for index: int in events.count():
+		room.play_event(events, index)
+		match events.kind_at(index):
+			TdEvents.Kind.FIRE:
+				var tower_index: int = int(events.value(index, 0))
+				if tower_index >= 0 and tower_index < sim.combat.towers.size():
+					var toy: int = sim.combat.towers[tower_index].toy
+					GameSfx.play(StringName("shot_%s" % ToyCatalog.IDS[toy]), 0.08)
+			TdEvents.Kind.IMPACT:
+				GameSfx.play(&"impact", 0.1)
+				_shake.add_trauma(0.08)
+			TdEvents.Kind.DIED:
+				GameSfx.play(&"pop", 0.15)
+				if EnemyCatalog.is_boss(int(events.value(index, 0))):
+					_shake.add_trauma(0.8)
+					if not Juice.reduced_motion:
+						HitStop.trigger(get_tree(), 0.12)
+			TdEvents.Kind.LEAKED:
+				GameSfx.play(&"leak")
+				_shake.add_trauma(0.4)
+			TdEvents.Kind.WAVE_STARTED:
+				GameSfx.play(&"wave_start", 0.0)
+			TdEvents.Kind.WAVE_CLEARED:
+				_on_wave_cleared(int(events.value(index, 0)), int(events.value(index, 3)))
+			TdEvents.Kind.STUD_COINS:
+				GameSfx.play(&"coin")
+			TdEvents.Kind.WON, TdEvents.Kind.LOST:
+				_finish.call_deferred()
+	events.clear()
+
+
+func _on_wave_cleared(wave: int, bonus: int) -> void:
+	GameSfx.play(&"wave_clear", 0.0)
+	Events.toast_requested.emit(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
+	_after_wave.call_deferred()
+
+
+func _after_wave() -> void:
+	if sim.is_over():
+		return
+	build.reset()
+	room.refresh()
+	_save_run()
+	_check_sticker()
+	if _picker == null:
+		UiOverlay.focus(hud.first_focus())
+
+
+func _on_build_changed() -> void:
+	var fresh: Vector2i = room.refresh()
+	if fresh.x > 0:
+		GameSfx.play(&"brick_snap", 0.06)
+		_shake.add_trauma(0.16)
+	_save_run()
+
+
+func _check_sticker() -> void:
+	if not sim.needs_sticker() or _picker != null or _results != null:
+		return
+	build.blocked = true
+	_picker = StickerPicker.create(sim.sticker_offer)
+	_picker.picked.connect(_on_sticker_picked)
+	UiOverlay.open(hud, _picker, self)
+
+
+func _on_sticker_picked(index: int) -> void:
+	_picker = null
+	build.blocked = false
+	if sim.choose_sticker(index):
+		GameSfx.play(&"sticker", 0.0)
+	build.update_view()
+	_save_run()
+	UiOverlay.focus(hud.first_focus())
+
+
+## Keeps the run for "Continue". Only build phases are saved: a wave in progress resumes
+## from the build phase before it.
+func _save_run() -> void:
+	if sim.phase != TdSim.Phase.BUILD or _leaving:
+		return
+	MetaProgress.save_run(Save.data, sim.to_dict(), daily_key)
+	Save.save_game()
+
+
+func _finish() -> void:
+	if _results != null:
+		return
+	var won: bool = sim.phase == TdSim.Phase.WON
+	var score: int = sim.score()
+	build.reset()
+	build.blocked = true
+	hud.refresh(sim)
+	var stars: int = MetaProgress.record_run(Save.data, sim.waves_cleared, won, sim.lives, score)
+	MetaProgress.clear_run(Save.data)
+	if not daily_key.is_empty():
+		MetaProgress.record_daily(Save.data, daily_key, score)
+		Platform.backend.submit_score(GameConfig.LEADERBOARD_DAILY, score)
+	Platform.backend.add_stat_int(GameConfig.STAT_RUNS, 1)
+	Platform.backend.add_stat_int(GameConfig.STAT_WAVES, sim.waves_cleared)
+	if won:
+		Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_WIN)
+	Platform.backend.store_stats()
+	Save.save_game()
+	GameSfx.play(&"win" if won else &"lose", 0.0)
+	_results = ResultsScreen.create(won, sim.waves_cleared, score, stars, daily_key)
+	_results.again_pressed.connect(_on_again)
+	_results.menu_pressed.connect(_on_menu_requested)
+	UiOverlay.open(hud, _results, self)
+	if won and not Platform.entitlements.is_full_game():
+		_results.open_upsell.call_deferred()
+
+
+func _bot_build() -> void:
+	bot.play_build(sim)
+	room.refresh()
+	build.update_view()
+	_save_run()
+	start_wave()
+
+
+func _on_speed() -> void:
+	chosen_speed = SPEEDS[(SPEEDS.find(chosen_speed) + 1) % SPEEDS.size()]
+	hud.speed = chosen_speed
+	hud.refresh(sim)
+
+
+func _on_resumed() -> void:
+	_pause_menu = null
+	build.blocked = _picker != null
+	get_tree().paused = false
+	Events.pause_changed.emit(false)
+
+
+func _on_again() -> void:
+	_leaving = true
+	SceneRouter.go_to_game()
+
+
+func _on_menu_requested() -> void:
+	_leaving = true
+	SceneRouter.go_to_menu()

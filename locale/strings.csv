@@ -1,10 +1,8 @@
 keys,en,sk
-GAME_TITLE,Game Template,Herná šablóna
-GAME_TAGLINE,"A starting point for small, polished games.","Východisko pre malé, vyladené hry."
+GAME_TITLE,Brickfort,Brickfort
 MENU_PLAY,Play,Hrať
 MENU_SETTINGS,Settings,Nastavenia
 MENU_QUIT,Quit,Ukončiť
-MENU_BEST_SCORE,Best score: {score},Najlepšie skóre: {score}
 MENU_DEMO_BADGE,Demo,Demo
 COMMON_BACK,Back,Späť
 COMMON_CANCEL,Cancel,Zrušiť
@@ -50,21 +48,137 @@ ACTION_MOVE_UP,Move up,Pohyb hore
 ACTION_MOVE_DOWN,Move down,Pohyb dole
 ACTION_MOVE_LEFT,Move left,Pohyb vľavo
 ACTION_MOVE_RIGHT,Move right,Pohyb vpravo
-ACTION_ACTION_PRIMARY,Primary action,Hlavná akcia
-ACTION_ACTION_SECONDARY,Secondary action,Vedľajšia akcia
+ACTION_ACTION_PRIMARY,Place / confirm,Položiť / potvrdiť
+ACTION_ACTION_SECONDARY,Turn brick / rug cursor,Otočiť kocku / kurzor na koberci
 ACTION_PAUSE,Pause,Pauza
 PAUSE_TITLE,Paused,Pauza
 PAUSE_RESUME,Resume,Pokračovať
 PAUSE_TO_MENU,Main menu,Hlavné menu
 PAUSE_TO_MENU_TITLE,Return to the main menu?,Vrátiť sa do hlavného menu?
-PAUSE_TO_MENU_TEXT,This run ends and your score is saved.,Táto hra sa skončí a skóre sa uloží.
-PAUSE_TO_MENU_CONFIRM,End run,Ukončiť hru
-GAME_SCORE,Score,Skóre
-GAME_GOAL,Collect the gems,Zbieraj drahokamy
-GAME_PAUSE,Pause,Pauza
+PAUSE_TO_MENU_TEXT,The run is saved at the last building phase. You can continue it from the menu.,Hra je uložená v poslednej fáze stavania. Z menu v nej môžeš pokračovať.
+PAUSE_TO_MENU_CONFIRM,To the menu,Do menu
 TOAST_NEW_BEST,New best score!,Nové najlepšie skóre!
 TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
 TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
+MENU_TAGLINE,Build the maze. Guard the toy box.,Postav bludisko. Ubráň debnu s hračkami.
+MENU_CONTINUE,Continue run,Pokračovať v hre
+MENU_NEW_RUN,New run,Nová hra
+MENU_DAILY,Daily run,Denná výzva
+MENU_SHELF,Toy shelf,Polica s hračkami
+MENU_STARS,{stars} stars - best wave {wave},{stars} hviezd - najlepšia vlna {wave}
+MENU_NEW_RUN_TITLE,Start a new run?,Začať novú hru?
+MENU_NEW_RUN_TEXT,The saved run will be replaced.,Uložená hra sa prepíše.
+MENU_NEW_RUN_CONFIRM,New run,Nová hra
+COMMON_CLOSE,Close,Zavrieť
+HINT_ROTATE,Turn,Otočiť
+HINT_PLACE,Place,Položiť
+HINT_CURSOR,Rug cursor,Kurzor na koberci
+HUD_WAVE,Wave {wave}/{count},Vlna {wave}/{count}
+HUD_SKIP,Skip,Vynechať
+HUD_START,Start wave {wave},Spustiť vlnu {wave}
+HUD_BUGS_LEFT,Bugs left: {count},Zostáva chrobákov: {count}
+HUD_TOWER,{name} - level {level},{name} - úroveň {level}
+HUD_UPGRADE,Upgrade {coins},Vylepšiť {coins}
+HUD_MAX_LEVEL,Top level,Najvyššia úroveň
+HUD_SELL,Sell +{coins},Predať +{coins}
+HUD_ROTATE,Turn,Otočiť
+HUD_PLACE,Place,Položiť
+HUD_PATH,Bug path: {from} -> {to} steps,Cesta chrobákov: {from} -> {to} krokov
+HUD_BLOCKS_PATH,That would wall off the toy box. Leave a way through.,Toto by zamurovalo debnu. Nechaj cestu voľnú.
+HUD_OCCUPIED,There is already a brick here.,Tu už kocka je.
+HUD_RESERVED,Keep the bug holes and the toy box clear.,Diery chrobákov a debna musia ostať voľné.
+HUD_OUTSIDE,The brick must lie on the rug.,Kocka musí ležať na koberci.
+HUD_NEEDS_BRICK,Toys stand on bricks. Tap a brick.,Hračky stoja na kockách. Ťukni na kocku.
+HUD_NO_COINS,Not enough coins.,Nemáš dosť mincí.
+HUD_DEFEND,The bugs are coming! You can still add toys.,Chrobáky idú! Hračky môžeš pridávať ďalej.
+HUD_PICK_BRICK,Pick a brick and build the maze.,Vyber kocku a stavaj bludisko.
+HUD_PICK_BRICKS,Pick a brick. Bricks to place: {count},Vyber kocku. Ešte položíš: {count}
+HUD_READY,Add toys or start the wave.,Pridaj hračky alebo spusti vlnu.
+TOY_SOLDIER,Tin soldier,Cínový vojačik
+TOY_ROBOT,Robot,Robot
+TOY_WATER,Water pistol,Vodná pištoľ
+TOY_PLANE,Paper planes,Papierové lietadlá
+TOY_MARBLE,Marble cannon,Guľôčkové delo
+TOY_SOLDIER_TEXT,Tin soldier: quick single shots. Cheap and reliable.,Cínový vojačik: rýchle jednotlivé výstrely. Lacný a spoľahlivý.
+TOY_ROBOT_TEXT,Robot: a slow beam that burns every bug in a line.,"Robot: pomalý lúč, ktorý spáli všetky chrobáky v rade."
+TOY_WATER_TEXT,"Water pistol: little damage, but wet bugs walk slowly.","Vodná pištoľ: malé zranenie, ale mokré chrobáky idú pomaly."
+TOY_PLANE_TEXT,Paper planes: fly very far and also hit wasps.,Papierové lietadlá: doletia veľmi ďaleko a trafia aj osy.
+TOY_MARBLE_TEXT,Marble cannon: lobs marbles that hit a whole group. Cannot hit wasps.,Guľôčkové delo: guľôčky zasiahnu celú skupinu. Osy netrafí.
+TIP_BRICK,Drag a brick onto the rug. Bugs must walk around bricks.,Potiahni kocku na koberec. Chrobáky musia kocky obchádzať.
+TIP_PLACE,"Put it in their way. Tap the brick to turn it, then press Place.","Polož ju chrobákom do cesty. Ťuknutím ju otočíš, potom stlač Položiť."
+TIP_TOY,Now pick a toy below. Toys stand on bricks and shoot.,Teraz vyber hračku dole. Hračky stoja na kockách a strieľajú.
+TIP_TOY_PLACE,Tap a brick near the path of the bugs.,Ťukni na kocku blízko cesty chrobákov.
+TIP_START,Ready? Start the wave. Do not let the bugs reach the toy box!,Hotovo? Spusti vlnu. Nepusť chrobáky k debne s hračkami!
+TIP_MAZE,A longer path gives your toys more time. The yellow arrows show the new path.,Dlhšia cesta dá hračkám viac času. Žlté šípky ukazujú novú cestu.
+TIP_UPGRADE,Tap a toy on the rug to upgrade or sell it.,Ťukni na hračku na koberci a vylepši ju alebo predaj.
+TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
+TOAST_WAVE_CLEARED,Wave {wave} cleared! +{coins} coins,Vlna {wave} odrazená! +{coins} mincí
+TOAST_UNLOCKED,Unlocked for your next runs!,Odomknuté pre ďalšie hry!
+STICKER_TITLE,Pick a sticker,Vyber si nálepku
+STICKER_HINT,It stays with you until the end of this run.,Zostane ti do konca tejto hry.
+STICKER_GOLD_STAR_NAME,Gold star,Zlatá hviezda
+STICKER_GOLD_STAR_TEXT,Bugs drop 25% more coins.,Chrobáky nechávajú o 25 % viac mincí.
+STICKER_SHARP_PENCIL_NAME,Sharp pencil,Ostrá ceruzka
+STICKER_SHARP_PENCIL_TEXT,All toys deal 15% more damage.,Všetky hračky zraňujú o 15 % viac.
+STICKER_RUBBER_BAND_NAME,Rubber band,Gumička
+STICKER_RUBBER_BAND_TEXT,All toys reach 12% farther.,Všetky hračky dostrelia o 12 % ďalej.
+STICKER_WIND_UP_KEY_NAME,Wind-up key,Kľúčik na naťahovanie
+STICKER_WIND_UP_KEY_TEXT,All toys shoot 15% faster.,Všetky hračky strieľajú o 15 % rýchlejšie.
+STICKER_STICKY_TAPE_NAME,Sticky tape,Lepiaca páska
+STICKER_STICKY_TAPE_TEXT,Slowing lasts 60% longer.,Spomalenie trvá o 60 % dlhšie.
+STICKER_PIGGY_BANK_NAME,Piggy bank,Prasiatko
+STICKER_PIGGY_BANK_TEXT,+20 coins after every wave.,+20 mincí po každej vlne.
+STICKER_BAND_AID_NAME,Plaster,Náplasť
+STICKER_BAND_AID_TEXT,+5 lives right now.,+5 životov hneď teraz.
+STICKER_BIG_MARBLES_NAME,Big marbles,Veľké guľôčky
+STICKER_BIG_MARBLES_TEXT,Marbles and planes hit a 30% wider area.,Guľôčky a lietadlá zasiahnu o 30 % väčšiu plochu.
+STICKER_BUBBLE_GUM_NAME,Bubble gum,Žuvačka
+STICKER_BUBBLE_GUM_TEXT,All bugs walk 10% slower.,Všetky chrobáky idú o 10 % pomalšie.
+STICKER_GLITTER_NAME,Glitter,Trblietky
+STICKER_GLITTER_TEXT,Shots have a 12% chance to hit twice as hard.,Výstrel má 12 % šancu zasiahnuť dvojnásobne.
+STICKER_PRICE_TAG_NAME,Price tag,Cenovka
+STICKER_PRICE_TAG_TEXT,Toys and upgrades cost 15% less.,Hračky a vylepšenia stoja o 15 % menej.
+STICKER_SPARE_BRICKS_NAME,Spare bricks,Náhradné kocky
+STICKER_SPARE_BRICKS_TEXT,Place 2 extra bricks right now.,Polož hneď 2 kocky navyše.
+SHELF_TITLE,Toy shelf,Polica s hračkami
+SHELF_HINT,Every run earns stars. Spend them here: what you unlock appears in your next runs.,"Každá hra prináša hviezdy. Tu ich miňaš: čo odomkneš, objaví sa v ďalších hrách."
+SHELF_OWNED,Unlocked,Odomknuté
+SHELF_FULL_GAME,Full game,Plná hra
+SHELF_BUY,Unlock: {stars} stars,Odomknúť: {stars} hviezd
+UNLOCK_STUD_COIN_NAME,Coin studs,Mincové kocky
+UNLOCK_STUD_COIN_TEXT,Some bricks carry a coin stud that pays 6 coins after every wave.,"Niektoré kocky majú mincu, ktorá po každej vlne vyplatí 6 mincí."
+UNLOCK_TOY_ROBOT_NAME,Robot,Robot
+UNLOCK_TOY_ROBOT_TEXT,A new toy: its beam burns through a whole line of bugs.,Nová hračka: jej lúč prepáli celý rad chrobákov.
+UNLOCK_STUD_SLOW_NAME,Fluffy carpet bricks,Kocky s chlpatým kobercom
+UNLOCK_STUD_SLOW_TEXT,Some bricks slow the bugs that walk next to them.,"Niektoré kocky spomalia chrobáky, ktoré idú okolo."
+UNLOCK_STICKERS_A_NAME,Sticker sheet A,Hárok nálepiek A
+UNLOCK_STICKERS_A_TEXT,"Three new stickers: sticky tape, piggy bank and big marbles.","Tri nové nálepky: lepiaca páska, prasiatko a veľké guľôčky."
+UNLOCK_TOY_PLANE_NAME,Paper planes,Papierové lietadlá
+UNLOCK_TOY_PLANE_TEXT,A new toy with a very long reach that also hits wasps.,"Nová hračka s veľmi dlhým doletom, ktorá trafí aj osy."
+UNLOCK_BRICKS_FANCY_NAME,Fancy bricks,Zvláštne kocky
+UNLOCK_BRICKS_FANCY_TEXT,Four new brick shapes for trickier mazes.,Štyri nové tvary kociek pre zložitejšie bludiská.
+UNLOCK_STICKERS_B_NAME,Sticker sheet B,Hárok nálepiek B
+UNLOCK_STICKERS_B_TEXT,"Three new stickers: bubble gum, glitter and price tag.","Tri nové nálepky: žuvačka, trblietky a cenovka."
+UPSELL_TITLE,You defended the bedroom!,Ubránil si detskú izbu!
+UPSELL_TEXT,Thank you for playing. The full game puts more on the shelf:,Ďakujeme za hranie. Plná hra má na polici viac:
+UPSELL_POINT_TOYS,Paper planes that hit wasps from across the rug,"Papierové lietadlá, ktoré trafia osy cez celý koberec"
+UPSELL_POINT_BRICKS,Fancy brick shapes for trickier mazes,Zvláštne tvary kociek pre zložitejšie bludiská
+UPSELL_POINT_STICKERS,Sticker sheet B and every room added later,"Hárok nálepiek B a každá izba, ktorá pribudne"
+UPSELL_NOTE,"One purchase. No ads, no timers, nothing random to buy.","Jeden nákup. Žiadne reklamy, žiadne časovače, žiadne náhodné balíčky."
+UPSELL_BUY,Unlock the full game,Odomknúť plnú hru
+UPSELL_WISHLIST,Add to wishlist,Pridať do zoznamu želaní
+UPSELL_LATER,Not now,Teraz nie
+UPSELL_WISHLIST_TOAST,The store page opens here once the game is listed.,"Stránka obchodu sa tu otvorí, keď bude hra v obchode."
+UPSELL_THANKS,Thank you! The full game is unlocked.,Ďakujeme! Plná hra je odomknutá.
+UPSELL_SHORT,Full game,Plná hra
+RESULT_WON,The toy box is safe!,Debna s hračkami je v bezpečí!
+RESULT_LOST,The bugs got into the toy box,Chrobáky sa dostali do debny
+RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}
+RESULT_STARS,+{stars} stars (you have {total}). Spend them on the toy shelf.,+{stars} hviezd (máš {total}). Miň ich na polici s hračkami.
+RESULT_DAILY,Daily run {date},Denná výzva {date}
+RESULT_NO_SCORES,No scores yet.,Zatiaľ žiadne skóre.
+RESULT_AGAIN,Play again,Hrať znova
+RESULT_MENU,Menu,Menu

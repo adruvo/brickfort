@@ -26,8 +26,8 @@ const STORE_ITEMS: Dictionary[String, int] = {
 const LEADERBOARD_DAILY: String = "daily_seed"
 
 ## Achievement and stat api names exactly as created in Steamworks.
-const ACHIEVEMENT_FIRST_PICKUP: String = "ACH_FIRST_PICKUP"
-const STAT_PICKUPS: String = "stat_pickups"
+const ACHIEVEMENT_FIRST_WIN: String = "ACH_FIRST_WIN"
+const STAT_WAVES: String = "stat_waves"
 const STAT_RUNS: String = "stat_runs"
 
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]

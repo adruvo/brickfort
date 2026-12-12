@@ -1,0 +1,187 @@
+class_name GameSfx
+extends RefCounted
+## Every sound of the game, made in code: brick clicks, toy shots, bug pops and a small
+## music box tune. Sounds that can fire many times per frame are rate limited.
+
+const MIX_RATE: int = 22050
+const GAP_MSEC: Dictionary[StringName, int] = {
+	&"shot_soldier": 55,
+	&"shot_robot": 120,
+	&"shot_water": 90,
+	&"shot_plane": 110,
+	&"shot_marble": 110,
+	&"impact": 70,
+	&"pop": 45,
+	&"leak": 120,
+	&"coin": 60,
+}
+## The tune: semitone offsets from C5 per eighth note, -99 is a rest.
+const TUNE: PackedInt32Array = [
+	0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 17, 12, 9, 7, -99,
+	2, 5, 9, 14, 9, 5, 7, 4, 0, 4, 7, 12, 11, 7, 12, -99,
+]
+const NOTE_SECONDS: float = 0.27
+
+static var _registered: bool = false
+static var _last_msec: Dictionary[StringName, int] = {}
+static var _music: AudioStreamWAV
+
+
+static func register() -> void:
+	if _registered:
+		return
+	_registered = true
+	var t: Callable = SfxSynth.tone
+	Audio.register(&"brick_pick", SfxSynth.tone(520.0, 700.0, 0.06, 0.25))
+	Audio.register(&"brick_move", SfxSynth.tone(900.0, 820.0, 0.025, 0.1))
+	Audio.register(&"brick_rotate", SfxSynth.tone(640.0, 880.0, 0.07, 0.22, 0.1))
+	Audio.register(
+		&"brick_snap",
+		mix([t.call(1900.0, 700.0, 0.03, 0.5, 0.55, 3), t.call(210.0, 120.0, 0.11, 0.55)])
+	)
+	Audio.register(&"brick_bad", SfxSynth.tone(190.0, 130.0, 0.16, 0.34, 0.2))
+	Audio.register(
+		&"toy_place", mix([t.call(700.0, 1050.0, 0.1, 0.3), t.call(260.0, 180.0, 0.09, 0.4)])
+	)
+	Audio.register(
+		&"toy_upgrade",
+		mix([t.call(660.0, 990.0, 0.16, 0.26), t.call(990.0, 1480.0, 0.24, 0.2)])
+	)
+	Audio.register(&"toy_sell", SfxSynth.tone(880.0, 440.0, 0.16, 0.26))
+	Audio.register(&"shot_soldier", SfxSynth.tone(1500.0, 420.0, 0.05, 0.2, 0.45, 5))
+	Audio.register(&"shot_robot", SfxSynth.tone(300.0, 1300.0, 0.2, 0.2, 0.08))
+	Audio.register(&"shot_water", SfxSynth.tone(900.0, 500.0, 0.1, 0.16, 0.8, 9))
+	Audio.register(&"shot_plane", SfxSynth.tone(500.0, 1100.0, 0.12, 0.14, 0.6, 11))
+	Audio.register(&"shot_marble", SfxSynth.tone(240.0, 90.0, 0.13, 0.4, 0.15))
+	Audio.register(&"impact", SfxSynth.tone(160.0, 60.0, 0.16, 0.4, 0.4, 13))
+	Audio.register(&"pop", SfxSynth.tone(820.0, 1500.0, 0.045, 0.18, 0.15))
+	Audio.register(&"leak", SfxSynth.tone(330.0, 150.0, 0.28, 0.4, 0.05))
+	Audio.register(&"coin", SfxSynth.tone(1320.0, 1980.0, 0.09, 0.2))
+	Audio.register(
+		&"wave_start", mix([t.call(392.0, 392.0, 0.16, 0.3), t.call(523.0, 523.0, 0.36, 0.3)])
+	)
+	Audio.register(
+		&"wave_clear",
+		chain([t.call(523.0, 523.0, 0.1, 0.3), t.call(659.0, 659.0, 0.1, 0.3), t.call(784.0, 784.0, 0.3, 0.3)])
+	)
+	Audio.register(
+		&"sticker", chain([t.call(784.0, 784.0, 0.08, 0.28), t.call(1175.0, 1175.0, 0.26, 0.28)])
+	)
+	Audio.register(&"star", SfxSynth.tone(1047.0, 1568.0, 0.2, 0.3))
+	Audio.register(
+		&"win",
+		chain(
+			[
+				t.call(523.0, 523.0, 0.14, 0.3),
+				t.call(659.0, 659.0, 0.14, 0.3),
+				t.call(784.0, 784.0, 0.14, 0.3),
+				t.call(1047.0, 1047.0, 0.6, 0.32)
+			]
+		)
+	)
+	Audio.register(
+		&"lose",
+		chain([t.call(392.0, 370.0, 0.22, 0.3), t.call(311.0, 294.0, 0.22, 0.3), t.call(233.0, 196.0, 0.6, 0.32)])
+	)
+
+
+## Plays a game sound unless the same one played a moment ago.
+static func play(sound: StringName, pitch_variation: float = 0.05) -> void:
+	register()
+	var now: int = Time.get_ticks_msec()
+	if GAP_MSEC.has(sound):
+		var last: int = _last_msec.get(sound, -1000)
+		if now - last < GAP_MSEC[sound]:
+			return
+		_last_msec[sound] = now
+	Audio.play_sfx(sound, pitch_variation)
+
+
+static func start_music() -> void:
+	if _music == null:
+		_music = _make_music()
+	Audio.play_music(_music)
+
+
+## Sounds on top of each other.
+static func mix(parts: Array) -> AudioStreamWAV:
+	var longest: int = 0
+	var all: Array[PackedByteArray] = []
+	for part: Variant in parts:
+		var wave: AudioStreamWAV = part
+		var rate_step: int = 2 if wave.mix_rate > MIX_RATE else 1
+		all.append(_resample(wave.data, rate_step))
+		longest = maxi(longest, all[all.size() - 1].size())
+	var bytes: PackedByteArray = PackedByteArray()
+	bytes.resize(longest)
+	@warning_ignore("integer_division")
+	for frame: int in longest / 2:
+		var sum: int = 0
+		for data: PackedByteArray in all:
+			if frame * 2 < data.size():
+				sum += data.decode_s16(frame * 2)
+		bytes.encode_s16(frame * 2, clampi(sum, -32767, 32767))
+	return _stream(bytes)
+
+
+## Sounds one after another.
+static func chain(parts: Array) -> AudioStreamWAV:
+	var bytes: PackedByteArray = PackedByteArray()
+	for part: Variant in parts:
+		var wave: AudioStreamWAV = part
+		var data: PackedByteArray = _resample(wave.data, 2 if wave.mix_rate > MIX_RATE else 1)
+		# Notes overlap a little so the tail of one rings into the next.
+		bytes.append_array(data.slice(0, int(float(data.size()) * 0.8) & ~1))
+	return _stream(bytes)
+
+
+static func _resample(data: PackedByteArray, step: int) -> PackedByteArray:
+	if step <= 1:
+		return data
+	var result: PackedByteArray = PackedByteArray()
+	@warning_ignore("integer_division")
+	var frames: int = data.size() / 2 / step
+	result.resize(frames * 2)
+	for frame: int in frames:
+		result.encode_s16(frame * 2, data.decode_s16(frame * 2 * step))
+	return result
+
+
+static func _stream(bytes: PackedByteArray) -> AudioStreamWAV:
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = MIX_RATE
+	stream.stereo = false
+	stream.data = bytes
+	return stream
+
+
+## A quiet music box loop: plucked sine notes with a soft octave.
+static func _make_music() -> AudioStreamWAV:
+	var note_frames: int = int(NOTE_SECONDS * float(MIX_RATE))
+	var total: int = note_frames * TUNE.size()
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(total)
+	var ring: int = note_frames * 4
+	for note: int in TUNE.size():
+		if TUNE[note] == -99:
+			continue
+		var freq: float = 523.25 * pow(2.0, float(TUNE[note]) / 12.0)
+		var bass: bool = note % 4 == 0
+		var start: int = note * note_frames
+		for frame: int in ring:
+			var time: float = float(frame) / float(MIX_RATE)
+			var envelope: float = exp(-time * 5.0) * minf(float(frame) / 40.0, 1.0)
+			var value: float = sin(TAU * freq * time) * 0.5 + sin(TAU * freq * 2.0 * time) * 0.14
+			if bass:
+				value += sin(TAU * freq * 0.25 * time) * 0.4
+			samples[(start + frame) % total] += value * envelope * 0.2
+	var bytes: PackedByteArray = PackedByteArray()
+	bytes.resize(total * 2)
+	for frame: int in total:
+		bytes.encode_s16(frame * 2, int(clampf(samples[frame], -1.0, 1.0) * 32767.0))
+	var stream: AudioStreamWAV = _stream(bytes)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = total
+	return stream

@@ -100,17 +100,17 @@ static func _wall() -> ArrayMesh:
 	var x: float = -RUG_HALF.x - 1.35
 	var door_z: float = -3.0
 	# Wall in two parts around the door, baseboards, the door with a gap under it.
-	kit.box(Vector3(x - 0.2, 3.0, door_z - 9.25), Vector3(0.3, 6.0, 16.0), WALL)
-	kit.box(Vector3(x - 0.2, 3.0, door_z + 13.25), Vector3(0.3, 6.0, 24.0), WALL)
+	kit.box(Vector3(x - 0.2, 1.3, door_z - 9.25), Vector3(0.3, 2.6, 16.0), WALL)
+	kit.box(Vector3(x - 0.2, 1.3, door_z + 13.25), Vector3(0.3, 2.6, 24.0), WALL)
 	kit.box(Vector3(x - 0.02, 0.3, door_z - 9.25), Vector3(0.12, 0.6, 16.0), TRIM)
 	kit.box(Vector3(x - 0.02, 0.3, door_z + 13.25), Vector3(0.12, 0.6, 24.0), TRIM)
-	kit.box(Vector3(x - 0.15, 3.3, door_z), Vector3(0.16, 6.0, 2.3), Color("f2e3c6"))
-	kit.box(Vector3(x - 0.05, 3.3, door_z - 0.55), Vector3(0.06, 2.2, 0.8), Color("e4d2b0"))
-	kit.box(Vector3(x - 0.05, 3.3, door_z + 0.55), Vector3(0.06, 2.2, 0.8), Color("e4d2b0"))
-	kit.box(Vector3(x - 0.05, 3.0, door_z - 1.25), Vector3(0.2, 6.0, 0.2), TRIM)
-	kit.box(Vector3(x - 0.05, 3.0, door_z + 1.25), Vector3(0.2, 6.0, 0.2), TRIM)
+	kit.box(Vector3(x - 0.15, 1.6, door_z), Vector3(0.16, 2.6, 2.3), Color("f2e3c6"))
+	kit.box(Vector3(x - 0.05, 1.7, door_z - 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
+	kit.box(Vector3(x - 0.05, 1.7, door_z + 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
+	kit.box(Vector3(x - 0.05, 1.45, door_z - 1.25), Vector3(0.2, 2.9, 0.2), TRIM)
+	kit.box(Vector3(x - 0.05, 1.45, door_z + 1.25), Vector3(0.2, 2.9, 0.2), TRIM)
 	# Back wall behind the bed.
-	kit.box(Vector3(-2.0, 3.0, -RUG_HALF.y - 10.0), Vector3(40.0, 6.0, 0.3), WALL)
+	kit.box(Vector3(-2.0, 1.3, -RUG_HALF.y - 10.0), Vector3(40.0, 2.6, 0.3), WALL)
 	return kit.commit()
 
 

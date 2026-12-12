@@ -17,6 +17,7 @@ var _listening_action: StringName = &""
 var _listening_button: Button
 var _bind_buttons: Dictionary[StringName, Button] = {}
 var _closing: bool = false
+var _narrow: bool = false
 
 @onready var _content: MarginContainer = %Content
 @onready var _rows: VBoxContainer = %Rows
@@ -25,7 +26,24 @@ var _closing: bool = false
 @onready var _back: Button = %Back
 
 
+## Phones in portrait: the panel takes the whole width and the footer drops the hints.
+func _fit_narrow_screen() -> void:
+	if get_viewport_rect().size.x >= 1400.0:
+		return
+	var panel: PanelContainer = %Panel
+	panel.custom_minimum_size.x = 0.0
+	panel.size_flags_horizontal = Control.SIZE_FILL
+	for side: String in ["margin_left", "margin_right"]:
+		_content.add_theme_constant_override(side, 16)
+	_hints.visible = false
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hints.add_sibling(spacer)
+	_narrow = true
+
+
 func _ready() -> void:
+	_fit_narrow_screen()
 	_build_rows()
 	_back.pressed.connect(close)
 	_reset.pressed.connect(_on_reset)
@@ -144,7 +162,7 @@ func _slider(title: String, value: float, setter: Callable) -> HSlider:
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = value
-	slider.custom_minimum_size = Vector2(380.0, 44.0)
+	slider.custom_minimum_size = Vector2(300.0 if _narrow else 380.0, 44.0)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	holder.add_child(slider)
 	var percent: Label = Label.new()
@@ -183,7 +201,7 @@ func _binding(action: StringName) -> void:
 	var button: Button = Button.new()
 	button.theme_type_variation = &"SmallButton"
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	button.custom_minimum_size = Vector2(300.0, 52.0)
+	button.custom_minimum_size = Vector2(240.0 if _narrow else 300.0, 52.0)
 	button.pressed.connect(_on_bind_pressed.bind(action, button))
 	_bind_buttons[action] = button
 	_row("ACTION_" + String(action).to_upper(), button)

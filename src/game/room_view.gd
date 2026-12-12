@@ -12,8 +12,8 @@ var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
-var path: PathLayer = PathLayer.new(Color("ffffff"), 0.42)
-var preview: PathLayer = PathLayer.new(Color("ffe14d"), 0.85)
+var path: PathLayer = PathLayer.new(Color("5a3a22"), 0.5)
+var preview: PathLayer = PathLayer.new(Color("1d6fe0"), 0.95)
 var camera: Camera3D = Camera3D.new()
 
 var _sim: TdSim
@@ -166,7 +166,7 @@ func screen_fraction(point: Vector3) -> Vector2:
 
 ## The cell under a screen point. Brick tops win over the floor behind them.
 ## Returns (-1, -1) outside the rug.
-func pick_cell(fraction: Vector2) -> Vector2i:
+func pick_cell(fraction: Vector2, brick_tops: bool = true) -> Vector2i:
 	var half: float = tan(deg_to_rad(FOV) * 0.5)
 	var local: Vector3 = Vector3(
 		(fraction.x - 0.5) * 2.0 * half * _aspect, (0.5 - fraction.y) * 2.0 * half, -1.0
@@ -175,7 +175,10 @@ func pick_cell(fraction: Vector2) -> Vector2i:
 	var direction: Vector3 = (camera.global_basis * local).normalized()
 	if direction.y >= -0.001:
 		return Vector2i(-1, -1)
-	for height: float in [RoomSpace.BRICK_HEIGHT, 0.0]:
+	var heights: Array[float] = [0.0]
+	if brick_tops:
+		heights.push_front(RoomSpace.BRICK_HEIGHT)
+	for height: float in heights:
 		var point: Vector3 = origin + direction * ((height - origin.y) / direction.y)
 		var cell: Vector2i = RoomSpace.cell_of_world(point)
 		if not TdGrid.in_bounds(cell):

@@ -105,7 +105,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_used[mesh_slot] = used + 1
 		if enemies.hp[slot] < enemies.max_hp[slot] and bars < BAR_CAPACITY:
 			var bar_at: Vector3 = origin
-			bar_at.y = EnemyModels.BAR_HEIGHT[kind] * (size if kind == 6 else 1.0)
+			bar_at.y = EnemyModels.BAR_HEIGHT[kind]
 			var wide: float = 2.4 if kind == EnemyCatalog.Kind.QUEEN else 1.0
 			_bars.set_instance_transform(
 				bars, Transform3D(Basis.from_scale(Vector3.ONE * wide), bar_at)

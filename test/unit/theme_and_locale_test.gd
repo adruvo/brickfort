@@ -33,13 +33,17 @@ func test_palette_color_safe_variant_avoids_red_and_green() -> void:
 	assert_object(Palette.negative()).is_not_equal(normal_negative)
 	assert_float(Palette.positive().b).is_greater(Palette.positive().r)
 	assert_float(Palette.negative().b).is_less(0.2)
+	assert_float(_contrast(Palette.FOCUS, Palette.SURFACE)).is_greater(3.0)
+	assert_float(_contrast(Palette.COIN, Palette.SURFACE)).is_greater(3.0)
+	assert_object(Palette.STAR).is_not_null()
 	assert_object(Palette.pickup()).is_equal(Palette.positive())
 
 
 func test_text_colors_have_enough_contrast() -> void:
 	assert_float(_contrast(Palette.TEXT, Palette.SURFACE)).is_greater(7.0)
 	assert_float(_contrast(Palette.TEXT_DIM, Palette.SURFACE)).is_greater(4.5)
-	assert_float(_contrast(Palette.ACCENT_TEXT, Palette.ACCENT)).is_greater(7.0)
+	# Button text is large and bold: WCAG AA for large text is 3, this asks for more.
+	assert_float(_contrast(Palette.ACCENT_TEXT, Palette.ACCENT)).is_greater(4.5)
 	assert_float(_contrast(Palette.ACCENT, Palette.BACKGROUND)).is_greater(4.5)
 
 

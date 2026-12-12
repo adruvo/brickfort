@@ -1,0 +1,568 @@
+class_name BuildInput
+extends Node
+## Turns pointer, touch, keyboard and gamepad input into building: holding and placing a
+## brick piece with a ghost preview, putting toys on bricks, picking a toy to upgrade or
+## sell. Asks the sim for every rule; draws previews through RoomView and the HUD.
+
+## The sim changed (brick placed, toy bought, sold or upgraded, brick skipped).
+signal changed
+
+enum Mode { IDLE, PIECE, TOY, CURSOR }
+
+const TOUCH_LIFT: float = 150.0
+const TAP_PIXELS: float = 16.0
+
+var sim: TdSim
+var room: RoomView
+var hud: GameHud
+var mode: Mode = Mode.IDLE
+var offer: int = -1
+var rotation: int = 0
+var origin: Vector2i = Vector2i(4, 6)
+var cursor: Vector2i = Vector2i(5, 7)
+var armed_toy: int = -1
+var selected: TdTower
+## Set while a menu or dialog is open over the game.
+var blocked: bool = false
+
+var _dragging: bool = false
+var _from_card: bool = false
+var _press_on_ghost: bool = false
+var _grab: Vector2i = Vector2i.ZERO
+var _moved: float = 0.0
+var _touch: bool = false
+var _keys: bool = false
+var _ghost_toy_cell: Vector2i = Vector2i(-9, -9)
+var _ghost_toy_valid: bool = false
+var _note: String = ""
+var _note_bad: bool = false
+
+
+func bind(run_sim: TdSim, room_view: RoomView, game_hud: GameHud) -> void:
+	sim = run_sim
+	room = room_view
+	hud = game_hud
+	hud.piece_pressed.connect(_on_piece_pressed)
+	hud.skip_pressed.connect(skip)
+	hud.toy_pressed.connect(arm_toy)
+	hud.rotate_pressed.connect(rotate_piece)
+	hud.confirm_pressed.connect(confirm_piece)
+	hud.cancel_pressed.connect(cancel)
+	hud.upgrade_pressed.connect(upgrade_selected)
+	hud.sell_pressed.connect(sell_selected)
+	hud.close_tower_pressed.connect(cancel)
+
+
+func _on_piece_pressed(index: int) -> void:
+	pick_piece(index, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+
+
+# Actions (also used by tests and the scripted playtest)
+
+
+func pick_piece(index: int, by_pointer: bool = false) -> void:
+	if not sim.can_place_bricks() or index < 0 or index >= sim.brick_offer.size():
+		return
+	_reset()
+	mode = Mode.PIECE
+	offer = index
+	rotation = 0
+	_grab = _center_offset()
+	origin = _clamped(cursor - _grab)
+	_dragging = by_pointer
+	_from_card = by_pointer
+	_moved = 0.0
+	GameSfx.play(&"brick_pick")
+	if not by_pointer:
+		get_viewport().gui_release_focus()
+	update_view()
+
+
+## Moves the held piece so its middle is on the cell.
+func move_piece_to(cell: Vector2i) -> void:
+	if mode != Mode.PIECE:
+		return
+	_set_origin(cell - _center_offset())
+
+
+func rotate_piece() -> void:
+	if mode != Mode.PIECE:
+		return
+	var middle: Vector2i = origin + _center_offset()
+	rotation = (rotation + 1) % 4
+	origin = _clamped(middle - _center_offset())
+	GameSfx.play(&"brick_rotate")
+	update_view()
+
+
+func confirm_piece() -> bool:
+	if mode != Mode.PIECE:
+		return false
+	var check: TdGrid.Check = sim.check_brick(offer, rotation, origin)
+	if check != TdGrid.Check.OK or not sim.place_brick(offer, rotation, origin):
+		GameSfx.play(&"brick_bad")
+		update_view()
+		return false
+	cursor = origin + _center_offset()
+	_mark("brick")
+	if sim.wave >= 2:
+		_mark("maze")
+	_reset()
+	changed.emit()
+	update_view()
+	_refocus()
+	return true
+
+
+func skip() -> void:
+	if sim.skip_brick():
+		GameSfx.play(&"coin")
+		_reset()
+		changed.emit()
+		update_view()
+		_refocus()
+
+
+## Puts everything down: the held piece goes back to the tray, the toy is disarmed.
+func cancel() -> void:
+	if mode == Mode.IDLE and selected == null:
+		return
+	_reset()
+	Audio.play_ui(&"ui_back")
+	update_view()
+	_refocus()
+
+
+func arm_toy(toy: int) -> void:
+	if armed_toy == toy and mode == Mode.TOY:
+		cancel()
+		return
+	if not sim.setup.allows_toy(toy) or sim.is_over():
+		return
+	_reset()
+	mode = Mode.TOY
+	armed_toy = toy
+	_keys = not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch
+	if _keys:
+		cursor = _nearest_free_brick(cursor)
+		get_viewport().gui_release_focus()
+	update_view()
+
+
+## A tap or click on a cell of the rug.
+func tap_cell(cell: Vector2i) -> void:
+	if not TdGrid.in_bounds(cell):
+		if mode == Mode.IDLE and selected != null:
+			cancel()
+		return
+	var tower: TdTower = sim.combat.tower_at(cell)
+	if tower != null:
+		_reset()
+		selected = tower
+		_mark("upgrade")
+		Audio.play_ui(&"ui_click")
+		update_view()
+		_refocus()
+		return
+	if mode == Mode.TOY:
+		_buy_at(cell)
+	elif selected != null or mode == Mode.CURSOR:
+		cancel()
+
+
+func upgrade_selected() -> void:
+	if selected != null and sim.upgrade_toy(selected.cell):
+		GameSfx.play(&"toy_upgrade")
+		changed.emit()
+		update_view()
+		_refocus()
+
+
+func sell_selected() -> void:
+	if selected != null and sim.sell_toy(selected.cell):
+		GameSfx.play(&"toy_sell")
+		_reset()
+		changed.emit()
+		update_view()
+		_refocus()
+
+
+## Drops any mode when the phase changes or a menu opens.
+func reset() -> void:
+	_reset()
+	update_view()
+
+
+# Input
+
+
+## Events before the GUI sees them. Returns true when the event is used up.
+func handle_input(event: InputEvent) -> bool:
+	if blocked or sim == null:
+		return false
+	if event is InputEventScreenTouch:
+		_touch = true
+	elif event is InputEventMouseButton or event is InputEventMouseMotion:
+		_touch = event.device == InputEvent.DEVICE_ID_EMULATION
+		_pointer_input(event)
+	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		return _key_input(event)
+	return false
+
+
+## Pointer events the HUD did not take: presses and moves over the room.
+func handle_room_input(event: InputEvent) -> void:
+	if blocked or sim == null:
+		return
+	if event is InputEventMouseMotion and mode == Mode.TOY and not _dragging:
+		var motion: InputEventMouseMotion = event
+		_keys = false
+		_hover_toy(room.pick_cell(_fraction(motion.position)))
+	if not event is InputEventMouseButton:
+		return
+	var button: InputEventMouseButton = event
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+		if mode == Mode.PIECE:
+			rotate_piece()
+		else:
+			cancel()
+		return
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	_keys = false
+	if mode == Mode.PIECE:
+		if button.pressed:
+			_press_piece(room.pick_cell(_fraction(button.position), false))
+		return
+	if not button.pressed:
+		tap_cell(room.pick_cell(_fraction(button.position)))
+
+
+func _pointer_input(event: InputEvent) -> void:
+	if mode != Mode.PIECE or not _dragging:
+		return
+	if event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event
+		_moved += motion.relative.length()
+		var at: Vector2 = motion.position
+		if _touch:
+			at.y -= TOUCH_LIFT
+		var cell: Vector2i = room.pick_cell(_fraction(at), false)
+		if TdGrid.in_bounds(cell):
+			_set_origin(cell - _grab)
+	elif event is InputEventMouseButton:
+		var button: InputEventMouseButton = event
+		if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+			_dragging = false
+			if not _from_card and _press_on_ghost and _moved < TAP_PIXELS:
+				rotate_piece()
+			update_view()
+
+
+func _press_piece(cell: Vector2i) -> void:
+	if not TdGrid.in_bounds(cell):
+		return
+	_dragging = true
+	_from_card = false
+	_moved = 0.0
+	_press_on_ghost = sim.brick_offer[offer].cells_at(rotation, origin).has(cell)
+	if _press_on_ghost:
+		_grab = cell - origin
+	else:
+		_grab = _center_offset()
+		_set_origin(cell - _grab)
+
+
+func _key_input(event: InputEvent) -> bool:
+	if mode == Mode.IDLE:
+		if event.is_action_pressed(&"action_secondary") and not sim.is_over():
+			_reset()
+			mode = Mode.CURSOR
+			_keys = true
+			get_viewport().gui_release_focus()
+			update_view()
+			return true
+		if event.is_action_pressed(&"ui_cancel") and selected != null:
+			cancel()
+			return true
+		return false
+	var step: Vector2i = _direction(event)
+	if step != Vector2i.ZERO:
+		_keys = true
+		if mode == Mode.PIECE:
+			_set_origin(origin + step)
+		else:
+			cursor = (cursor + step).clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1))
+			GameSfx.play(&"brick_move", 0.0)
+			if mode == Mode.TOY:
+				_hover_toy(cursor)
+			update_view()
+		return true
+	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"action_primary"):
+		if mode == Mode.PIECE:
+			confirm_piece()
+		else:
+			tap_cell(cursor)
+		return true
+	if event.is_action_pressed(&"action_secondary"):
+		if mode == Mode.PIECE:
+			rotate_piece()
+		return true
+	if event.is_action_pressed(&"ui_cancel"):
+		cancel()
+		return true
+	# Keep focus navigation away while a piece or the cursor is being moved.
+	for action: StringName in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
+		if event.is_action(action):
+			return true
+	return false
+
+
+## Grid step for a direction press. In landscape the room is seen from the side.
+func _direction(event: InputEvent) -> Vector2i:
+	var screen: Vector2i = Vector2i.ZERO
+	if event.is_action_pressed(&"move_left", true) or event.is_action_pressed(&"ui_left", true):
+		screen = Vector2i.LEFT
+	elif event.is_action_pressed(&"move_right", true) or event.is_action_pressed(&"ui_right", true):
+		screen = Vector2i.RIGHT
+	elif event.is_action_pressed(&"move_up", true) or event.is_action_pressed(&"ui_up", true):
+		screen = Vector2i.UP
+	elif event.is_action_pressed(&"move_down", true) or event.is_action_pressed(&"ui_down", true):
+		screen = Vector2i.DOWN
+	if hud.is_portrait():
+		return screen
+	return Vector2i(screen.y, -screen.x)
+
+
+# View
+
+
+## Redraws the previews and the tray for the current mode.
+func update_view() -> void:
+	if sim == null:
+		return
+	var status: String = _note
+	var bad: bool = _note_bad
+	if mode == Mode.PIECE and offer < sim.brick_offer.size():
+		var piece: BrickPiece = sim.brick_offer[offer]
+		var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
+		var check: TdGrid.Check = sim.check_brick(offer, rotation, origin)
+		var valid: bool = check == TdGrid.Check.OK
+		room.bricks.set_ghost(cells, GameColors.brick(piece.color), valid, piece.stud_cell, piece.stud)
+		var none: Array[Vector2i] = []
+		room.show_preview_path(cells if valid else none)
+		hud.confirm_button.disabled = not valid
+		if valid:
+			var after: int = sim.path_after(offer, rotation, origin)
+			var before: int = sim.grid.shortest_path()
+			status = tr("HUD_PATH").format({"from": before, "to": after})
+		else:
+			status = tr(_check_key(check))
+			bad = true
+	else:
+		var none: Array[Vector2i] = []
+		room.bricks.set_ghost(none, Color.WHITE, true, -1, 0)
+		room.show_preview_path(none)
+	_draw_toy_previews()
+	if status.is_empty():
+		status = _idle_status()
+	hud.placing = mode == Mode.PIECE
+	hud.armed_toy = armed_toy
+	hud.selected = selected
+	hud.status_text = status
+	hud.status_bad = bad
+	hud.refresh(sim)
+	hud.show_tip(_tip())
+	_update_hints()
+
+
+func _draw_toy_previews() -> void:
+	if mode == Mode.TOY:
+		var tower: TdTower = TdTower.new()
+		tower.toy = armed_toy
+		tower.cell = _ghost_toy_cell if TdGrid.in_bounds(_ghost_toy_cell) else cursor
+		if TdGrid.in_bounds(_ghost_toy_cell):
+			room.toys.show_range(tower.center(), sim.combat.reach_of(tower), Color("ffffff"))
+		else:
+			room.toys.hide_range()
+	elif selected != null:
+		room.toys.show_range(selected.center(), sim.combat.reach_of(selected), Color("ffe14d"))
+	else:
+		room.toys.hide_range()
+	if mode != Mode.TOY:
+		room.toys.set_ghost(-1, Vector2i.ZERO, false)
+		_ghost_toy_cell = Vector2i(-9, -9)
+	if _keys and (mode == Mode.CURSOR or mode == Mode.TOY):
+		room.toys.show_cursor(cursor, sim.grid.is_brick(cursor))
+	else:
+		room.toys.hide_cursor()
+
+
+func _hover_toy(cell: Vector2i) -> void:
+	var valid: bool = TdGrid.in_bounds(cell) and sim.can_buy_toy(armed_toy, cell)
+	if cell == _ghost_toy_cell and valid == _ghost_toy_valid:
+		return
+	_ghost_toy_cell = cell
+	_ghost_toy_valid = valid
+	var free: bool = TdGrid.in_bounds(cell) and sim.combat.tower_at(cell) == null
+	room.toys.set_ghost(armed_toy if free else -1, cell, valid)
+	_draw_toy_previews()
+
+
+func _buy_at(cell: Vector2i) -> void:
+	_note = ""
+	_note_bad = false
+	if sim.buy_toy(armed_toy, cell):
+		GameSfx.play(&"toy_place")
+		_mark("toy")
+		cursor = cell
+		if sim.coins < sim.toy_price(armed_toy):
+			_reset()
+			_refocus()
+		else:
+			_ghost_toy_cell = Vector2i(-9, -9)
+			room.toys.set_ghost(-1, Vector2i.ZERO, false)
+		changed.emit()
+	else:
+		GameSfx.play(&"brick_bad")
+		_note_bad = true
+		if not sim.grid.is_brick(cell):
+			_note = tr("HUD_NEEDS_BRICK")
+		else:
+			_note = tr("HUD_NO_COINS")
+	update_view()
+
+
+func _idle_status() -> String:
+	if mode == Mode.TOY:
+		return tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
+	if selected != null or sim.is_over() or sim.needs_sticker():
+		return ""
+	if sim.phase == TdSim.Phase.WAVE:
+		return tr("HUD_DEFEND")
+	if sim.can_place_bricks():
+		if sim.brick_picks > 1:
+			return tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
+		return tr("HUD_PICK_BRICK")
+	return tr("HUD_READY")
+
+
+## The onboarding tip that fits the moment, "" when none.
+func _tip() -> String:
+	if sim.is_over() or sim.needs_sticker() or blocked:
+		return ""
+	var building: bool = sim.phase == TdSim.Phase.BUILD
+	if not _seen("brick") and building:
+		return "TIP_PLACE" if mode == Mode.PIECE else "TIP_BRICK"
+	if not _seen("toy") and building:
+		return "TIP_TOY_PLACE" if mode == Mode.TOY else "TIP_TOY"
+	if not _seen("start") and building:
+		return "TIP_START"
+	if not _seen("maze") and building and sim.wave == 2:
+		return "TIP_MAZE"
+	if not _seen("upgrade") and building and sim.wave >= 3 and not sim.combat.towers.is_empty():
+		return "TIP_UPGRADE"
+	if not _seen("door") and building and sim.entry_active(1):
+		return "TIP_DOOR"
+	return ""
+
+
+func _update_hints() -> void:
+	match mode:
+		Mode.PIECE:
+			hud.hints.set_hints(
+				[&"move_left", &"move_right", &"action_secondary", &"ui_accept", &"ui_cancel"],
+				["HINT_LEFT", "HINT_RIGHT", "HINT_ROTATE", "HINT_PLACE", "HINT_BACK"]
+			)
+		Mode.TOY, Mode.CURSOR:
+			hud.hints.set_hints(
+				[&"move_left", &"move_right", &"ui_accept", &"ui_cancel"],
+				["HINT_LEFT", "HINT_RIGHT", "HINT_SELECT", "HINT_BACK"]
+			)
+		_:
+			hud.hints.set_hints(
+				[&"ui_accept", &"action_secondary", &"pause"],
+				["HINT_SELECT", "HINT_CURSOR", "HINT_PAUSE"]
+			)
+
+
+# Helpers
+
+
+func _reset() -> void:
+	mode = Mode.IDLE
+	offer = -1
+	armed_toy = -1
+	selected = null
+	_dragging = false
+	_note = ""
+	_note_bad = false
+
+
+func _set_origin(wanted: Vector2i) -> void:
+	var next: Vector2i = _clamped(wanted)
+	if next == origin:
+		return
+	origin = next
+	GameSfx.play(&"brick_move", 0.0)
+	update_view()
+
+
+func _center_offset() -> Vector2i:
+	if offer < 0 or offer >= sim.brick_offer.size():
+		return Vector2i.ZERO
+	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
+	@warning_ignore("integer_division")
+	return Vector2i((extent.x - 1) / 2, (extent.y - 1) / 2)
+
+
+func _clamped(wanted: Vector2i) -> Vector2i:
+	if offer < 0 or offer >= sim.brick_offer.size():
+		return wanted
+	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
+	return wanted.clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH, TdGrid.HEIGHT) - extent)
+
+
+func _nearest_free_brick(from: Vector2i) -> Vector2i:
+	var best: Vector2i = from
+	var best_distance: int = 9999
+	for index: int in TdGrid.SIZE:
+		var cell: Vector2i = TdGrid.cell_of(index)
+		if sim.grid.brick[index] == 0 or sim.combat.tower_at(cell) != null:
+			continue
+		var distance: int = absi(cell.x - from.x) + absi(cell.y - from.y)
+		if distance < best_distance:
+			best_distance = distance
+			best = cell
+	return best
+
+
+func _fraction(point: Vector2) -> Vector2:
+	return point / hud.get_viewport_rect().size
+
+
+func _check_key(check: TdGrid.Check) -> String:
+	match check:
+		TdGrid.Check.BLOCKS_PATH:
+			return "HUD_BLOCKS_PATH"
+		TdGrid.Check.OCCUPIED:
+			return "HUD_OCCUPIED"
+		TdGrid.Check.RESERVED:
+			return "HUD_RESERVED"
+	return "HUD_OUTSIDE"
+
+
+func _seen(id: String) -> bool:
+	return MetaProgress.hint_seen(Save.data, id)
+
+
+func _mark(id: String) -> void:
+	MetaProgress.mark_hint(Save.data, id)
+
+
+func _refocus() -> void:
+	if blocked or _touch or not hud.is_inside_tree():
+		return
+	var target: Control = hud.first_focus()
+	if target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
+		UiOverlay.focus(target)

@@ -4,11 +4,11 @@ extends RefCounted
 ## floor. Legs carry the animation weight 1 / -1 and wings 2 for the enemy shader.
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
-const DRAW_SCALE: PackedFloat32Array = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.58]
+const DRAW_SCALE: PackedFloat32Array = [1.45, 1.4, 1.3, 1.35, 1.4, 1.25, 0.8]
 ## Height the kind is drawn at above the floor.
 const DRAW_HEIGHT: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0]
 ## Height of the health bar above the floor.
-const BAR_HEIGHT: PackedFloat32Array = [0.45, 0.5, 0.75, 0.6, 1.75, 1.25, 0.5]
+const BAR_HEIGHT: PackedFloat32Array = [0.62, 0.7, 1.0, 0.8, 1.95, 1.6, 0.65]
 
 
 static func mesh(kind: int) -> ArrayMesh:
