@@ -1,0 +1,49 @@
+class_name PathLayer
+extends MultiMeshInstance3D
+## Marching chevrons on the floor along a path of cells.
+
+const HEIGHT: float = 0.03
+
+var _capacity: int = TdGrid.SIZE * 2
+
+
+func _init(color: Color, strength: float) -> void:
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(1.0, 1.0)
+	multimesh.mesh = plane
+	multimesh.instance_count = _capacity
+	multimesh.visible_instance_count = 0
+	material_override = GameMaterials.path(color, strength)
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Shows the paths of the given entries in a distance field. Empty list hides all.
+func show_paths(grid: TdGrid, field: PackedInt32Array, entries: Array[int]) -> void:
+	var slot: int = 0
+	var seen: Dictionary[int, bool] = {}
+	for entry: int in entries:
+		var cells: PackedInt32Array = grid.path_cells(entry, field)
+		for step: int in cells.size():
+			var at: int = cells[step]
+			if seen.has(at) or slot >= _capacity:
+				continue
+			seen[at] = true
+			var here: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(at), HEIGHT)
+			var next: Vector3 = here + Vector3(0.0, 0.0, 1.0)
+			if step + 1 < cells.size():
+				next = RoomSpace.cell_center(TdGrid.cell_of(cells[step + 1]), HEIGHT)
+			elif step > 0:
+				var before: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cells[step - 1]), HEIGHT)
+				next = here + (here - before)
+			var basis: Basis = Basis.looking_at(next - here, Vector3.UP)
+			multimesh.set_instance_transform(slot, Transform3D(basis, here))
+			multimesh.set_instance_custom_data(slot, Color(float(field[at]) * 0.5, 0.0, 0.0, 0.0))
+			slot += 1
+	multimesh.visible_instance_count = slot
+
+
+func hide_paths() -> void:
+	multimesh.visible_instance_count = 0

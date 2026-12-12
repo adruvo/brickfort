@@ -1,0 +1,192 @@
+class_name BrickLayer
+extends Node3D
+## Draws the bricks of the grid as one MultiMesh, the special studs, the slow carpet
+## tiles and the see-through ghost of the piece being placed. New bricks drop in with a
+## squash.
+
+const DROP_SECONDS: float = 0.32
+const GHOST_CELLS: int = 5
+
+var _multi: MultiMesh = MultiMesh.new()
+var _known: PackedByteArray = PackedByteArray()
+var _slot_of_cell: PackedInt32Array = PackedInt32Array()
+var _drop: Dictionary[int, float] = {}
+var _colors: PackedByteArray = PackedByteArray()
+var _extras: Node3D = Node3D.new()
+var _ghosts: Array[MeshInstance3D] = []
+var _ghost_material: ShaderMaterial = GameMaterials.ghost(Color.WHITE)
+var _ghost_stud: MeshInstance3D
+
+
+func _init() -> void:
+	_known.resize(TdGrid.SIZE)
+	_slot_of_cell.resize(TdGrid.SIZE)
+	_colors.resize(TdGrid.SIZE)
+
+
+func _ready() -> void:
+	_multi.transform_format = MultiMesh.TRANSFORM_3D
+	_multi.use_colors = true
+	_multi.mesh = brick_mesh()
+	_multi.instance_count = TdGrid.SIZE
+	_multi.visible_instance_count = 0
+	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	instance.multimesh = _multi
+	instance.material_override = GameMaterials.plastic()
+	add_child(instance)
+	add_child(_extras)
+	for index: int in GHOST_CELLS:
+		var ghost: MeshInstance3D = MeshInstance3D.new()
+		ghost.mesh = _multi.mesh
+		ghost.material_override = _ghost_material
+		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ghost.visible = false
+		add_child(ghost)
+		_ghosts.append(ghost)
+	_ghost_stud = MeshInstance3D.new()
+	_ghost_stud.visible = false
+	add_child(_ghost_stud)
+
+
+## One grid cell of brick: a beveled block with four studs. White, tinted per instance.
+static func brick_mesh() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var height: float = RoomSpace.BRICK_HEIGHT
+	kit.bevel_box(Vector3(0.0, height * 0.5, 0.0), Vector3(0.97, height, 0.97), 0.05, Color.WHITE)
+	for x: float in [-0.24, 0.24]:
+		for z: float in [-0.24, 0.24]:
+			kit.cylinder(Vector3(x, height + 0.05, z), 0.15, 0.1, Color.WHITE, 12)
+	return kit.commit()
+
+
+## The marker of a special stud: a colored plate with four small tokens.
+static func stud_mesh(kind: int) -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var color: Color = GameColors.stud(kind)
+	var top: float = RoomSpace.BRICK_HEIGHT
+	kit.cylinder(Vector3(0.0, top + 0.13, 0.0), 0.44, 0.06, color, 20, 0.4)
+	kit.cylinder(Vector3(0.0, top + 0.17, 0.0), 0.3, 0.03, color.lightened(0.45), 16)
+	match kind:
+		BrickCatalog.Stud.BOOST:
+			for turn: int in 3:
+				var z: float = -0.14 + float(turn) * 0.14
+				kit.box(
+					Vector3(0.0, top + 0.2, z), Vector3(0.3, 0.03, 0.06), Color("ffe14d")
+				)
+		BrickCatalog.Stud.SLOW:
+			for turn: int in 3:
+				var spin: Basis = Basis(Vector3.UP, float(turn) * PI / 3.0)
+				kit.box(Vector3(0.0, top + 0.2, 0.0), Vector3(0.42, 0.03, 0.05), Color.WHITE, spin)
+		_:
+			kit.cylinder(Vector3(0.0, top + 0.21, 0.0), 0.2, 0.05, Color("ffe98a"), 14)
+			kit.box(Vector3(0.0, top + 0.24, 0.0), Vector3(0.05, 0.02, 0.2), Color("c98a12"))
+	return kit.commit()
+
+
+## Redraws from the grid. Cells that are new since the last call drop in.
+## Returns the newly placed cells (for the dust puff and the click).
+func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
+	var fresh: Array[Vector2i] = []
+	var slot: int = 0
+	for child: Node in _extras.get_children():
+		child.queue_free()
+	for index: int in TdGrid.SIZE:
+		var value: int = grid.brick[index]
+		if value == 0:
+			_known[index] = 0
+			_slot_of_cell[index] = -1
+			continue
+		var cell: Vector2i = TdGrid.cell_of(index)
+		if _known[index] == 0:
+			_known[index] = 1
+			if animate:
+				fresh.append(cell)
+				_drop[index] = 0.0
+		_slot_of_cell[index] = slot
+		_colors[index] = value - 1
+		_multi.set_instance_color(slot, GameColors.brick(value - 1))
+		_multi.set_instance_transform(slot, _transform_of(index))
+		slot += 1
+		if grid.stud[index] != BrickCatalog.Stud.NONE:
+			_add_stud(cell, grid.stud[index])
+	_multi.visible_instance_count = slot
+	for index: int in TdGrid.SIZE:
+		if grid.slow_zone[index] != 0:
+			_add_slow_tile(TdGrid.cell_of(index))
+	return fresh
+
+
+func _process(delta: float) -> void:
+	if _drop.is_empty():
+		return
+	for index: int in _drop.keys():
+		var time: float = _drop[index] + delta
+		if time >= DROP_SECONDS:
+			_drop.erase(index)
+		else:
+			_drop[index] = time
+		if _slot_of_cell[index] >= 0:
+			_multi.set_instance_transform(_slot_of_cell[index], _transform_of(index))
+
+
+## Shows the piece preview. An empty list hides it.
+func set_ghost(cells: Array[Vector2i], color: Color, valid: bool, stud_cell: int, stud: int) -> void:
+	var tint: Color = color if valid else Color("ff5a5a")
+	_ghost_material.set_shader_parameter("tint", tint)
+	_ghost_material.set_shader_parameter("alpha", 0.72 if valid else 0.5)
+	_ghost_stud.visible = false
+	for index: int in GHOST_CELLS:
+		var ghost: MeshInstance3D = _ghosts[index]
+		ghost.visible = index < cells.size()
+		if not ghost.visible:
+			continue
+		ghost.position = RoomSpace.cell_center(cells[index], 0.12)
+		if index == stud_cell and stud != BrickCatalog.Stud.NONE:
+			_ghost_stud.mesh = stud_mesh(stud)
+			_ghost_stud.material_override = GameMaterials.plastic()
+			_ghost_stud.position = ghost.position
+			_ghost_stud.visible = true
+
+
+func _transform_of(index: int) -> Transform3D:
+	var origin: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(index))
+	var basis: Basis = Basis.IDENTITY
+	if _drop.has(index) and not Juice.reduced_motion:
+		var t: float = _drop[index] / DROP_SECONDS
+		if t < 0.45:
+			# Falling.
+			var fall: float = 1.0 - t / 0.45
+			origin.y += fall * fall * 1.6
+		else:
+			# Landed: squash and settle.
+			var settle: float = (t - 0.45) / 0.55
+			var squash: float = sin(settle * PI) * (1.0 - settle) * 0.38
+			basis = Basis.from_scale(Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5))
+	return Transform3D(basis, origin)
+
+
+func _add_stud(cell: Vector2i, kind: int) -> void:
+	var marker: MeshInstance3D = MeshInstance3D.new()
+	marker.mesh = stud_mesh(kind)
+	marker.material_override = GameMaterials.plastic()
+	marker.position = RoomSpace.cell_center(cell)
+	_extras.add_child(marker)
+
+
+func _add_slow_tile(cell: Vector2i) -> void:
+	var tile: MeshInstance3D = MeshInstance3D.new()
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(0.94, 0.94)
+	tile.mesh = plane
+	tile.material_override = _slow_material()
+	tile.position = RoomSpace.cell_center(cell, 0.012)
+	tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_extras.add_child(tile)
+
+
+static func _slow_material() -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color(GameColors.STUD_SLOW, 0.38)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material

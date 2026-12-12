@@ -183,6 +183,7 @@ func start_wave() -> bool:
 		skip_brick()
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
+		tower.cooldown = TdCombat.RETRY_TICKS
 	_build_spawns()
 	enemies.hp_mult = WaveTable.hp_scale(wave)
 	enemies.speed_mult = mods.enemy_speed_mult

@@ -1,7 +1,7 @@
 // Wooden floor boards around the rug.
 shader_type spatial;
 
-uniform vec3 wood_color : source_color = vec3(0.62, 0.42, 0.26);
+uniform vec3 wood_color : source_color = vec3(0.50, 0.33, 0.21);
 uniform float fade_start = 9.0;
 uniform float fade_end = 22.0;
 

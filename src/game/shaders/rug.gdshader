@@ -4,11 +4,11 @@ shader_type spatial;
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 base_color : source_color = vec3(0.93, 0.86, 0.72);
+uniform vec3 base_color : source_color = vec3(0.80, 0.70, 0.54);
 uniform vec3 band_color : source_color = vec3(0.16, 0.5, 0.56);
 uniform vec3 accent_color : source_color = vec3(0.85, 0.36, 0.26);
 uniform vec4 light_rect = vec4(-4.5, -6.5, 3.5, 2.5);
-uniform float light_strength = 0.3;
+uniform float light_strength = 0.22;
 
 varying vec3 world_pos;
 
@@ -57,7 +57,7 @@ void fragment() {
 	float fuzz = hash(floor(p * 90.0));
 	color *= 0.93 + 0.05 * weave + 0.07 * fuzz;
 	float lit = window_light(p);
-	ALBEDO = color * (1.0 + lit * light_strength) + vec3(0.09, 0.06, 0.0) * lit;
+	ALBEDO = color * (1.0 + lit * light_strength) + vec3(0.05, 0.03, 0.0) * lit;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 	NORMAL_MAP = vec3(0.5 + 0.12 * cos(p.x * 60.0), 0.5 + 0.12 * cos(p.y * 60.0), 1.0);

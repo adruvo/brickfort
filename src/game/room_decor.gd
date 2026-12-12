@@ -1,0 +1,182 @@
+class_name RoomDecor
+extends RefCounted
+## Builds the bedroom around the rug: floor boards, the rug, the bed the bugs come from
+## under, the wall with the door gap, the toy box they are after and loose toys.
+
+const RUG_HALF: Vector2 = Vector2(6.45, 8.45)
+const WALL: Color = Color("b9d6cf")
+const TRIM: Color = Color("f6f1e7")
+const BLANKET: Color = Color("5b7fd6")
+const BLANKET_STRIPE: Color = Color("f4d35e")
+const CHEST: Color = Color("d9342b")
+
+
+static func build(parent: Node3D) -> void:
+	_add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
+	_add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
+	_add(parent, _fringe(), GameMaterials.matte())
+	_add(parent, _bed(), GameMaterials.matte())
+	_add(parent, _wall(), GameMaterials.matte())
+	_add(parent, _toy_box(), GameMaterials.plastic())
+	_add(parent, _loose_toys(), GameMaterials.plastic())
+	var dark: MeshInstance3D = _add(parent, _darkness(), _dark_material())
+	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _add(parent: Node3D, mesh: Mesh, material: Material) -> MeshInstance3D:
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+
+static func _add_plane(parent: Node3D, size: Vector2, height: float, material: Material) -> void:
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = size
+	var instance: MeshInstance3D = _add(parent, plane, material)
+	instance.position.y = height
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _dark_material() -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = Color("140f1f")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return material
+
+
+## Tassels on the two short ends of the rug.
+static func _fringe() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var cream: Color = Color("efe2c4")
+	var count: int = 44
+	for index: int in count:
+		var x: float = lerpf(-RUG_HALF.x + 0.1, RUG_HALF.x - 0.1, float(index) / float(count - 1))
+		var sway: float = sin(float(index) * 2.3) * 0.05
+		for side: float in [-1.0, 1.0]:
+			kit.box(
+				Vector3(x + sway, 0.012, side * (RUG_HALF.y + 0.2)),
+				Vector3(0.07, 0.02, 0.42),
+				cream.darkened(0.08 if index % 2 == 0 else 0.0)
+			)
+	return kit.commit()
+
+
+static func _bed() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var wood: Color = Color("8a5a36")
+	var front: float = -RUG_HALF.y - 0.75
+	var depth: float = 9.0
+	var mid_z: float = front - depth * 0.5
+	for x: float in [-9.6, 5.6]:
+		kit.box(Vector3(x, 0.65, front - 0.25), Vector3(0.5, 1.3, 0.5), wood)
+	kit.box(Vector3(-2.0, 1.45, mid_z), Vector3(16.2, 0.4, depth), wood)
+	kit.box(Vector3(-2.0, 2.0, mid_z), Vector3(15.8, 0.8, depth - 0.2), Color("f4efe4"))
+	kit.box(Vector3(-2.0, 2.3, mid_z + 0.1), Vector3(16.3, 0.5, depth), BLANKET)
+	# The blanket hangs over the edge, leaving a dark gap where the ants march out.
+	var hang_y: float = 1.55
+	kit.box(Vector3(-6.2, hang_y, front + 0.05), Vector3(7.9, 1.5, 0.14), BLANKET)
+	kit.box(Vector3(3.7, hang_y, front + 0.05), Vector3(4.9, 1.5, 0.14), BLANKET)
+	kit.box(Vector3(-0.5, 2.05, front + 0.05), Vector3(3.6, 0.5, 0.14), BLANKET)
+	for x: float in [-9.0, -6.6, -4.2, 3.1, 5.3]:
+		kit.box(Vector3(x, hang_y, front + 0.13), Vector3(0.5, 1.5, 0.03), BLANKET_STRIPE)
+	kit.box(Vector3(-6.2, 0.86, front + 0.06), Vector3(7.9, 0.14, 0.16), BLANKET_STRIPE)
+	kit.box(Vector3(3.7, 0.86, front + 0.06), Vector3(4.9, 0.14, 0.16), BLANKET_STRIPE)
+	return kit.commit()
+
+
+## Shadow under the bed and in the gap under the door.
+static func _darkness() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var front: float = -RUG_HALF.y - 0.95
+	kit.box(Vector3(-2.0, 0.62, front - 4.0), Vector3(15.6, 1.24, 8.0), Color.WHITE)
+	kit.box(Vector3(-RUG_HALF.x - 1.36, 0.14, -3.0), Vector3(0.3, 0.28, 2.3), Color.WHITE)
+	return kit.commit()
+
+
+static func _wall() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var x: float = -RUG_HALF.x - 1.35
+	var door_z: float = -3.0
+	# Wall in two parts around the door, baseboards, the door with a gap under it.
+	kit.box(Vector3(x - 0.2, 3.0, door_z - 9.25), Vector3(0.3, 6.0, 16.0), WALL)
+	kit.box(Vector3(x - 0.2, 3.0, door_z + 13.25), Vector3(0.3, 6.0, 24.0), WALL)
+	kit.box(Vector3(x - 0.02, 0.3, door_z - 9.25), Vector3(0.12, 0.6, 16.0), TRIM)
+	kit.box(Vector3(x - 0.02, 0.3, door_z + 13.25), Vector3(0.12, 0.6, 24.0), TRIM)
+	kit.box(Vector3(x - 0.15, 3.3, door_z), Vector3(0.16, 6.0, 2.3), Color("f2e3c6"))
+	kit.box(Vector3(x - 0.05, 3.3, door_z - 0.55), Vector3(0.06, 2.2, 0.8), Color("e4d2b0"))
+	kit.box(Vector3(x - 0.05, 3.3, door_z + 0.55), Vector3(0.06, 2.2, 0.8), Color("e4d2b0"))
+	kit.box(Vector3(x - 0.05, 3.0, door_z - 1.25), Vector3(0.2, 6.0, 0.2), TRIM)
+	kit.box(Vector3(x - 0.05, 3.0, door_z + 1.25), Vector3(0.2, 6.0, 0.2), TRIM)
+	# Back wall behind the bed.
+	kit.box(Vector3(-2.0, 3.0, -RUG_HALF.y - 10.0), Vector3(40.0, 6.0, 0.3), WALL)
+	return kit.commit()
+
+
+static func _toy_box() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var center: Vector3 = RoomSpace.cell_center(TdGrid.GOAL) + Vector3(0.0, 0.0, 0.42)
+	var wide: float = 1.9
+	var deep: float = 1.25
+	var high: float = 0.62
+	var yellow: Color = GameColors.GOLD
+	kit.box(center + Vector3(0.0, 0.04, 0.0), Vector3(wide, 0.08, deep), CHEST.darkened(0.3))
+	kit.box(center + Vector3(0.0, high * 0.5, deep * 0.5), Vector3(wide, high, 0.1), CHEST)
+	kit.box(center + Vector3(-wide * 0.5, high * 0.5, 0.0), Vector3(0.1, high, deep), CHEST)
+	kit.box(center + Vector3(wide * 0.5, high * 0.5, 0.0), Vector3(0.1, high, deep), CHEST)
+	kit.box(center + Vector3(-0.62, 0.2, -deep * 0.5), Vector3(0.66, 0.4, 0.1), CHEST)
+	kit.box(center + Vector3(0.62, 0.2, -deep * 0.5), Vector3(0.66, 0.4, 0.1), CHEST)
+	for x: float in [-wide * 0.5, wide * 0.5]:
+		for z: float in [-deep * 0.5, deep * 0.5]:
+			kit.box(center + Vector3(x, high * 0.5, z), Vector3(0.16, high + 0.06, 0.16), yellow)
+	# The open lid leans back, with a star on it.
+	var lean: Basis = Basis(Vector3.RIGHT, 1.15)
+	var hinge: Vector3 = center + Vector3(0.0, high, deep * 0.5 + 0.05)
+	kit.box(hinge + lean * Vector3(0.0, 0.0, 0.6), Vector3(wide + 0.1, 0.1, 1.2), CHEST, lean)
+	kit.cylinder(hinge + lean * Vector3(0.0, -0.07, 0.6), 0.34, 0.04, yellow, 5, -1.0, lean)
+	# Toys peeking out.
+	kit.ball(center + Vector3(-0.5, 0.5, 0.2), Vector3.ONE * 0.3, Color("2f7fe6"), 12, 7)
+	kit.ball(center + Vector3(0.45, 0.52, 0.25), Vector3.ONE * 0.26, Color("c98f5a"), 10, 6)
+	kit.ball(center + Vector3(0.28, 0.76, 0.25), Vector3.ONE * 0.1, Color("c98f5a"), 8, 5)
+	kit.ball(center + Vector3(0.62, 0.76, 0.25), Vector3.ONE * 0.1, Color("c98f5a"), 8, 5)
+	kit.box(center + Vector3(0.0, 0.5, 0.35), Vector3(0.34, 0.34, 0.34), Color("3dba5c"))
+	return kit.commit()
+
+
+## Things left lying around the rug.
+static func _loose_toys() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	var spots: Array[Vector3] = [
+		Vector3(7.7, 0.0, 2.4),
+		Vector3(8.6, 0.0, -4.6),
+		Vector3(7.5, 0.0, -6.3),
+		Vector3(-7.1, 0.0, 5.6),
+		Vector3(8.9, 0.0, 6.2),
+		Vector3(-7.0, 0.0, 9.6),
+		Vector3(4.6, 0.0, 10.2),
+	]
+	for index: int in spots.size():
+		var at: Vector3 = spots[index]
+		var color: Color = GameColors.brick(index)
+		var spin: Basis = Basis(Vector3.UP, float(index) * 1.3)
+		match index % 3:
+			0:
+				kit.box(at + Vector3(0.0, 0.28, 0.0), Vector3(1.0, 0.56, 0.5), color, spin)
+				for stud: float in [-0.25, 0.25]:
+					kit.cylinder(at + spin * Vector3(stud, 0.6, 0.0), 0.15, 0.1, color, 10)
+			1:
+				kit.ball(at + Vector3(0.0, 0.45, 0.0), Vector3.ONE * 0.45, color, 14, 8)
+				kit.ball(at + Vector3(0.0, 0.45, 0.0), Vector3(0.46, 0.14, 0.46), Color.WHITE, 14, 4)
+			_:
+				kit.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.6, 0.6, 0.6), TRIM, spin)
+				kit.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.62, 0.4, 0.4), color, spin)
+				kit.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.4, 0.62, 0.4), color, spin)
+	# Crayons.
+	var crayons: Array[Color] = [Color("e5383b"), Color("2f7fe6"), Color("3dba5c")]
+	for index: int in crayons.size():
+		var lay: Basis = Basis(Vector3.UP, 0.5 + float(index) * 0.5) * Basis(Vector3.RIGHT, PI * 0.5)
+		var at: Vector3 = Vector3(7.4 + float(index) * 0.5, 0.07, 8.0 + float(index) * 0.45)
+		kit.cylinder(at, 0.07, 0.9, crayons[index], 8, -1.0, lay)
+		kit.cylinder(at + lay * Vector3(0.0, 0.53, 0.0), 0.07, 0.16, crayons[index], 8, 0.0, lay)
+	return kit.commit()
