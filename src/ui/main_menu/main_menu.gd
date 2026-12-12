@@ -38,6 +38,7 @@ func _ready() -> void:
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", ""))
 	_content.add_child(_version)
 	_hint_panel.theme_type_variation = &"HintPanel"
+	_hints.name = "Hints"
 	_hint_panel.add_child(_hints)
 	_content.add_child(_hint_panel)
 	_hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_QUIT"])
@@ -134,7 +135,9 @@ func _button(parent: Control, node_name: String, text: String, primary: bool) ->
 func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
-	_title_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	_title_box.set_anchors_and_offsets_preset(
+		Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE
+	)
 	_title_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.reset_size()
 	if portrait:
@@ -149,18 +152,24 @@ func _layout() -> void:
 		_room.room.fit(Rect2(0.06, 0.17, 0.88, 0.4), full.x / full.y, false)
 	else:
 		var left: float = 90.0
-		_title_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
+		_title_box.set_anchors_and_offsets_preset(
+			Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE
+		)
 		_title_box.offset_left = left
 		_title_box.offset_right = left + PANEL_WIDTH
 		_title_box.offset_top = 40.0
-		_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+		_panel.set_anchors_and_offsets_preset(
+			Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE
+		)
 		_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_panel.offset_left = left
 		_panel.offset_right = left + PANEL_WIDTH
 		_panel.offset_bottom = -90.0
 		var start: float = (left + PANEL_WIDTH + 40.0) / full.x
 		_room.room.fit(Rect2(start, 0.05, 0.985 - start, 0.9), full.x / full.y, true)
-	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE)
+	_version.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE
+	)
 	_version.offset_right = -24.0
 	_version.offset_left = -200.0
 	_version.offset_bottom = -14.0

@@ -113,7 +113,9 @@ func test_queen_lays_ants_while_she_walks() -> void:
 
 
 func test_slow_and_slow_carpet_reduce_speed() -> void:
-	var plain: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 2.5, TdGrid.index_of(Vector2i(5, 9)))
+	var plain: int = _enemies.spawn(
+		EnemyCatalog.Kind.ANT, 5.5, 2.5, TdGrid.index_of(Vector2i(5, 9))
+	)
 	var wet: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 2.5, TdGrid.index_of(Vector2i(5, 9)))
 	_enemies.slow(wet, 0.5, 30)
 	_enemies.slow(wet, 0.8, 10)
@@ -135,7 +137,9 @@ func test_slow_and_slow_carpet_reduce_speed() -> void:
 
 func test_first_in_range_prefers_progress_and_filters() -> void:
 	var back: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 2.5, TdGrid.index_of(Vector2i(5, 3)))
-	var front: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 4.5, TdGrid.index_of(Vector2i(5, 5)))
+	var front: int = _enemies.spawn(
+		EnemyCatalog.Kind.ANT, 5.5, 4.5, TdGrid.index_of(Vector2i(5, 5))
+	)
 	var wasp: int = _enemies.spawn(EnemyCatalog.Kind.WASP, 5.5, 1.5, -1)
 	assert_int(_enemies.first_in_range(5.5, 3.5, 3.0, true, true)).is_equal(front)
 	assert_int(_enemies.first_in_range(5.5, 3.5, 3.0, true, true, 2)).is_equal(wasp)
@@ -170,9 +174,15 @@ func test_tower_without_target_retries_soon() -> void:
 
 func test_robot_beam_pierces_a_line_and_ignores_armor() -> void:
 	_tower(ToyCatalog.Toy.ROBOT, Vector2i(5, 2))
-	var near: int = _enemies.spawn(EnemyCatalog.Kind.BEETLE, 5.5, 4.0, TdGrid.index_of(Vector2i(5, 9)))
-	var far: int = _enemies.spawn(EnemyCatalog.Kind.BEETLE, 5.5, 5.0, TdGrid.index_of(Vector2i(5, 9)))
-	var aside: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 7.5, 3.0, TdGrid.index_of(Vector2i(7, 9)))
+	var near: int = _enemies.spawn(
+		EnemyCatalog.Kind.BEETLE, 5.5, 4.0, TdGrid.index_of(Vector2i(5, 9))
+	)
+	var far: int = _enemies.spawn(
+		EnemyCatalog.Kind.BEETLE, 5.5, 5.0, TdGrid.index_of(Vector2i(5, 9))
+	)
+	var aside: int = _enemies.spawn(
+		EnemyCatalog.Kind.ANT, 7.5, 3.0, TdGrid.index_of(Vector2i(7, 9))
+	)
 	_combat.step()
 	var dealt: float = ToyCatalog.damage(ToyCatalog.Toy.ROBOT, 0)
 	assert_float(_enemies.hp[near]).is_equal(EnemyCatalog.HP[EnemyCatalog.Kind.BEETLE] - dealt)
@@ -234,10 +244,14 @@ func test_mods_boost_and_crit_change_damage() -> void:
 	assert_float(_combat.reach_of(tower)).is_equal_approx(2.6 * 1.12, 0.001)
 	assert_int(_combat.cooldown_ticks(tower)).is_less(18)
 	_combat.mods.crit_chance = 1.0
-	var ant: int = _enemies.spawn(EnemyCatalog.Kind.QUEEN, 5.5, 3.5, TdGrid.index_of(Vector2i(5, 4)))
+	var ant: int = _enemies.spawn(
+		EnemyCatalog.Kind.QUEEN, 5.5, 3.5, TdGrid.index_of(Vector2i(5, 4))
+	)
 	var before: float = _enemies.hp[ant]
 	_combat.step()
-	var expected: float = _combat.damage_of(tower) * 2.0 - EnemyCatalog.ARMOR[EnemyCatalog.Kind.QUEEN]
+	var expected: float = (
+		_combat.damage_of(tower) * 2.0 - EnemyCatalog.ARMOR[EnemyCatalog.Kind.QUEEN]
+	)
 	assert_float(before - _enemies.hp[ant]).is_equal_approx(expected, 0.01)
 
 
@@ -276,7 +290,9 @@ func test_toy_catalog_tables() -> void:
 		assert_int(ToyCatalog.upgrade_cost(toy, 0)).is_greater(0)
 		assert_int(ToyCatalog.upgrade_cost(toy, ToyCatalog.MAX_LEVEL)).is_equal(0)
 		for level: int in ToyCatalog.MAX_LEVEL:
-			assert_float(ToyCatalog.damage(toy, level + 1)).is_greater(ToyCatalog.damage(toy, level))
+			assert_float(ToyCatalog.damage(toy, level + 1)).is_greater(
+				ToyCatalog.damage(toy, level)
+			)
 			assert_float(ToyCatalog.cooldown(toy, level + 1)).is_less(
 				ToyCatalog.cooldown(toy, level)
 			)

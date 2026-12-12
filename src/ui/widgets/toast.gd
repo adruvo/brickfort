@@ -3,7 +3,7 @@ extends Control
 ## Short message at the top of the screen. Shown through Events.toast_requested.
 
 const VISIBLE_SECONDS: float = 2.6
-const TOP_MARGIN: float = 250.0
+const TOP_MARGIN: float = 56.0
 
 var _panel: PanelContainer
 var _label: Label

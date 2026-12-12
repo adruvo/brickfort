@@ -167,7 +167,9 @@ static func _loose_toys() -> ArrayMesh:
 					kit.cylinder(at + spin * Vector3(stud, 0.6, 0.0), 0.15, 0.1, color, 10)
 			1:
 				kit.ball(at + Vector3(0.0, 0.45, 0.0), Vector3.ONE * 0.45, color, 14, 8)
-				kit.ball(at + Vector3(0.0, 0.45, 0.0), Vector3(0.46, 0.14, 0.46), Color.WHITE, 14, 4)
+				kit.ball(
+					at + Vector3(0.0, 0.45, 0.0), Vector3(0.46, 0.14, 0.46), Color.WHITE, 14, 4
+				)
 			_:
 				kit.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.6, 0.6, 0.6), TRIM, spin)
 				kit.box(at + Vector3(0.0, 0.3, 0.0), Vector3(0.62, 0.4, 0.4), color, spin)
@@ -175,7 +177,9 @@ static func _loose_toys() -> ArrayMesh:
 	# Crayons.
 	var crayons: Array[Color] = [Color("e5383b"), Color("2f7fe6"), Color("3dba5c")]
 	for index: int in crayons.size():
-		var lay: Basis = Basis(Vector3.UP, 0.5 + float(index) * 0.5) * Basis(Vector3.RIGHT, PI * 0.5)
+		var lay: Basis = (
+			Basis(Vector3.UP, 0.5 + float(index) * 0.5) * Basis(Vector3.RIGHT, PI * 0.5)
+		)
 		var at: Vector3 = Vector3(7.4 + float(index) * 0.5, 0.07, 8.0 + float(index) * 0.45)
 		kit.cylinder(at, 0.07, 0.9, crayons[index], 8, -1.0, lay)
 		kit.cylinder(at + lay * Vector3(0.0, 0.53, 0.0), 0.07, 0.16, crayons[index], 8, 0.0, lay)

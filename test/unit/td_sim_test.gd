@@ -227,13 +227,18 @@ func test_same_seed_gives_the_same_run() -> void:
 	assert_str(results[1]).is_equal(results[3])
 	var other: TdSim = _sim(4243)
 	var same: TdSim = _sim(4242)
-	assert_bool(
-		other.brick_offer[0].shape != same.brick_offer[0].shape
-		or other.brick_offer[1].shape != same.brick_offer[1].shape
-		or other.brick_offer[2].shape != same.brick_offer[2].shape
-		or other.brick_offer[0].color != same.brick_offer[0].color
-		or other.brick_offer[1].color != same.brick_offer[1].color
-	).is_true()
+	(
+		assert_bool(
+			(
+				other.brick_offer[0].shape != same.brick_offer[0].shape
+				or other.brick_offer[1].shape != same.brick_offer[1].shape
+				or other.brick_offer[2].shape != same.brick_offer[2].shape
+				or other.brick_offer[0].color != same.brick_offer[0].color
+				or other.brick_offer[1].color != same.brick_offer[1].color
+			)
+		)
+		. is_true()
+	)
 
 
 func test_save_round_trip_continues_the_same_run() -> void:

@@ -17,8 +17,38 @@ const GAP_MSEC: Dictionary[StringName, int] = {
 }
 ## The tune: semitone offsets from C5 per eighth note, -99 is a rest.
 const TUNE: PackedInt32Array = [
-	0, 4, 7, 12, 7, 4, 9, 7, 5, 9, 12, 17, 12, 9, 7, -99,
-	2, 5, 9, 14, 9, 5, 7, 4, 0, 4, 7, 12, 11, 7, 12, -99,
+	0,
+	4,
+	7,
+	12,
+	7,
+	4,
+	9,
+	7,
+	5,
+	9,
+	12,
+	17,
+	12,
+	9,
+	7,
+	-99,
+	2,
+	5,
+	9,
+	14,
+	9,
+	5,
+	7,
+	4,
+	0,
+	4,
+	7,
+	12,
+	11,
+	7,
+	12,
+	-99,
 ]
 const NOTE_SECONDS: float = 0.27
 
@@ -44,8 +74,7 @@ static func register() -> void:
 		&"toy_place", mix([t.call(700.0, 1050.0, 0.1, 0.3), t.call(260.0, 180.0, 0.09, 0.4)])
 	)
 	Audio.register(
-		&"toy_upgrade",
-		mix([t.call(660.0, 990.0, 0.16, 0.26), t.call(990.0, 1480.0, 0.24, 0.2)])
+		&"toy_upgrade", mix([t.call(660.0, 990.0, 0.16, 0.26), t.call(990.0, 1480.0, 0.24, 0.2)])
 	)
 	Audio.register(&"toy_sell", SfxSynth.tone(880.0, 440.0, 0.16, 0.26))
 	Audio.register(&"shot_soldier", SfxSynth.tone(1500.0, 420.0, 0.05, 0.2, 0.45, 5))
@@ -62,7 +91,13 @@ static func register() -> void:
 	)
 	Audio.register(
 		&"wave_clear",
-		chain([t.call(523.0, 523.0, 0.1, 0.3), t.call(659.0, 659.0, 0.1, 0.3), t.call(784.0, 784.0, 0.3, 0.3)])
+		chain(
+			[
+				t.call(523.0, 523.0, 0.1, 0.3),
+				t.call(659.0, 659.0, 0.1, 0.3),
+				t.call(784.0, 784.0, 0.3, 0.3)
+			]
+		)
 	)
 	Audio.register(
 		&"sticker", chain([t.call(784.0, 784.0, 0.08, 0.28), t.call(1175.0, 1175.0, 0.26, 0.28)])
@@ -81,7 +116,13 @@ static func register() -> void:
 	)
 	Audio.register(
 		&"lose",
-		chain([t.call(392.0, 370.0, 0.22, 0.3), t.call(311.0, 294.0, 0.22, 0.3), t.call(233.0, 196.0, 0.6, 0.32)])
+		chain(
+			[
+				t.call(392.0, 370.0, 0.22, 0.3),
+				t.call(311.0, 294.0, 0.22, 0.3),
+				t.call(233.0, 196.0, 0.6, 0.32)
+			]
+		)
 	)
 
 

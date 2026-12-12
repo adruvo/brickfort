@@ -29,8 +29,12 @@ static func paint(canvas: CanvasItem, icon_kind: Kind, rect: Rect2, modulate_col
 	match icon_kind:
 		Kind.HEART:
 			var red: Color = Color("e5383b") * modulate_color
-			canvas.draw_circle(center + Vector2(-0.42, -0.25) * unit, unit * 0.5, red, true, -1.0, true)
-			canvas.draw_circle(center + Vector2(0.42, -0.25) * unit, unit * 0.5, red, true, -1.0, true)
+			canvas.draw_circle(
+				center + Vector2(-0.42, -0.25) * unit, unit * 0.5, red, true, -1.0, true
+			)
+			canvas.draw_circle(
+				center + Vector2(0.42, -0.25) * unit, unit * 0.5, red, true, -1.0, true
+			)
 			canvas.draw_colored_polygon(
 				[
 					center + Vector2(-0.88, -0.02) * unit,
@@ -39,16 +43,30 @@ static func paint(canvas: CanvasItem, icon_kind: Kind, rect: Rect2, modulate_col
 				],
 				red
 			)
-			canvas.draw_circle(center + Vector2(-0.5, -0.4) * unit, unit * 0.14, Color(1, 1, 1, 0.7))
+			canvas.draw_circle(
+				center + Vector2(-0.5, -0.4) * unit, unit * 0.14, Color(1, 1, 1, 0.7)
+			)
 		Kind.COIN:
-			canvas.draw_circle(center, unit * 0.92, Color("c98a12") * modulate_color, true, -1.0, true)
-			canvas.draw_circle(center, unit * 0.74, Color("ffd23e") * modulate_color, true, -1.0, true)
-			canvas.draw_circle(center, unit * 0.4, Color("f0b41c") * modulate_color, true, -1.0, true)
+			canvas.draw_circle(
+				center, unit * 0.92, Color("c98a12") * modulate_color, true, -1.0, true
+			)
+			canvas.draw_circle(
+				center, unit * 0.74, Color("ffd23e") * modulate_color, true, -1.0, true
+			)
+			canvas.draw_circle(
+				center, unit * 0.4, Color("f0b41c") * modulate_color, true, -1.0, true
+			)
 		Kind.STAR:
-			canvas.draw_colored_polygon(star_points(center, unit * 0.98, unit * 0.45), Color("c98a12") * modulate_color)
-			canvas.draw_colored_polygon(star_points(center, unit * 0.78, unit * 0.36), Color("ffd23e") * modulate_color)
+			canvas.draw_colored_polygon(
+				star_points(center, unit * 0.98, unit * 0.45), Color("c98a12") * modulate_color
+			)
+			canvas.draw_colored_polygon(
+				star_points(center, unit * 0.78, unit * 0.36), Color("ffd23e") * modulate_color
+			)
 		Kind.FLAG:
-			canvas.draw_rect(Rect2(center + Vector2(-0.6, -0.9) * unit, Vector2(0.16, 1.8) * unit), ink)
+			canvas.draw_rect(
+				Rect2(center + Vector2(-0.6, -0.9) * unit, Vector2(0.16, 1.8) * unit), ink
+			)
 			canvas.draw_colored_polygon(
 				[
 					center + Vector2(-0.44, -0.85) * unit,
@@ -58,16 +76,26 @@ static func paint(canvas: CanvasItem, icon_kind: Kind, rect: Rect2, modulate_col
 				Color("2f7fe6") * modulate_color
 			)
 		Kind.LOCK:
-			canvas.draw_arc(center + Vector2(0, -0.25) * unit, unit * 0.42, PI, TAU, 16, ink, unit * 0.2, true)
-			canvas.draw_rect(Rect2(center + Vector2(-0.62, -0.25) * unit, Vector2(1.24, 1.05) * unit), ink)
+			canvas.draw_arc(
+				center + Vector2(0, -0.25) * unit, unit * 0.42, PI, TAU, 16, ink, unit * 0.2, true
+			)
+			canvas.draw_rect(
+				Rect2(center + Vector2(-0.62, -0.25) * unit, Vector2(1.24, 1.05) * unit), ink
+			)
 		Kind.PAUSE:
 			for side: float in [-0.5, 0.2]:
-				canvas.draw_rect(Rect2(center + Vector2(side, -0.6) * unit, Vector2(0.3, 1.2) * unit), ink)
+				canvas.draw_rect(
+					Rect2(center + Vector2(side, -0.6) * unit, Vector2(0.3, 1.2) * unit), ink
+				)
 		Kind.PATH:
 			for step: int in 3:
 				var at: Vector2 = center + Vector2(-0.6 + float(step) * 0.6, 0.0) * unit
 				canvas.draw_polyline(
-					[at + Vector2(-0.2, -0.45) * unit, at + Vector2(0.2, 0.0) * unit, at + Vector2(-0.2, 0.45) * unit],
+					[
+						at + Vector2(-0.2, -0.45) * unit,
+						at + Vector2(0.2, 0.0) * unit,
+						at + Vector2(-0.2, 0.45) * unit
+					],
 					ink,
 					unit * 0.2,
 					true

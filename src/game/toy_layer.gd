@@ -151,7 +151,9 @@ func hide_range() -> void:
 ## Square marker on a cell for keyboard and gamepad play.
 func show_cursor(cell: Vector2i, on_brick: bool) -> void:
 	_cursor.visible = true
-	_cursor.position = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16 if on_brick else 0.05)
+	_cursor.position = RoomSpace.cell_center(
+		cell, RoomSpace.BRICK_HEIGHT + 0.16 if on_brick else 0.05
+	)
 
 
 func hide_cursor() -> void:

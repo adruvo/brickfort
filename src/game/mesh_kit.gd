@@ -111,13 +111,13 @@ func cylinder(
 		var b1: Vector3 = d1 * radius - Vector3.UP * half
 		var t0: Vector3 = d0 * top + Vector3.UP * half
 		var t1: Vector3 = d1 * top + Vector3.UP * half
-		_tri(center, basis, t0, t1, b1, n0, n1, n1, color)
-		_tri(center, basis, t0, b1, b0, n0, n1, n0, color)
+		_tri(center, basis, t0, t1, b1, [n0, n1, n1], color)
+		_tri(center, basis, t0, b1, b0, [n0, n1, n0], color)
 		if top > 0.0001:
 			var up: Vector3 = Vector3.UP
-			_tri(center, basis, Vector3.UP * half, t1, t0, up, up, up, color)
+			_tri(center, basis, Vector3.UP * half, t1, t0, [up, up, up], color)
 		var down: Vector3 = Vector3.DOWN
-		_tri(center, basis, Vector3.DOWN * half, b0, b1, down, down, down, color)
+		_tri(center, basis, Vector3.DOWN * half, b0, b1, [down, down, down], color)
 
 
 ## Ellipsoid with smooth normals.
@@ -140,9 +140,9 @@ func ball(
 			var p01: Vector3 = _on_sphere(u0, v1)
 			var p11: Vector3 = _on_sphere(u1, v1)
 			if ring > 0:
-				_tri(center, basis, p00 * radii, p10 * radii, p11 * radii, p00, p10, p11, color)
+				_tri(center, basis, p00 * radii, p10 * radii, p11 * radii, [p00, p10, p11], color)
 			if ring < rings - 1:
-				_tri(center, basis, p00 * radii, p11 * radii, p01 * radii, p00, p11, p01, color)
+				_tri(center, basis, p00 * radii, p11 * radii, p01 * radii, [p00, p11, p01], color)
 
 
 static func _on_sphere(u: float, v: float) -> Vector3:
@@ -159,8 +159,8 @@ func _quad(
 	normal: Vector3,
 	color: Color
 ) -> void:
-	_tri(center, basis, a, b, c, normal, normal, normal, color)
-	_tri(center, basis, a, c, d, normal, normal, normal, color)
+	_tri(center, basis, a, b, c, [normal, normal, normal], color)
+	_tri(center, basis, a, c, d, [normal, normal, normal], color)
 
 
 func _tri(
@@ -169,13 +169,10 @@ func _tri(
 	a: Vector3,
 	b: Vector3,
 	c: Vector3,
-	na: Vector3,
-	nb: Vector3,
-	nc: Vector3,
+	normals: Array[Vector3],
 	color: Color
 ) -> void:
 	var points: Array[Vector3] = [a, b, c]
-	var normals: Array[Vector3] = [na, nb, nc]
 	# Godot's front faces are clockwise; the primitives above are written
 	# counter-clockwise seen from outside, so the order is flipped here.
 	for index: int in [0, 2, 1]:

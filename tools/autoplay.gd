@@ -164,9 +164,12 @@ func _smoke() -> void:
 
 func _play() -> void:
 	# Resume the saved run.
-	var saved_bricks: int = TdSim.from_dict(
-		SimJson.dict_of(MetaProgress.saved_run(Save.data).get("sim"))
-	).grid.brick_count()
+	var saved_bricks: int = (
+		TdSim
+		. from_dict(SimJson.dict_of(MetaProgress.saved_run(Save.data).get("sim")))
+		. grid
+		. brick_count()
+	)
 	await _key(KEY_ENTER)
 	await _wait(1.2)
 	_expect_scene("Game")
@@ -217,7 +220,7 @@ func _play() -> void:
 	# Play again and win: everything unlocked, the bot builds, 8x speed.
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	RunRequest.forced_seed = WIN_SEED
-	await _key(KEY_ENTER)
+	await _click(_center(game.results().again_button()))
 	await _wait(1.5)
 	_expect_scene("Game")
 	game = _game()
@@ -228,8 +231,6 @@ func _play() -> void:
 	var shots: Dictionary[int, bool] = {}
 	var busiest: int = 0
 	while game.results() == null and not _failed:
-		if game.sticker_picker() != null:
-			await _key(KEY_ENTER)
 		var wave: int = game.sim.wave
 		var alive: int = game.sim.enemies.alive_count
 		if game.sim.phase == TdSim.Phase.WAVE and alive > 12:
@@ -243,9 +244,7 @@ func _play() -> void:
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the unlocked run")
 	await _wait(3.0)
 	await _shot("results_won")
-	await _key(KEY_DOWN)
-	await _key(KEY_RIGHT)
-	await _key(KEY_ENTER)
+	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
 	_expect_scene("MainMenu")
 	await _shot("menu_after_win")
@@ -267,9 +266,7 @@ func _play() -> void:
 		await _wait(0.2)
 	await _wait(2.0)
 	await _shot("results_daily")
-	await _key(KEY_DOWN)
-	await _key(KEY_RIGHT)
-	await _key(KEY_ENTER)
+	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
 	await _key(KEY_ESCAPE)
 	await _wait(0.5)
@@ -351,7 +348,9 @@ func _mouse_move(point: Vector2) -> void:
 	event.position = _to_window(point)
 	event.global_position = event.position
 	event.relative = Vector2(24.0, 24.0)
-	event.button_mask = MOUSE_BUTTON_MASK_LEFT if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 0
+	event.button_mask = (
+		MOUSE_BUTTON_MASK_LEFT if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 0
+	)
 	Input.parse_input_event(event)
 	await _wait(0.05)
 

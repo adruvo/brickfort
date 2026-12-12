@@ -3,9 +3,18 @@ extends Control
 ## A round sticker with a simple picture, drawn in code. One look per sticker.
 
 const COLORS: Array[Color] = [
-	Color("f2a900"), Color("e5383b"), Color("2f7fe6"), Color("8e5bd9"), Color("3dba5c"),
-	Color("ff7eb6"), Color("f77f00"), Color("138a8a"), Color("ff5fa2"), Color("6a4c93"),
-	Color("1f8f4d"), Color("c81d25"),
+	Color("f2a900"),
+	Color("e5383b"),
+	Color("2f7fe6"),
+	Color("8e5bd9"),
+	Color("3dba5c"),
+	Color("ff7eb6"),
+	Color("f77f00"),
+	Color("138a8a"),
+	Color("ff5fa2"),
+	Color("6a4c93"),
+	Color("1f8f4d"),
+	Color("c81d25"),
 ]
 
 var sticker: int = 0
@@ -21,7 +30,9 @@ func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	var radius: float = minf(size.x, size.y) * 0.5
 	var color: Color = COLORS[sticker % COLORS.size()]
-	draw_circle(center + Vector2(0.0, 4.0), radius, Color(Palette.BACKGROUND_DEEP, 0.25), true, -1.0, true)
+	draw_circle(
+		center + Vector2(0.0, 4.0), radius, Color(Palette.BACKGROUND_DEEP, 0.25), true, -1.0, true
+	)
 	draw_circle(center, radius, Color.WHITE, true, -1.0, true)
 	draw_circle(center, radius * 0.86, color, true, -1.0, true)
 	var white: Color = Color.WHITE

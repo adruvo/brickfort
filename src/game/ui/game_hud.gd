@@ -61,6 +61,8 @@ var _hint_panel: PanelContainer = PanelContainer.new()
 var _icons: ToyIcons = ToyIcons.new()
 var _shown_lives: int = -1
 var _shown_coins: int = -1
+var _banner_left: float = 0.0
+var _wanted_tip: String = ""
 
 
 func _ready() -> void:
@@ -104,6 +106,7 @@ func layout(portrait: bool) -> void:
 		_tray.offset_top = -MARGIN - TRAY_HEIGHT
 	else:
 		_tray.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE)
+		_tray.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_tray.offset_left = -(TRAY_WIDTH + MARGIN)
 		_tray.offset_right = -MARGIN
 		_tray.offset_top = MARGIN
@@ -181,8 +184,27 @@ func refresh(sim: TdSim) -> void:
 	_status.modulate = Palette.negative() if status_bad else Color.WHITE
 
 
+## Shows a short message in the bubble; the tip comes back after it.
+func banner(text: String, seconds: float = 2.4) -> void:
+	_banner_left = seconds
+	_show_bubble(text)
+
+
+func _process(delta: float) -> void:
+	if _banner_left > 0.0:
+		_banner_left -= delta
+		if _banner_left <= 0.0:
+			_show_bubble(_wanted_tip)
+
+
 ## Shows an onboarding tip in a bubble over the room. "" hides it.
 func show_tip(key: String) -> void:
+	_wanted_tip = key
+	if _banner_left <= 0.0:
+		_show_bubble(key)
+
+
+func _show_bubble(key: String) -> void:
 	if key.is_empty():
 		_tip.visible = false
 		return
@@ -271,7 +293,7 @@ func _build_tray() -> void:
 		_pieces_row.add_child(card)
 		cards.append(card)
 	skip_button.name = "Skip"
-	skip_button.custom_minimum_size = Vector2(150.0, 150.0)
+	skip_button.custom_minimum_size = Vector2(124.0, 150.0)
 	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	skip_button.add_theme_font_size_override("font_size", 26)
 	skip_button.pressed.connect(skip_pressed.emit)

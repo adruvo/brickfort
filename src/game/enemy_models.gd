@@ -61,7 +61,9 @@ static func _ant(kit: MeshKit, scale: float, crowned: bool) -> void:
 		kit.box(Vector3(side * 0.05, 0.25, 0.27) * s, Vector3(0.015, 0.14, 0.015) * s, body, lean)
 	_scaled_legs(kit, 3, 0.2 * s, 0.07 * s, 0.11 * s)
 	if crowned:
-		kit.ball(Vector3(0.0, 0.2, -0.17) * s, Vector3(0.125, 0.07, 0.12) * s, Color("f3d9a4"), 10, 5)
+		kit.ball(
+			Vector3(0.0, 0.2, -0.17) * s, Vector3(0.125, 0.07, 0.12) * s, Color("f3d9a4"), 10, 5
+		)
 		kit.cylinder(Vector3(0.0, 0.26, 0.17) * s, 0.07 * s, 0.05 * s, GameColors.GOLD, 10)
 		for point: int in 5:
 			var angle: float = TAU * float(point) / 5.0
@@ -102,7 +104,9 @@ static func _bunny(kit: MeshKit) -> void:
 	for side: float in [-1.0, 1.0]:
 		var lean: Basis = Basis(Vector3.BACK, -side * 0.25)
 		kit.ball(Vector3(side * 0.1, 0.58, 0.0), Vector3(0.05, 0.16, 0.04), fluff.lightened(0.1))
-		kit.ball(Vector3(side * 0.1, 0.56, 0.02), Vector3(0.025, 0.1, 0.03), Color("f0a7b5"), 6, 4, lean)
+		kit.ball(
+			Vector3(side * 0.1, 0.56, 0.02), Vector3(0.025, 0.1, 0.03), Color("f0a7b5"), 6, 4, lean
+		)
 		kit.ball(Vector3(side * 0.1, 0.33, 0.25), Vector3.ONE * 0.07, Color.WHITE, 8, 5)
 		kit.ball(Vector3(side * 0.1, 0.33, 0.305), Vector3.ONE * 0.035, GameColors.INK, 6, 4)
 	kit.ball(Vector3(0.0, 0.25, 0.3), Vector3(0.035, 0.025, 0.03), Color("f0a7b5"), 6, 4)
@@ -116,7 +120,9 @@ static func _beetle(kit: MeshKit) -> void:
 	for side: float in [-1.0, 1.0]:
 		kit.ball(Vector3(side * 0.07, 0.17, 0.29), Vector3.ONE * 0.03, Color.WHITE, 6, 4)
 		kit.ball(Vector3(side * 0.1, 0.24, -0.02), Vector3(0.05, 0.02, 0.06), shell.lightened(0.35))
-	kit.cylinder(Vector3(0.0, 0.2, 0.33), 0.022, 0.12, GameColors.INK, 6, 0.0, Basis(Vector3.RIGHT, 1.1))
+	kit.cylinder(
+		Vector3(0.0, 0.2, 0.33), 0.022, 0.12, GameColors.INK, 6, 0.0, Basis(Vector3.RIGHT, 1.1)
+	)
 	_legs(kit, 3, 0.2, 0.06, 0.15)
 
 
@@ -127,7 +133,15 @@ static func _wasp(kit: MeshKit) -> void:
 		var color: Color = yellow if index % 2 == 0 else GameColors.INK
 		var size: float = 0.1 + float(index) * 0.02
 		kit.ball(Vector3(0.0, 0.0, stripes[index]), Vector3(size, size, 0.075), color, 10, 5)
-	kit.cylinder(Vector3(0.0, 0.0, -0.29), 0.035, 0.12, GameColors.INK, 6, 0.0, Basis(Vector3.RIGHT, -PI * 0.5))
+	kit.cylinder(
+		Vector3(0.0, 0.0, -0.29),
+		0.035,
+		0.12,
+		GameColors.INK,
+		6,
+		0.0,
+		Basis(Vector3.RIGHT, -PI * 0.5)
+	)
 	kit.ball(Vector3(0.0, 0.02, 0.1), Vector3(0.09, 0.085, 0.08), GameColors.INK, 10, 5)
 	kit.ball(Vector3(0.0, 0.03, 0.2), Vector3(0.08, 0.075, 0.07), yellow, 10, 5)
 	for side: float in [-1.0, 1.0]:

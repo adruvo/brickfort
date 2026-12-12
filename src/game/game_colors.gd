@@ -3,7 +3,12 @@ extends RefCounted
 ## Colors of the toy room, shared by the 3D view and the HUD drawings.
 
 const BRICKS: Array[Color] = [
-	Color("e5383b"), Color("ffc61a"), Color("2f7fe6"), Color("3dba5c"), Color("ff8a1f"), Color("9d5bd6")
+	Color("e5383b"),
+	Color("ffc61a"),
+	Color("2f7fe6"),
+	Color("3dba5c"),
+	Color("ff8a1f"),
+	Color("9d5bd6")
 ]
 const STUD_BOOST: Color = Color("ff5a1f")
 const STUD_SLOW: Color = Color("35c9d6")

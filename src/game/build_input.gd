@@ -205,7 +205,9 @@ func handle_input(event: InputEvent) -> bool:
 	elif event is InputEventMouseButton or event is InputEventMouseMotion:
 		_touch = event.device == InputEvent.DEVICE_ID_EMULATION
 		_pointer_input(event)
-	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+	elif (
+		event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion
+	):
 		return _key_input(event)
 	return false
 
@@ -275,47 +277,52 @@ func _press_piece(cell: Vector2i) -> void:
 
 func _key_input(event: InputEvent) -> bool:
 	if mode == Mode.IDLE:
-		if event.is_action_pressed(&"action_secondary") and not sim.is_over():
-			_reset()
-			mode = Mode.CURSOR
-			_keys = true
-			get_viewport().gui_release_focus()
-			update_view()
-			return true
-		if event.is_action_pressed(&"ui_cancel") and selected != null:
-			cancel()
-			return true
-		return false
+		return _idle_key(event)
 	var step: Vector2i = _direction(event)
+	var used: bool = true
 	if step != Vector2i.ZERO:
-		_keys = true
-		if mode == Mode.PIECE:
-			_set_origin(origin + step)
-		else:
-			cursor = (cursor + step).clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1))
-			GameSfx.play(&"brick_move", 0.0)
-			if mode == Mode.TOY:
-				_hover_toy(cursor)
-			update_view()
-		return true
-	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"action_primary"):
+		_step_cursor(step)
+	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"action_primary"):
 		if mode == Mode.PIECE:
 			confirm_piece()
 		else:
 			tap_cell(cursor)
+	elif event.is_action_pressed(&"action_secondary"):
+		rotate_piece()
+	elif event.is_action_pressed(&"ui_cancel"):
+		cancel()
+	else:
+		# Keep focus navigation away while a piece or the cursor is being moved.
+		used = false
+		for action: StringName in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
+			used = used or event.is_action(action)
+	return used
+
+
+func _idle_key(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"action_secondary") and not sim.is_over():
+		_reset()
+		mode = Mode.CURSOR
+		_keys = true
+		get_viewport().gui_release_focus()
+		update_view()
 		return true
-	if event.is_action_pressed(&"action_secondary"):
-		if mode == Mode.PIECE:
-			rotate_piece()
-		return true
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel") and selected != null:
 		cancel()
 		return true
-	# Keep focus navigation away while a piece or the cursor is being moved.
-	for action: StringName in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
-		if event.is_action(action):
-			return true
 	return false
+
+
+func _step_cursor(step: Vector2i) -> void:
+	_keys = true
+	if mode == Mode.PIECE:
+		_set_origin(origin + step)
+		return
+	cursor = (cursor + step).clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1))
+	GameSfx.play(&"brick_move", 0.0)
+	if mode == Mode.TOY:
+		_hover_toy(cursor)
+	update_view()
 
 
 ## Grid step for a direction press. In landscape the room is seen from the side.
@@ -348,7 +355,9 @@ func update_view() -> void:
 		var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
 		var check: TdGrid.Check = sim.check_brick(offer, rotation, origin)
 		var valid: bool = check == TdGrid.Check.OK
-		room.bricks.set_ghost(cells, GameColors.brick(piece.color), valid, piece.stud_cell, piece.stud)
+		room.bricks.set_ghost(
+			cells, GameColors.brick(piece.color), valid, piece.stud_cell, piece.stud
+		)
 		var none: Array[Vector2i] = []
 		room.show_preview_path(cells if valid else none)
 		hud.confirm_button.disabled = not valid

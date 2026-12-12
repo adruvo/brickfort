@@ -90,7 +90,9 @@ func buy_button() -> Button:
 
 func _sells_unlock() -> bool:
 	var entitlements: Entitlements = Platform.entitlements
-	return entitlements.model() == Entitlements.Model.FREE_WITH_UNLOCK and not entitlements.is_demo()
+	return (
+		entitlements.model() == Entitlements.Model.FREE_WITH_UNLOCK and not entitlements.is_demo()
+	)
 
 
 func _on_buy() -> void:

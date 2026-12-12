@@ -70,9 +70,7 @@ static func stud_mesh(kind: int) -> ArrayMesh:
 		BrickCatalog.Stud.BOOST:
 			for turn: int in 3:
 				var z: float = -0.14 + float(turn) * 0.14
-				kit.box(
-					Vector3(0.0, top + 0.2, z), Vector3(0.3, 0.03, 0.06), Color("ffe14d")
-				)
+				kit.box(Vector3(0.0, top + 0.2, z), Vector3(0.3, 0.03, 0.06), Color("ffe14d"))
 		BrickCatalog.Stud.SLOW:
 			for turn: int in 3:
 				var spin: Basis = Basis(Vector3.UP, float(turn) * PI / 3.0)
@@ -130,7 +128,9 @@ func _process(delta: float) -> void:
 
 
 ## Shows the piece preview. An empty list hides it.
-func set_ghost(cells: Array[Vector2i], color: Color, valid: bool, stud_cell: int, stud: int) -> void:
+func set_ghost(
+	cells: Array[Vector2i], color: Color, valid: bool, stud_cell: int, stud: int
+) -> void:
 	var tint: Color = color if valid else Color("ff5a5a")
 	_ghost_material.set_shader_parameter("tint", tint)
 	_ghost_material.set_shader_parameter("alpha", 0.72 if valid else 0.5)

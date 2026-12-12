@@ -205,7 +205,7 @@ func _play_events() -> void:
 
 func _on_wave_cleared(wave: int, bonus: int) -> void:
 	GameSfx.play(&"wave_clear", 0.0)
-	Events.toast_requested.emit(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
+	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
 	_after_wave.call_deferred()
 
 
@@ -229,7 +229,8 @@ func _on_build_changed() -> void:
 
 
 func _check_sticker() -> void:
-	if not sim.needs_sticker() or _picker != null or _results != null:
+	# The bot of the scripted playtest picks its own stickers.
+	if not sim.needs_sticker() or _picker != null or _results != null or bot != null:
 		return
 	build.blocked = true
 	_picker = StickerPicker.create(sim.sticker_offer)

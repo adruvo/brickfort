@@ -16,9 +16,10 @@ var daily_key: String = ""
 
 var _content: CenterContainer = CenterContainer.new()
 var _again: Button = Button.new()
-var _board: VBoxContainer = VBoxContainer.new()
+var _board: VBoxContainer
 var _star_row: HBoxContainer = HBoxContainer.new()
 var _full_button: Button
+var _menu: Button
 
 
 static func create(
@@ -76,6 +77,7 @@ func _ready() -> void:
 	earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(earned)
 	if not daily_key.is_empty():
+		_board = VBoxContainer.new()
 		_board.add_theme_constant_override("separation", 4)
 		column.add_child(_board)
 		_board_line(tr("RESULT_DAILY").format({"date": daily_key}), true)
@@ -94,7 +96,8 @@ func _ready() -> void:
 	if not Platform.entitlements.is_full_game():
 		_full_button = _small_button(row, "FullGame", "UPSELL_SHORT")
 		_full_button.pressed.connect(open_upsell)
-	_small_button(row, "ToMenu", "RESULT_MENU").pressed.connect(menu_pressed.emit)
+	_menu = _small_button(row, "ToMenu", "RESULT_MENU")
+	_menu.pressed.connect(menu_pressed.emit)
 	UiOverlay.focus(_again)
 	Juice.fade_in(self, 0.25)
 	_show_stars()
@@ -102,6 +105,10 @@ func _ready() -> void:
 
 func again_button() -> Button:
 	return _again
+
+
+func menu_button() -> Button:
+	return _menu
 
 
 func open_upsell() -> void:
@@ -146,7 +153,7 @@ func _board_line(text: String, header: bool = false) -> void:
 
 
 func _on_leaderboard(board: String, entries: Array[LeaderboardEntry], success: bool) -> void:
-	if board != GameConfig.LEADERBOARD_DAILY or _board.get_child_count() > 1:
+	if board != GameConfig.LEADERBOARD_DAILY or _board == null or _board.get_child_count() > 1:
 		return
 	if not success or entries.is_empty():
 		_board_line(tr("RESULT_NO_SCORES"))
