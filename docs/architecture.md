@@ -157,16 +157,24 @@ The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from expo
 
 ## Brickfort
 
+### Game speed
+
+The speed button multiplies the frame time that `FixedTick` turns into sim ticks. It never
+touches `Engine.time_scale`, which belongs to `HitStop` alone, so the two cannot overwrite
+each other (`game_flow_test.gd` checks it).
+
 ### Sim (`src/sim/`)
 
 | Class | Job |
 | --- | --- |
 | `TdSim` | One run: phases BUILD / WAVE / WON / LOST, coins, lives, brick offers, sticker offers, buying toys, undo of the last brick, `step()` at 30 ticks per second, `to_dict` / `from_dict` |
-| `TdGrid` | 11 x 15 rug, bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BLOCKS_PATH`), path of every entry |
-| `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, splitting dust bunnies, the queen's brood, flying wasps |
-| `TdCombat`, `TdTower` | Toys: targeting, cooldowns, beam, slow, lobbed marbles and paper planes in one flat buffer |
+| `TdGrid` | 11 x 15 floor of one room (holes, toy box, conveyor belts from `RoomCatalog`), bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BELT`, `BLOCKS_PATH`), path of every entry |
+| `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, stuns and pushes, shells, roach sprints, champions, the two bosses |
+| `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
+| `TdCombat`, `TdTower` | Toys: targeting, cooldowns, what each variant (bought, A1, A2, B1, B2) does, marbles and planes in one flat buffer. `refresh()` works out studs, stickers, drums and neighbours once, not per shot |
+| `RunStats` | Damage, pops and help per bought toy, for the statistics screen |
 | `TdEvents` | Flat list of what happened in a tick (fire, impact, died, leaked, wave cleared ...). The view reads it for effects and sound and clears it |
-| `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; the sum of the sticker effects |
+| `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; which stickers are owned. A sticker rule lives where it acts and asks `mods.has()` |
 | `TdBot` | Plays a run by itself: greedy maze lengthening and coverage based toy placement. Used by the balance test, the menu backdrop, the bench and the scripted playtest |
 
 Bricks can only be placed between waves, so the path never changes while bugs walk. A piece
@@ -175,27 +183,30 @@ view shows why.
 
 ### Data (`src/data/`)
 
-`ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves, sticker waves, hp scaling),
-`StickerCatalog` (12), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
-unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, the saved
-run, daily bests, seen hints inside the save dictionary), `RunRequest` (how the next game
-scene starts: new, continue, daily).
+`ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves per room, sticker waves, hp scaling,
+the ladder rules that change who comes),
+`StickerCatalog` (26, with the numbers of their rules), `RoomCatalog` (holes, toy box,
+belts), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
+unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
+per room, the saved run, daily bests, seen hints inside the save dictionary), `RunRequest` (how the next game
+scene starts: new, continue, daily, room and step).
 
 ### View (`src/game/`)
 
 ```
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking
-    RoomDecor                  floor, rug, bed, wall with the door gap, toy box, loose toys
+    RoomDecor / KitchenDecor   what stands around the play area of the room
+    BeltLayer                  the conveyor belts
     BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
     ToyLayer                   toy nodes: turning heads, recoil, wobble, range ring, cursor
-    EnemyLayer                 one MultiMesh per bug model + one for health bars
+    EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health bars
     FxLayer                    pooled tracers, beams, rings, bursts, projectiles
     PathLayer x2               marching chevrons: current path and the preview
   GameHud (Control)            top bar, tray (offers, toys, undo, start), tip bubble, hints
     WaveStrip                  bugs of the next or current wave, stickers of the run
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
-  StickerPicker / ResultsScreen / ShelfScreen / UpsellScreen / PauseMenu   overlays
+  StickerPicker / ResultsScreen / StatsScreen / RoomSelectScreen / ShelfScreen / UpsellScreen / PauseMenu   overlays
 ```
 
 All meshes are generated by `MeshKit` (vertex colors, no textures); shaders are in
@@ -223,6 +234,7 @@ directional light with a shadow, unshaded and simple lit shaders, no post effect
 
 ### Save
 
-Save version 4 adds `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,
+Save version 5 adds `rooms` (best wave, wins and highest won step per room) and `last` (the
+room and step chosen last). Version 4 added `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,
 `daily`, `run` (the sim of a run in progress) and `hints`. The run is written after every
 build action, so killing the app loses at most the wave in progress.

@@ -1,8 +1,8 @@
 # Brickfort
 
-A maze-building tower defense roguelite in a toy room. On a bedroom rug you snap toy
-bricks into a maze while ants march out from under the bed toward the toy box, and the
-toys you stand on the bricks shoot. Portrait on phones, landscape on desktop and Steam
+A maze-building tower defense roguelite in a toy room. On the floor of a toy room you snap
+toy bricks into a maze while bugs march toward the toy box, and the toys you stand on the
+bricks shoot. Portrait on phones, landscape on desktop and Steam
 Deck, from one build.
 
 Godot 4.7.2 (standard build), GDScript only, statically typed. Every mesh, shader and
@@ -10,10 +10,11 @@ sound is made in code: the repository holds no textures and no audio files.
 
 ## State
 
-First playable vertical slice (2026-12-13): the bedroom with 20 waves, 5 toys with 2
-upgrades each, 6 kinds of bugs and the ant queen, 12 stickers, 11 brick shapes with 3
-special studs, the toy shelf (meta unlocks for stars), a daily run with a leaderboard,
-save and resume in the middle of a run, English and Slovak. What is missing is listed in
+Second milestone (2026-12-13): two rooms with their own rule, bugs and boss (the bedroom and
+the kitchen with its conveyor belts), 8 toys with 2 exclusive upgrade branches each, 10 kinds
+of bugs, 26 stickers, 11 brick shapes with 3 special studs, a ten step difficulty ladder per
+room, statistics after a run, the toy shelf (meta unlocks for stars), a daily run with a
+leaderboard, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
 [docs/plan.md](docs/plan.md).
 
 ## Play
@@ -25,9 +26,9 @@ godot --path .                    or open the project in Godot and press F5
 - Mouse or touch: drag a brick from the tray onto the rug, tap it to turn it, press
   Place. Tap a toy, then tap a brick. Tap a toy on the rug to upgrade or sell it.
 - Keyboard: Enter picks and places, arrows or WASD move, Shift turns the brick or opens
-  the rug cursor, Escape goes back or pauses.
+  the rug cursor, F changes the speed, Escape goes back or pauses.
 - Gamepad: A picks and places, d-pad or stick moves, X turns or opens the cursor, B goes
-  back, Start pauses.
+  back, Y changes the speed, Start pauses.
 
 ## Requirements
 
@@ -47,7 +48,7 @@ tools\coverage_report.cmd         every non-view class has a test
 tools\autoplay.cmd                scripted playtest of the whole game, screenshots in out\autoplay
 tools\autoplay.cmd 540x960        the same on a phone sized portrait window
 tools\bench.cmd 300               frame time with 300 bugs on the rug
-tools\balance.cmd 10              bot runs: wins and lives per wave
+tools\balance.cmd 10              bot runs: wins and lives per wave (kitchen, step-N, ladder)
 tools\export.cmd                  Windows + Linux builds in build\
 tools\android.cmd debug           Android debug APK in build\android, then: tools\android.cmd run
 tools\export.cmd demo             demo builds (feature tag "demo")

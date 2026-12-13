@@ -110,18 +110,30 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 
 ## Balance test
 
-`test/unit/balance_test.gd` plays whole runs headless with `TdBot` and asserts that the
-room is winnable but not trivially: the careful bot (greedy maze lengthening, toys placed
-by path coverage) wins most seeded runs with everything unlocked, the careless bot (random
-bricks, soldiers only) never survives, and the free toy set gets far but is harder.
-`tools\balance.cmd [runs] [free|demo]` prints the same runs with lives after every wave;
-use it when changing any number in `src/data/`.
+`test/unit/balance_test.gd` plays whole runs headless with `TdBot` in both rooms at steps 0,
+3, 6 and 10 of the ladder and asserts that the normal game is winnable, that every band is
+harder than the one before and that the top is rarely won. It also checks run length, income,
+the free toy set (gets far, but with fewer lives) and the careless bot (random bricks,
+soldiers only), which never survives.
 
-Numbers on 2026-12-13 (careful bot, seeds 1000 to 1009): everything unlocked 10 of 10 wins
-with 3 to 20 lives left and 14 to 17 minutes of wave time at 1x; free profile with all free
-unlocks 3 of 10 (most losses in waves 19 and 20); a new free profile 2 of 10 (losses from
-wave 4 to 20). The careless bot never wins. A person builds better mazes than the greedy bot,
-but no person has played a whole run yet: see `docs/plan.md`.
+```
+tools\balance.cmd 14 ladder            a table of all steps in the bedroom
+tools\balance.cmd 14 ladder kitchen    the same in the kitchen
+tools\balance.cmd 8 toys quiet step-6  what every toy variant dealt on step 6
+tools\balance.cmd 8 free careless      the starting toy set, then the careless bot
+```
+
+Use it when changing any number in `src/data/`. Won runs of 14 on 2026-12-13 (careful bot,
+everything unlocked, seeds 1000 to 1013):
+
+| Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bedroom | 14 | 14 | 11 | 10 | 8 | 5 | 3 | 7 | 5 | 2 | 2 |
+| Kitchen | 12 | 11 | 8 | 10 | 10 | 9 | 8 | 4 | 2 | 1 | 0 |
+
+14 runs are a small sample: differences of two or three wins between neighbours are noise.
+A person builds better mazes than the greedy bot, but no person has played a whole run yet:
+see `docs/plan.md`.
 
 ## Visual playtest
 
@@ -146,8 +158,10 @@ own settings and save files and always runs with `NO_STEAM=1`. Exit code 0 and t
 - `play`: smoke, then Continue from the save (bricks, toys and wave are compared), an
   unattended run that is lost, the results, stars spent on the toy shelf, the full game
   screen, a whole run won by `TdBot` at 8x speed with screenshots of the busiest moments,
-  the menu after the win, a daily run and its results with the leaderboard. About 4
-  minutes.
+  the menu after the win, the room select screen, a whole run in the kitchen, the statistics,
+  a daily run and its results with the leaderboard. About 5 minutes.
+- `looks`: both rooms, all 40 toy variants side by side and every bug (normal, champion,
+  hurt) in six pictures. For a quick look while working on the art.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
 dialogs are driven by input events like a player's.
@@ -162,7 +176,7 @@ bugs and toys readable against the rug. `out/` is ignored by git and by Godot.
 tools\bench.cmd 300
 ```
 
-`tools/bench.gd` builds a late game maze with `TdBot` (63 bricks, 28 toys), keeps N bugs
+`tools/bench.gd` builds a late game maze with `TdBot` in the kitchen (58 bricks, 21 toys), keeps N bugs
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
 script cost per frame and `Performance` monitors. Vsync is off for the run.
 
@@ -171,11 +185,10 @@ renderer, MSAA 4x:
 
 | Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| 311 | 1920x1080 | 1.54 | 1.99 | 12.99 | 0.68 | 164 |
-| 313 | 1920x1886 (portrait window) | 1.70 | 2.41 | 3.14 | 0.74 | 167 |
+| 324 | 1920x1080 | 2.89 | 4.06 | 5.12 | 1.66 | 171 |
 
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
-the script cost (0.7 ms here) is the part that scales with a slower CPU, and the draw
+the script cost (1.7 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI
