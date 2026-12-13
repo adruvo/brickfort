@@ -9,6 +9,7 @@ signal next_pressed(step: NextStep)
 signal menu_pressed
 
 const STAR_DELAY: float = 0.18
+const EARNED_SHOWN: int = 5
 const STARS_SHOWN: int = 14
 const LIST_ROWS: int = 5
 const ONLINE_ROWS: int = 3
@@ -39,6 +40,12 @@ static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 	return screen
 
 
+## Points at the toy shelf only while something is left on it.
+static func stars_key() -> String:
+	var bought_all: bool = MetaProgress.unlocked(Save.data).size() >= MetaCatalog.ids().size()
+	return "RESULT_STARS_ONLY" if bought_all else "RESULT_STARS"
+
+
 func _ready() -> void:
 	name = "ResultsScreen"
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,10 +57,13 @@ func _ready() -> void:
 	SafeArea.keep(_content)
 	add_child(_content)
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(860.0, 0.0)
+	panel.name = "Panel"
+	# Low and wide in landscape, narrow and tall in portrait.
+	var wide: bool = not ScreenFit.is_portrait(get_viewport_rect().size)
+	panel.custom_minimum_size = Vector2(1080.0 if wide else 860.0, 0.0)
 	_content.add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)
 	var values: Dictionary[String, int] = {
 		"waves": book.waves, "count": WaveTable.COUNT, "score": book.score
@@ -70,24 +80,37 @@ func _ready() -> void:
 	column.add_child(_star_row)
 	_line(
 		column,
-		tr("RESULT_STARS").format({"stars": book.stars, "total": MetaProgress.stars(Save.data)}),
+		tr(stars_key()).format({"stars": book.stars, "total": MetaProgress.stars(Save.data)}),
 		&"SmallBoldLabel"
 	)
 	for opened: Dictionary in book.news:
 		var opened_key: String = opened["key"]
 		var opened_values: Dictionary = opened["values"]
 		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
-	for id: String in book.achievements:
-		column.add_child(AchievementsScreen.earned_row(id))
+	# Side by side: a good run earns many at once, and the screen is low in landscape.
+	var earned: HFlowContainer = HFlowContainer.new()
+	earned.alignment = FlowContainer.ALIGNMENT_CENTER
+	earned.add_theme_constant_override("h_separation", 32)
+	earned.visible = not book.achievements.is_empty()
+	for id: String in book.achievements.slice(0, EARNED_SHOWN):
+		earned.add_child(AchievementsScreen.earned_row(id))
+	var more: int = book.achievements.size() - EARNED_SHOWN
+	if more > 0:
+		_line(earned, "+%d" % more, &"AccentLabel")
+	column.add_child(earned)
 	_build_board(column)
 	_build_next(column)
 	var row: GridContainer = GridContainer.new()
 	row.add_theme_constant_override("h_separation", 12)
 	row.add_theme_constant_override("v_separation", 12)
 	column.add_child(row)
+	if wide and _next.visible:
+		_again.reparent(row)
+		_again.custom_minimum_size.y = 96.0
+		_again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stats != null:
 		_small_button(row, "Stats", "RESULT_STATS").pressed.connect(open_stats)
-	var shelf: Button = _small_button(row, "Shelf", "MENU_SHELF")
+	var shelf: Button = _small_button(row, "Shelf", "RESULT_SHELF")
 	shelf.pressed.connect(_on_shelf)
 	# What the big button already offers is not repeated.
 	shelf.visible = _step.kind != NextStep.Kind.SHELF
@@ -100,7 +123,7 @@ func _ready() -> void:
 	var shown: int = 0
 	for button: Control in row.get_children():
 		shown += 1 if button.visible else 0
-	row.columns = 2 if shown == 4 else shown
+	row.columns = 2 if shown == 4 and not wide else shown
 	UiOverlay.focus(_again if not _next.visible else _next)
 	Juice.fade_in(self, 0.25)
 	_show_stars()

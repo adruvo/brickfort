@@ -494,7 +494,7 @@ func _idle_status() -> String:
 	if selected != null or sim.is_over() or sim.needs_sticker():
 		return ""
 	if sim.phase == TdSim.Phase.WAVE:
-		return tr("HUD_DEFEND")
+		return tr("PUZZLE_DEFEND" if sim.plan.is_puzzle() else "HUD_DEFEND")
 	if sim.plan.is_puzzle():
 		return tr("PUZZLE_BUILD").format({"steps": sim.path_now()})
 	if sim.can_place_bricks():

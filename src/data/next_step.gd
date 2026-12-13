@@ -95,6 +95,8 @@ func button_key() -> String:
 
 
 func text_key() -> String:
+	if kind == Kind.WIN_ROOM and have == 0:
+		return "NEXT_WIN_ROOM_NEW"
 	return "NEXT_%s" % str(Kind.keys()[kind])
 
 

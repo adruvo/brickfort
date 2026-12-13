@@ -152,6 +152,9 @@ func _press(node_name: String) -> void:
 	var found: Node = get_tree().current_scene.find_child(node_name, true, false)
 	if found is Control:
 		var control: Control = found
+		if not control.is_visible_in_tree():
+			_fail("button %s is hidden" % node_name)
+			return
 		await _click(_center(control))
 	else:
 		_fail("no button %s on screen" % node_name)
@@ -174,3 +177,12 @@ func _bot_run(game: Game, bot_seed: int, label: String) -> void:
 				busiest = alive
 				await _shot("%s_busy_%d_bugs" % [label, alive])
 		await _wait(0.1)
+
+
+## The control with this name on screen, a failure when it is missing.
+func _find(node_name: String) -> Control:
+	var found: Control = get_tree().current_scene.find_child(node_name, true, false) as Control
+	if found == null:
+		_fail("no control %s on screen" % node_name)
+		found = Control.new()
+	return found

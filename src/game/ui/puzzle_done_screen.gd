@@ -52,7 +52,7 @@ func _ready() -> void:
 	_line(column, "PUZZLE_WITH_HINT" if _hinted else "PUZZLE_NO_HINT", &"DimLabel")
 	if _stars > 0:
 		var total: int = MetaProgress.stars(Save.data)
-		var text: String = tr("RESULT_STARS").format({"stars": _stars, "total": total})
+		var text: String = tr(ResultsScreen.stars_key()).format({"stars": _stars, "total": total})
 		_line(column, text, &"SmallBoldLabel", false)
 	for id: String in _fresh:
 		column.add_child(AchievementsScreen.earned_row(id))

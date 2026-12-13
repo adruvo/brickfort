@@ -240,6 +240,8 @@ func _play_events() -> void:
 
 func _on_wave_cleared(wave: int, bonus: int) -> void:
 	GameSfx.play(&"wave_clear", 0.0)
+	if sim.plan.is_puzzle():
+		return
 	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
 	_after_wave.call_deferred()
 

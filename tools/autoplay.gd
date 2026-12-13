@@ -122,11 +122,12 @@ func _smoke() -> void:
 	await _shot("brick_keyboard")
 	var before: int = game.sim.grid.brick_count()
 	await _key(KEY_ENTER)
-	if game.sim.grid.brick_count() == before:
-		# The spot was not free: move away and place again.
-		for step: int in 3:
-			await _key(KEY_RIGHT)
-		await _key(KEY_ENTER)
+	for way: Key in [KEY_RIGHT, KEY_DOWN, KEY_LEFT]:
+		if game.sim.grid.brick_count() == before:
+			# The spot was not free: move away and place again.
+			for step: int in 3:
+				await _key(way)
+			await _key(KEY_ENTER)
 	_expect(game.sim.grid.brick_count() > before, "second brick placed with the keyboard")
 	await _wait(0.4)
 	# A toy with the mouse: tap the toy, then a brick.
@@ -216,7 +217,9 @@ func _play() -> void:
 	# Spend the stars on the toy shelf.
 	var stars: int = MetaProgress.stars(Save.data)
 	Save.data["profile"]["stars"] = maxi(stars, 6)
-	await _press("Shelf")
+	# With enough stars the shelf is the big button, otherwise one of the small ones.
+	var small: Control = _find("Shelf")
+	await _press("Shelf" if small.visible else "Next")
 	await _wait(0.5)
 	_expect_node("ShelfScreen")
 	await _key(KEY_ENTER)

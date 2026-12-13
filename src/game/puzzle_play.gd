@@ -76,6 +76,7 @@ func hint() -> void:
 	if hints_used > 1:
 		_point_at_next()
 	_build.update_view()
+	_hud.end_banner()
 
 
 func _point_at_next() -> void:

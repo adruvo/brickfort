@@ -376,3 +376,22 @@ func test_statistics_of_every_toy_fit_on_a_wide_and_on_a_tall_screen() -> void:
 		assert_float(back.get_global_rect().end.y).is_less(screen.get_viewport_rect().size.y)
 		screen.free()
 	window.content_scale_size = before
+
+
+func test_results_of_the_best_run_fit_a_landscape_screen() -> void:
+	Save.data["profile"]["best_wave"] = 20
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	var book: RunBook = _book(20)
+	book.won = true
+	for key: String in ["RESULT_KITCHEN", "RESULT_ENDLESS", "RESULT_KITCHEN"]:
+		book.news.append({"key": key, "values": {}})
+	book.achievements = AchievementCatalog.ids().slice(0, 9)
+	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))
+	_open(results)
+	for frame: int in 3:
+		await await_idle_frame()
+	var bottom: float = results.menu_button().get_global_rect().end.y
+	var top: float = results.next_button().get_global_rect().position.y
+	assert_float(bottom - top).is_greater(0.0)
+	var panel: Control = results.find_child("Panel", true, false)
+	assert_float(panel.size.y).is_less(1060.0)

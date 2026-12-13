@@ -179,6 +179,7 @@ UPSELL_SHORT,Full game,Plná hra
 RESULT_WON,The toy box is safe!,Debna s hračkami je v bezpečí!
 RESULT_LOST,The bugs got into the toy box,Chrobáky sa dostali do debny
 RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}
+RESULT_STARS_ONLY,Stars: +{stars} (you have {total}).,Hviezdy: +{stars} (máš {total}).
 RESULT_STARS,Stars: +{stars} (you have {total}). Spend them on the toy shelf.,Hviezdy: +{stars} (máš {total}). Miň ich na polici s hračkami.
 RESULT_DAILY,Daily run {date},Denná výzva {date}
 RESULT_NO_SCORES,No scores yet.,Zatiaľ žiadne skóre.
@@ -307,6 +308,7 @@ LADDER_7,"You choose from two bricks and two stickers, and the last sticker is g
 LADDER_8,The boss already visits in wave 10.,Boss príde na návštevu už vo vlne 10.
 LADDER_9,Toys and upgrades cost 10% more.,Hračky a vylepšenia stoja o 10 % viac.
 LADDER_10,Two bosses come in the last wave.,V poslednej vlne prídu dvaja bossovia.
+RESULT_SHELF,Toy shelf,Polica
 RESULT_STATS,Statistics,Štatistika
 RESULT_NEXT_STEP,Step {step} of the difficulty ladder is open!,Stupeň {step} na rebríku obťažnosti je otvorený!
 RESULT_KITCHEN,The kitchen is open! You find it under Rooms.,Kuchyňa je otvorená! Nájdeš ju v Izbách.
@@ -378,6 +380,7 @@ TWIST_LONG_ARMS_TEXT,All toys reach farther.,Všetky hračky dosiahnu ďalej.
 NEXT_FIRST_RUN,Build a maze and stop the first bugs.,Postav bludisko a zastav prvé chrobáky.
 NEXT_SHELF,You have enough stars for something new.,Máš dosť hviezd na niečo nové.
 NEXT_REACH_KITCHEN,Clear {need} waves to open the kitchen. Best so far: {have}.,Odraz {need} vĺn a otvorí sa kuchyňa. Zatiaľ najviac: {have}.
+NEXT_WIN_ROOM_NEW,{room}: new bugs and a new boss. Survive all {need} waves.,{room}: nové chrobáky a nový boss. Prežiť treba všetkých {need} vĺn.
 NEXT_WIN_ROOM,{room}: survive all {need} waves. Best so far: {have}.,{room}: prežiť všetkých {need} vĺn. Zatiaľ najviac: {have}.
 NEXT_FIRST_PUZZLE,"One wave, a few bricks: can you crack ""{puzzle}""?","Jedna vlna, pár kociek: rozlúskneš ""{puzzle}""?"
 NEXT_CLIMB,{room}: win step {step} of the ladder.,{room}: vyhraj stupeň {step} na rebríku.
@@ -394,6 +397,7 @@ PUZZLE_RETRY,Try again,Skús znova
 PUZZLE_HINT,Hint,Nápoveda
 PUZZLE_CLEAR,Clear all,Všetko späť
 PUZZLE_TAKE_BACK,Take back,Vziať späť
+PUZZLE_DEFEND,Now it is their turn. Not one may get through!,Teraz sú na rade oni. Ani jeden nesmie prejsť!
 PUZZLE_LOST,"One got through. Your layout stays, change something!","Jeden prešiel. Všetko ostalo stáť, niečo zmeň!"
 PUZZLE_HINT_BRICK,This brick belongs where the outline is.,"Táto kocka patrí tam, kde je obrys."
 PUZZLE_HINT_TOY,This toy belongs where the ghost stands.,"Táto hračka patrí tam, kde stojí jej tieň."
@@ -425,7 +429,7 @@ ACH_CLEAN_WIN_NAME,Not one,Ani jeden
 ACH_CLEAN_WIN_TEXT,Win without losing a single life.,Vyhraj bez straty jediného života.
 ACH_FEW_TOYS_NAME,Small army,Malá armáda
 ACH_FEW_TOYS_TEXT,Win with 12 toys or fewer.,Vyhraj s najviac 12 hračkami.
-ACH_MAZE_50_NAME,Long way round,Dlhá obchádzka
+ACH_MAZE_50_NAME,Detour,Obchádzka
 ACH_MAZE_50_TEXT,Build a maze of 50 steps.,Postav bludisko na 50 krokov.
 ACH_MAZE_70_NAME,Labyrinth,Labyrint
 ACH_MAZE_70_TEXT,Build a maze of 70 steps.,Postav bludisko na 70 krokov.

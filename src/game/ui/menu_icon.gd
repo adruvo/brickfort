@@ -1,6 +1,7 @@
 class_name MenuIcon
 extends Control
-## The larger pictures of the menu, drawn in code: one per place a player can go to.
+## The larger pictures of the menu, drawn in code: one per place a player can go to. Nothing
+## here is drawn antialiased: the soft edge would be one unit wide, half the icon.
 
 enum Kind { ROOMS, PUZZLE, CALENDAR, SHELF, TROPHY, GEAR, EXIT, ENDLESS, BULB, WEEK }
 
@@ -98,8 +99,8 @@ func _shelf() -> void:
 
 func _trophy() -> void:
 	var dark: Color = GOLD.darkened(0.25)
-	draw_arc(Vector2(-0.52, -0.4), 0.28, PI * 0.5, PI * 1.5, 12, dark, 0.14, true)
-	draw_arc(Vector2(0.52, -0.4), 0.28, -PI * 0.5, PI * 0.5, 12, dark, 0.14, true)
+	draw_arc(Vector2(-0.52, -0.4), 0.28, PI * 0.5, PI * 1.5, 12, dark, 0.14)
+	draw_arc(Vector2(0.52, -0.4), 0.28, -PI * 0.5, PI * 0.5, 12, dark, 0.14)
 	_shape(
 		[
 			Vector2(-0.58, -0.85),
@@ -119,19 +120,19 @@ func _trophy() -> void:
 func _gear() -> void:
 	for tooth: int in 8:
 		var way: Vector2 = Vector2.from_angle(float(tooth) * TAU / 8.0)
-		draw_line(way * 0.5, way * 0.92, Palette.TEXT, 0.3, true)
+		draw_line(way * 0.5, way * 0.92, Palette.TEXT, 0.3)
 	_dot(0.0, 0.0, 0.68, Palette.TEXT)
 	_dot(0.0, 0.0, 0.28, Palette.SURFACE_RAISED)
 
 
 func _exit() -> void:
-	draw_arc(Vector2.ZERO, 0.66, -PI * 0.28, PI * 1.28, 24, Palette.TEXT, 0.2, true)
+	draw_arc(Vector2.ZERO, 0.66, -PI * 0.28, PI * 1.28, 24, Palette.TEXT, 0.2)
 	_box(-0.1, -0.95, 0.2, 0.85, Palette.TEXT)
 
 
 func _endless() -> void:
 	for side: float in [-0.46, 0.46]:
-		draw_arc(Vector2(side, 0.0), 0.36, 0.0, TAU, 28, RED if side < 0.0 else BLUE, 0.24, true)
+		draw_arc(Vector2(side, 0.0), 0.36, 0.0, TAU, 28, RED if side < 0.0 else BLUE, 0.24)
 
 
 func _bulb() -> void:

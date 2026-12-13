@@ -331,6 +331,7 @@ func test_puzzle_can_be_failed_retried_hinted_and_solved() -> void:
 	# First the idea, then one spot after the other until everything is in place.
 	game.hud.hint_button.pressed.emit()
 	assert_str(game.build.puzzle_tip).is_equal(box.puzzle.hint_key())
+	assert_str(game.hud.tip_key()).is_equal(box.puzzle.hint_key())
 	for row: Vector4i in box.puzzle.solution_bricks:
 		game.hud.hint_button.pressed.emit()
 		assert_object(game.build.hint_brick).is_equal(row)

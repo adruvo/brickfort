@@ -231,6 +231,12 @@ func banner(text: String, seconds: float = 2.4) -> void:
 	_show_bubble(text)
 
 
+## Takes a banner away early, so that the tip under it can be read.
+func end_banner() -> void:
+	_banner_left = 0.0
+	_show_bubble(_wanted_tip)
+
+
 func _process(delta: float) -> void:
 	if _banner_left > 0.0:
 		_banner_left -= delta
