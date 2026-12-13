@@ -214,7 +214,7 @@ bugs and toys readable against the rug. `out/` is ignored by git and by Godot.
 tools\bench.cmd 300
 ```
 
-`tools/bench.gd` builds a late game maze with `TdBot` in the kitchen (58 bricks, 21 toys), keeps N bugs
+`tools/bench.gd` builds a late game maze with `TdBot` in the kitchen (65 bricks, 21 toys), keeps N bugs
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
 script cost per frame and `Performance` monitors. Vsync is off for the run.
 
@@ -223,10 +223,13 @@ renderer, MSAA 4x:
 
 | Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| 324 | 1920x1080 | 2.89 | 4.06 | 5.12 | 1.66 | 171 |
+| 331 | 1920x1080 | 3.88 | 6.80 | 7.90 | 2.32 | 201 |
+
+Other Godot processes ran on the same machine during this measurement, so a quiet PC
+should be a little faster.
 
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
-the script cost (1.7 ms here) is the part that scales with a slower CPU, and the draw
+the script cost (2.3 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI

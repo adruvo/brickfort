@@ -395,3 +395,47 @@ func test_results_of_the_best_run_fit_a_landscape_screen() -> void:
 	assert_float(bottom - top).is_greater(0.0)
 	var panel: Control = results.find_child("Panel", true, false)
 	assert_float(panel.size.y).is_less(1060.0)
+
+
+## Five small buttons once cut their own texts in the free version.
+func test_the_small_result_buttons_show_their_whole_text() -> void:
+	var old_rights: Entitlements = Platform.entitlements
+	var old_locale: String = TranslationServer.get_locale()
+	# After a win another goal is the big button, so "Play again" is one of the small ones.
+	Save.data["profile"]["best_wave"] = 20
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	var most: int = 0
+	for model: Entitlements.Model in [
+		Entitlements.Model.PREMIUM, Entitlements.Model.FREE_WITH_UNLOCK
+	]:
+		Platform.entitlements = Entitlements.new(
+			Platform.backend,
+			Platform.iap,
+			model,
+			false,
+			GameConfig.DLC_APP_IDS,
+			GameConfig.FULL_UNLOCK_PRODUCT
+		)
+		for locale: String in ["en", "sk"]:
+			TranslationServer.set_locale(locale)
+			var results: ResultsScreen = ResultsScreen.create(_book(20), TdSim.new(1))
+			_open(results)
+			for frame: int in 3:
+				await await_idle_frame()
+			var seen: int = 0
+			for id: String in ["Again", "Stats", "Shelf", "FullGame", "ToMenu"]:
+				var button: Button = results.find_child(id, true, false)
+				if button == null or not button.is_visible_in_tree():
+					continue
+				seen += 1
+				button.clip_text = false
+				(
+					assert_float(button.get_minimum_size().x)
+					. override_failure_message("%s is cut in %s" % [id, locale])
+					. is_less_equal(button.size.x)
+				)
+			most = maxi(most, seen)
+			results.free()
+	assert_int(most).is_equal(5)
+	TranslationServer.set_locale(old_locale)
+	Platform.entitlements = old_rights

@@ -65,7 +65,9 @@ func _ready() -> void:
 	panel.name = "Panel"
 	# Low and wide in landscape, narrow and tall in portrait.
 	var wide: bool = not ScreenFit.is_portrait(get_viewport_rect().size)
-	panel.custom_minimum_size = Vector2(1080.0 if wide else 860.0, 0.0)
+	# The free version has a fifth small button.
+	var landscape_width: float = 1080.0 if Platform.entitlements.is_full_game() else 1340.0
+	panel.custom_minimum_size = Vector2(landscape_width if wide else 860.0, 0.0)
 	_content.add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
