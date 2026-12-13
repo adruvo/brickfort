@@ -18,14 +18,18 @@ static func open(blocked: Control, overlay: Control, parent: Node) -> void:
 
 
 static func close(overlay: Control) -> void:
-	var blocked: Control = overlay.get_meta(META_BLOCKED, null)
-	if is_instance_valid(blocked):
+	# Both can be freed by now: a typed variable must not take them before the check.
+	var blocked_meta: Variant = overlay.get_meta(META_BLOCKED, null)
+	if is_instance_valid(blocked_meta) and blocked_meta is Control:
+		var blocked: Control = blocked_meta
 		blocked.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
-	var focused: Control = overlay.get_meta(META_FOCUS, null)
+	var focused_meta: Variant = overlay.get_meta(META_FOCUS, null)
 	overlay.queue_free()
-	if is_instance_valid(focused) and focused.is_inside_tree():
-		Audio.quiet_ui()
-		focused.grab_focus(InputHints.device == InputGlyphs.Device.TOUCH)
+	if is_instance_valid(focused_meta) and focused_meta is Control:
+		var focused: Control = focused_meta
+		if focused.is_inside_tree():
+			Audio.quiet_ui()
+			focused.grab_focus(InputHints.device == InputGlyphs.Device.TOUCH)
 
 
 ## Moves focus without the hover sound, for focus a screen sets by itself.
