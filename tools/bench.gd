@@ -16,6 +16,9 @@ const KINDS: Array[int] = [
 	EnemyCatalog.Kind.BUNNY,
 	EnemyCatalog.Kind.BEETLE,
 	EnemyCatalog.Kind.WASP,
+	EnemyCatalog.Kind.ROACH,
+	EnemyCatalog.Kind.FRUIT_FLY,
+	EnemyCatalog.Kind.SNAIL,
 ]
 
 ## Bug count from --bench=N.
@@ -40,7 +43,8 @@ func _ready() -> void:
 		scene.queue_free()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	_sim = TdSim.new(1003, RunSetup.everything())
+	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.KITCHEN)
+	_room.room = RoomCatalog.Room.KITCHEN
 	var bot: TdBot = TdBot.new(80, true)
 	for wave: int in 16:
 		bot.play_build(_sim)
@@ -67,7 +71,7 @@ func _process(delta: float) -> void:
 	_sim.phase = TdSim.Phase.WAVE
 	while _sim.enemies.alive_count < _count:
 		var kind: int = KINDS[_rng.pick_index(KINDS.size())]
-		_sim.enemies.spawn_at_entry(kind, _rng.pick_index(TdGrid.ENTRIES.size()))
+		_sim.enemies.spawn_at_entry(kind, _rng.pick_index(TdGrid.ENTRY_COUNT))
 	var started: int = Time.get_ticks_usec()
 	var ticks: int = _ticker.advance(delta * 2.0)
 	for tick: int in ticks:

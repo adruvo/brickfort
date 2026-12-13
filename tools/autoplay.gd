@@ -8,7 +8,8 @@ extends Node
 ##
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the toy shelf and
-##        win a whole run with the bot building at 8x speed.
+##        win a whole run with the bot building at 8x speed, then the kitchen and the daily.
+## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## Exit code 0 means every step saw what it expected.
 
 const OUT_DIR: String = "res://out/autoplay"
@@ -16,6 +17,8 @@ const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
 const WIN_SEED: int = 1003
 const WIN_BOT_SEED: int = 80
+const KITCHEN_SEED: int = 1003
+const KITCHEN_BOT_SEED: int = 80
 
 ## Scenario name from --autoplay=NAME.
 var argument: String = "smoke"
@@ -38,7 +41,10 @@ func _ready() -> void:
 	Save.use_path(SAVE_PATH)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
-	await _smoke()
+	if argument == "looks":
+		await _looks()
+	else:
+		await _smoke()
 	if argument == "play" and not _failed:
 		await _play()
 	if not _failed:
@@ -147,7 +153,7 @@ func _smoke() -> void:
 	await _click(_cell_point(game, game.sim.combat.towers[0].cell, true))
 	_expect(game.build.selected != null, "toy selected")
 	await _shot("toy_selected")
-	await _click(_center(game.hud.upgrade_button))
+	await _click(_center(game.hud.branch_a))
 	await _click(_center(game.hud.close_button))
 	# Gamepad: cursor on the rug.
 	await _pad(JOY_BUTTON_X)
@@ -234,21 +240,7 @@ func _play() -> void:
 	game = _game()
 	if game == null:
 		return
-	game.bot = TdBot.new(WIN_BOT_SEED, true)
-	game.time_boost = 4
-	var shots: Dictionary[int, bool] = {}
-	var busiest: int = 0
-	while game.results() == null and not _failed:
-		var wave: int = game.sim.wave
-		var alive: int = game.sim.enemies.alive_count
-		if game.sim.phase == TdSim.Phase.WAVE and alive > 12:
-			if (wave == 6 or wave == 12 or wave == 20) and not shots.has(wave):
-				shots[wave] = true
-				await _shot("wave_%02d" % wave)
-			if wave >= 13 and alive > busiest + 12:
-				busiest = alive
-				await _shot("busy_%d_bugs" % alive)
-		await _wait(0.1)
+	await _bot_run(game, WIN_BOT_SEED, "bedroom")
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the unlocked run")
 	await _wait(3.0)
 	await _shot("results_won")
@@ -256,6 +248,9 @@ func _play() -> void:
 	await _wait(1.5)
 	_expect_scene("MainMenu")
 	await _shot("menu_after_win")
+	await _room_select()
+	if _failed:
+		return
 	# The daily run.
 	await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
@@ -280,6 +275,120 @@ func _play() -> void:
 	await _wait(0.5)
 	_expect_node("ConfirmDialog")
 	await _shot("quit_confirm")
+
+
+## The room select screen, then a whole run in the kitchen with the bot.
+func _room_select() -> void:
+	await _key(KEY_ENTER)
+	await _wait(1.2)
+	_expect_node("RoomSelectScreen")
+	await _shot("rooms")
+	var rooms: RoomSelectScreen = get_tree().root.find_child("RoomSelectScreen", true, false)
+	if rooms == null:
+		return
+	await _click(_center(rooms.harder_button()))
+	await _shot("rooms_step_one")
+	await _click(_center(rooms.easier_button()))
+	await _click(_center(rooms.card(RoomCatalog.Room.KITCHEN)))
+	await _wait(0.3)
+	await _shot("rooms_kitchen")
+	RunRequest.forced_seed = KITCHEN_SEED
+	await _click(_center(rooms.start_button()))
+	await _wait(1.6)
+	_expect_scene("Game")
+	var game: Game = _game()
+	if game == null:
+		return
+	_expect(game.sim.room == RoomCatalog.Room.KITCHEN, "the kitchen run started")
+	await _shot("kitchen_start")
+	await _bot_run(game, KITCHEN_BOT_SEED, "kitchen")
+	await _wait(3.0)
+	await _shot("results_kitchen")
+	game.results().open_stats()
+	await _wait(0.6)
+	_expect_node("StatsScreen")
+	await _shot("stats")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	await _click(_center(game.results().menu_button()))
+	await _wait(1.5)
+	_expect_scene("MainMenu")
+	await _shot("menu_kitchen")
+
+
+## Lets the bot play the run to the end, with pictures of chosen waves and big crowds.
+func _bot_run(game: Game, bot_seed: int, label: String) -> void:
+	game.bot = TdBot.new(bot_seed, true)
+	game.time_boost = 4
+	var shots: Dictionary[int, bool] = {}
+	var busiest: int = 0
+	while game.results() == null and not _failed:
+		var wave: int = game.sim.wave
+		var alive: int = game.sim.enemies.alive_count
+		if game.sim.phase == TdSim.Phase.WAVE and alive > 9:
+			if (wave in [5, 9, 12, 20]) and not shots.has(wave):
+				shots[wave] = true
+				await _shot("%s_wave_%02d" % [label, wave])
+			if wave >= 13 and alive > busiest + 12:
+				busiest = alive
+				await _shot("%s_busy_%d_bugs" % [label, alive])
+		await _wait(0.1)
+
+
+## Every variant of every toy on one rug, the branch cards, then the bugs in a row.
+func _looks() -> void:
+	await _wait(0.5)
+	RunRequest.forced_seed = KITCHEN_SEED
+	for room: int in RoomCatalog.COUNT:
+		Save.data["profile"]["best_wave"] = 20
+		Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+		RunRequest.room = room
+		SceneRouter.go_to_game()
+		await _wait(1.6)
+		var game: Game = _game()
+		if game == null:
+			return
+		await _shot("looks_room_%d" % room)
+		for toy: int in ToyCatalog.COUNT:
+			for column: int in ToyCatalog.VARIANTS:
+				var cell: Vector2i = Vector2i(1 + column * 2, 1 + toy + (toy + 1) / 2)
+				game.sim.grid.place([cell], (toy + column) % 6, -1, 0)
+				var tower: TdTower = TdTower.new()
+				tower.toy = toy
+				tower.level = ToyCatalog.level_of(column)
+				tower.branch = ToyCatalog.branch_of(column)
+				tower.cell = cell
+				tower.aim = tower.center() + Vector2(0.4, 1.0)
+				game.sim.combat.add(tower)
+		game.room.refresh()
+		await _wait(1.0)
+		await _shot("looks_toys_%d" % room)
+		if room == RoomCatalog.Room.BEDROOM:
+			await _slovak_cards(game)
+		for kind: int in EnemyCatalog.COUNT:
+			for copy: int in 3:
+				var slot: int = game.sim.enemies.spawn(
+					kind, 1.0 + float(copy) * 3.4, 0.8 + float(kind) * 1.3, 0
+				)
+				game.sim.enemies.target_cell[slot] = 0
+				if copy == 1:
+					game.sim.enemies.make_champion(slot)
+				if copy == 2:
+					game.sim.enemies.shell[slot] = 0
+					game.sim.enemies.hp[slot] *= 0.5
+		await _wait(0.2)
+		await _shot("looks_bugs_%d" % room)
+
+
+## The longest texts: the branch cards of every toy in Slovak.
+func _slovak_cards(game: Game) -> void:
+	Settings.set_language("sk")
+	for toy: int in ToyCatalog.COUNT:
+		game.build.tap_cell(game.sim.combat.towers[toy * ToyCatalog.VARIANTS].cell)
+		await _wait(0.2)
+		await _shot("looks_cards_%s" % ToyCatalog.IDS[toy])
+		game.build.cancel()
+	Settings.set_language("en")
 
 
 func _game() -> Game:
