@@ -4,7 +4,7 @@ extends SceneTree
 ## and as rows for PuzzleCatalog.
 ##   godot --headless --path . -s res://tools/puzzle_lab.gd -- [layouts] [find|check] [id...]
 ## Every second layout is a clever one: each brick and toy is the best of several tries.
-## find: search the health and a solution. check: how many random layouts win as stored.
+## find: search the health and a solution. check: how many of both kinds win as stored.
 
 const THREADS: int = 8
 const GROWTH: float = 1.22
@@ -47,16 +47,21 @@ func _check() -> void:
 	_make_layouts()
 	_seeds = PackedInt32Array(range(_layouts))
 	var wins: int = _play_all()
+	var clever: int = 0
+	for slot: int in range(1, _layouts, 2):
+		clever += 1 if _won[slot] != 0 else 0
+	var half: float = float(_layouts) * 0.5
 	var solved: String = _outcome(_def.solution_bricks, _def.solution_toys)
 	var naive: String = _outcome(_def.naive_bricks, _def.naive_toys)
 	var none: Array[Vector4i] = []
 	print(
 		(
-			"%-12s hp %.2f  random %.2f%%  solution %s  naive %s  nothing %s"
+			"%-12s hp %.2f  random %.1f%%  clever %.1f%%  solution %s  naive %s  nothing %s"
 			% [
 				_def.id,
 				_hp,
-				100.0 * float(wins) / float(_layouts),
+				100.0 * float(wins - clever) / half,
+				100.0 * float(clever) / half,
 				solved,
 				naive,
 				_outcome(none, none),

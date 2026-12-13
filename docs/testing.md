@@ -168,7 +168,13 @@ godot --headless --path . -s res://tools/puzzle_lab.gd -- 1000 check
 
 `find` raises the health of the bugs until only a few random layouts still win and prints
 the strongest layout as a picture and as rows for the catalog. `check` plays the boxes as
-they are stored.
+they are stored and counts two kinds of layouts: random ones, and clever ones that look for
+the longest way and the best view for the toys.
+
+Measured on 2026-12-14 with 1000 layouts per box: random ones win at most 7.6% in the first
+three boxes and 3.0% in the others. Clever ones win 0.2 to 89%. Over half of them win in
+Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea with the queen: there "make
+the way as long as you can" is mostly enough, so their own twist could ask for more.
 
 ## Visual playtest
 
