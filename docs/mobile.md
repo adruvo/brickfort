@@ -1,7 +1,8 @@
 # Mobile: Android and iOS
 
-One code base, the same files in every game made from the template. Android is built and was
-played on an emulator. iOS is compiled in CI without signing and was never started on a device.
+One code base, the same files in every game made from the template. Proven on Brickfort, which
+was played on an Android emulator. No real phone was used so far. iOS is compiled in CI
+without signing and was never started on a device.
 
 ## What the player gets
 
