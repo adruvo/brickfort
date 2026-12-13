@@ -100,6 +100,10 @@ only, so `NumGames` went from 0 to 1 and `FeetTraveled` from 0 to 1.5 on the acc
 ran it and Steam refused to set them back. The check now writes the current value back by
 default; `tools\steam_check.cmd --write-stats` raises them on purpose.
 
+Since 2026-12-13 Brickfort's adapter refuses every write (stats, achievements, scores) while
+the app id is 480, and the check asserts that refusal. The write rows above were proven
+before that guard, and need an own app id to be run again.
+
 ## What could not be verified on app 480
 
 | Not verified | Why | How to verify later |

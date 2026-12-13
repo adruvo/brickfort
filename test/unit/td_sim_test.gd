@@ -349,3 +349,62 @@ func test_sim_json_helpers() -> void:
 	assert_dict(SimJson.dict_of(4)).is_empty()
 	assert_array(SimJson.int_list([1.0, "x", 9, 2], 0, 5)).is_equal([1, 2])
 	assert_array(Array(SimJson.packed_ints([1.0, 2]))).is_equal([1, 2])
+
+
+func test_undo_takes_the_last_brick_back_without_a_reroll() -> void:
+	var sim: TdSim = TdSim.new(5)
+	assert_bool(sim.can_undo_brick()).is_false()
+	assert_bool(sim.undo_brick()).is_false()
+	var before: String = JSON.stringify(sim.to_dict())
+	assert_bool(sim.place_brick(0, 0, Vector2i(2, 5))).is_true()
+	var after: String = JSON.stringify(sim.to_dict())
+	assert_bool(sim.undo_brick()).is_true()
+	assert_str(JSON.stringify(sim.to_dict())).is_equal(before)
+	assert_bool(sim.can_undo_brick()).is_false()
+	# The same placement gives the same next offer: no reroll.
+	sim.place_brick(0, 0, Vector2i(2, 5))
+	assert_str(JSON.stringify(sim.to_dict())).is_equal(after)
+
+
+func test_undo_waits_for_toys_and_ends_with_the_build_phase() -> void:
+	var sim: TdSim = TdSim.new(5)
+	var cell: Vector2i = sim.brick_offer[0].cells_at(0, Vector2i(2, 5))[0]
+	sim.place_brick(0, 0, Vector2i(2, 5))
+	sim.buy_toy(ToyCatalog.Toy.SOLDIER, cell)
+	assert_bool(sim.undo_brick()).is_false()
+	sim.sell_toy(cell)
+	assert_bool(sim.can_undo_brick()).is_true()
+	sim.skip_brick()
+	assert_bool(sim.can_undo_brick()).is_false()
+	sim.start_wave()
+	assert_bool(sim.undo_brick()).is_false()
+
+
+func test_wave_summary_merges_groups_of_one_kind() -> void:
+	assert_array(WaveTable.summary(0)).is_empty()
+	var ants: Vector2i = Vector2i(EnemyCatalog.Kind.ANT, 28)
+	assert_that(WaveTable.summary(8)[0]).is_equal(ants)
+	for wave: int in range(1, WaveTable.COUNT + 1):
+		var total: int = 0
+		for entry: Vector2i in WaveTable.summary(wave):
+			total += entry.y
+		assert_int(total).is_equal(WaveTable.enemy_count(wave))
+	assert_int(WaveTable.summary(20)[0].x).is_equal(EnemyCatalog.Kind.QUEEN)
+
+
+func test_new_kinds_are_introduced_one_by_one() -> void:
+	assert_int(WaveTable.new_kind(1)).is_equal(EnemyCatalog.Kind.ANT)
+	assert_int(WaveTable.new_kind(2)).is_equal(-1)
+	assert_int(WaveTable.new_kind(3)).is_equal(EnemyCatalog.Kind.SPIDER)
+	assert_int(WaveTable.new_kind(9)).is_equal(EnemyCatalog.Kind.WASP)
+	assert_int(WaveTable.new_kind(20)).is_equal(EnemyCatalog.Kind.QUEEN)
+
+
+func test_remaining_by_kind_counts_waiting_and_walking_bugs() -> void:
+	var sim: TdSim = TdSim.new(5)
+	sim.start_wave()
+	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(6)
+	for tick: int in 40:
+		sim.step()
+	assert_int(sim.enemies.alive_count).is_greater(0)
+	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(6)

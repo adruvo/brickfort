@@ -36,6 +36,10 @@ var brick_offer: Array[BrickPiece] = []
 var sticker_offer: Array[int] = []
 var stickers: PackedInt32Array = PackedInt32Array()
 
+## The last placed brick, its offer and the random state before it, for undo.
+var _undo_cells: Array[Vector2i] = []
+var _undo_offer: Array[BrickPiece] = []
+var _undo_rng: int = 0
 var _spawn_keys: Array[int] = []
 var _spawn_kind: PackedInt32Array = PackedInt32Array()
 var _spawn_entry: PackedInt32Array = PackedInt32Array()
@@ -98,8 +102,35 @@ func place_brick(offer: int, rotation: int, origin: Vector2i) -> bool:
 	if not can_place_bricks() or check_brick(offer, rotation, origin) != TdGrid.Check.OK:
 		return false
 	var piece: BrickPiece = brick_offer[offer]
-	grid.place(piece.cells_at(rotation, origin), piece.color, piece.stud_cell, piece.stud)
+	var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
+	_undo_cells = cells
+	_undo_offer = brick_offer.duplicate()
+	_undo_rng = rng.get_state()
+	grid.place(cells, piece.color, piece.stud_cell, piece.stud)
 	_use_pick()
+	return true
+
+
+## The last brick of this build phase can be taken back while no toy stands on it.
+func can_undo_brick() -> bool:
+	if phase != Phase.BUILD or needs_sticker() or _undo_cells.is_empty():
+		return false
+	for cell: Vector2i in _undo_cells:
+		if combat.tower_at(cell) != null:
+			return false
+	return true
+
+
+## Takes the last brick back: the same three pieces are offered again and the random
+## state is restored, so undo cannot be used to reroll.
+func undo_brick() -> bool:
+	if not can_undo_brick():
+		return false
+	grid.clear_cells(_undo_cells)
+	brick_offer = _undo_offer.duplicate()
+	brick_picks += 1
+	rng.set_state(_undo_rng)
+	_undo_cells.clear()
 	return true
 
 
@@ -107,6 +138,7 @@ func place_brick(offer: int, rotation: int, origin: Vector2i) -> bool:
 func skip_brick() -> bool:
 	if not can_place_bricks():
 		return false
+	_undo_cells.clear()
 	_earn(SKIP_COINS)
 	_use_pick()
 	return true
@@ -181,6 +213,7 @@ func start_wave() -> bool:
 		return false
 	while brick_picks > 0:
 		skip_brick()
+	_undo_cells.clear()
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
 		tower.cooldown = TdCombat.RETRY_TICKS
@@ -195,6 +228,18 @@ func start_wave() -> bool:
 ## Enemies of the current wave that have not entered the rug yet.
 func enemies_waiting() -> int:
 	return _spawn_keys.size() - _spawn_next
+
+
+## Bugs of the current wave per EnemyCatalog.Kind that are walking or still to come.
+func remaining_by_kind() -> PackedInt32Array:
+	var left: PackedInt32Array = PackedInt32Array()
+	left.resize(EnemyCatalog.COUNT)
+	for index: int in range(_spawn_next, _spawn_keys.size()):
+		left[_spawn_kind[_spawn_keys[index] & 4095]] += 1
+	for slot: int in enemies.count:
+		if enemies.alive[slot] != 0:
+			left[enemies.kind[slot]] += 1
+	return left
 
 
 func step() -> void:

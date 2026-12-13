@@ -23,6 +23,14 @@ const PURCHASE_STARTED: String = "success"
 const STORE_URL: String = "https://store.steampowered.com/app/%d"
 ## Steam sets this for a game it starts. Then the app id comes from Steam (full game, demo).
 const APP_ID_ENVIRONMENT: String = "SteamAppId"
+## Valve's public test app (Spacewar). Its stats, achievements and leaderboards are shared by
+## every developer and land on the real account of the player, so nothing is written there.
+const TEST_APP_ID: int = 480
+## Boards with this prefix (one per day) are created by the first player of the day.
+const DAILY_PREFIX: String = "daily_seed_"
+## Steam.LeaderboardSortMethod descending and Steam.LeaderboardDisplayType numeric
+const SORT_DESCENDING: int = 2
+const DISPLAY_NUMERIC: int = 1
 
 ## Opens a web address when the overlay is not there. Tests replace it.
 var open_url: Callable = OS.shell_open
@@ -30,6 +38,7 @@ var open_url: Callable = OS.shell_open
 var _steam: Object
 var _app_id: int
 var _ready: bool = false
+var _writes: bool = false
 var _steam_id: int = 0
 var _board_handles: Dictionary[String, int] = {}
 var _board_ops: Array[Dictionary] = []
@@ -56,6 +65,7 @@ func initialize() -> bool:
 	# steamInitEx(app_id, embed_callbacks). With an app id GodotSteam sets the SteamAppId
 	# environment itself, so development runs need no steam_appid.txt. 0 keeps the id Steam
 	# gave the process. Callbacks are not embedded: tick() pumps them.
+	_writes = effective_app_id(_app_id) != TEST_APP_ID
 	var response: Variant = _steam.call("steamInitEx", init_app_id(_app_id), false)
 	if not response is Dictionary:
 		return false
@@ -87,13 +97,29 @@ static func init_app_id(app_id: int, environment_value: String = "?") -> int:
 	return 0 if value.is_valid_int() and value.to_int() > 0 else app_id
 
 
+## The app the process really runs as.
+static func effective_app_id(app_id: int, environment_value: String = "?") -> int:
+	if init_app_id(app_id, environment_value) != 0:
+		return app_id
+	var value: String = environment_value
+	if value == "?":
+		value = OS.get_environment(APP_ID_ENVIRONMENT)
+	return value.to_int()
+
+
+## False on the Spacewar test app: stats, achievements and scores are never written there.
+func can_write() -> bool:
+	return _ready and _writes
+
+
 func shutdown() -> void:
 	if not _ready:
 		return
+	if can_write():
+		_steam.call("storeStats")
 	_ready = false
 	if _lobby != null:
 		_lobby.leave()
-	_steam.call("storeStats")
 	_steam.call("steamShutdown")
 
 
@@ -117,7 +143,7 @@ func player_name() -> String:
 
 
 func unlock_achievement(id: String) -> bool:
-	if not _ready:
+	if not can_write():
 		return false
 	var ok: bool = _steam.call("setAchievement", id)
 	return ok
@@ -136,14 +162,14 @@ func is_achievement_unlocked(id: String) -> bool:
 
 ## For development and tools only: takes an achievement back.
 func clear_achievement(id: String) -> bool:
-	if not _ready:
+	if not can_write():
 		return false
 	var ok: bool = _steam.call("clearAchievement", id)
 	return ok
 
 
 func set_stat_int(id: String, value: int) -> bool:
-	if not _ready:
+	if not can_write():
 		return false
 	var ok: bool = _steam.call("setStatInt", id, value)
 	return ok
@@ -157,7 +183,7 @@ func get_stat_int(id: String) -> int:
 
 
 func set_stat_float(id: String, value: float) -> bool:
-	if not _ready:
+	if not can_write():
 		return false
 	var ok: bool = _steam.call("setStatFloat", id, value)
 	return ok
@@ -171,7 +197,7 @@ func get_stat_float(id: String) -> float:
 
 
 func store_stats() -> bool:
-	if not _ready:
+	if not can_write():
 		return false
 	var ok: bool = _steam.call("storeStats")
 	return ok
@@ -190,6 +216,9 @@ func submit_score(
 	details: PackedInt32Array = PackedInt32Array(),
 	keep_best: bool = true
 ) -> void:
+	if _ready and not _writes:
+		score_submitted.emit(board, false, 0)
+		return
 	_queue_board_op(
 		{"kind": "submit", "board": board, "score": score, "details": details, "keep": keep_best}
 	)
@@ -294,6 +323,8 @@ func _pump_board_ops() -> void:
 	var board: String = op["board"]
 	if _board_handles.has(board):
 		_run_board_op(op)
+	elif _writes and board.begins_with(DAILY_PREFIX):
+		_steam.call("findOrCreateLeaderboard", board, SORT_DESCENDING, DISPLAY_NUMERIC)
 	else:
 		_steam.call("findLeaderboard", board)
 

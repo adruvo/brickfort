@@ -112,6 +112,17 @@ func start_wave() -> void:
 	build.reset()
 	room.refresh()
 	_play_events()
+	_announce_bug(WaveTable.new_kind(sim.wave))
+
+
+## Introduces a bug the first time a run meets it.
+func _announce_bug(kind: int) -> void:
+	if kind <= EnemyCatalog.Kind.ANT:
+		return
+	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
+	if EnemyCatalog.is_boss(kind):
+		GameSfx.play(&"lose", 0.0)
+		_shake.add_trauma(0.7)
 
 
 func open_pause() -> void:
@@ -269,7 +280,7 @@ func _finish() -> void:
 	MetaProgress.clear_run(Save.data)
 	if not daily_key.is_empty():
 		MetaProgress.record_daily(Save.data, daily_key, score)
-		Platform.backend.submit_score(GameConfig.LEADERBOARD_DAILY, score)
+		Platform.backend.submit_score(GameConfig.daily_board(daily_key), score)
 	Platform.backend.add_stat_int(GameConfig.STAT_RUNS, 1)
 	Platform.backend.add_stat_int(GameConfig.STAT_WAVES, sim.waves_cleared)
 	if won:

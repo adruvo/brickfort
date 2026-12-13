@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const BOARD: String = "daily_seed"
+const OWN_APP: int = 999480
 
 var _steam: FakeSteam
 var _submitted: Array = []
@@ -22,7 +23,7 @@ func before_test() -> void:
 
 
 func _backend() -> SteamBackend:
-	var backend: SteamBackend = SteamBackend.new(_steam, 480)
+	var backend: SteamBackend = SteamBackend.new(_steam, OWN_APP)
 	backend.score_submitted.connect(_on_submitted)
 	backend.leaderboard_received.connect(_on_received)
 	backend.purchase_finished.connect(_on_purchase)
@@ -138,6 +139,42 @@ func test_achievements_and_stats() -> void:
 	assert_int(_steam.calls.count("storeStats")).is_equal(2)
 	assert_bool(_steam.shut_down).is_true()
 	assert_int(_steam.calls.count("steamShutdown")).is_equal(1)
+
+
+func test_nothing_is_written_to_the_spacewar_test_app() -> void:
+	var backend: SteamBackend = SteamBackend.new(_steam, SteamBackend.TEST_APP_ID)
+	backend.score_submitted.connect(_on_submitted)
+	assert_bool(backend.initialize()).is_true()
+	_pump(backend)
+	assert_bool(backend.can_write()).is_false()
+	assert_bool(backend.unlock_achievement("ACH")).is_false()
+	assert_bool(backend.clear_achievement("ACH")).is_false()
+	assert_bool(backend.set_stat_int("runs", 3)).is_false()
+	assert_bool(backend.set_stat_float("time", 1.0)).is_false()
+	assert_bool(backend.store_stats()).is_false()
+	backend.submit_score(BOARD, 120)
+	_pump(backend)
+	assert_array(_submitted).is_equal([[BOARD, false, 0]])
+	backend.shutdown()
+	assert_dict(_steam.achievements).is_empty()
+	assert_dict(_steam.stats).is_empty()
+	assert_array(_steam.rows).is_empty()
+	assert_bool(_steam.calls.has("storeStats")).is_false()
+
+
+func test_effective_app_id() -> void:
+	assert_int(SteamBackend.effective_app_id(480, "")).is_equal(480)
+	assert_int(SteamBackend.effective_app_id(999, "480")).is_equal(480)
+	assert_int(SteamBackend.effective_app_id(480, "2000000")).is_equal(2000000)
+
+
+func test_daily_board_is_created_on_demand() -> void:
+	var backend: SteamBackend = _ready_backend()
+	var board: String = GameConfig.daily_board("2026-12-13")
+	backend.submit_score(board, 70)
+	_pump(backend)
+	assert_array(_submitted).is_equal([[board, true, 1]])
+	assert_bool(_steam.calls.has("create:%s:2:1" % board)).is_true()
 
 
 func test_tick_runs_callbacks() -> void:
@@ -288,7 +325,7 @@ func test_store_page_uses_overlay_or_browser() -> void:
 	var backend: SteamBackend = _ready_backend()
 	backend.open_url = func(url: String) -> void: opened.append(url)
 	assert_bool(backend.open_store_page()).is_true()
-	assert_array(opened).is_equal(["https://store.steampowered.com/app/480"])
+	assert_array(opened).is_equal(["https://store.steampowered.com/app/999480"])
 	_steam.overlay_enabled = true
 	assert_bool(backend.open_store_page(1234)).is_true()
 	assert_bool(_steam.calls.has("overlayStore:1234:0")).is_true()

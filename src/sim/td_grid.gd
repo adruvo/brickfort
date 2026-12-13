@@ -104,6 +104,14 @@ func place(cells: Array[Vector2i], color: int, stud_index: int, stud_kind: int) 
 	rebuild()
 
 
+## Takes bricks away again (undo).
+func clear_cells(cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		brick[index_of(cell)] = 0
+		stud[index_of(cell)] = BrickCatalog.Stud.NONE
+	rebuild()
+
+
 func rebuild() -> void:
 	dist = _flood(brick)
 	slow_zone.fill(0)

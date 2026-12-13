@@ -142,6 +142,34 @@ func test_skip_gives_coins_and_uses_the_pick() -> void:
 	assert_int(game.sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS - 1)
 
 
+func test_undo_button_takes_the_last_brick_back() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	assert_bool(game.hud.undo_button.visible).is_false()
+	assert_bool(_place_any(game)).is_true()
+	assert_bool(game.hud.undo_button.visible).is_true()
+	game.hud.undo_button.pressed.emit()
+	assert_int(game.sim.grid.brick_count()).is_equal(0)
+	assert_int(game.sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS)
+	assert_bool(game.hud.undo_button.visible).is_false()
+
+
+func test_wave_strip_shows_bugs_and_stickers() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	assert_int(game.hud.strip.kind_count()).is_equal(1)
+	assert_int(game.hud.strip.sticker_count()).is_equal(0)
+	game.sim.wave = 10
+	game.sim.stickers.append(StickerCatalog.Sticker.GLITTER)
+	game.build.update_view()
+	assert_int(game.hud.strip.kind_count()).is_equal(3)
+	assert_int(game.hud.strip.sticker_count()).is_equal(1)
+	# Wave 9 brings the first wasps: they are introduced in the bubble.
+	game.sim.wave = 9
+	game.start_wave()
+	assert_str(game.hud.tip_key()).contains("Wasps")
+
+
 func test_toy_is_bought_on_a_brick_upgraded_and_sold() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)

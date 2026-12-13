@@ -10,7 +10,6 @@ var _capacity: int = TdGrid.SIZE * 2
 func _init(color: Color, strength: float) -> void:
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_custom_data = true
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(1.0, 1.0)
 	multimesh.mesh = plane
@@ -40,7 +39,6 @@ func show_paths(grid: TdGrid, field: PackedInt32Array, entries: Array[int]) -> v
 				next = here + (here - before)
 			var basis: Basis = Basis.looking_at(next - here, Vector3.UP)
 			multimesh.set_instance_transform(slot, Transform3D(basis, here))
-			multimesh.set_instance_custom_data(slot, Color(float(field[at]) * 0.5, 0.0, 0.0, 0.0))
 			slot += 1
 	multimesh.visible_instance_count = slot
 

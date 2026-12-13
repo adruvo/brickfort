@@ -82,7 +82,7 @@ func _ready() -> void:
 		column.add_child(_board)
 		_board_line(tr("RESULT_DAILY").format({"date": daily_key}), true)
 		Platform.backend.leaderboard_received.connect(_on_leaderboard)
-		Platform.backend.fetch_top(GameConfig.LEADERBOARD_DAILY, 5)
+		Platform.backend.fetch_top(GameConfig.daily_board(daily_key), 5)
 	_again.name = "Again"
 	_again.text = "RESULT_AGAIN"
 	_again.theme_type_variation = &"PrimaryButton"
@@ -153,7 +153,7 @@ func _board_line(text: String, header: bool = false) -> void:
 
 
 func _on_leaderboard(board: String, entries: Array[LeaderboardEntry], success: bool) -> void:
-	if board != GameConfig.LEADERBOARD_DAILY or _board == null or _board.get_child_count() > 1:
+	if board != GameConfig.daily_board(daily_key) or _board == null or _board.get_child_count() > 1:
 		return
 	if not success or entries.is_empty():
 		_board_line(tr("RESULT_NO_SCORES"))

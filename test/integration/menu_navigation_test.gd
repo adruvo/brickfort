@@ -201,7 +201,7 @@ func test_stars_and_best_wave_are_shown_from_save() -> void:
 	for label: Node in runner.scene().find_children("*", "Label", true, false):
 		var line: Label = label
 		texts.append(line.text)
-	assert_array(texts).contains(["12 stars - best wave 9"])
+	assert_array(texts).contains(["Stars: 12 - best wave: 9"])
 	Save.data = SaveMigrations.defaults()
 
 

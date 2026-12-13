@@ -16,6 +16,10 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.QUEEN,
 ]
 const FLASH_TICKS: float = 3.0
+## Small bugs show their health only this long after a hit, so a crowd stays readable.
+const BAR_TICKS: float = 18.0
+## Kinds that take many hits and keep their health bar.
+const TOUGH: Array[bool] = [false, false, true, true, false, true, false]
 
 var _multis: Array[MultiMesh] = []
 var _bars: MultiMesh = MultiMesh.new()
@@ -45,7 +49,7 @@ func _ready() -> void:
 	_bars.transform_format = MultiMesh.TRANSFORM_3D
 	_bars.use_custom_data = true
 	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.56, 0.1)
+	quad.size = Vector2(0.5, 0.085)
 	_bars.mesh = quad
 	_bars.instance_count = BAR_CAPACITY
 	_bars.visible_instance_count = 0
@@ -103,7 +107,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			used, Color(float(slot) * 1.7, flash, pace, 1.0 if slowed else 0.0)
 		)
 		_used[mesh_slot] = used + 1
-		if enemies.hp[slot] < enemies.max_hp[slot] and bars < BAR_CAPACITY:
+		var bar: bool = TOUGH[kind] or since_hit < BAR_TICKS
+		if bar and enemies.hp[slot] < enemies.max_hp[slot] and bars < BAR_CAPACITY:
 			var bar_at: Vector3 = origin
 			bar_at.y = EnemyModels.BAR_HEIGHT[kind]
 			var wide: float = 2.4 if kind == EnemyCatalog.Kind.QUEEN else 1.0

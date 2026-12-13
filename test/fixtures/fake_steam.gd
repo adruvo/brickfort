@@ -140,6 +140,13 @@ func findLeaderboard(leaderboard_name: String) -> void:
 		_queue.append(leaderboard_find_result.emit.bind(0, 0))
 
 
+func findOrCreateLeaderboard(leaderboard_name: String, sort_method: int, display_type: int) -> void:
+	calls.append("create:%s:%d:%d" % [leaderboard_name, sort_method, display_type])
+	if not boards.has(leaderboard_name):
+		boards[leaderboard_name] = 100 + boards.size()
+	_queue.append(leaderboard_find_result.emit.bind(boards[leaderboard_name], 1))
+
+
 func uploadLeaderboardScore(
 	score: int,
 	keep_best: bool = true,

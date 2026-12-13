@@ -114,12 +114,13 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 
 ### Leaderboards (daily seed runs)
 
-- Create each board in Steamworks > Stats & Achievements > Leaderboards with the exact name
-  in `GameConfig` (`LEADERBOARD_DAILY` is `daily_seed`). Choose sort order (descending for
-  scores) and display type there. Set "Writes: Trusted" to off for a client-written board.
-- For one board per day create boards from the game with a dated name instead, or keep one
-  board and store the day in `details`. Decide per game; boards created by clients need
-  `findOrCreateLeaderboard`, which the adapter does not call yet.
+- One board per UTC date: `GameConfig.daily_board("2026-12-31")` is `daily_seed_2026-12-31`.
+  The first submit of the day creates it with `findOrCreateLeaderboard` (descending,
+  numeric). Tested with `FakeSteam` only; a real run needs an own app id.
+- Any other board is created in Steamworks > Stats & Achievements > Leaderboards and only
+  looked up. Set "Writes: Trusted" to off for a client-written board.
+- While the app id is 480 the adapter writes nothing: no stats, achievements or scores
+  (`SteamBackend.can_write()` is false).
 - Code: `submit_score(board, score, details)`, `fetch_top(board, count)`,
   `fetch_around_player(board, before, after)`; results arrive on `score_submitted` and
   `leaderboard_received`. `details` is up to 64 ints (seed, character, time).

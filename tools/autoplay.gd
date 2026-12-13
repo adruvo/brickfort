@@ -98,6 +98,14 @@ func _smoke() -> void:
 	_expect(game.sim.grid.brick_count() > 0, "first brick placed with the mouse")
 	await _wait(0.5)
 	await _shot("brick_placed")
+	# Undo gives the same offer back; place it again.
+	await _click(_center(game.hud.undo_button))
+	_expect(game.sim.grid.brick_count() == 0, "undo took the brick back")
+	await _mouse_button(card, true)
+	await _mouse_move(target)
+	await _mouse_button(target, false)
+	await _click(_center(game.hud.confirm_button))
+	_expect(game.sim.grid.brick_count() > 0, "brick placed again after the undo")
 	# The second brick with the keyboard.
 	await _key(KEY_ENTER)
 	await _key(KEY_DOWN)

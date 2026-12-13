@@ -68,7 +68,7 @@ MENU_CONTINUE,Continue run,Pokračovať v hre
 MENU_NEW_RUN,New run,Nová hra
 MENU_DAILY,Daily run,Denná výzva
 MENU_SHELF,Toy shelf,Polica s hračkami
-MENU_STARS,{stars} stars - best wave {wave},{stars} hviezd - najlepšia vlna {wave}
+MENU_STARS,Stars: {stars} - best wave: {wave},Hviezdy: {stars} - najlepšia vlna: {wave}
 MENU_NEW_RUN_TITLE,Start a new run?,Začať novú hru?
 MENU_NEW_RUN_TEXT,The saved run will be replaced.,Uložená hra sa prepíše.
 MENU_NEW_RUN_CONFIRM,New run,Nová hra
@@ -112,7 +112,7 @@ TIP_PLACE,"Put it in their way. Tap the brick to turn it, then press Place.","Po
 TIP_TOY,Now pick a toy below. Toys stand on bricks and shoot.,Teraz vyber hračku dole. Hračky stoja na kockách a strieľajú.
 TIP_TOY_PLACE,Tap a brick near the path of the bugs.,Ťukni na kocku blízko cesty chrobákov.
 TIP_START,Ready? Start the wave. Do not let the bugs reach the toy box!,Hotovo? Spusti vlnu. Nepusť chrobáky k debne s hračkami!
-TIP_MAZE,A longer path gives your toys more time. The yellow arrows show the new path.,Dlhšia cesta dá hračkám viac času. Žlté šípky ukazujú novú cestu.
+TIP_MAZE,A longer path gives your toys more time. The blue arrows show the new path.,Dlhšia cesta dá hračkám viac času. Modré šípky ukazujú novú cestu.
 TIP_UPGRADE,Tap a toy on the rug to upgrade or sell it.,Ťukni na hračku na koberci a vylepši ju alebo predaj.
 TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
 TOAST_WAVE_CLEARED,Wave {wave} cleared! +{coins} coins,Vlna {wave} odrazená! +{coins} mincí
@@ -147,7 +147,7 @@ SHELF_TITLE,Toy shelf,Polica s hračkami
 SHELF_HINT,Every run earns stars. Spend them here: what you unlock appears in your next runs.,"Každá hra prináša hviezdy. Tu ich miňaš: čo odomkneš, objaví sa v ďalších hrách."
 SHELF_OWNED,Unlocked,Odomknuté
 SHELF_FULL_GAME,Full game,Plná hra
-SHELF_BUY,Unlock: {stars} stars,Odomknúť: {stars} hviezd
+SHELF_BUY,Unlock (stars: {stars}),Odomknúť (hviezdy: {stars})
 UNLOCK_STUD_COIN_NAME,Coin studs,Mincové kocky
 UNLOCK_STUD_COIN_TEXT,Some bricks carry a coin stud that pays 6 coins after every wave.,"Niektoré kocky majú mincu, ktorá po každej vlne vyplatí 6 mincí."
 UNLOCK_TOY_ROBOT_NAME,Robot,Robot
@@ -159,7 +159,7 @@ UNLOCK_STICKERS_A_TEXT,"Three new stickers: sticky tape, piggy bank and big marb
 UNLOCK_TOY_PLANE_NAME,Paper planes,Papierové lietadlá
 UNLOCK_TOY_PLANE_TEXT,A new toy with a very long reach that also hits wasps.,"Nová hračka s veľmi dlhým doletom, ktorá trafí aj osy."
 UNLOCK_BRICKS_FANCY_NAME,Fancy bricks,Zvláštne kocky
-UNLOCK_BRICKS_FANCY_TEXT,Four new brick shapes for trickier mazes.,Štyri nové tvary kociek pre zložitejšie bludiská.
+UNLOCK_BRICKS_FANCY_TEXT,Two big brick shapes for trickier mazes: the cross and the cup.,Dva veľké tvary kociek pre zložitejšie bludiská: kríž a miska.
 UNLOCK_STICKERS_B_NAME,Sticker sheet B,Hárok nálepiek B
 UNLOCK_STICKERS_B_TEXT,"Three new stickers: bubble gum, glitter and price tag.","Tri nové nálepky: žuvačka, trblietky a cenovka."
 UPSELL_TITLE,More toys are waiting!,Čakajú ďalšie hračky!
@@ -177,8 +177,24 @@ UPSELL_SHORT,Full game,Plná hra
 RESULT_WON,The toy box is safe!,Debna s hračkami je v bezpečí!
 RESULT_LOST,The bugs got into the toy box,Chrobáky sa dostali do debny
 RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}
-RESULT_STARS,+{stars} stars (you have {total}). Spend them on the toy shelf.,+{stars} hviezd (máš {total}). Miň ich na polici s hračkami.
+RESULT_STARS,Stars: +{stars} (you have {total}). Spend them on the toy shelf.,Hviezdy: +{stars} (máš {total}). Miň ich na polici s hračkami.
 RESULT_DAILY,Daily run {date},Denná výzva {date}
 RESULT_NO_SCORES,No scores yet.,Zatiaľ žiadne skóre.
 RESULT_AGAIN,Play again,Hrať znova
 RESULT_MENU,Menu,Menu
+HUD_UNDO,Undo,Späť
+HUD_STATS,"Damage {damage}, range {range}","Zranenie {damage}, dostrel {range}"
+BUG_ANT,Ant,Mravec
+BUG_SPIDER,Spider,Pavúk
+BUG_BUNNY,Dust bunny,Chuchvalec
+BUG_BEETLE,Beetle,Chrobák
+BUG_WASP,Wasp,Osa
+BUG_QUEEN,Ant queen,Kráľovná
+BUG_DUSTLING,Dustling,Prášik
+BUG_SPIDER_TEXT,"Spiders! Small, but very fast.","Pavúky! Malé, ale veľmi rýchle."
+BUG_BUNNY_TEXT,Dust bunnies fall apart into two smaller ones.,Chuchvalce prachu sa rozpadnú na dva menšie.
+BUG_BEETLE_TEXT,"Beetles have a hard shell. Use strong hits, not many small ones.",Chrobáky majú tvrdý pancier. Pomôžu silné zásahy.
+BUG_WASP_TEXT,Wasps fly straight over your bricks! Marbles cannot hit them.,Osy letia rovno ponad kocky! Guľôčky ich netrafia.
+BUG_QUEEN_TEXT,The ant queen is here! Do not let her reach the toy box!,Prichádza mravčia kráľovná! Nepusť ju k debne!
+HUD_NEXT,Next:,Príde:
+HUD_NOW,On the rug:,Na koberci:

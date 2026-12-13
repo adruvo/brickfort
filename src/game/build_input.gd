@@ -44,6 +44,7 @@ func bind(run_sim: TdSim, room_view: RoomView, game_hud: GameHud) -> void:
 	hud = game_hud
 	hud.piece_pressed.connect(_on_piece_pressed)
 	hud.skip_pressed.connect(skip)
+	hud.undo_pressed.connect(undo)
 	hud.toy_pressed.connect(arm_toy)
 	hud.rotate_pressed.connect(rotate_piece)
 	hud.confirm_pressed.connect(confirm_piece)
@@ -117,6 +118,16 @@ func confirm_piece() -> bool:
 func skip() -> void:
 	if sim.skip_brick():
 		GameSfx.play(&"coin")
+		_reset()
+		changed.emit()
+		update_view()
+		_refocus()
+
+
+## Takes the last placed brick back.
+func undo() -> void:
+	if sim.undo_brick():
+		GameSfx.play(&"brick_pick")
 		_reset()
 		changed.emit()
 		update_view()
@@ -444,7 +455,8 @@ func _buy_at(cell: Vector2i) -> void:
 
 func _idle_status() -> String:
 	if mode == Mode.TOY:
-		return tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
+		var text: String = tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
+		return text + "\n" + hud.toy_stats(sim, armed_toy)
 	if selected != null or sim.is_over() or sim.needs_sticker():
 		return ""
 	if sim.phase == TdSim.Phase.WAVE:

@@ -3,6 +3,7 @@ extends RefCounted
 ## Shared shader materials of the 3D view, created once.
 
 const PLASTIC: Shader = preload("res://src/game/shaders/plastic.gdshader")
+const GHOST: Shader = preload("res://src/game/shaders/ghost.gdshader")
 const ENEMY: Shader = preload("res://src/game/shaders/enemy.gdshader")
 const RUG: Shader = preload("res://src/game/shaders/rug.gdshader")
 const WOOD: Shader = preload("res://src/game/shaders/wood.gdshader")
@@ -42,7 +43,7 @@ static func bar() -> ShaderMaterial:
 ## A new see-through plastic material (ghost previews change their tint).
 static func ghost(tint: Color, alpha: float = 0.6) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = PLASTIC
+	material.shader = GHOST
 	material.set_shader_parameter("tint", tint)
 	material.set_shader_parameter("alpha", alpha)
 	material.set_shader_parameter("glow", 0.35)

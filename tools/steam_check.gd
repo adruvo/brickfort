@@ -62,6 +62,10 @@ func _run() -> void:
 
 
 func _check_stats(steam: SteamBackend) -> void:
+	if not steam.can_write():
+		var refused: bool = not steam.set_stat_int(STAT_INT, steam.get_stat_int(STAT_INT) + 1)
+		_check("stats", refused and not steam.store_stats(), "writes refused on the test app")
+		return
 	# The Spacewar stats are increment only: Steam refuses a lower value (set returns
 	# false). So the default run writes the current value back and changes nothing;
 	# "--write-stats" raises both by one for good, to prove a real write end to end.
@@ -86,6 +90,9 @@ func _check_stats(steam: SteamBackend) -> void:
 
 
 func _check_achievement(steam: SteamBackend) -> void:
+	if not steam.can_write():
+		_check("achievement", not steam.unlock_achievement(ACHIEVEMENT), "refused on the test app")
+		return
 	if steam.is_achievement_unlocked(ACHIEVEMENT):
 		_pass("achievement", "getAchievement read %s (already unlocked, left alone)" % ACHIEVEMENT)
 		return
@@ -146,8 +153,8 @@ func _check_leaderboards(steam: SteamBackend) -> void:
 			% [around.size(), "found" if own != null else "absent (player has no score)"]
 		)
 	)
-	if own == null:
-		_skip("leaderboard upload", "player has no entry; a new public entry is not harmless")
+	if own == null or not steam.can_write():
+		_skip("leaderboard upload", "no own entry, or the test app: scores are not written")
 		return
 	steam.submit_score(board, own.score, PackedInt32Array(), true)
 	if not await _wait("score"):

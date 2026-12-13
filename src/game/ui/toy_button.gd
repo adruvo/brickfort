@@ -14,7 +14,7 @@ var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, 26.0)
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(124.0, 164.0)
+	custom_minimum_size = Vector2(124.0, 156.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column: VBoxContainer = VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
@@ -53,11 +53,12 @@ func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool) -> v
 	locked = is_locked
 	armed = is_armed
 	_price.text = str(price)
-	_coin.visible = not is_locked
-	_price.visible = not is_locked
+	_coin.modulate.a = 0.0 if is_locked else 1.0
 	var dim: bool = is_locked or not affordable
 	_picture.modulate = Color(1, 1, 1, 0.4) if dim else Color.WHITE
 	_price.modulate = Color(Palette.negative(), 1.0) if not affordable else Color.WHITE
+	if is_locked:
+		_price.modulate.a = 0.0
 	queue_redraw()
 
 

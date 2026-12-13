@@ -7,6 +7,8 @@ extends Node3D
 const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
 const SHAKE_SCALE: float = 0.006
+## Bugs worth less pop without a number, a line of ants would drown the rug in them.
+const NUMBER_FROM_COINS: float = 6.0
 
 var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
@@ -116,10 +118,16 @@ func play_event(events: TdEvents, index: int) -> void:
 			var height: float = EnemyModels.DRAW_HEIGHT[kind] + 0.2
 			var bits: int = 22 if EnemyCatalog.is_boss(kind) else 6
 			fx.burst(RoomSpace.world(x, y, height), _enemy_color(kind), bits, 2.6)
+			if d >= NUMBER_FROM_COINS:
+				var coins: String = "+%d" % roundi(d * _sim.mods.coin_mult)
+				var at: Vector3 = RoomSpace.world(x, y, height + 0.7)
+				fx.number(at, coins, GameColors.GOLD, EnemyCatalog.is_boss(kind))
 		TdEvents.Kind.LEAKED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.3, Color("ff5a5a"), 0.45)
+			fx.number(RoomSpace.world(x, y, 1.5), "-%d" % int(d), Color("ff6b6b"), true)
 		TdEvents.Kind.STUD_COINS:
 			fx.burst(RoomSpace.world(x, y, RoomSpace.BRICK_HEIGHT + 0.4), GameColors.GOLD, 5, 2.2)
+			fx.number(RoomSpace.world(x, y, 1.3), "+%d" % int(d), GameColors.GOLD)
 
 
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
@@ -151,6 +159,7 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 		_target += right * offset.x * span * _aspect
 		_target += ahead.normalized() * -offset.y * span / sin(PITCH)
 	_distance /= zoom
+	_sun.directional_shadow_max_distance = _distance + 14.0
 	_apply_camera()
 
 

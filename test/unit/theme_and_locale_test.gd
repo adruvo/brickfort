@@ -144,7 +144,7 @@ func test_every_key_used_in_code_is_translated() -> void:
 	for row: PackedStringArray in _csv_rows():
 		keys[row[0]] = true
 	var prefixes: String = "MENU|COMMON|QUIT|HINT|SETTINGS|ACTION|PAUSE|GAME|TOAST"
-	prefixes += "|HUD|TIP|SHELF|UPSELL|RESULT"
+	prefixes += "|HUD|TIP|SHELF|UPSELL|RESULT|BUG"
 	var regex: RegEx = RegEx.create_from_string('"((?:%s)_[A-Z0-9_]+)"' % prefixes)
 	var found_keys: int = 0
 	for found: RegExMatch in regex.search_all(_source_text("res://src")):

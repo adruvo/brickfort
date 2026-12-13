@@ -15,8 +15,10 @@ static func build(parent: Node3D) -> void:
 	_add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
 	_add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
 	_add(parent, _fringe(), GameMaterials.matte())
-	_add(parent, _bed(), GameMaterials.matte())
-	_add(parent, _wall(), GameMaterials.matte())
+	# The bed and the wall cast no shadow: it would lie as a dark band over the rug.
+	for mesh: Mesh in [_bed(), _wall()]:
+		var big: MeshInstance3D = _add(parent, mesh, GameMaterials.matte())
+		big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add(parent, _toy_box(), GameMaterials.plastic())
 	_add(parent, _loose_toys(), GameMaterials.plastic())
 	var dark: MeshInstance3D = _add(parent, _darkness(), _dark_material())

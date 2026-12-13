@@ -6,6 +6,7 @@ extends Control
 
 signal piece_pressed(index: int)
 signal skip_pressed
+signal undo_pressed
 signal toy_pressed(toy: int)
 signal start_pressed
 signal rotate_pressed
@@ -18,7 +19,7 @@ signal speed_pressed
 signal pause_pressed
 
 const TRAY_WIDTH: float = 580.0
-const TRAY_HEIGHT: float = 606.0
+const TRAY_HEIGHT: float = 648.0
 const MARGIN: float = 16.0
 
 ## What the tray shows; set by BuildInput before refresh().
@@ -33,6 +34,7 @@ var cards: Array[PieceCard] = []
 var toy_buttons: Array[ToyButton] = []
 var start_button: Button = Button.new()
 var skip_button: Button = Button.new()
+var undo_button: Button = Button.new()
 var confirm_button: Button = Button.new()
 var rotate_button: Button = Button.new()
 var cancel_button: Button = Button.new()
@@ -42,6 +44,7 @@ var close_button: Button = Button.new()
 var speed_button: Button = Button.new()
 var pause_button: Button = Button.new()
 var hints: HintBar = HintBar.new()
+var strip: WaveStrip = WaveStrip.new()
 
 var _portrait: bool = true
 var _top: PanelContainer = PanelContainer.new()
@@ -172,6 +175,9 @@ func refresh(sim: TdSim) -> void:
 		button.refresh(price, sim.coins >= price, locked, armed_toy == button.toy)
 		button.disabled = locked or sim.is_over()
 	start_button.visible = not placing
+	undo_button.visible = not placing and sim.can_undo_brick()
+	var full: bool = _pieces_row.visible or _place_row.visible or _tower_row.visible
+	strip.refresh(sim, not _portrait or not full)
 	start_button.disabled = not building or sim.needs_sticker()
 	if building:
 		start_button.text = tr("HUD_START").format({"wave": sim.wave})
@@ -232,6 +238,7 @@ func first_focus() -> Control:
 func _refresh_tower(sim: TdSim) -> void:
 	var toy_name: String = tr("TOY_%s" % ToyCatalog.IDS[selected.toy].to_upper())
 	_tower_name.text = tr("HUD_TOWER").format({"name": toy_name, "level": selected.level + 1})
+	_tower_name.text += "\n" + _upgrade_stats(sim)
 	var price: int = sim.upgrade_price(selected)
 	upgrade_button.disabled = price <= 0 or sim.coins < price
 	if price > 0:
@@ -239,6 +246,33 @@ func _refresh_tower(sim: TdSim) -> void:
 	else:
 		upgrade_button.text = tr("HUD_MAX_LEVEL")
 	sell_button.text = tr("HUD_SELL").format({"coins": sim.sell_value(selected)})
+
+
+## "Damage 8 -> 13, range 2.6 -> 2.9", or only the values now on the top level.
+func _upgrade_stats(sim: TdSim) -> String:
+	var level: int = selected.level
+	var boost: float = ToyCatalog.BOOST_DAMAGE if selected.boosted else 1.0
+	var reach_now: float = sim.combat.reach_of(selected)
+	var damage: String = _number(ToyCatalog.damage(selected.toy, level) * boost)
+	var reach: String = _number(reach_now)
+	if level < ToyCatalog.MAX_LEVEL:
+		var scale_up: float = reach_now / ToyCatalog.reach(selected.toy, level)
+		var next_damage: float = ToyCatalog.damage(selected.toy, level + 1) * boost
+		damage += " -> " + _number(next_damage)
+		reach += " -> " + _number(ToyCatalog.reach(selected.toy, level + 1) * scale_up)
+	return tr("HUD_STATS").format({"damage": damage, "range": reach})
+
+
+func toy_stats(sim: TdSim, toy: int) -> String:
+	var probe: TdTower = TdTower.new()
+	probe.toy = toy
+	var damage: String = _number(ToyCatalog.damage(toy, 0))
+	var reach: String = _number(sim.combat.reach_of(probe))
+	return tr("HUD_STATS").format({"damage": damage, "range": reach})
+
+
+static func _number(value: float) -> String:
+	return String.num(value, 1).trim_suffix(".0")
 
 
 func _build_top() -> void:
@@ -310,6 +344,7 @@ func _build_tray() -> void:
 	_tower_name.theme_type_variation = &"SmallBoldLabel"
 	_tower_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_tower_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tower_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tower_row.add_child(_tower_name)
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
@@ -317,6 +352,10 @@ func _build_tray() -> void:
 	_action(buttons, upgrade_button, "Upgrade", "", upgrade_pressed, true)
 	_action(buttons, sell_button, "Sell", "", sell_pressed, false)
 	_action(buttons, close_button, "CloseTower", "COMMON_CLOSE", close_tower_pressed, false)
+	for button: Button in [upgrade_button, sell_button, close_button]:
+		button.custom_minimum_size.y = 88.0
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 27)
 	_toy_grid.add_theme_constant_override("h_separation", 10)
 	_toy_grid.add_theme_constant_override("v_separation", 10)
 	column.add_child(_toy_grid)
@@ -326,15 +365,24 @@ func _build_tray() -> void:
 		button.pressed.connect(toy_pressed.emit.bind(toy))
 		_toy_grid.add_child(button)
 		toy_buttons.append(button)
-	var spring: Control = Control.new()
-	spring.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(spring)
+	strip.setup(_icons)
+	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(strip)
+	var start_row: HBoxContainer = HBoxContainer.new()
+	start_row.add_theme_constant_override("separation", 12)
+	column.add_child(start_row)
+	undo_button.name = "Undo"
+	undo_button.text = "HUD_UNDO"
+	undo_button.custom_minimum_size = Vector2(190.0, 0.0)
+	undo_button.pressed.connect(undo_pressed.emit)
+	start_row.add_child(undo_button)
 	start_button.name = "Start"
 	start_button.theme_type_variation = &"PrimaryButton"
-	start_button.custom_minimum_size = Vector2(0.0, 124.0)
+	start_button.custom_minimum_size = Vector2(0.0, 112.0)
+	start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	start_button.pressed.connect(start_pressed.emit)
-	column.add_child(start_button)
+	start_row.add_child(start_button)
 
 
 func _action(

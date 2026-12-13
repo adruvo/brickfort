@@ -57,7 +57,7 @@ build phase                               wave
 
 ## Bricks
 
-Base shapes: I4, O, L, J, T, S, Z. Fancy shapes (full game): I3, corner, plus, U.
+Base shapes: I4, O, L, J, T, S, Z, I3, corner. Fancy shapes (full game): plus, U.
 About a third of the offered pieces carry one special stud:
 
 | Stud | Effect | Unlock |

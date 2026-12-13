@@ -7,6 +7,8 @@ const STREAKS: int = 28
 const RINGS: int = 10
 const BURSTS: int = 10
 const SHOTS: int = 48
+const NUMBERS: int = 18
+const NUMBER_SECONDS: float = 0.9
 const ARC_HEIGHT: float = 1.7
 
 var _streaks: Array[MeshInstance3D] = []
@@ -21,6 +23,9 @@ var _ring_materials: Array[ShaderMaterial] = []
 var _next_ring: int = 0
 var _bursts: Array[CPUParticles3D] = []
 var _next_burst: int = 0
+var _numbers: Array[Label3D] = []
+var _number_life: PackedFloat32Array = PackedFloat32Array()
+var _next_number: int = 0
 var _marbles: MultiMesh = MultiMesh.new()
 var _planes: MultiMesh = MultiMesh.new()
 
@@ -58,6 +63,22 @@ func _ready() -> void:
 		var burst: CPUParticles3D = _make_burst()
 		add_child(burst)
 		_bursts.append(burst)
+	var font: Font = ThemeDB.get_project_theme().get_font(&"font", &"StatLabel")
+	for index: int in NUMBERS:
+		var number: Label3D = Label3D.new()
+		number.font = font
+		number.font_size = 64
+		number.outline_size = 22
+		number.outline_modulate = Color("2a2238")
+		number.pixel_size = 0.0085
+		number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		number.no_depth_test = true
+		number.render_priority = 4
+		number.outline_render_priority = 3
+		number.visible = false
+		add_child(number)
+		_numbers.append(number)
+		_number_life.append(0.0)
 	_add_shots(_marbles, ToyModels.marble())
 	_add_shots(_planes, ToyModels.paper_plane())
 
@@ -90,6 +111,19 @@ func ring(at: Vector3, radius: float, color: Color, seconds: float = 0.35) -> vo
 	_ring_life[index] = seconds
 	_ring_size[index] = radius
 	node.set_meta(&"total", seconds)
+
+
+## A number that floats up and fades: coins from a bug, toys lost from the box.
+func number(at: Vector3, text: String, color: Color, big: bool = false) -> void:
+	var index: int = _next_number
+	_next_number = (_next_number + 1) % NUMBERS
+	var label: Label3D = _numbers[index]
+	label.text = text
+	label.modulate = color
+	label.position = at
+	label.scale = Vector3.ONE * (1.7 if big else 1.0)
+	label.visible = true
+	_number_life[index] = NUMBER_SECONDS
 
 
 ## A puff of small pieces: dust when a brick lands, bits when a bug pops.
@@ -130,6 +164,18 @@ func update(combat: TdCombat, alpha: float, delta: float) -> void:
 		var size: float = _ring_size[index] * (1.0 - (1.0 - t) * (1.0 - t))
 		node.scale = Vector3(size, 1.0, size)
 		_ring_materials[index].set_shader_parameter("fade", 1.0 - t)
+	for index: int in NUMBERS:
+		if _number_life[index] <= 0.0:
+			continue
+		_number_life[index] -= delta
+		var label: Label3D = _numbers[index]
+		if _number_life[index] <= 0.0:
+			label.visible = false
+			continue
+		label.position.y += delta * 1.1
+		var left: float = minf(_number_life[index] / NUMBER_SECONDS * 2.0, 1.0)
+		label.modulate.a = left
+		label.outline_modulate.a = left
 	_draw_shots(combat, alpha)
 
 

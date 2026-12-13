@@ -22,7 +22,7 @@ const STORE_ITEMS: Dictionary[String, int] = {
 	"cosmetic_pack_1": 100,
 }
 
-## Leaderboard names exactly as created in Steamworks.
+## Daily leaderboards: one board per UTC date, named daily_seed_2026-12-31.
 const LEADERBOARD_DAILY: String = "daily_seed"
 
 ## Achievement and stat api names exactly as created in Steamworks.
@@ -31,3 +31,7 @@ const STAT_WAVES: String = "stat_waves"
 const STAT_RUNS: String = "stat_runs"
 
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
+
+
+static func daily_board(date_key: String) -> String:
+	return "%s_%s" % [LEADERBOARD_DAILY, date_key]

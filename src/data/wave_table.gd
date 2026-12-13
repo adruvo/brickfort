@@ -62,6 +62,35 @@ static func enemy_count(wave: int) -> int:
 	return total
 
 
+## What comes in a wave for the preview: one Vector2i(kind, count) per kind, in order of
+## appearance in the table, the boss first.
+static func summary(wave: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for group: Array in groups(wave):
+		var kind: int = group[0]
+		var count: int = group[1]
+		var found: bool = false
+		for index: int in result.size():
+			if result[index].x == kind:
+				result[index].y += count
+				found = true
+		if not found:
+			result.append(Vector2i(kind, count))
+	return result
+
+
+## The kind of bug that is met for the first time in this wave, -1 when there is none.
+static func new_kind(wave: int) -> int:
+	for entry: Vector2i in summary(wave):
+		var known: bool = false
+		for earlier: int in range(1, wave):
+			for old: Vector2i in summary(earlier):
+				known = known or old.x == entry.x
+		if not known:
+			return entry.x
+	return -1
+
+
 ## True when a group of this wave comes through the given entry.
 static func uses_entry(wave: int, entry: int) -> bool:
 	for group: Array in groups(wave):
