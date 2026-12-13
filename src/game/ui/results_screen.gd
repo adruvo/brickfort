@@ -103,7 +103,9 @@ func _ready() -> void:
 		earned.add_child(AchievementsScreen.earned_row(id))
 	var more: int = book.achievements.size() - EARNED_SHOWN
 	if more > 0:
-		_line(earned, "+%d" % more, &"AccentLabel")
+		var rest: Label = _line(earned, "+%d" % more, &"AccentLabel")
+		rest.name = "MoreEarned"
+		rest.autowrap_mode = TextServer.AUTOWRAP_OFF
 	column.add_child(earned)
 	_build_board(column)
 	_build_next(column, wide)

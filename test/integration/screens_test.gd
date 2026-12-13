@@ -395,6 +395,9 @@ func test_results_of_the_best_run_fit_a_landscape_screen() -> void:
 	assert_float(bottom - top).is_greater(0.0)
 	var panel: Control = results.find_child("Panel", true, false)
 	assert_float(panel.size.y).is_less(1060.0)
+	var more: Label = results.find_child("MoreEarned", true, false)
+	assert_str(more.text).is_equal("+4")
+	assert_int(more.get_line_count()).is_equal(1)
 
 
 ## Five small buttons once cut their own texts in the free version.
