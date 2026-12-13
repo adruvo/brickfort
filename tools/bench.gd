@@ -45,7 +45,7 @@ func _ready() -> void:
 	Engine.max_fps = 0
 	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.KITCHEN)
 	_room.room = RoomCatalog.Room.KITCHEN
-	var bot: TdBot = TdBot.new(80, true)
+	var bot: TdBot = TdBot.new(80, TdBot.Style.MAZER)
 	for wave: int in 16:
 		bot.play_build(_sim)
 		_sim.start_wave()

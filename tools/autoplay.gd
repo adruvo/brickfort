@@ -1,30 +1,30 @@
-extends Node
+extends PlaytestHand
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
 ##
-##   tools\autoplay.cmd [WxH] [smoke|play]
+##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks]
 ##   godot --path . --resolution 540x960 -- --autoplay=play
 ##
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the toy shelf and
-##        win a whole run with the bot building at 8x speed, then the kitchen and the daily.
+##        win a whole run with the bot building at 8x speed, then the kitchen, the daily,
+##        the endless and the weekly run, the puzzle boxes and the achievements.
+## demo:  the free version from the first start to the point where only the full game is left.
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## Exit code 0 means every step saw what it expected.
 
-const OUT_DIR: String = "res://out/autoplay"
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
-const WIN_SEED: int = 1003
-const WIN_BOT_SEED: int = 80
-const KITCHEN_SEED: int = 1003
-const KITCHEN_BOT_SEED: int = 80
+const WIN_SEED: int = 1002
+const WIN_BOT_SEED: int = 79
+const DEMO_SEED: int = 1008
+const DEMO_BOT_SEED: int = 85
+const KITCHEN_SEED: int = 1002
+const KITCHEN_BOT_SEED: int = 79
 
 ## Scenario name from --autoplay=NAME.
 var argument: String = "smoke"
-
-var _shot_index: int = 0
-var _failed: bool = false
 
 
 func _ready() -> void:
@@ -43,10 +43,14 @@ func _ready() -> void:
 	get_tree().reload_current_scene()
 	if argument == "looks":
 		await _looks()
+	elif argument == "demo":
+		await _demo()
 	else:
 		await _smoke()
 	if argument == "play" and not _failed:
 		await _play()
+	if argument == "play" and not _failed:
+		await _modes()
 	if not _failed:
 		print("AUTOPLAY OK: %d screenshots in %s" % [_shot_index, OUT_DIR])
 	get_tree().quit(1 if _failed else 0)
@@ -59,14 +63,13 @@ func _smoke() -> void:
 	await _key(KEY_DOWN)
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	await _shot("menu_gamepad_focus")
-	await _key(KEY_ENTER)
+	await _press("Shelf")
 	await _wait(0.5)
 	_expect_node("ShelfScreen")
 	await _shot("shelf_empty")
 	await _key(KEY_ESCAPE)
 	await _wait(0.4)
-	await _key(KEY_DOWN)
-	await _key(KEY_ENTER)
+	await _press("Settings")
 	await _wait(0.5)
 	_expect_node("SettingsScreen")
 	await _shot("settings")
@@ -79,9 +82,7 @@ func _smoke() -> void:
 	await _key(KEY_ESCAPE)
 	await _wait(0.5)
 	_expect_node_gone("SettingsScreen")
-	for step: int in 3:
-		await _key(KEY_UP)
-	await _key(KEY_ENTER)
+	await _press("Next")
 	await _wait(1.2)
 	_expect_scene("Game")
 	var game: Game = _game()
@@ -215,8 +216,7 @@ func _play() -> void:
 	# Spend the stars on the toy shelf.
 	var stars: int = MetaProgress.stars(Save.data)
 	Save.data["profile"]["stars"] = maxi(stars, 6)
-	await _key(KEY_DOWN)
-	await _key(KEY_ENTER)
+	await _press("Shelf")
 	await _wait(0.5)
 	_expect_node("ShelfScreen")
 	await _key(KEY_ENTER)
@@ -252,14 +252,17 @@ func _play() -> void:
 	if _failed:
 		return
 	# The daily run.
-	await _key(KEY_DOWN)
-	await _key(KEY_ENTER)
+	await _press("Challenges")
+	await _wait(0.5)
+	_expect_node("ChallengesScreen")
+	await _shot("challenges")
+	await _press("Daily")
 	await _wait(1.5)
 	_expect_scene("Game")
 	game = _game()
 	if game == null:
 		return
-	_expect(not game.daily_key.is_empty(), "daily run has a date")
+	_expect(not game.start.daily_key.is_empty(), "daily run has a date")
 	game.time_boost = 8
 	while game.results() == null and not _failed:
 		if game.sticker_picker() != null:
@@ -271,15 +274,11 @@ func _play() -> void:
 	await _shot("results_daily")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
-	await _key(KEY_ESCAPE)
-	await _wait(0.5)
-	_expect_node("ConfirmDialog")
-	await _shot("quit_confirm")
 
 
 ## The room select screen, then a whole run in the kitchen with the bot.
 func _room_select() -> void:
-	await _key(KEY_ENTER)
+	await _press("Rooms")
 	await _wait(1.2)
 	_expect_node("RoomSelectScreen")
 	await _shot("rooms")
@@ -316,23 +315,217 @@ func _room_select() -> void:
 	await _shot("menu_kitchen")
 
 
-## Lets the bot play the run to the end, with pictures of chosen waves and big crowds.
-func _bot_run(game: Game, bot_seed: int, label: String) -> void:
-	game.bot = TdBot.new(bot_seed, true)
+## The endless and the weekly run, the puzzle boxes, the achievements.
+func _modes() -> void:
+	await _press("Rooms")
+	await _wait(1.0)
+	await _press("Endless")
+	await _shot("rooms_endless")
+	RunRequest.forced_seed = WIN_SEED
+	await _press("Start")
+	await _wait(1.6)
+	var game: Game = _game()
+	if game == null:
+		return
+	_expect(game.sim.plan.endless, "the endless run started")
+	await _shot("endless_start")
+	await _key(KEY_ENTER)
+	await _wait(0.4)
+	await _bot_run(game, WIN_BOT_SEED, "endless")
+	await _wait(3.0)
+	await _shot("results_endless")
+	await _click(_center(game.results().menu_button()))
+	await _wait(1.5)
+	await _press("Challenges")
+	await _wait(0.4)
+	await _press("Weekly")
+	await _wait(1.6)
+	game = _game()
+	if game == null:
+		return
+	_expect(not game.sim.plan.twists.is_empty(), "the weekly run has twists")
+	await _shot("weekly_start")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	await _shot("weekly_pause")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	await _bot_run(game, WIN_BOT_SEED, "weekly")
+	await _wait(3.0)
+	await _shot("results_weekly")
+	await _click(_center(game.results().menu_button()))
+	await _wait(1.5)
+	await _puzzles()
+	if _failed:
+		return
+	for id: String in PuzzleCatalog.ids():
+		MetaProgress.record_puzzle(Save.data, id, id.length() > 9)
+	get_tree().reload_current_scene()
+	await _wait(1.2)
+	await _press("Puzzles")
+	await _wait(0.5)
+	await _shot("puzzles_all_solved")
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _press("Trophies")
+	await _wait(0.5)
+	_expect_node("AchievementsScreen")
+	await _shot("achievements")
+	for step: int in 8:
+		await _key(KEY_DOWN)
+	await _shot("achievements_scrolled")
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _shot("menu_end")
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	_expect_node("ConfirmDialog")
+	await _shot("quit_confirm")
+
+
+## The first box by hand (a failed try, hints, solved), then a look at all the others.
+func _puzzles() -> void:
+	await _press("Puzzles")
+	await _wait(0.5)
+	_expect_node("PuzzleScreen")
+	await _shot("puzzles")
+	await _press("Puzzle0")
+	await _wait(1.5)
+	var game: Game = _game()
+	if game == null or not game.sim is TdPuzzleSim:
+		_fail("the puzzle box did not open")
+		return
+	var box: TdPuzzleSim = game.sim
+	await _shot("puzzle_start")
+	await _click(_center(game.hud.start_button))
 	game.time_boost = 4
-	var shots: Dictionary[int, bool] = {}
-	var busiest: int = 0
-	while game.results() == null and not _failed:
-		var wave: int = game.sim.wave
-		var alive: int = game.sim.enemies.alive_count
-		if game.sim.phase == TdSim.Phase.WAVE and alive > 9:
-			if (wave in [5, 9, 12, 20]) and not shots.has(wave):
-				shots[wave] = true
-				await _shot("%s_wave_%02d" % [label, wave])
-			if wave >= 13 and alive > busiest + 12:
-				busiest = alive
-				await _shot("%s_busy_%d_bugs" % [label, alive])
-		await _wait(0.1)
+	await _until(func() -> bool: return box.phase == TdSim.Phase.LOST, 30.0)
+	await _wait(0.3)
+	await _shot("puzzle_lost")
+	await _until(func() -> bool: return box.phase == TdSim.Phase.BUILD, 5.0)
+	game.time_boost = 1
+	await _click(_center(game.hud.hint_button))
+	await _shot("puzzle_hint_text")
+	await _click(_center(game.hud.hint_button))
+	await _shot("puzzle_hint_brick")
+	var row: Vector4i = game.build.hint_brick
+	game.build.pick_piece(box.brick_offer.find(box.puzzle.pieces[row.x]))
+	await _wait(0.2)
+	await _click(_center(game.hud.confirm_button))
+	_expect(box.brick_offer.size() == box.puzzle.pieces.size() - 1, "hinted brick placed")
+	box.apply_layout(box.puzzle.solution_bricks, box.puzzle.solution_toys)
+	game.build.changed.emit()
+	game.build.update_view()
+	await _wait(0.5)
+	await _shot("puzzle_built")
+	await _click(_center(game.hud.start_button))
+	await _wait(4.0)
+	await _shot("puzzle_wave")
+	game.time_boost = 6
+	await _until(func() -> bool: return box.phase == TdSim.Phase.WON, 30.0)
+	await _wait(0.8)
+	_expect_node("PuzzleDoneScreen")
+	await _shot("puzzle_solved")
+	for index: int in [4, 8, 13, 14]:
+		Save.data["puzzles"][PuzzleCatalog.ids()[index - 1]] = 2
+		RunRequest.mode = RunRequest.Mode.PUZZLE
+		RunRequest.puzzle = index
+		SceneRouter.go_to_game()
+		await _wait(1.6)
+		game = _game()
+		if game == null:
+			return
+		box = game.sim
+		await _shot("puzzle_%02d_start" % (index + 1))
+		box.apply_layout(box.puzzle.solution_bricks, box.puzzle.solution_toys)
+		game.build.changed.emit()
+		game.build.update_view()
+		await _wait(0.5)
+		await _click(_center(game.hud.start_button))
+		await _wait(5.0)
+		await _shot("puzzle_%02d_wave" % (index + 1))
+		game.time_boost = 6
+		await _until(func() -> bool: return box.phase != TdSim.Phase.WAVE, 60.0)
+		_expect(box.phase == TdSim.Phase.WON, "%s is solved" % box.puzzle.id)
+		await _wait(0.8)
+	await _press("ToMenu")
+	await _wait(1.5)
+
+
+## The free version as a new player meets it: what is open, what asks for the full game,
+## and what the big card says on the way.
+func _demo() -> void:
+	Platform.entitlements = Entitlements.new(
+		Platform.backend, Platform.iap, Entitlements.Model.PREMIUM, true, {}, ""
+	)
+	get_tree().reload_current_scene()
+	await _wait(1.5)
+	await _shot("demo_menu_first")
+	await _press("Challenges")
+	await _wait(0.5)
+	await _shot("demo_challenges")
+	await _press("Weekly")
+	await _wait(0.5)
+	_expect_node("UpsellScreen")
+	await _shot("demo_weekly_upsell")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _press("Puzzles")
+	await _wait(0.5)
+	await _shot("demo_puzzles")
+	await _press("Puzzle5")
+	await _wait(0.4)
+	_expect_node("UpsellScreen")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	# The whole shelf of the free version, then a win with the bot.
+	var shelf: Array[String] = []
+	for id: String in MetaCatalog.ids():
+		if not MetaCatalog.needs_full_game(id):
+			shelf.append(id)
+	Save.data["unlocked"] = shelf
+	Save.data["profile"]["best_wave"] = 12
+	Save.data["rooms"] = {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1}}
+	get_tree().reload_current_scene()
+	await _wait(1.5)
+	await _shot("demo_menu_second")
+	await _press("Rooms")
+	await _wait(1.0)
+	await _shot("demo_rooms")
+	await _press("Endless")
+	await _wait(0.4)
+	_expect_node("UpsellScreen")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	RunRequest.forced_seed = DEMO_SEED
+	await _press("Start")
+	await _wait(1.6)
+	var game: Game = _game()
+	if game == null:
+		return
+	_expect(not game.sim.setup.allows_toy(ToyCatalog.Toy.PLANE), "the demo has no planes")
+	await _bot_run(game, DEMO_BOT_SEED, "demo")
+	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the demo")
+	await _wait(3.0)
+	_expect_node("UpsellScreen")
+	await _shot("demo_win_upsell")
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _shot("demo_results")
+	# Everything free is done: the big card points at the full game.
+	Save.data["rooms"]["bedroom"]["rung"] = LadderCatalog.FREE_MAX
+	for index: int in PuzzleCatalog.FREE:
+		MetaProgress.record_puzzle(Save.data, PuzzleCatalog.ids()[index], false)
+	await _click(_center(game.results().menu_button()))
+	await _wait(1.5)
+	await _shot("demo_menu_done")
+	await _press("Next")
+	await _wait(0.5)
+	_expect_node("UpsellScreen")
 
 
 ## Every variant of every toy on one rug, the branch cards, then the bugs in a row.
@@ -389,141 +582,3 @@ func _slovak_cards(game: Game) -> void:
 		await _shot("looks_cards_%s" % ToyCatalog.IDS[toy])
 		game.build.cancel()
 	Settings.set_language("en")
-
-
-func _game() -> Game:
-	var scene: Node = get_tree().current_scene
-	if scene is Game:
-		return scene
-	_fail("the game scene is not open")
-	return null
-
-
-## Screen point (viewport units) of a cell of the rug.
-func _cell_point(game: Game, cell: Vector2i, on_brick: bool = false) -> Vector2:
-	var height: float = RoomSpace.BRICK_HEIGHT if on_brick else 0.0
-	var fraction: Vector2 = game.room.screen_fraction(RoomSpace.cell_center(cell, height))
-	return fraction * get_viewport().get_visible_rect().size
-
-
-func _brick_cell(game: Game, skip: int) -> Vector2i:
-	var left: int = skip
-	for index: int in TdGrid.SIZE:
-		var cell: Vector2i = TdGrid.cell_of(index)
-		if game.sim.grid.brick[index] != 0 and game.sim.combat.tower_at(cell) == null:
-			if left == 0:
-				return cell
-			left -= 1
-	return Vector2i.ZERO
-
-
-func _center(control: Control) -> Vector2:
-	return control.get_global_rect().get_center()
-
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds, true, false, true).timeout
-
-
-func _until(condition: Callable, timeout: float) -> void:
-	var left: float = timeout
-	while left > 0.0 and not condition.call():
-		await _wait(0.1)
-		left -= 0.1
-	if left <= 0.0:
-		_fail("timed out waiting")
-
-
-func _key(keycode: Key) -> void:
-	for pressed: bool in [true, false]:
-		var event: InputEventKey = InputEventKey.new()
-		event.keycode = keycode
-		event.physical_keycode = keycode
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _wait(0.06)
-	await _wait(0.12)
-
-
-func _pad(button: JoyButton) -> void:
-	for pressed: bool in [true, false]:
-		var event: InputEventJoypadButton = InputEventJoypadButton.new()
-		event.button_index = button
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await _wait(0.06)
-	await _wait(0.12)
-
-
-## Mouse events take window pixels; point is in viewport units.
-func _to_window(point: Vector2) -> Vector2:
-	return get_viewport().get_final_transform() * point
-
-
-func _mouse_move(point: Vector2) -> void:
-	var event: InputEventMouseMotion = InputEventMouseMotion.new()
-	event.position = _to_window(point)
-	event.global_position = event.position
-	event.relative = Vector2(24.0, 24.0)
-	event.button_mask = (
-		MOUSE_BUTTON_MASK_LEFT if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 0
-	)
-	Input.parse_input_event(event)
-	await _wait(0.05)
-
-
-func _mouse_button(point: Vector2, pressed: bool) -> void:
-	await _mouse_move(point)
-	var event: InputEventMouseButton = InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = pressed
-	event.position = _to_window(point)
-	event.global_position = event.position
-	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
-	Input.parse_input_event(event)
-	await _wait(0.08)
-
-
-func _click(point: Vector2) -> void:
-	await _mouse_button(point, true)
-	await _mouse_button(point, false)
-	await _wait(0.12)
-
-
-func _shot(label: String) -> void:
-	await RenderingServer.frame_post_draw
-	var image: Image = get_viewport().get_texture().get_image()
-	_shot_index += 1
-	var file: String = "%s/%02d_%s.png" % [OUT_DIR, _shot_index, label]
-	var error: Error = image.save_png(ProjectSettings.globalize_path(file))
-	if error != OK:
-		_fail("cannot save %s" % file)
-
-
-func _expect(condition: bool, what: String) -> void:
-	if not condition:
-		_fail("expected: %s" % what)
-
-
-func _expect_scene(scene_name: String) -> void:
-	var scene: Node = get_tree().current_scene
-	if scene == null or scene.name != scene_name:
-		_fail("expected scene %s, got %s" % [scene_name, scene.name if scene != null else "null"])
-
-
-func _expect_node(node_name: String) -> void:
-	var scene: Node = get_tree().current_scene
-	if scene == null or scene.find_child(node_name, true, false) == null:
-		_fail("expected node %s on screen" % node_name)
-
-
-func _expect_node_gone(node_name: String) -> void:
-	var scene: Node = get_tree().current_scene
-	var found: Node = scene.find_child(node_name, true, false) if scene != null else null
-	if found != null and not found.is_queued_for_deletion():
-		_fail("node %s should be closed" % node_name)
-
-
-func _fail(message: String) -> void:
-	_failed = true
-	printerr("AUTOPLAY FAIL: %s" % message)

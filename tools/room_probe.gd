@@ -9,7 +9,7 @@ var _frame: int = 0
 
 func _initialize() -> void:
 	_sim = TdSim.new(1003, RunSetup.everything())
-	var bot: TdBot = TdBot.new(80, true)
+	var bot: TdBot = TdBot.new(80, TdBot.Style.MAZER)
 	for wave: int in 11:
 		bot.play_build(_sim)
 		_sim.start_wave()
