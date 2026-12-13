@@ -117,11 +117,11 @@ bricks, soldiers only) never survives, and the free toy set gets far but is hard
 `tools\balance.cmd [runs] [free|demo]` prints the same runs with lives after every wave;
 use it when changing any number in `src/data/`.
 
-Numbers on 2026-12-12 (seeds 1000 to 1009): everything unlocked 9 of 10 wins with 3 to 20
-lives left and 15 to 18 minutes of wave time at 1x; free profile with all free unlocks 2
-of 10 (most runs end in waves 18 to 19); a new free profile 0 of 10 (waves 13 to 19); the
-careless bot loses in waves 4 to 9. A person builds better mazes than the greedy bot, but
-no person has played the free set to the end yet: see `docs/plan.md`.
+Numbers on 2026-12-13 (careful bot, seeds 1000 to 1009): everything unlocked 10 of 10 wins
+with 3 to 20 lives left and 14 to 17 minutes of wave time at 1x; free profile with all free
+unlocks 3 of 10 (most losses in waves 19 and 20); a new free profile 2 of 10 (losses from
+wave 4 to 20). The careless bot never wins. A person builds better mazes than the greedy bot,
+but no person has played a whole run yet: see `docs/plan.md`.
 
 ## Visual playtest
 
@@ -166,17 +166,16 @@ tools\bench.cmd 300
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
 script cost per frame and `Performance` monitors. Vsync is off for the run.
 
-Measured on 2026-12-12, Windows desktop PC with a mid-range discrete GPU, Compatibility
+Measured on 2026-12-13, Windows desktop PC with a mid-range discrete GPU, Compatibility
 renderer, MSAA 4x:
 
 | Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| 314 | 1920x1080 | 1.99 | 2.81 | 4.26 | 0.86 | 101 |
-| 314 | 1080x1920 (portrait) | 1.97 | 2.79 | 5.92 | 0.85 | 100 |
-| 619 | 1920x1080 | 2.75 | 4.05 | 6.23 | 1.59 | 104 |
+| 311 | 1920x1080 | 1.54 | 1.99 | 12.99 | 0.68 | 164 |
+| 313 | 1920x1886 (portrait window) | 1.70 | 2.41 | 3.14 | 0.74 | 167 |
 
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
-the script cost (0.86 ms here) is the part that scales with a slower CPU, and the draw
+the script cost (0.7 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI

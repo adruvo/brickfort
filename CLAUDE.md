@@ -70,6 +70,9 @@ tools\steam_check.cmd                check the Steam adapter against the running
   No imported textures or audio files.
 - Both orientations always: `GameHud.layout(portrait)` and `RoomView.fit()`. Check a change
   in `540x960` and in `1920x1080`.
+- `plastic.gdshader` stays opaque. Writing `ALPHA` there puts bricks and toys in the
+  transparent pass and toys vanish behind the bricks; see-through things use `ghost.gdshader`.
+- `SteamBackend` writes nothing while the app id is 480 (`can_write()`). Keep that guard.
 - Bugs are drawn by `EnemyLayer` with one MultiMesh per model. Never a node per bug.
 - Packed arrays are passed by reference. A flat buffer (`TdCombat.shot_data`) is fine;
   packed arrays stored inside an `Array` are not relied on.

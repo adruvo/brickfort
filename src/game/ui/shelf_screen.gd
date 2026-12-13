@@ -140,5 +140,4 @@ func _on_buy(id: String) -> void:
 		return
 	Save.save_game()
 	GameSfx.play(&"sticker")
-	Events.toast_requested.emit("TOAST_UNLOCKED")
 	_rebuild()

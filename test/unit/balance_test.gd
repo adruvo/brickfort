@@ -32,11 +32,13 @@ func test_careful_bot_usually_wins_but_not_always_flawlessly() -> void:
 func test_starting_toy_set_gets_far_and_unlocks_make_it_easier() -> void:
 	var free_waves: int = 0
 	var demo_waves: int = 0
-	var runs: int = 6
+	var runs: int = 8
+	var free_wins: int = 0
 	for index: int in runs:
 		var free: TdSim = TdSim.new(1000 + index, RunSetup.new())
 		TdBot.new(77 + index, true).run(free)
 		free_waves += free.waves_cleared
+		free_wins += 1 if free.phase == TdSim.Phase.WON else 0
 		var unlocked: RunSetup = MetaCatalog.setup_for(Array(MetaCatalog.ids()), false)
 		var demo: TdSim = TdSim.new(1000 + index, unlocked)
 		TdBot.new(77 + index, true).run(demo)
@@ -45,6 +47,8 @@ func test_starting_toy_set_gets_far_and_unlocks_make_it_easier() -> void:
 	@warning_ignore("integer_division")
 	assert_int(free_waves / runs).is_between(10, 19)
 	assert_int(demo_waves).is_greater(free_waves)
+	# The free toys alone can win the room, but not every time.
+	assert_int(free_wins).is_between(1, 4)
 
 
 func test_careless_bot_never_wins_but_survives_the_first_waves() -> void:

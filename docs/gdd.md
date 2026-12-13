@@ -50,6 +50,10 @@ build phase                               wave
   through the gap under the door (left). The toy box is at the bottom.
 - The first build phase gives 2 bricks, every later one gives 1. A piece that would wall
   the toy box off is refused: the ghost turns red and the tray says why.
+- The last brick can be taken back (Undo) until the next one is placed, a toy stands on it or
+  the wave starts. The same three pieces come back, so undo is not a reroll.
+- The tray shows which bugs come next and how many. A bug met for the first time is
+  introduced in the bubble with one sentence about how to fight it.
 - Bricks are placed only between waves, so the path never shifts under walking bugs.
 - 170 coins and 20 lives at the start. Win by clearing wave 20, lose at 0 lives.
 - The run is saved after every build action. Killing the app in the middle of a wave
@@ -76,8 +80,8 @@ build phase sells for its full price (an undo), later for 60%.
 | Tin soldier | 50 | quick single shots | 8 / 13 / 21 damage, every 0.6 to 0.4 s, range 2.6 to 3.2 |
 | Robot | 120 | slow beam through a whole line | 42 / 70 / 115 damage, every 2.2 to 1.7 s |
 | Water pistol | 60 | little damage, slows by 35 / 45 / 55% | every 0.3 s, range 2.2 to 2.7 |
-| Paper planes | 95 | very long range, small splash, hits wasps | 30 / 50 / 82 damage, range 5.5 to 6.6 |
-| Marble cannon | 100 | lobbed splash, cannot hit wasps | 20 / 33 / 52 damage in a 1.1 to 1.45 radius |
+| Paper planes | 95 | very long range, small splash, hits wasps | 28 / 46 / 74 damage, range 5.5 to 6.6 |
+| Marble cannon | 100 | lobbed splash, cannot hit wasps | 23 / 38 / 60 damage in a 1.1 to 1.45 radius |
 
 ## Bugs
 
@@ -87,8 +91,8 @@ build phase sells for its full price (an undo), later for 60%.
 | Spider | 14 | 2.0 | fast |
 | Dust bunny | 85 | 0.7 | tanky, splits into 2 dustlings, costs 2 lives |
 | Beetle | 70 | 0.8 | armor 5: weak shots barely scratch it, costs 2 lives |
-| Wasp | 32 | 1.35 | flies straight over the bricks |
-| Ant queen (boss, wave 20) | 2400 | 0.42 | armor 3, lays 2 ants every 4 s, costs 10 lives |
+| Wasp | 30 | 1.35 | flies straight over the bricks |
+| Ant queen (boss, wave 20) | 1700 | 0.42 | armor 3, lays 2 ants every 6 s, costs 10 lives |
 
 Hit points grow with the wave: `1 + 0.1 s + 0.012 s^2 + 0.003 s^3` with `s = wave - 1`.
 

@@ -16,6 +16,8 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.QUEEN,
 ]
 const FLASH_TICKS: float = 3.0
+## Bugs that are hit all the time would stay white with a full flash.
+const FLASH_OF_KIND: PackedFloat32Array = [1.0, 1.0, 0.45, 0.45, 1.0, 0.2, 1.0]
 ## Small bugs show their health only this long after a hit, so a crowd stays readable.
 const BAR_TICKS: float = 18.0
 ## Kinds that take many hits and keep their health bar.
@@ -101,11 +103,13 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
 		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)
+		flash *= FLASH_OF_KIND[kind]
 		var slowed: bool = enemies.slow_ticks[slot] > 0
 		var pace: float = EnemyCatalog.SPEED[kind] * (0.5 if slowed else 1.0)
-		multi.set_instance_custom_data(
-			used, Color(float(slot) * 1.7, flash, pace, 1.0 if slowed else 0.0)
-		)
+		var chill: float = 0.0
+		if slowed:
+			chill = 0.35 if kind == EnemyCatalog.Kind.QUEEN else 1.0
+		multi.set_instance_custom_data(used, Color(float(slot) * 1.7, flash, pace, chill))
 		_used[mesh_slot] = used + 1
 		var bar: bool = TOUGH[kind] or since_hit < BAR_TICKS
 		if bar and enemies.hp[slot] < enemies.max_hp[slot] and bars < BAR_CAPACITY:

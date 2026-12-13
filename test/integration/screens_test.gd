@@ -43,7 +43,6 @@ func test_shelf_sells_what_the_stars_reach_and_saves() -> void:
 	assert_int(MetaProgress.stars(Save.data)).is_equal(2)
 	assert_bool(shelf.buy_button("stud_coin").disabled).is_true()
 	assert_str(shelf.buy_button("stud_coin").text).is_equal("Unlocked")
-	assert_str(SceneRouter.toast_text()).is_equal("TOAST_UNLOCKED")
 	shelf.close()
 
 

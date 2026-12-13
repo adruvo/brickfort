@@ -81,9 +81,9 @@ HUD_SKIP,Skip,Vynechať
 HUD_START,Start wave {wave},Spustiť vlnu {wave}
 HUD_BUGS_LEFT,Bugs left: {count},Zostáva chrobákov: {count}
 HUD_TOWER,{name} - level {level},{name} - úroveň {level}
-HUD_UPGRADE,Upgrade {coins},Vylepšiť {coins}
-HUD_MAX_LEVEL,Top level,Najvyššia úroveň
-HUD_SELL,Sell +{coins},Predať +{coins}
+HUD_UPGRADE,Upgrade,Vylepšiť
+HUD_MAX_LEVEL,Top level,Maximum
+HUD_SELL,Sell,Predať
 HUD_ROTATE,Turn,Otočiť
 HUD_PLACE,Place,Položiť
 HUD_PATH,Bug path: {from} -> {to} steps,Cesta chrobákov: {from} -> {to} krokov
@@ -116,7 +116,6 @@ TIP_MAZE,A longer path gives your toys more time. The blue arrows show the new p
 TIP_UPGRADE,Tap a toy on the rug to upgrade or sell it.,Ťukni na hračku na koberci a vylepši ju alebo predaj.
 TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
 TOAST_WAVE_CLEARED,Wave {wave} cleared! +{coins} coins,Vlna {wave} odrazená! +{coins} mincí
-TOAST_UNLOCKED,Unlocked for your next runs!,Odomknuté pre ďalšie hry!
 STICKER_TITLE,Pick a sticker,Vyber si nálepku
 STICKER_HINT,It stays with you until the end of this run.,Zostane ti do konca tejto hry.
 STICKER_GOLD_STAR_NAME,Gold star,Zlatá hviezda

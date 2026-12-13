@@ -10,7 +10,7 @@ sound is made in code: the repository holds no textures and no audio files.
 
 ## State
 
-First playable vertical slice (2026-12-12): the bedroom with 20 waves, 5 toys with 2
+First playable vertical slice (2026-12-13): the bedroom with 20 waves, 5 toys with 2
 upgrades each, 6 kinds of bugs and the ant queen, 12 stickers, 11 brick shapes with 3
 special studs, the toy shelf (meta unlocks for stars), a daily run with a leaderboard,
 save and resume in the middle of a run, English and Slovak. What is missing is listed in

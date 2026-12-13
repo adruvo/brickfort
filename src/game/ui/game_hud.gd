@@ -187,6 +187,7 @@ func refresh(sim: TdSim) -> void:
 	if selected != null:
 		_refresh_tower(sim)
 	_status.text = status_text
+	_status.visible = not (_tower_row.visible and status_text.is_empty())
 	_status.modulate = Palette.negative() if status_bad else Color.WHITE
 
 
@@ -242,10 +243,10 @@ func _refresh_tower(sim: TdSim) -> void:
 	var price: int = sim.upgrade_price(selected)
 	upgrade_button.disabled = price <= 0 or sim.coins < price
 	if price > 0:
-		upgrade_button.text = tr("HUD_UPGRADE").format({"coins": price})
+		upgrade_button.text = "%s\n%d" % [tr("HUD_UPGRADE"), price]
 	else:
 		upgrade_button.text = tr("HUD_MAX_LEVEL")
-	sell_button.text = tr("HUD_SELL").format({"coins": sim.sell_value(selected)})
+	sell_button.text = "%s\n+%d" % [tr("HUD_SELL"), sim.sell_value(selected)]
 
 
 ## "Damage 8 -> 13, range 2.6 -> 2.9", or only the values now on the top level.
@@ -353,8 +354,7 @@ func _build_tray() -> void:
 	_action(buttons, sell_button, "Sell", "", sell_pressed, false)
 	_action(buttons, close_button, "CloseTower", "COMMON_CLOSE", close_tower_pressed, false)
 	for button: Button in [upgrade_button, sell_button, close_button]:
-		button.custom_minimum_size.y = 88.0
-		button.clip_text = true
+		button.custom_minimum_size.y = 100.0
 		button.add_theme_font_size_override("font_size", 27)
 	_toy_grid.add_theme_constant_override("h_separation", 10)
 	_toy_grid.add_theme_constant_override("v_separation", 10)
