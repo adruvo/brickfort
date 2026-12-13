@@ -79,6 +79,11 @@ func add_stat_int(id: String, amount: int) -> int:
 	return value
 
 
+## Are the leaderboards shared with other players? False for the local ones.
+func has_online_boards() -> bool:
+	return false
+
+
 ## Sends changed stats and achievements to the platform. Call at checkpoints, not per frame.
 func store_stats() -> bool:
 	return false

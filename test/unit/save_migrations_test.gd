@@ -106,7 +106,7 @@ func test_v4_progress_moves_into_the_bedroom() -> void:
 		"version": 4, "profile": {"best_wave": 20, "wins": 2, "stars": 5}, "run": {}, "hints": ["a"]
 	}
 	var data: Dictionary = SaveMigrations.migrate(source)
-	assert_int(SaveMigrations.version_of(data)).is_equal(5)
+	assert_int(SaveMigrations.version_of(data)).is_equal(SaveMigrations.CURRENT_VERSION)
 	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)).is_equal(20)
 	assert_int(MetaProgress.room_wins(data, RoomCatalog.Room.BEDROOM)).is_equal(2)
 	assert_int(MetaProgress.room_rung(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
@@ -122,3 +122,21 @@ func test_v4_without_a_win_or_with_a_broken_profile() -> void:
 	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)).is_equal(6)
 	data = SaveMigrations.migrate({"version": 4, "profile": "nope"})
 	assert_int(MetaProgress.room_wins(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+
+
+func test_v5_gets_empty_lists_and_keeps_the_rest() -> void:
+	var source: Dictionary = {
+		"version": 5,
+		"profile": {"best_wave": 12, "runs": 4, "stars": 3},
+		"daily": {"2026-12-01": 4, "2026-12-02": 5},
+		"run": {"sim": {"seed": 1, "wave": 3}, "daily": ""},
+	}
+	var data: Dictionary = SaveMigrations.migrate(source)
+	assert_int(MetaProgress.stars(data)).is_equal(3)
+	assert_int(MetaProgress.record(data, "waves")).is_equal(12)
+	assert_int(MetaProgress.record(data, "dailies")).is_equal(2)
+	assert_bool(MetaProgress.has_saved_run(data)).is_true()
+	for key: String in ["endless", "weekly", "puzzles"]:
+		assert_dict(data[key]).is_empty()
+	data = SaveMigrations.migrate({"version": 5, "profile": "nope", "daily": 3})
+	assert_int(MetaProgress.record(data, "runs")).is_equal(0)

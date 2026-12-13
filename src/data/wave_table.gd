@@ -21,13 +21,13 @@ const K: int = EnemyCatalog.Kind.ROACH_KING
 const BEDROOM: int = RoomCatalog.Room.BEDROOM
 
 ## Health factor of a room over the bedroom.
-const ROOM_HP: PackedFloat32Array = [1.0, 1.0]
+const ROOM_HP: PackedFloat32Array = [1.0, 1.05]
 
 const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.2, 0.0, 0]],
 	[[A, 10, 0.9, 0.0, 0]],
-	[[A, 10, 0.8, 0.0, 0], [S, 3, 1.5, 7.0, 0]],
-	[[A, 16, 0.5, 0.0, 0], [S, 6, 1.0, 5.0, 0]],
+	[[A, 10, 0.8, 0.0, 0], [S, 2, 1.8, 7.0, 0]],
+	[[A, 14, 0.55, 0.0, 0], [S, 4, 1.3, 6.0, 0]],
 	[[B, 3, 3.0, 0.0, 0], [A, 14, 0.6, 2.0, 0]],
 	[[S, 12, 0.6, 0.0, 0], [B, 4, 2.5, 3.0, 0]],
 	[[T, 4, 2.5, 0.0, 0], [A, 20, 0.45, 2.0, 0]],
@@ -108,8 +108,14 @@ static func _through_both_doors(base: Array) -> Array:
 
 ## Enemy health grows with the wave number.
 static func hp_scale(wave: int, room: int = BEDROOM) -> float:
-	var step: float = float(maxi(wave, 1) - 1)
-	var scale: float = 1.0 + 0.1 * step + 0.012 * step * step + 0.003 * step * step * step
+	return hp_at(float(maxi(wave, 1)), room)
+
+
+static func hp_at(wave: float, room: int) -> float:
+	var step: float = wave - 1.0
+	var square: float = step * step
+	var scale: float = 1.0 + 0.05 * step + 0.006 * square
+	scale += 0.0022 * square * step + 0.00012 * square * square
 	return scale * ROOM_HP[room]
 
 
@@ -128,8 +134,12 @@ static func enemy_count(wave: int, room: int = BEDROOM, rung: int = 0) -> int:
 ## What comes in a wave for the preview: one Vector2i(kind, count) per kind, in order of
 ## appearance in the table, the boss first.
 static func summary(wave: int, room: int = BEDROOM, rung: int = 0) -> Array[Vector2i]:
+	return summary_of(groups(wave, room, rung))
+
+
+static func summary_of(wave_groups: Array) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	for group: Array in groups(wave, room, rung):
+	for group: Array in wave_groups:
 		var kind: int = group[0]
 		var count: int = group[1]
 		var found: bool = false
@@ -139,6 +149,21 @@ static func summary(wave: int, room: int = BEDROOM, rung: int = 0) -> Array[Vect
 				found = true
 		if not found:
 			result.append(Vector2i(kind, count))
+	return result
+
+
+## The groups with share times as many bugs in the same time. Bosses are not multiplied.
+static func scaled(wave_groups: Array, share: float) -> Array:
+	var result: Array = []
+	for group: Array in wave_groups:
+		var kind: int = group[0]
+		var count: int = group[1]
+		if EnemyCatalog.is_boss(kind) or is_equal_approx(share, 1.0):
+			result.append(group)
+			continue
+		var more: int = maxi(roundi(float(count) * share), 1)
+		var interval: float = group[2]
+		result.append([kind, more, interval * float(count) / float(more), group[3], group[4]])
 	return result
 
 

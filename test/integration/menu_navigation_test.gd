@@ -18,6 +18,7 @@ func before_test() -> void:
 	Settings.set_language("en")
 	Settings.set_reduced_motion(true)
 	Save.use_path(_dir.path_join("save.json"))
+	Save.data = SaveMigrations.defaults()
 	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
 
 
@@ -47,28 +48,35 @@ func _pad(runner: GdUnitSceneRunner, button: JoyButton) -> void:
 	await runner.simulate_frames(2)
 
 
-func _to_settings(runner: GdUnitSceneRunner, steps: int = 3) -> void:
-	for step: int in steps:
-		await _key(runner, KEY_DOWN)
+## The gear sits in the row above the big card.
+func _to_settings(runner: GdUnitSceneRunner) -> void:
+	var gear: Button = runner.find_child("Settings")
+	gear.grab_focus()
+	await runner.simulate_frames(1)
 
 
-func test_play_is_focused_first() -> void:
+func test_the_next_goal_is_focused_first() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	assert_str(_focused()).is_equal("Play")
+	assert_str(_focused()).is_equal("Next")
+	var card: NextCard = runner.find_child("Next")
+	assert_str(card.goal_text()).is_equal(tr("NEXT_FIRST_RUN"))
 
 
-func test_keyboard_moves_focus_down_and_up() -> void:
+func test_keyboard_reaches_every_tile_and_the_icon_row() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	await _key(runner, KEY_DOWN)
-	assert_str(_focused()).is_equal("Daily")
-	await _to_settings(runner, 2)
-	assert_str(_focused()).is_equal("Settings")
-	await _key(runner, KEY_DOWN)
-	assert_str(_focused()).is_equal("Quit")
-	await _key(runner, KEY_UP)
-	assert_str(_focused()).is_equal("Settings")
+	var seen: Dictionary[String, bool] = {}
+	for key: Key in [KEY_DOWN, KEY_RIGHT, KEY_RIGHT, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_LEFT]:
+		await _key(runner, key)
+		seen[_focused()] = true
+	for step: int in 4:
+		await _key(runner, KEY_UP)
+	for key: Key in [KEY_RIGHT, KEY_RIGHT, KEY_LEFT, KEY_LEFT, KEY_LEFT]:
+		await _key(runner, key)
+		seen[_focused()] = true
+	for wanted: String in ["Rooms", "Puzzles", "Challenges", "Shelf", "Settings", "Trophies"]:
+		assert_bool(seen.has(wanted)).override_failure_message("no focus on %s" % wanted).is_true()
 
 
 func test_gamepad_moves_focus_and_switches_hints() -> void:
@@ -77,7 +85,7 @@ func test_gamepad_moves_focus_and_switches_hints() -> void:
 	var hints: HintBar = runner.find_child("Hints")
 	assert_array(Array(hints.shown_glyphs())).is_equal(["Enter", "Escape"])
 	await _pad(runner, JOY_BUTTON_DPAD_DOWN)
-	assert_str(_focused()).is_equal("Daily")
+	assert_str(_focused()).is_not_equal("Next")
 	assert_array(Array(hints.shown_glyphs())).is_equal(["A", "B"])
 	await _key(runner, KEY_UP)
 	assert_array(Array(hints.shown_glyphs())).is_equal(["Enter", "Escape"])
@@ -100,8 +108,7 @@ func test_enter_opens_settings_and_escape_returns_focus() -> void:
 func test_gamepad_a_opens_settings_and_b_closes_it() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	for step: int in 3:
-		await _pad(runner, JOY_BUTTON_DPAD_DOWN)
+	await _to_settings(runner)
 	await _pad(runner, JOY_BUTTON_A)
 	assert_object(runner.find_child("SettingsScreen")).is_not_null()
 	await _pad(runner, JOY_BUTTON_B)
@@ -189,30 +196,34 @@ func test_escape_asks_before_quitting_and_cancel_is_default() -> void:
 	await _key(runner, KEY_ENTER)
 	await runner.simulate_frames(3)
 	assert_object(runner.find_child("ConfirmDialog", true, false)).is_null()
-	assert_str(_focused()).is_equal("Play")
+	assert_str(_focused()).is_equal("Next")
 
 
-func test_stars_and_best_wave_are_shown_from_save() -> void:
+func test_tiles_show_the_progress_from_the_save() -> void:
 	Save.data["profile"]["stars"] = 12
 	Save.data["profile"]["best_wave"] = 9
+	Save.data["puzzles"] = {"long_way": 2, "hairpin": 1}
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	var texts: Array[String] = []
-	for label: Node in runner.scene().find_children("*", "Label", true, false):
-		var line: Label = label
-		texts.append(line.text)
-	assert_array(texts).contains(["Stars: 12 - best wave: 9"])
-	Save.data = SaveMigrations.defaults()
+	var stars: Label = runner.find_child("Stars")
+	assert_str(stars.text).is_equal("12")
+	var rooms: MenuTile = runner.find_child("Rooms")
+	assert_str(rooms.detail()).is_equal("Best wave: 9")
+	var puzzles: MenuTile = runner.find_child("Puzzles")
+	assert_str(puzzles.detail()).is_equal("2/15")
+	var shelf: MenuTile = runner.find_child("Shelf")
+	assert_bool(shelf.alert).is_true()
 
 
-func test_saved_run_adds_continue_as_the_first_choice() -> void:
+func test_saved_run_is_the_first_choice_and_a_new_one_asks() -> void:
 	MetaProgress.save_run(Save.data, TdSim.new(5).to_dict(), "")
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	assert_str(_focused()).is_equal("Continue")
-	await _key(runner, KEY_DOWN)
-	assert_str(_focused()).is_equal("Play")
+	var card: NextCard = runner.find_child("Next")
+	assert_str(card.goal_text()).is_equal("Bedroom, Wave 1/20")
 	# A new run goes through the room choice, then asks before it drops the saved one.
+	var tile: MenuTile = runner.find_child("Rooms")
+	tile.grab_focus()
 	await _key(runner, KEY_ENTER)
 	assert_object(runner.find_child("RoomSelectScreen", true, false)).is_not_null()
 	assert_str(_focused()).is_equal("Start")
@@ -225,19 +236,38 @@ func test_saved_run_adds_continue_as_the_first_choice() -> void:
 	await _key(runner, KEY_ESCAPE)
 	await runner.simulate_frames(3)
 	assert_object(runner.find_child("RoomSelectScreen", true, false)).is_null()
-	assert_str(_focused()).is_equal("Play")
-	Save.data = SaveMigrations.defaults()
+	assert_str(_focused()).is_equal("Rooms")
 
 
-func test_toy_shelf_opens_from_the_menu_and_escape_closes_it() -> void:
+func test_daily_run_asks_before_it_replaces_the_saved_one() -> void:
+	MetaProgress.save_run(Save.data, TdSim.new(5).to_dict(), "")
 	var runner: GdUnitSceneRunner = scene_runner(MENU)
 	await runner.simulate_frames(3)
-	await _key(runner, KEY_DOWN)
-	await _key(runner, KEY_DOWN)
-	assert_str(_focused()).is_equal("Shelf")
+	var tile: MenuTile = runner.find_child("Challenges")
+	tile.pressed.emit()
+	await runner.simulate_frames(2)
+	assert_str(_focused()).is_equal("Daily")
 	await _key(runner, KEY_ENTER)
-	assert_object(runner.find_child("ShelfScreen")).is_not_null()
+	assert_object(runner.find_child("ConfirmDialog", true, false)).is_not_null()
+
+
+func test_every_page_opens_from_its_tile_and_escape_closes_it(
+	tile_name: String,
+	page: String,
+	_test_parameters: Array = [
+		["Shelf", "ShelfScreen"],
+		["Puzzles", "PuzzleScreen"],
+		["Challenges", "ChallengesScreen"],
+		["Trophies", "AchievementsScreen"],
+	]
+) -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU)
+	await runner.simulate_frames(3)
+	var tile: Button = runner.find_child(tile_name)
+	tile.grab_focus()
+	await _key(runner, KEY_ENTER)
+	assert_object(runner.find_child(page, true, false)).is_not_null()
 	await _key(runner, KEY_ESCAPE)
 	await runner.simulate_frames(3)
-	assert_object(runner.find_child("ShelfScreen", true, false)).is_null()
-	assert_str(_focused()).is_equal("Shelf")
+	assert_object(runner.find_child(page, true, false)).is_null()
+	assert_str(_focused()).is_equal(tile_name)

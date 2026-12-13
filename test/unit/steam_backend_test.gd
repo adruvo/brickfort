@@ -168,13 +168,16 @@ func test_effective_app_id() -> void:
 	assert_int(SteamBackend.effective_app_id(480, "2000000")).is_equal(2000000)
 
 
-func test_daily_board_is_created_on_demand() -> void:
+func test_daily_and_weekly_boards_are_created_on_demand() -> void:
 	var backend: SteamBackend = _ready_backend()
-	var board: String = GameConfig.daily_board("2026-12-13")
-	backend.submit_score(board, 70)
-	_pump(backend)
-	assert_array(_submitted).is_equal([[board, true, 1]])
-	assert_bool(_steam.calls.has("create:%s:2:1" % board)).is_true()
+	assert_bool(backend.has_online_boards()).is_true()
+	var daily: String = GameConfig.daily_board("2026-12-13")
+	var weekly: String = GameConfig.weekly_board("2026-W50")
+	for board: String in [daily, weekly]:
+		backend.submit_score(board, 70)
+		_pump(backend)
+		assert_bool(_steam.calls.has("create:%s:2:1" % board)).is_true()
+	assert_array(_submitted).is_equal([[daily, true, 1], [weekly, true, 1]])
 
 
 func test_tick_runs_callbacks() -> void:

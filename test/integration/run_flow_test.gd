@@ -138,7 +138,7 @@ func test_lost_run_shows_results_books_stars_and_clears_the_save() -> void:
 	assert_int(game.sim.phase).is_equal(TdSim.Phase.LOST)
 	var results: ResultsScreen = game.results()
 	assert_object(results).is_not_null()
-	assert_bool(results.won).is_false()
+	assert_bool(results.book.won).is_false()
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(results.again_button())
 	assert_bool(MetaProgress.has_saved_run(Save.data)).is_false()
 	assert_int(SaveProfile.runs(Save.data)).is_equal(1)
@@ -157,11 +157,13 @@ func test_won_run_gives_stars_and_the_first_win() -> void:
 	game.fast_forward(40000)
 	await runner.simulate_frames(4)
 	assert_int(game.sim.phase).is_equal(TdSim.Phase.WON)
-	assert_bool(game.results().won).is_true()
+	assert_bool(game.results().book.won).is_true()
 	assert_int(MetaProgress.wins(Save.data)).is_equal(1)
 	assert_int(MetaProgress.stars(Save.data)).is_greater_equal(MetaProgress.WIN_STARS)
 	(
-		assert_bool(Platform.backend.is_achievement_unlocked(GameConfig.ACHIEVEMENT_FIRST_WIN))
+		assert_bool(
+			Platform.backend.is_achievement_unlocked(AchievementCatalog.api_name("first_win"))
+		)
 		. is_true()
 	)
 
@@ -200,7 +202,7 @@ func test_daily_run_uses_the_date_seed_and_records_the_score() -> void:
 	var year: int = today["year"]
 	var month: int = today["month"]
 	var day: int = today["day"]
-	assert_str(game.daily_key).is_equal(MetaProgress.date_key(year, month, day))
+	assert_str(game.start.daily_key).is_equal(MetaProgress.date_key(year, month, day))
 	assert_int(game.sim.run_seed).is_equal(SimRng.daily_seed(year, month, day))
 	assert_bool(MetaProgress.saved_run_is_daily(Save.data)).is_true()
 	game.sim.lives = 1
@@ -208,8 +210,8 @@ func test_daily_run_uses_the_date_seed_and_records_the_score() -> void:
 	game.fast_forward(6000)
 	await runner.simulate_frames(4)
 	assert_object(game.results()).is_not_null()
-	assert_int(MetaProgress.daily_best(Save.data, game.daily_key)).is_equal(game.sim.score())
-	assert_str(game.results().daily_key).is_equal(game.daily_key)
+	assert_int(MetaProgress.daily_best(Save.data, game.start.daily_key)).is_equal(game.sim.score())
+	assert_str(game.results().book.daily_key).is_equal(game.start.daily_key)
 
 
 func test_kitchen_run_starts_when_open_and_falls_back_when_not() -> void:
@@ -266,3 +268,97 @@ func test_a_finished_run_offers_its_statistics() -> void:
 	await runner.simulate_frames(2)
 	assert_object(get_tree().root.find_child("StatsScreen", true, false)).is_null()
 	assert_object(game.results()).is_not_null()
+
+
+func _open_all() -> void:
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+
+
+func test_endless_run_is_booked_on_the_local_list_and_the_board() -> void:
+	if not Platform.entitlements.is_full_game():
+		return
+	_open_all()
+	var runner: GdUnitSceneRunner = await _start(RunRequest.Mode.ENDLESS)
+	var game: Game = _game(runner)
+	assert_bool(game.sim.plan.endless).is_true()
+	assert_object(game.sticker_picker()).is_not_null()
+	game.sticker_picker().button(0).pressed.emit()
+	await runner.simulate_frames(2)
+	game.start_wave()
+	game.sim.waves_cleared = 3
+	game.sim.lives = 1
+	game.fast_forward(9000)
+	await runner.simulate_frames(4)
+	var results: ResultsScreen = game.results()
+	assert_object(results).is_not_null()
+	assert_bool(results.book.endless).is_true()
+	assert_int(results.book.place).is_equal(1)
+	assert_int(MetaProgress.endless_list(Save.data, 0).size()).is_equal(1)
+	# The room is not won by an endless run.
+	assert_int(MetaProgress.room_wins(Save.data, 0)).is_equal(1)
+
+
+func test_weekly_run_shows_its_rules_and_keeps_its_week() -> void:
+	if not Platform.entitlements.is_full_game():
+		return
+	var runner: GdUnitSceneRunner = await _start(RunRequest.Mode.WEEKLY)
+	var game: Game = _game(runner)
+	assert_str(game.start.week).is_not_empty()
+	assert_array(game.sim.plan.twists).is_equal(TwistCatalog.for_week(game.start.week))
+	assert_bool(game.hud.tip_key().contains("\n")).is_true()
+	Save.load_game()
+	var again: Game = _game(await _start(RunRequest.Mode.CONTINUE))
+	assert_str(again.start.week).is_equal(game.start.week)
+	assert_array(again.sim.plan.twists).is_equal(game.sim.plan.twists)
+
+
+func test_puzzle_can_be_failed_retried_hinted_and_solved() -> void:
+	var saved: Dictionary = TdSim.new(5).to_dict()
+	MetaProgress.save_run(Save.data, saved, "")
+	RunRequest.puzzle = 0
+	var runner: GdUnitSceneRunner = await _start(RunRequest.Mode.PUZZLE)
+	var game: Game = _game(runner)
+	var box: TdPuzzleSim = game.sim
+	assert_bool(game.hud.hint_button.is_visible_in_tree()).is_true()
+	assert_bool(game.hud.skip_button.visible).is_false()
+	# Nothing built: the bugs walk straight in. The floor comes back by itself.
+	game.hud.start_button.pressed.emit()
+	game.fast_forward(9000)
+	await runner.simulate_frames(2)
+	assert_int(box.phase).is_equal(TdSim.Phase.LOST)
+	game.hud.start_button.pressed.emit()
+	assert_int(box.phase).is_equal(TdSim.Phase.BUILD)
+	# First the idea, then one spot after the other until everything is in place.
+	game.hud.hint_button.pressed.emit()
+	assert_str(game.build.puzzle_tip).is_equal(box.puzzle.hint_key())
+	for row: Vector4i in box.puzzle.solution_bricks:
+		game.hud.hint_button.pressed.emit()
+		assert_object(game.build.hint_brick).is_equal(row)
+		game.build.pick_piece(box.brick_offer.find(box.puzzle.pieces[row.x]))
+		assert_bool(game.build.confirm_piece()).is_true()
+	for row: Vector4i in box.puzzle.solution_toys:
+		game.hud.hint_button.pressed.emit()
+		assert_object(game.build.hint_toy).is_equal(row)
+		game.build.arm_toy(row.x)
+		game.build.tap_cell(Vector2i(row.z, row.w))
+	game.hud.start_button.pressed.emit()
+	game.fast_forward(9000)
+	await runner.simulate_frames(4)
+	assert_int(box.phase).is_equal(TdSim.Phase.WON)
+	var done: PuzzleDoneScreen = runner.find_child("PuzzleDoneScreen", true, false)
+	assert_object(done).is_not_null()
+	assert_int(done.next_index()).is_equal(1)
+	assert_int(MetaProgress.puzzle_mark(Save.data, "long_way")).is_equal(1)
+	assert_bool(AchievementBook.has(Save.data, "puzzle_1")).is_true()
+	# The saved run was not touched.
+	assert_bool(MetaProgress.has_saved_run(Save.data)).is_true()
+
+
+func test_clear_puts_every_brick_and_toy_back_into_the_box() -> void:
+	RunRequest.puzzle = 0
+	var game: Game = _game(await _start(RunRequest.Mode.PUZZLE))
+	var box: TdPuzzleSim = game.sim
+	assert_bool(box.apply_layout(box.puzzle.solution_bricks, box.puzzle.solution_toys)).is_true()
+	game.hud.clear_button.pressed.emit()
+	assert_int(box.brick_offer.size()).is_equal(box.puzzle.pieces.size())
+	assert_int(box.combat.towers.size()).is_equal(0)

@@ -1,0 +1,118 @@
+class_name AchievementCatalog
+extends RefCounted
+## The achievements: what each one counts and how far a profile is. Everything is read from
+## the save data, so an old profile gets what it already earned and the local list works
+## without a platform. AchievementBook hands the new ones to the platform.
+
+## What an achievement counts. Records are kept by MetaProgress.add_record and raise_record.
+enum Source {
+	RECORD,
+	ROOM_BEST,
+	ROOM_WIN,
+	RUNG,
+	RUNG_ALL_ROOMS,
+	SHELF,
+	ENDLESS,
+	PUZZLES,
+	PUZZLES_CLEAN,
+}
+
+## id, api name on the platform, what is counted, its argument and the goal.
+const ITEMS: Array[Dictionary] = [
+	{"id": "first_wave", "from": Source.RECORD, "arg": "waves", "goal": 1},
+	{"id": "kitchen_open", "from": Source.ROOM_BEST, "arg": "bedroom", "goal": 10},
+	{"id": "first_win", "from": Source.ROOM_WIN, "arg": "bedroom", "goal": 1},
+	{"id": "kitchen_win", "from": Source.ROOM_WIN, "arg": "kitchen", "goal": 1},
+	{"id": "ladder_2", "from": Source.RUNG, "arg": "", "goal": 2},
+	{"id": "ladder_5", "from": Source.RUNG, "arg": "", "goal": 5},
+	{"id": "ladder_10", "from": Source.RUNG, "arg": "", "goal": 10},
+	{"id": "ladder_all", "from": Source.RUNG_ALL_ROOMS, "arg": "", "goal": 10},
+	{"id": "clean_win", "from": Source.RECORD, "arg": "clean_wins", "goal": 1},
+	{"id": "few_toys", "from": Source.RECORD, "arg": "few_toys_wins", "goal": 1},
+	{"id": "maze_50", "from": Source.RECORD, "arg": "longest_walk", "goal": 50},
+	{"id": "maze_70", "from": Source.RECORD, "arg": "longest_walk", "goal": 70},
+	{"id": "pops_1000", "from": Source.RECORD, "arg": "pops", "goal": 1000},
+	{"id": "pops_10000", "from": Source.RECORD, "arg": "pops", "goal": 10000},
+	{"id": "bosses_10", "from": Source.RECORD, "arg": "bosses", "goal": 10},
+	{"id": "shelf_5", "from": Source.SHELF, "arg": "", "goal": 5},
+	{"id": "shelf_all", "from": Source.SHELF, "arg": "", "goal": 11},
+	{"id": "endless_8", "from": Source.ENDLESS, "arg": "", "goal": 8},
+	{"id": "endless_14", "from": Source.ENDLESS, "arg": "", "goal": 14},
+	{"id": "puzzle_1", "from": Source.PUZZLES, "arg": "", "goal": 1},
+	{"id": "puzzle_8", "from": Source.PUZZLES, "arg": "", "goal": 8},
+	{"id": "puzzle_15", "from": Source.PUZZLES, "arg": "", "goal": 15},
+	{"id": "puzzle_clean", "from": Source.PUZZLES_CLEAN, "arg": "", "goal": 10},
+	{"id": "daily_5", "from": Source.RECORD, "arg": "dailies", "goal": 5},
+	{"id": "weekly_1", "from": Source.RECORD, "arg": "weeklies", "goal": 1},
+]
+## A win with this many toys or fewer counts as "few".
+const FEW_TOYS: int = 12
+
+
+static func ids() -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for item: Dictionary in ITEMS:
+		result.append(str(item["id"]))
+	return result
+
+
+## The name of the achievement in Steamworks and on every other platform.
+static func api_name(id: String) -> String:
+	return "ACH_%s" % id.to_upper()
+
+
+static func name_key(id: String) -> String:
+	return "ACH_%s_NAME" % id.to_upper()
+
+
+static func text_key(id: String) -> String:
+	return "ACH_%s_TEXT" % id.to_upper()
+
+
+static func goal(id: String) -> int:
+	var value: int = _item(id).get("goal", 0)
+	return value
+
+
+## How far the profile is, from 0 to goal().
+static func progress(data: Dictionary, id: String) -> int:
+	var item: Dictionary = _item(id)
+	if item.is_empty():
+		return 0
+	var from: Source = item["from"]
+	var argument: String = item["arg"]
+	return clampi(_count(data, from, argument), 0, goal(id))
+
+
+static func is_earned(data: Dictionary, id: String) -> bool:
+	return not _item(id).is_empty() and progress(data, id) >= goal(id)
+
+
+static func _count(data: Dictionary, from: Source, argument: String) -> int:
+	match from:
+		Source.RECORD:
+			return MetaProgress.record(data, argument)
+		Source.ROOM_BEST:
+			return MetaProgress.room_best_wave(data, RoomCatalog.room_of(argument))
+		Source.ROOM_WIN:
+			return MetaProgress.room_wins(data, RoomCatalog.room_of(argument))
+		Source.RUNG, Source.RUNG_ALL_ROOMS:
+			var rungs: Array[int] = []
+			for room: int in RoomCatalog.COUNT:
+				rungs.append(MetaProgress.room_rung(data, room))
+			var best: int = rungs.max() if from == Source.RUNG else rungs.min()
+			return best
+		Source.SHELF:
+			return MetaProgress.unlocked(data).size()
+		Source.ENDLESS:
+			return MetaProgress.endless_best_wave(data)
+		Source.PUZZLES:
+			return MetaProgress.puzzles_solved(data).size()
+	return MetaProgress.puzzles_clean(data)
+
+
+static func _item(id: String) -> Dictionary:
+	for item: Dictionary in ITEMS:
+		if item["id"] == id:
+			return item
+	return {}

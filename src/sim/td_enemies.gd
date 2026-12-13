@@ -25,7 +25,13 @@ var alive_count: int = 0
 var tick: int = 0
 var hp_mult: float = 1.0
 var speed_mult: float = 1.0
+## How well slows, stuns and pushes work, see WavePlan.grip.
+var grip: float = 1.0
+var bounty_mult: int = 1
+## Coins for a boss of this wave.
+var boss_bounty: int = EnemyCatalog.BOUNTY[EnemyCatalog.Kind.QUEEN]
 var kills: int = 0
+var boss_kills: int = 0
 ## Coins and lost lives since the sim last collected them.
 var pending_bounty: int = 0
 var pending_lives: int = 0
@@ -57,11 +63,15 @@ var stun_rest: PackedInt32Array = PackedInt32Array()
 var dash_ticks: PackedInt32Array = PackedInt32Array()
 ## Cells the bug still slides back after a punch.
 var push_left: PackedFloat32Array = PackedFloat32Array()
+## Side of the path a wide bug walks on, 0 or 1 (see EnemyCatalog.WIDE).
+var lane: PackedByteArray = PackedByteArray()
 
 var _grid: TdGrid
 var _events: TdEvents
 var _free: PackedInt32Array = PackedInt32Array()
 var _spawned: int = 0
+var _wide_spawned: int = 0
+var _queue: TdQueue = TdQueue.new()
 
 
 func _init(grid: TdGrid, events: TdEvents) -> void:
@@ -72,6 +82,8 @@ func _init(grid: TdGrid, events: TdEvents) -> void:
 func clear() -> void:
 	count = 0
 	alive_count = 0
+	_spawned = 0
+	_wide_spawned = 0
 	_free.clear()
 	kind.clear()
 	target_cell.clear()
@@ -94,6 +106,7 @@ func clear() -> void:
 	stun_rest.clear()
 	dash_ticks.clear()
 	push_left.clear()
+	lane.clear()
 	stomps.clear()
 	pops.clear()
 
@@ -133,6 +146,9 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	stun_rest[slot] = 0
 	dash_ticks[slot] = 0
 	push_left[slot] = 0.0
+	if EnemyCatalog.WIDE[enemy_kind]:
+		_wide_spawned += 1
+		lane[slot] = _wide_spawned % 2
 	_spawned += 1
 	if mods.has(StickerCatalog.Sticker.BUBBLE_GUM) and not EnemyCatalog.is_boss(enemy_kind):
 		if _spawned % StickerCatalog.BUBBLE_GUM_EVERY == 0:
@@ -161,6 +177,7 @@ func step() -> void:
 	)
 	var belts: bool = _grid.has_belts
 	pops.explode(self, _events)
+	_queue.line_up(self)
 	for slot: int in count:
 		if alive[slot] == 0:
 			continue
@@ -200,7 +217,10 @@ func step() -> void:
 			@warning_ignore("integer_division")
 			var to_y: float = float(target / TdGrid.WIDTH) + 0.5 - y[slot]
 			speed *= _grid.belt_factor(here, to_x, to_y)
-		_walk(slot, speed * DT, goal)
+		var stride: float = speed * DT
+		if EnemyCatalog.WIDE[enemy_kind]:
+			stride = _queue.stride(self, slot, _grid.next_cell(target), stride)
+		_walk(slot, stride, goal)
 		if alive[slot] != 0 and EnemyCatalog.is_boss(enemy_kind):
 			_boss_turn(slot)
 
@@ -235,14 +255,22 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	return true
 
 
+## Breaks a snail shell in one go.
+func crack(slot: int) -> void:
+	if is_alive(slot) and shell[slot] > 0:
+		shell[slot] = 0
+		_events.push(TdEvents.Kind.SHELL_BROKE, float(kind[slot]), x[slot], y[slot])
+
+
 ## factor is the share of speed kept. A stronger slow replaces a weaker one.
 func slow(slot: int, factor: float, ticks: int) -> void:
 	if slot < 0 or slot >= count or alive[slot] == 0:
 		return
 	if slow_ticks[slot] <= 0:
 		stats.count_help(stats.source)
-	if slow_ticks[slot] <= 0 or factor <= slow_factor[slot]:
-		slow_factor[slot] = factor
+	var pace: float = lerpf(1.0, factor, grip)
+	if slow_ticks[slot] <= 0 or pace <= slow_factor[slot]:
+		slow_factor[slot] = pace
 	slow_ticks[slot] = maxi(slow_ticks[slot], ticks)
 
 
@@ -278,7 +306,7 @@ func stun(slot: int, seconds: float) -> bool:
 		return false
 	if stun_ticks[slot] > 0 or stun_rest[slot] > 0:
 		return false
-	var share: float = BOSS_STUN_SHARE if EnemyCatalog.is_boss(kind[slot]) else 1.0
+	var share: float = grip * (BOSS_STUN_SHARE if EnemyCatalog.is_boss(kind[slot]) else 1.0)
 	stun_ticks[slot] = maxi(int(seconds * share / DT), 1)
 	stun_rest[slot] = stun_ticks[slot] * STUN_REST
 	stats.count_help(stats.source)
@@ -291,9 +319,9 @@ func push_back(slot: int, cells: float) -> bool:
 		return false
 	if push_left[slot] > 0.0:
 		return false
-	push_left[slot] = cells
+	push_left[slot] = cells * grip
 	if target_cell[slot] >= 0:
-		target_cell[slot] = _cell_before(slot, target_cell[slot])
+		target_cell[slot] = _grid.cell_behind(target_cell[slot], x[slot], y[slot])
 	stats.count_help(stats.source)
 	return true
 
@@ -415,6 +443,7 @@ func _take_slot() -> int:
 	stun_rest.append(0)
 	dash_ticks.append(0)
 	push_left.append(0.0)
+	lane.append(0)
 	return count - 1
 
 
@@ -497,33 +526,13 @@ func _slide_back(slot: int) -> void:
 		x[slot] = to_x
 		y[slot] = to_y
 		move -= gap
-		var back: int = _cell_before(slot, target)
+		var back: int = _grid.cell_behind(target, x[slot], y[slot])
 		if back == target:
 			push_left[slot] = 0.0
 			break
 		target = back
 	target_cell[slot] = target
 	progress[slot] = _progress_of(slot)
-
-
-## The neighbour one step farther from the toy box that is closest to the bug: where it
-## came from. The cell itself when there is none (the entry).
-func _cell_before(slot: int, cell: int) -> int:
-	var at: Vector2i = TdGrid.cell_of(cell)
-	var best: int = cell
-	var best_gap: float = 1.0e9
-	for step_way: Vector2i in TdGrid.NEIGHBOURS:
-		var near: Vector2i = at + step_way
-		if not TdGrid.in_bounds(near):
-			continue
-		var index: int = TdGrid.index_of(near)
-		if _grid.dist[index] != _grid.dist[cell] + 1:
-			continue
-		var gap: float = absf(float(near.x) + 0.5 - x[slot]) + absf(float(near.y) + 0.5 - y[slot])
-		if gap < best_gap:
-			best_gap = gap
-			best = index
-	return best
 
 
 func _boss_turn(slot: int) -> void:
@@ -562,9 +571,10 @@ func _leak(slot: int) -> void:
 
 func _die(slot: int) -> void:
 	var enemy_kind: int = kind[slot]
-	var bounty: int = EnemyCatalog.BOUNTY[enemy_kind]
-	if elite[slot] != 0:
-		bounty *= 2
+	var bounty: int = EnemyCatalog.BOUNTY[enemy_kind] * bounty_mult
+	if EnemyCatalog.is_boss(enemy_kind):
+		bounty = boss_bounty
+		boss_kills += 1
 	kills += 1
 	bounty += pops.popped(self, slot)
 	pending_bounty += bounty

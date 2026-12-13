@@ -7,6 +7,11 @@ signal menu_requested
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+## Extra text under the title, the rules of a weekly run.
+var note: String = ""
+## False when leaving gives the try up (puzzle boxes are not saved).
+var keeps_run: bool = true
+
 var _content: CenterContainer
 var _panel: PanelContainer
 var _resume: Button
@@ -34,6 +39,14 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = "PAUSE_TITLE"
 	column.add_child(title)
+	if not note.is_empty():
+		var rules: Label = Label.new()
+		rules.name = "Note"
+		rules.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		rules.theme_type_variation = &"DimLabel"
+		rules.text = note
+		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(rules)
 	var hints: HintBar = HintBar.new()
 	hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_RESUME"])
 	var gap: Control = Control.new()
@@ -93,6 +106,9 @@ func _on_settings() -> void:
 
 
 func _on_menu() -> void:
+	if not keeps_run:
+		menu_requested.emit()
+		return
 	var dialog: ConfirmDialog = ConfirmDialog.create(
 		"PAUSE_TO_MENU_TITLE", "PAUSE_TO_MENU_TEXT", "PAUSE_TO_MENU_CONFIRM"
 	)

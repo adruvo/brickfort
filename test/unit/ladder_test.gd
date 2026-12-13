@@ -31,7 +31,7 @@ func test_tough_fragile_and_hurry() -> void:
 	assert_int(normal.lives).is_equal(TdSim.START_LIVES)
 	var tough: TdSim = _sim(LadderCatalog.Step.TOUGH)
 	tough.start_wave()
-	assert_float(tough.enemies.hp_mult).is_equal(LadderCatalog.TOUGH_HP)
+	assert_float(tough.enemies.hp_mult).is_equal(LadderCatalog.hp_mult(1))
 	assert_int(_sim(LadderCatalog.Step.FRAGILE).lives).is_equal(LadderCatalog.FRAGILE_LIVES)
 	var hurry: TdSim = _sim(LadderCatalog.Step.HURRY)
 	hurry.start_wave()
@@ -65,7 +65,7 @@ func test_thrift_and_prices_cost_coins() -> void:
 	assert_int(TdSim.from_dict(dear.to_dict()).toy_price(0)).is_equal(55)
 
 
-func test_every_twelfth_bug_is_a_champion() -> void:
+func test_every_tenth_bug_is_a_champion() -> void:
 	var sim: TdSim = _sim(LadderCatalog.Step.CHAMPIONS)
 	sim.wave = 4
 	sim.start_wave()
@@ -83,14 +83,14 @@ func test_every_twelfth_bug_is_a_champion() -> void:
 	assert_int(champions).is_equal(WaveTable.enemy_count(4) / LadderCatalog.CHAMPION_EVERY)
 
 
-func test_champions_have_more_health_and_pay_double() -> void:
+func test_champions_have_more_health_and_pay_as_usual() -> void:
 	var sim: TdSim = _sim(LadderCatalog.Step.CHAMPIONS)
 	var slot: int = sim.enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 5.5, 60)
 	sim.enemies.make_champion(slot)
 	var health: float = EnemyCatalog.HP[0] * LadderCatalog.CHAMPION_HP
 	assert_float(sim.enemies.hp[slot]).is_equal(health)
 	sim.enemies.damage(slot, 999.0)
-	assert_int(sim.enemies.pending_bounty).is_equal(EnemyCatalog.BOUNTY[0] * 2)
+	assert_int(sim.enemies.pending_bounty).is_equal(EnemyCatalog.BOUNTY[0])
 
 
 func test_short_offer_gives_two_to_choose_from() -> void:
@@ -126,7 +126,7 @@ func test_bosses_come_early_and_as_a_pair() -> void:
 			if sim.enemies.kind[slot] == EnemyCatalog.Kind.QUEEN:
 				health = sim.enemies.max_hp[slot]
 	var full: float = EnemyCatalog.HP[EnemyCatalog.Kind.QUEEN] * sim.enemies.hp_mult
-	assert_float(health).is_equal_approx(full * LadderCatalog.GUEST_BOSS_HP, 1.0)
+	assert_float(health).is_equal_approx(full * LadderCatalog.GUEST_BOSS_HP[0], 1.0)
 
 
 func test_higher_steps_score_more() -> void:

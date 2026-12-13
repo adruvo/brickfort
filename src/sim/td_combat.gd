@@ -135,6 +135,7 @@ func start_wave() -> void:
 	wave_ticks = 0
 	for tower: TdTower in towers:
 		tower.cooldown = RETRY_TICKS
+		tower.shots = 0
 		tower.stunned = 0
 		tower.frenzy = 0.0
 
@@ -177,7 +178,7 @@ func step() -> void:
 func _refresh_tower(tower: TdTower) -> void:
 	tower.damage_mult = ToyCatalog.BOOST_DAMAGE if tower.boosted else 1.0
 	tower.rate_mult = 1.0
-	tower.reach_bonus = 0.0
+	tower.reach_bonus = mods.extra_reach
 	tower.hurry = 0.0
 	tower.drum_row = -1
 	if mods.has(StickerCatalog.Sticker.RUBBER_BAND):
@@ -267,11 +268,30 @@ func _fire(index: int, tower: TdTower) -> bool:
 			var size: float = ToyCatalog.special(tower.toy, column)
 			if branch == ToyCatalog.Branch.B:
 				var wide: float = size * mods.splash_mult()
-				_enemies.damage_area(at.x, at.y, wide, amount, true, flying)
+				_punch_area(at, wide, amount, ToyCatalog.PUNCH_SHARE[column], flying)
 				_events.push(TdEvents.Kind.BANG, 1.0, at.x, at.y, wide)
-			elif not _enemies.damage(target, amount, true) and size > 0.0:
+			elif not _punch(target, amount, ToyCatalog.PUNCH_SHARE[column]) and size > 0.0:
 				_enemies.push_back(target, size)
 	return true
+
+
+## The fist of the surprise box: breaks a shell, then takes amount and a share of the full
+## health, through any armor.
+func _punch(target: int, amount: float, share: float) -> bool:
+	_enemies.crack(target)
+	var part: float = share * _enemies.grip
+	if EnemyCatalog.is_boss(_enemies.kind[target]):
+		part *= ToyCatalog.PUNCH_BOSS
+	return _enemies.damage(target, amount + _enemies.max_hp[target] * part, true)
+
+
+func _punch_area(at: Vector2, radius: float, amount: float, share: float, flying: bool) -> void:
+	var limit: int = _enemies.count
+	for slot: int in limit:
+		if _enemies.alive[slot] == 0 or (_enemies.target_cell[slot] < 0 and not flying):
+			continue
+		if at.distance_squared_to(Vector2(_enemies.x[slot], _enemies.y[slot])) <= radius * radius:
+			_punch(slot, amount, share)
 
 
 ## Branch A shoots through everything in a line, branch B at several bugs at once.

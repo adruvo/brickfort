@@ -5,6 +5,9 @@ extends RefCounted
 
 ## Price factor of every toy and upgrade (difficulty ladder).
 var cost_mult: float = 1.0
+## Price factor of new toys and more reach for all of them (weekly twists).
+var toy_mult: float = 1.0
+var extra_reach: float = 0.0
 ## One time gifts, handed out by the sim when the sticker is taken.
 var gift_lives: int = 0
 var gift_brick_picks: int = 0

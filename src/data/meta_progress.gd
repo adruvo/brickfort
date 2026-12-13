@@ -4,6 +4,11 @@ extends RefCounted
 ## Views use this instead of raw keys.
 
 const WIN_STARS: int = 5
+## Rows of the local best list of an endless run.
+const ENDLESS_ROWS: int = 8
+## Marks of a solved puzzle box, also the stars it paid.
+const PUZZLE_HINTED: int = 1
+const PUZZLE_CLEAN: int = 2
 
 
 static func stars(data: Dictionary) -> int:
@@ -119,9 +124,27 @@ static func saved_run_is_daily(data: Dictionary) -> bool:
 	return str(saved_run(data).get("daily", "")) != ""
 
 
-## daily_key is "" for a normal run, otherwise the date of the daily run.
-static func save_run(data: Dictionary, sim_data: Dictionary, daily_key: String) -> void:
-	data["run"] = {"sim": sim_data, "daily": daily_key}
+## daily_key is "" for a normal run, otherwise the date of the daily run; week the same for
+## the weekly run.
+static func save_run(
+	data: Dictionary, sim_data: Dictionary, daily_key: String, week: String = ""
+) -> void:
+	data["run"] = {"sim": sim_data, "daily": daily_key, "weekly": week}
+
+
+## Name of the ISO week of a date, for example 2026-W51. unix_time is in seconds (UTC).
+static func week_key(unix_time: int) -> String:
+	@warning_ignore("integer_division")
+	var days: int = unix_time / 86400
+	# 1970-01-01 was a Thursday; the Thursday of a week decides its year.
+	var weekday: int = posmod(days + 3, 7)
+	var thursday: int = days - weekday + 3
+	var date: Dictionary = Time.get_date_dict_from_unix_time(thursday * 86400)
+	var year: int = date["year"]
+	var first: int = int(Time.get_unix_time_from_datetime_string("%04d-01-01" % year))
+	@warning_ignore("integer_division")
+	var week: int = (thursday - first / 86400) / 7 + 1
+	return "%04d-W%02d" % [year, week]
 
 
 static func clear_run(data: Dictionary) -> void:
@@ -146,6 +169,110 @@ static func record_daily(data: Dictionary, key: String, score: int) -> bool:
 	return true
 
 
+## Counters of the profile: runs, waves, pops, bosses, dailies, weeklies, clean_wins,
+## few_toys_wins and longest_walk.
+static func record(data: Dictionary, id: String) -> int:
+	return SimJson.int_of(SimJson.dict_of(data.get("records")).get(id))
+
+
+static func add_record(data: Dictionary, id: String, amount: int) -> void:
+	if amount > 0:
+		_set_record(data, id, record(data, id) + amount)
+
+
+static func raise_record(data: Dictionary, id: String, value: int) -> void:
+	if value > record(data, id):
+		_set_record(data, id, value)
+
+
+## Stars of an endless run: one per wave. It does not count as a win of the room.
+static func record_endless_stars(data: Dictionary, waves: int, score: int) -> int:
+	SaveProfile.record_run(data, score, 0)
+	_set_profile(data, "stars", stars(data) + waves)
+	return waves
+
+
+## The best endless runs of a room, the best one first: {score, wave, kills, date}.
+static func endless_list(data: Dictionary, room: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var rooms: Dictionary = SimJson.dict_of(data.get("endless"))
+	for raw: Variant in SimJson.array_of(rooms.get(RoomCatalog.IDS[room])):
+		var row: Dictionary = SimJson.dict_of(raw)
+		if not row.is_empty():
+			result.append(row)
+	return result
+
+
+static func endless_best_wave(data: Dictionary) -> int:
+	var best: int = 0
+	for room: int in RoomCatalog.COUNT:
+		for row: Dictionary in endless_list(data, room):
+			best = maxi(best, SimJson.int_of(row.get("wave")))
+	return best
+
+
+## Adds a run to the local best list. Returns its place from 1, or 0 when it is not on it.
+static func record_endless(data: Dictionary, room: int, wave: int, score: int, date: String) -> int:
+	var rows: Array[Dictionary] = endless_list(data, room)
+	var place: int = 0
+	while place < rows.size() and SimJson.int_of(rows[place].get("score")) >= score:
+		place += 1
+	if place >= ENDLESS_ROWS:
+		return 0
+	rows.insert(place, {"score": score, "wave": wave, "date": date})
+	rows.resize(mini(rows.size(), ENDLESS_ROWS))
+	var rooms: Dictionary = SimJson.dict_of(data.get("endless")).duplicate()
+	rooms[RoomCatalog.IDS[room]] = rows
+	data["endless"] = rooms
+	return place + 1
+
+
+static func weekly_best(data: Dictionary, week: String) -> int:
+	return SimJson.int_of(SimJson.dict_of(data.get("weekly")).get(week))
+
+
+static func record_weekly(data: Dictionary, week: String, score: int) -> bool:
+	if score <= weekly_best(data, week):
+		return false
+	var weekly: Dictionary = SimJson.dict_of(data.get("weekly")).duplicate()
+	weekly[week] = score
+	data["weekly"] = weekly
+	return true
+
+
+## Ids of the solved puzzle boxes.
+static func puzzles_solved(data: Dictionary) -> Array:
+	return SimJson.dict_of(data.get("puzzles")).keys()
+
+
+## How many boxes were solved without a hint.
+static func puzzles_clean(data: Dictionary) -> int:
+	var total: int = 0
+	var puzzles: Dictionary = SimJson.dict_of(data.get("puzzles"))
+	for id: Variant in puzzles:
+		total += 1 if SimJson.int_of(puzzles[id]) >= PUZZLE_CLEAN else 0
+	return total
+
+
+static func puzzle_mark(data: Dictionary, id: String) -> int:
+	return SimJson.int_of(SimJson.dict_of(data.get("puzzles")).get(id))
+
+
+## Books a solved box. The first time pays stars; a later try without a hint improves the
+## mark. Returns the stars.
+static func record_puzzle(data: Dictionary, id: String, with_hint: bool) -> int:
+	var before: int = puzzle_mark(data, id)
+	var mark: int = PUZZLE_HINTED if with_hint else PUZZLE_CLEAN
+	if mark <= before:
+		return 0
+	var puzzles: Dictionary = SimJson.dict_of(data.get("puzzles")).duplicate()
+	puzzles[id] = mark
+	data["puzzles"] = puzzles
+	var earned: int = mark - before
+	_set_profile(data, "stars", stars(data) + earned)
+	return earned
+
+
 static func hint_seen(data: Dictionary, id: String) -> bool:
 	return SimJson.array_of(data.get("hints")).has(id)
 
@@ -156,6 +283,12 @@ static func mark_hint(data: Dictionary, id: String) -> void:
 	var list: Array = SimJson.array_of(data.get("hints")).duplicate()
 	list.append(id)
 	data["hints"] = list
+
+
+static func _set_record(data: Dictionary, id: String, value: int) -> void:
+	var records: Dictionary = SimJson.dict_of(data.get("records")).duplicate()
+	records[id] = value
+	data["records"] = records
 
 
 static func _room(data: Dictionary, room: int) -> Dictionary:

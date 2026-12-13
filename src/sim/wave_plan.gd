@@ -1,0 +1,186 @@
+class_name WavePlan
+extends RefCounted
+## Which bugs come in which wave of a run and how strong they are: the normal run of a room
+## with its ladder step, the endless run, the weekly twists or the one wave of a puzzle.
+## TdSim and the HUD ask the plan and never the tables.
+
+const GUEST_BOUNTY: int = 20
+
+var room: int = RoomCatalog.Room.BEDROOM
+var rung: int = 0
+var endless: bool = false
+## TwistCatalog.Twist of a weekly run.
+var twists: Array[int] = []
+## The wave of a puzzle box, empty for every other run.
+var puzzle_groups: Array = []
+var puzzle_hp: float = 1.0
+
+
+static func create(plan_room: int, plan_rung: int) -> WavePlan:
+	var plan: WavePlan = WavePlan.new()
+	plan.room = plan_room
+	plan.rung = plan_rung
+	return plan
+
+
+func has(twist: TwistCatalog.Twist) -> bool:
+	return twists.has(twist)
+
+
+func is_puzzle() -> bool:
+	return not puzzle_groups.is_empty()
+
+
+## The wave that wins the run, 0 when it never ends.
+func last_wave() -> int:
+	if is_puzzle():
+		return 1
+	return 0 if endless else WaveTable.COUNT
+
+
+func groups(wave: int) -> Array:
+	if is_puzzle():
+		return puzzle_groups if wave == 1 else []
+	if endless:
+		return EndlessTable.groups(wave, room)
+	var base: Array = WaveTable.groups(wave, room, rung)
+	if has(TwistCatalog.Twist.SWARM):
+		return WaveTable.scaled(base, TwistCatalog.SWARM_COUNT)
+	if has(TwistCatalog.Twist.GIANTS):
+		return WaveTable.scaled(base, TwistCatalog.GIANTS_COUNT)
+	return base
+
+
+func summary(wave: int) -> Array[Vector2i]:
+	return WaveTable.summary_of(groups(wave))
+
+
+func enemy_count(wave: int) -> int:
+	var total: int = 0
+	for entry: Vector2i in summary(wave):
+		total += entry.y
+	return total
+
+
+func uses_entry(wave: int, entry: int) -> bool:
+	for group: Array in groups(wave):
+		var group_entry: int = group[4]
+		if group_entry == entry:
+			return true
+	return false
+
+
+## The kind of bug that is met for the first time in this wave, -1 when there is none.
+func new_kind(wave: int) -> int:
+	for entry: Vector2i in summary(wave):
+		var known: bool = false
+		for earlier: int in range(1, wave):
+			for old: Vector2i in summary(earlier):
+				known = known or old.x == entry.x
+		if not known:
+			return entry.x
+	return -1
+
+
+func hp_scale(wave: int) -> float:
+	if is_puzzle():
+		return puzzle_hp
+	if endless:
+		return EndlessTable.hp_scale(wave, room)
+	var scale: float = WaveTable.hp_scale(wave, room) * LadderCatalog.hp_mult(rung)
+	if has(TwistCatalog.Twist.SWARM):
+		scale *= TwistCatalog.SWARM_HP
+	if has(TwistCatalog.Twist.GIANTS):
+		scale *= TwistCatalog.GIANTS_HP
+	return scale
+
+
+func speed_scale(wave: int) -> float:
+	if endless:
+		return EndlessTable.speed_scale(wave)
+	var scale: float = LadderCatalog.HURRY_SPEED if rung >= LadderCatalog.Step.HURRY else 1.0
+	if has(TwistCatalog.Twist.RUSH):
+		scale *= TwistCatalog.RUSH_SPEED
+	return scale
+
+
+## How well slows, stuns, pushes and the big fist work, 1 = fully.
+func grip(wave: int) -> float:
+	return EndlessTable.grip(wave) if endless else 1.0
+
+
+## Every how many bugs a champion comes, 0 for never.
+func champion_every() -> int:
+	if has(TwistCatalog.Twist.CHAMPIONS):
+		return TwistCatalog.CHAMPION_EVERY
+	return LadderCatalog.CHAMPION_EVERY if rung >= LadderCatalog.Step.CHAMPIONS else 0
+
+
+func clear_bonus(wave: int) -> float:
+	if endless:
+		return float(EndlessTable.clear_bonus(wave))
+	var bonus: float = float(WaveTable.clear_bonus(wave))
+	if rung >= LadderCatalog.Step.THRIFT:
+		bonus *= LadderCatalog.THRIFT_BONUS
+	if has(TwistCatalog.Twist.THRIFT):
+		bonus *= TwistCatalog.THRIFT_BONUS
+	return bonus
+
+
+## A bug pays this many times its coins: half as many giants pay the same together.
+func bounty_mult() -> int:
+	return 2 if has(TwistCatalog.Twist.GIANTS) else 1
+
+
+## A boss that visits early pays little: it comes to hurt, not to help.
+func boss_bounty(wave: int) -> int:
+	var full: int = EnemyCatalog.BOUNTY[WaveTable.boss_of(room)]
+	return full if endless or wave >= WaveTable.COUNT else GUEST_BOUNTY
+
+
+func gives_sticker(wave: int) -> bool:
+	if endless:
+		return wave % EndlessTable.STICKER_EVERY == 0
+	if has(TwistCatalog.Twist.STICKERS):
+		return wave % 2 == 0 and wave < WaveTable.COUNT
+	if rung >= LadderCatalog.Step.SHORT_OFFER and wave > LadderCatalog.SHORT_OFFER_LAST_STICKER:
+		return false
+	return WaveTable.gives_sticker(wave)
+
+
+## Bricks to place in the build phase after a cleared wave.
+func bricks_after(wave: int) -> int:
+	if endless:
+		return EndlessTable.bricks_after(wave)
+	return TwistCatalog.BRICK_RAIN_PICKS if has(TwistCatalog.Twist.BRICK_RAIN) else 1
+
+
+func start_coins() -> int:
+	if endless:
+		return EndlessTable.START_COINS
+	return TwistCatalog.RICH_COINS if has(TwistCatalog.Twist.RICH) else TdSim.START_COINS
+
+
+func start_lives() -> int:
+	if has(TwistCatalog.Twist.GLASS):
+		return TwistCatalog.GLASS_LIVES
+	if not endless and rung >= LadderCatalog.Step.FRAGILE:
+		return LadderCatalog.FRAGILE_LIVES
+	return TdSim.START_LIVES
+
+
+func start_bricks() -> int:
+	return EndlessTable.START_BRICK_PICKS if endless else TdSim.START_BRICK_PICKS
+
+
+func belts_turned(wave: int) -> bool:
+	return EndlessTable.belts_turned(wave) if endless else RoomCatalog.belts_turned(wave)
+
+
+func to_dict() -> Dictionary:
+	return {"endless": endless, "twists": twists.duplicate()}
+
+
+func load_dict(data: Dictionary) -> void:
+	endless = data.get("endless") == true
+	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)

@@ -93,6 +93,13 @@ static func room_open(data: Dictionary, room: int, full_game: bool) -> bool:
 	return reached >= RoomCatalog.KITCHEN_FROM_WAVE
 
 
+## The endless run of a room opens with the first win there. Part of the full game.
+static func endless_open(data: Dictionary, room: int, full_game: bool) -> bool:
+	if not full_game or not room_open(data, room, full_game):
+		return false
+	return MetaProgress.room_wins(data, room) > 0
+
+
 ## May the saved run go on? A run in a room of the full game waits until it is back.
 static func can_continue(data: Dictionary, full_game: bool) -> bool:
 	if not MetaProgress.has_saved_run(data):
@@ -102,7 +109,13 @@ static func can_continue(data: Dictionary, full_game: bool) -> bool:
 	var rung: int = SimJson.int_of(sim_data.get("rung"))
 	if not RoomCatalog.is_valid(room):
 		return false
-	return full_game or (not RoomCatalog.needs_full_game(room) and rung <= LadderCatalog.FREE_MAX)
+	if full_game:
+		return true
+	var plan: WavePlan = WavePlan.new()
+	plan.load_dict(SimJson.dict_of(sim_data.get("plan")))
+	if plan.endless or not plan.twists.is_empty():
+		return false
+	return not RoomCatalog.needs_full_game(room) and rung <= LadderCatalog.FREE_MAX
 
 
 ## Highest ladder step this profile may start in the room.

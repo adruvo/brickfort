@@ -13,7 +13,10 @@ var sim: TdSim
 var room: RoomView = RoomView.new()
 var hud: GameHud = GameHud.new()
 var build: BuildInput = BuildInput.new()
-var daily_key: String = ""
+## Which run this is: daily, weekly or a puzzle box (see RunStart).
+var start: RunStart
+## The flow of a puzzle box, null in a run.
+var puzzle: PuzzlePlay
 ## Extra speed for the scripted playtest and the tests.
 var time_boost: int = 1
 ## Set by the scripted playtest: plays the build phases.
@@ -29,7 +32,10 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	GameSfx.register()
-	sim = _create_sim()
+	var full_game: bool = Platform.entitlements.is_full_game()
+	var now: int = int(Time.get_unix_time_from_system())
+	start = RunStart.create(Save.data, full_game, now, Time.get_ticks_usec() ^ (now * 1000))
+	sim = start.sim
 	GameSfx.start_music(sim.room)
 	room.room = sim.room
 	add_child(room)
@@ -38,10 +44,15 @@ func _ready() -> void:
 	room.bind(sim)
 	build.bind(sim, room, hud)
 	build.changed.connect(_on_build_changed)
-	hud.start_pressed.connect(start_wave)
+	hud.start_pressed.connect(_on_start)
 	hud.speed_pressed.connect(_on_speed)
 	hud.pause_pressed.connect(open_pause)
 	hud.speed = chosen_speed
+	if sim is TdPuzzleSim:
+		var box: TdPuzzleSim = sim
+		puzzle = PuzzlePlay.create(start.puzzle)
+		add_child(puzzle)
+		puzzle.bind(box, room, hud, build)
 	get_viewport().size_changed.connect(_layout)
 	Events.safe_area_changed.connect(_layout)
 	_layout()
@@ -49,6 +60,8 @@ func _ready() -> void:
 	_save_run()
 	UiOverlay.focus(hud.first_focus())
 	_check_sticker.call_deferred()
+	if not sim.plan.twists.is_empty() and sim.wave == 1:
+		hud.banner(_twist_line(), 8.0)
 
 
 func _process(delta: float) -> void:
@@ -110,6 +123,17 @@ func results() -> ResultsScreen:
 func start_wave() -> void:
 	if not sim.start_wave():
 		return
+	if not sim.plan.is_puzzle():
+		_mark_seen()
+	_ticker.reset()
+	build.reset()
+	room.refresh()
+	_play_events()
+	if not sim.plan.is_puzzle():
+		_announce_bug(sim.plan.new_kind(sim.wave))
+
+
+func _mark_seen() -> void:
 	MetaProgress.mark_hint(Save.data, "start")
 	if sim.wave >= 2:
 		MetaProgress.mark_hint(Save.data, "maze")
@@ -117,11 +141,6 @@ func start_wave() -> void:
 		MetaProgress.mark_hint(Save.data, "door")
 	if sim.grid.has_belts:
 		MetaProgress.mark_hint(Save.data, "belt")
-	_ticker.reset()
-	build.reset()
-	room.refresh()
-	_play_events()
-	_announce_bug(WaveTable.new_kind(sim.wave, sim.room, sim.rung))
 
 
 ## Introduces a bug the first time a run meets it.
@@ -143,6 +162,9 @@ func open_pause() -> void:
 	get_tree().paused = true
 	Events.pause_changed.emit(true)
 	_pause_menu = PauseMenu.new()
+	if not sim.plan.twists.is_empty():
+		_pause_menu.note = _twist_line()
+	_pause_menu.keeps_run = not sim.plan.is_puzzle()
 	_pause_menu.resumed.connect(_on_resumed)
 	_pause_menu.menu_requested.connect(_on_menu_requested)
 	UiOverlay.open(hud, _pause_menu, self)
@@ -157,39 +179,14 @@ func fast_forward(ticks: int) -> void:
 		_play_events()
 
 
-func _create_sim() -> TdSim:
-	var mode: RunRequest.Mode = RunRequest.mode
-	var forced: int = RunRequest.forced_seed
-	var wanted_room: int = RunRequest.room
-	var wanted_rung: int = RunRequest.rung
-	RunRequest.reset()
-	var full_game: bool = Platform.entitlements.is_full_game()
-	if mode == RunRequest.Mode.CONTINUE and MetaCatalog.can_continue(Save.data, full_game):
-		var saved: Dictionary = MetaProgress.saved_run(Save.data)
-		var loaded: TdSim = TdSim.from_dict(SimJson.dict_of(saved.get("sim")))
-		if loaded != null:
-			daily_key = str(saved.get("daily", ""))
-			return loaded
-	if mode == RunRequest.Mode.DAILY:
-		var today: Dictionary = Time.get_date_dict_from_system(true)
-		var year: int = today["year"]
-		var month: int = today["month"]
-		var day: int = today["day"]
-		daily_key = MetaProgress.date_key(year, month, day)
-		# The same toys and bricks for everyone, so the scores can be compared.
-		var fair: RunSetup = RunSetup.everything() if full_game else RunSetup.new()
-		var daily_room: int = day % RoomCatalog.COUNT if full_game else RoomCatalog.Room.BEDROOM
-		return TdSim.new(SimRng.daily_seed(year, month, day), fair, daily_room)
-	var seed_value: int = forced
-	if seed_value == 0:
-		seed_value = int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
-	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(Save.data), full_game)
-	# The request may come from an old menu: the rules of the profile decide.
-	if not MetaCatalog.room_open(Save.data, wanted_room, full_game):
-		wanted_room = RoomCatalog.Room.BEDROOM
-	wanted_rung = clampi(wanted_rung, 0, MetaCatalog.open_rung(Save.data, wanted_room, full_game))
-	MetaProgress.set_last_choice(Save.data, wanted_room, wanted_rung)
-	return TdSim.new(seed_value, setup, wanted_room, wanted_rung)
+## The rules of this week, one per line.
+func _twist_line() -> String:
+	var lines: PackedStringArray = PackedStringArray()
+	for twist: int in sim.plan.twists:
+		lines.append(
+			"%s: %s" % [tr(TwistCatalog.name_key(twist)), tr(TwistCatalog.text_key(twist))]
+		)
+	return "\n".join(lines)
 
 
 func _layout() -> void:
@@ -292,49 +289,58 @@ func _on_sticker_picked(index: int) -> void:
 ## Keeps the run for "Continue". Only build phases are saved: a wave in progress resumes
 ## from the build phase before it.
 func _save_run() -> void:
-	if sim.phase != TdSim.Phase.BUILD or _leaving:
+	if sim.phase != TdSim.Phase.BUILD or _leaving or sim.plan.is_puzzle():
 		return
-	MetaProgress.save_run(Save.data, sim.to_dict(), daily_key)
+	MetaProgress.save_run(Save.data, sim.to_dict(), start.daily_key, start.week)
 	Save.save_game()
 
 
 func _finish() -> void:
 	if _results != null:
 		return
-	var won: bool = sim.phase == TdSim.Phase.WON
-	var score: int = sim.score()
+	if puzzle != null:
+		_finish_puzzle()
+		return
 	build.reset()
 	build.blocked = true
 	hud.refresh(sim)
-	var ranked: int = -1 if not daily_key.is_empty() else sim.rung
-	var kitchen_before: bool = _kitchen_open()
-	var stars: int = MetaProgress.record_run(
-		Save.data, sim.waves_cleared, won, sim.lives, score, sim.room, ranked
-	)
-	MetaProgress.clear_run(Save.data)
-	if not daily_key.is_empty():
-		MetaProgress.record_daily(Save.data, daily_key, score)
-		Platform.backend.submit_score(GameConfig.daily_board(daily_key), score)
+	var full_game: bool = Platform.entitlements.is_full_game()
+	var now: int = int(Time.get_unix_time_from_system())
+	var book: RunBook = RunBook.finish(Save.data, start, full_game, now)
+	if not book.board.is_empty():
+		Platform.backend.submit_score(book.board, book.score)
 	Platform.backend.add_stat_int(GameConfig.STAT_RUNS, 1)
 	Platform.backend.add_stat_int(GameConfig.STAT_WAVES, sim.waves_cleared)
-	if won:
-		Platform.backend.unlock_achievement(GameConfig.ACHIEVEMENT_FIRST_WIN)
+	AchievementBook.sync(Save.data, Platform.backend)
 	Platform.backend.store_stats()
 	Save.save_game()
-	GameSfx.play(&"win" if won else &"lose", 0.0)
-	_results = ResultsScreen.create(won, sim.waves_cleared, score, stars, daily_key)
-	_results.stats = sim.combat.stats
-	if won and ranked >= 0:
-		var open: int = MetaCatalog.open_rung(Save.data, sim.room, true)
-		if open > sim.rung and Platform.entitlements.is_full_game():
-			_results.news = tr("RESULT_NEXT_STEP").format({"step": sim.rung + 1})
-	if _kitchen_open() and not kitchen_before:
-		_results.news = tr("RESULT_KITCHEN")
+	GameSfx.play(&"win" if book.won else &"lose", 0.0)
+	_results = ResultsScreen.create(book, sim)
 	_results.again_pressed.connect(_on_again)
+	_results.next_pressed.connect(_on_next)
 	_results.menu_pressed.connect(_on_menu_requested)
 	UiOverlay.open(hud, _results, self)
-	if won and not Platform.entitlements.is_full_game():
+	if book.won and not full_game:
 		_results.open_upsell.call_deferred()
+
+
+func _finish_puzzle() -> void:
+	if sim.phase == TdSim.Phase.LOST:
+		puzzle.lost()
+		return
+	build.blocked = true
+	var id: String = PuzzleCatalog.ids()[puzzle.index]
+	var stars: int = MetaProgress.record_puzzle(Save.data, id, puzzle.hints_used > 0)
+	var fresh: PackedStringArray = AchievementBook.collect(Save.data)
+	AchievementBook.sync(Save.data, Platform.backend)
+	Save.save_game()
+	GameSfx.play(&"win", 0.0)
+	var done: PuzzleDoneScreen = PuzzleDoneScreen.create(
+		puzzle.index, stars, puzzle.hints_used > 0, fresh
+	)
+	done.next_pressed.connect(_on_puzzle)
+	done.menu_pressed.connect(_on_menu_requested)
+	UiOverlay.open(hud, done, self)
 
 
 func _bot_build() -> void:
@@ -358,15 +364,36 @@ func _on_resumed() -> void:
 	Events.pause_changed.emit(false)
 
 
-func _kitchen_open() -> bool:
-	var full_game: bool = Platform.entitlements.is_full_game()
-	return MetaCatalog.room_open(Save.data, RoomCatalog.Room.KITCHEN, full_game)
+func _on_start() -> void:
+	if puzzle != null and sim.phase != TdSim.Phase.BUILD:
+		puzzle.retry()
+	else:
+		start_wave()
 
 
 func _on_again() -> void:
 	_leaving = true
 	RunRequest.room = sim.room
 	RunRequest.rung = sim.rung
+	if not start.daily_key.is_empty():
+		RunRequest.mode = RunRequest.Mode.DAILY
+	elif not start.week.is_empty():
+		RunRequest.mode = RunRequest.Mode.WEEKLY
+	elif sim.plan.endless:
+		RunRequest.mode = RunRequest.Mode.ENDLESS
+	SceneRouter.go_to_game()
+
+
+func _on_next(step: NextStep) -> void:
+	_leaving = true
+	step.request()
+	SceneRouter.go_to_game()
+
+
+func _on_puzzle(index: int) -> void:
+	_leaving = true
+	RunRequest.mode = RunRequest.Mode.PUZZLE
+	RunRequest.puzzle = index
 	SceneRouter.go_to_game()
 
 

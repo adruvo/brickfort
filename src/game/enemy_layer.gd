@@ -31,6 +31,8 @@ const BAR_TICKS: float = 18.0
 ## Kinds that take many hits and keep their health bar.
 const TOUGH: Array[bool] = [false, false, true, true, false, true, false, false, false, true, true]
 const CHAMPION_SIZE: float = 1.35
+## Sideways distance of a wide bug from the middle of the path, in cells.
+const LANE_OFFSET: float = 0.22
 const BAR_SIZE: float = 1.0
 const BAR_CROWD_SIZE: float = 1.35
 const BAR_BOSS_SIZE: float = 2.4
@@ -121,7 +123,12 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var height: float = EnemyModels.DRAW_HEIGHT[kind]
 		if height > 0.0:
 			height += sin(float(enemies.tick + slot * 7) * 0.2) * 0.08
-		var origin: Vector3 = RoomSpace.world(x + wiggle * 0.36, y + wiggle2 * 0.36, height)
+		var aside: Vector2 = Vector2(wiggle, wiggle2) * 0.36
+		if EnemyCatalog.WIDE[kind]:
+			# Two lanes: the sim keeps the bugs of one lane apart, the other one fills the gaps.
+			var side: float = LANE_OFFSET if enemies.lane[slot] == 0 else -LANE_OFFSET
+			aside = Vector2(cos(yaw), -sin(yaw)) * side
+		var origin: Vector3 = RoomSpace.world(x + aside.x, y + aside.y, height)
 		var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])

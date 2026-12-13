@@ -1,40 +1,41 @@
 class_name ResultsScreen
 extends Control
-## End of a run: how far the player got, the stars earned and, for the daily run, the
-## leaderboard. Offers to play again, visit the toy shelf or go to the menu.
+## End of a run: how far the player got, the stars earned, what the run opened and what to
+## do next. Shows the leaderboard of a daily or weekly run and the best list of an endless
+## one. Only draws what RunBook booked.
 
 signal again_pressed
+signal next_pressed(step: NextStep)
 signal menu_pressed
 
-const SHELF_DELAY: float = 0.18
+const STAR_DELAY: float = 0.18
+const STARS_SHOWN: int = 14
+const LIST_ROWS: int = 5
+const ONLINE_ROWS: int = 3
 
-var won: bool = false
-var waves: int = 0
-var score: int = 0
-var stars_earned: int = 0
-var daily_key: String = ""
+var book: RunBook
 ## Statistics of the run, null hides the button.
 var stats: RunStats
-## A line about what this run opened, "" for nothing.
-var news: String = ""
 
+var _room: int = 0
+var _rung: int = 0
 var _content: CenterContainer = CenterContainer.new()
 var _again: Button = Button.new()
-var _board: VBoxContainer
+var _next: NextCard = NextCard.new()
+var _step: NextStep
+var _board: VBoxContainer = VBoxContainer.new()
+var _board_head: String = ""
 var _star_row: HBoxContainer = HBoxContainer.new()
 var _full_button: Button
 var _menu: Button
 
 
-static func create(
-	run_won: bool, waves_cleared: int, run_score: int, stars: int, daily: String
-) -> ResultsScreen:
+static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 	var screen: ResultsScreen = ResultsScreen.new()
-	screen.won = run_won
-	screen.waves = waves_cleared
-	screen.score = run_score
-	screen.stars_earned = stars
-	screen.daily_key = daily
+	screen.book = run_book
+	screen.stats = sim.combat.stats
+	screen._room = sim.room
+	screen._rung = sim.rung
 	return screen
 
 
@@ -54,72 +55,63 @@ func _ready() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
-	var title: Label = Label.new()
-	title.theme_type_variation = &"HeaderLabel"
-	title.text = "RESULT_WON" if won else "RESULT_LOST"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(title)
-	var summary: Label = Label.new()
-	summary.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	summary.text = tr("RESULT_SUMMARY").format(
-		{"waves": waves, "count": WaveTable.COUNT, "score": score}
-	)
-	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(summary)
+	var values: Dictionary[String, int] = {
+		"waves": book.waves, "count": WaveTable.COUNT, "score": book.score
+	}
+	if book.endless:
+		_line(column, tr("RESULT_ENDLESS_TITLE").format(values), &"HeaderLabel")
+		_line(column, tr("RESULT_ENDLESS_SUMMARY").format(values), &"")
+	else:
+		_line(column, tr("RESULT_WON" if book.won else "RESULT_LOST"), &"HeaderLabel")
+		_line(column, tr("RESULT_SUMMARY").format(values), &"")
 	_star_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_star_row.add_theme_constant_override("separation", 6)
 	_star_row.custom_minimum_size = Vector2(0.0, 64.0)
 	column.add_child(_star_row)
-	var earned: Label = Label.new()
-	earned.theme_type_variation = &"SmallBoldLabel"
-	earned.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	earned.text = tr("RESULT_STARS").format(
-		{"stars": stars_earned, "total": MetaProgress.stars(Save.data)}
+	_line(
+		column,
+		tr("RESULT_STARS").format({"stars": book.stars, "total": MetaProgress.stars(Save.data)}),
+		&"SmallBoldLabel"
 	)
-	earned.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(earned)
-	if not news.is_empty():
-		var line: Label = Label.new()
-		line.name = "News"
-		line.theme_type_variation = &"AccentLabel"
-		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		line.text = news
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		column.add_child(line)
-	if not daily_key.is_empty():
-		_board = VBoxContainer.new()
-		_board.add_theme_constant_override("separation", 4)
-		column.add_child(_board)
-		_board_line(tr("RESULT_DAILY").format({"date": daily_key}), true)
-		Platform.backend.leaderboard_received.connect(_on_leaderboard)
-		Platform.backend.fetch_top(GameConfig.daily_board(daily_key), 5)
-	_again.name = "Again"
-	_again.text = "RESULT_AGAIN"
-	_again.theme_type_variation = &"PrimaryButton"
-	_again.custom_minimum_size = Vector2(0.0, 110.0)
-	_again.pressed.connect(again_pressed.emit)
-	column.add_child(_again)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	for opened: Dictionary in book.news:
+		var opened_key: String = opened["key"]
+		var opened_values: Dictionary = opened["values"]
+		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
+	for id: String in book.achievements:
+		column.add_child(AchievementsScreen.earned_row(id))
+	_build_board(column)
+	_build_next(column)
+	var row: GridContainer = GridContainer.new()
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 12)
 	column.add_child(row)
 	if stats != null:
 		_small_button(row, "Stats", "RESULT_STATS").pressed.connect(open_stats)
-	_small_button(row, "Shelf", "MENU_SHELF").pressed.connect(_on_shelf)
+	var shelf: Button = _small_button(row, "Shelf", "MENU_SHELF")
+	shelf.pressed.connect(_on_shelf)
+	# What the big button already offers is not repeated.
+	shelf.visible = _step.kind != NextStep.Kind.SHELF
 	if not Platform.entitlements.is_full_game():
 		_full_button = _small_button(row, "FullGame", "UPSELL_SHORT")
 		_full_button.pressed.connect(open_upsell)
+		_full_button.visible = _step.kind != NextStep.Kind.FULL_GAME
 	_menu = _small_button(row, "ToMenu", "RESULT_MENU")
 	_menu.pressed.connect(menu_pressed.emit)
-	UiOverlay.focus(_again)
+	var shown: int = 0
+	for button: Control in row.get_children():
+		shown += 1 if button.visible else 0
+	row.columns = 2 if shown == 4 else shown
+	UiOverlay.focus(_again if not _next.visible else _next)
 	Juice.fade_in(self, 0.25)
 	_show_stars()
 
 
 func again_button() -> Button:
 	return _again
+
+
+func next_button() -> NextCard:
+	return _next
 
 
 func menu_button() -> Button:
@@ -134,6 +126,79 @@ func open_upsell() -> void:
 	UiOverlay.open(_content, UpsellScreen.new(), self)
 
 
+func _line(column: Control, text: String, style: StringName) -> Label:
+	var line: Label = MenuPage.label(text, style, false)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(line)
+	return line
+
+
+## The next goal as the big button. When it is this run again, "Play again" says so and
+## stays the only big one.
+func _build_next(column: Control) -> void:
+	_step = NextStep.of(Save.data, Platform.entitlements.is_full_game())
+	var goal: String = _step.sentence(tr)
+	var same_run: bool = (
+		not book.endless and book.board.is_empty() and _step.is_run_in(_room, _rung)
+	)
+	_again.name = "Again"
+	_again.text = "RESULT_AGAIN"
+	_again.pressed.connect(again_pressed.emit)
+	_next.name = "Next"
+	if same_run:
+		_line(column, goal, &"SmallBoldLabel")
+		_next.visible = false
+		_again.theme_type_variation = &"PrimaryButton"
+		_again.custom_minimum_size = Vector2(0.0, 110.0)
+	else:
+		_next.custom_minimum_size.y = 148.0
+		_next.show_step(_step.button_key(), goal)
+		_next.pressed.connect(_on_next)
+		_again.custom_minimum_size = Vector2(0.0, 92.0)
+	column.add_child(_next)
+	column.add_child(_again)
+
+
+func _on_next() -> void:
+	match _step.kind:
+		NextStep.Kind.SHELF:
+			_on_shelf()
+		NextStep.Kind.FULL_GAME:
+			open_upsell()
+		_:
+			next_pressed.emit(_step)
+
+
+func _build_board(column: Control) -> void:
+	column.add_child(_board)
+	_board.visible = not book.board.is_empty()
+	if not _board.visible:
+		return
+	_board.add_theme_constant_override("separation", 2)
+	if book.endless:
+		_board_line(tr("RESULT_ENDLESS_LIST"), true)
+		_list_endless()
+		if not Platform.backend.has_online_boards():
+			return
+		_board_head = tr("RESULT_WORLD")
+	elif not book.daily_key.is_empty():
+		_board_head = tr("RESULT_DAILY").format({"date": book.daily_key})
+	else:
+		_board_head = tr("RESULT_WEEKLY").format({"week": book.week})
+	Platform.backend.leaderboard_received.connect(_on_leaderboard)
+	Platform.backend.fetch_top(book.board, ONLINE_ROWS if book.endless else LIST_ROWS)
+
+
+func _list_endless() -> void:
+	var place: int = 0
+	for row: Dictionary in MetaProgress.endless_list(Save.data, _room).slice(0, LIST_ROWS):
+		place += 1
+		var values: Dictionary = row.duplicate()
+		values["place"] = place
+		var text: String = tr("RESULT_ENDLESS_ROW").format(values)
+		_board_line(text + ("  <" if place == book.place else ""))
+
+
 func _small_button(parent: Control, node_name: String, text: String) -> Button:
 	var button: Button = Button.new()
 	button.name = node_name
@@ -146,13 +211,13 @@ func _small_button(parent: Control, node_name: String, text: String) -> Button:
 
 
 func _show_stars() -> void:
-	var shown: int = mini(stars_earned, 14)
+	var shown: int = mini(book.stars, STARS_SHOWN)
 	for index: int in shown:
 		var star: HudIcon = HudIcon.create(HudIcon.Kind.STAR, 52.0)
 		star.modulate.a = 0.0
 		_star_row.add_child(star)
 	for index: int in shown:
-		await get_tree().create_timer(SHELF_DELAY, true, false, true).timeout
+		await get_tree().create_timer(STAR_DELAY, true, false, true).timeout
 		if not is_inside_tree():
 			return
 		var star: HudIcon = _star_row.get_child(index)
@@ -172,8 +237,10 @@ func _board_line(text: String, header: bool = false) -> void:
 
 
 func _on_leaderboard(board: String, entries: Array[LeaderboardEntry], success: bool) -> void:
-	if board != GameConfig.daily_board(daily_key) or _board == null or _board.get_child_count() > 1:
+	if board != book.board or _board_head.is_empty():
 		return
+	_board_line(_board_head, true)
+	_board_head = ""
 	if not success or entries.is_empty():
 		_board_line(tr("RESULT_NO_SCORES"))
 		return

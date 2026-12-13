@@ -10,8 +10,10 @@ extends RefCounted
 ## v3: {version, profile: {best_score, runs, pickups}, unlocked: [], daily: {}}
 ## v4: profile gains stars, wins and best_wave; run: {} (a saved run), hints: []
 ## v5: rooms: {id: {best_wave, wins, rung}}, last: {room, rung}
+## v6: records: {name: number}, endless: {room: [best runs]}, weekly: {week: score},
+##     puzzles: {id: 1 solved with a hint, 2 without}, achievements: [ids]; a run has "weekly"
 
-const CURRENT_VERSION: int = 5
+const CURRENT_VERSION: int = 6
 
 
 static func defaults() -> Dictionary:
@@ -25,6 +27,11 @@ static func defaults() -> Dictionary:
 		"hints": [],
 		"rooms": {},
 		"last": {},
+		"records": {},
+		"endless": {},
+		"weekly": {},
+		"puzzles": {},
+		"achievements": [],
 	}
 
 
@@ -63,6 +70,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				result = _v3_to_v4(result)
 			4:
 				result = _v4_to_v5(result)
+			5:
+				result = _v5_to_v6(result)
 		version += 1
 		result["version"] = version
 	return _fill_missing(result, defaults())
@@ -117,6 +126,27 @@ static func _v4_to_v5(data: Dictionary) -> Dictionary:
 		data["rooms"] = {"bedroom": {"best_wave": best, "wins": won, "rung": rung}}
 	data["last"] = {}
 	data["version"] = 5
+	return data
+
+
+## The counters start with what the old profile proves: its runs, waves and daily scores.
+static func _v5_to_v6(data: Dictionary) -> Dictionary:
+	var records: Dictionary = {}
+	var raw: Variant = data.get("profile")
+	if raw is Dictionary:
+		var profile: Dictionary = raw
+		records["runs"] = _int_of(profile.get("runs", 0))
+		records["waves"] = _int_of(profile.get("best_wave", 0))
+	var raw_daily: Variant = data.get("daily")
+	if raw_daily is Dictionary:
+		var daily: Dictionary = raw_daily
+		records["dailies"] = daily.size()
+	data["records"] = records
+	data["endless"] = {}
+	data["weekly"] = {}
+	data["puzzles"] = {}
+	data["achievements"] = []
+	data["version"] = 6
 	return data
 
 

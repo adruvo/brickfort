@@ -21,6 +21,10 @@ const SLOW_ZONE_FACTOR: float = 0.7
 var goal: Vector2i = RoomCatalog.goal(RoomCatalog.Room.BEDROOM)
 var entries: Array[Vector2i] = RoomCatalog.entries(RoomCatalog.Room.BEDROOM)
 
+## Entries the bugs of this run can use. The maze must leave a way for each of them, and
+## the length of the walk counts only these (a puzzle may use one hole).
+var open_entries: Array[int] = [0, 1]
+
 ## 0 = floor, otherwise brick color + 1.
 var brick: PackedByteArray = PackedByteArray()
 ## BrickCatalog.Stud of a brick cell.
@@ -124,8 +128,8 @@ func check(cells: Array[Vector2i]) -> Check:
 		if belt[index_of(cell)] != 0:
 			return Check.BELT
 	var field: PackedInt32Array = field_with(cells)
-	for entry: Vector2i in entries:
-		if field[index_of(entry)] < 0:
+	for entry: int in open_entries:
+		if field[index_of(entries[entry])] < 0:
 			return Check.BLOCKS_PATH
 	return Check.OK
 
@@ -168,7 +172,10 @@ func path_length(entry: int, field: PackedInt32Array = dist) -> int:
 
 ## The shorter of the two entry paths: the weakest side of the maze.
 func shortest_path(field: PackedInt32Array = dist) -> int:
-	return mini(path_length(0, field), path_length(1, field))
+	var best: int = path_length(open_entries[0], field)
+	for entry: int in open_entries:
+		best = mini(best, path_length(entry, field))
+	return best
 
 
 ## What the walk costs from an entry, in steps of open floor: a step against a belt counts
@@ -192,7 +199,10 @@ func walk_cost(entry: int, field: PackedInt32Array = dist) -> int:
 
 ## The cheaper of the two entry walks: the weakest side of the maze.
 func shortest_walk(field: PackedInt32Array = dist) -> int:
-	return mini(walk_cost(0, field), walk_cost(1, field))
+	var best: int = walk_cost(open_entries[0], field)
+	for entry: int in open_entries:
+		best = mini(best, walk_cost(entry, field))
+	return best
 
 
 ## Next cell on the way to the toy box, -1 at the goal or when walled in.
@@ -276,3 +286,23 @@ func load_dict(data: Dictionary) -> bool:
 			return false
 	rebuild()
 	return path_length(0) >= 0 and path_length(1) >= 0
+
+
+## The neighbour of a cell one step farther from the toy box that is closest to a point:
+## where a bug at that point came from. The cell itself when there is none (the entry).
+func cell_behind(cell: int, x: float, y: float) -> int:
+	var at: Vector2i = cell_of(cell)
+	var best: int = cell
+	var best_gap: float = 1.0e9
+	for way: Vector2i in NEIGHBOURS:
+		var near: Vector2i = at + way
+		if not in_bounds(near):
+			continue
+		var index: int = index_of(near)
+		if dist[index] != dist[cell] + 1:
+			continue
+		var gap: float = absf(float(near.x) + 0.5 - x) + absf(float(near.y) + 0.5 - y)
+		if gap < best_gap:
+			best_gap = gap
+			best = index
+	return best

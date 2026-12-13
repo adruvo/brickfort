@@ -11,6 +11,7 @@ enum Mode { IDLE, PIECE, TOY, CURSOR }
 
 const TOUCH_LIFT: float = 150.0
 const TAP_PIXELS: float = 16.0
+const NO_HINT: Vector4i = Vector4i(-1, 0, 0, 0)
 
 var sim: TdSim
 var room: RoomView
@@ -24,6 +25,11 @@ var armed_toy: int = -1
 var selected: TdTower
 ## Set while a menu or dialog is open over the game.
 var blocked: bool = false
+## Text of a puzzle box, and the spot its last hint points at: where a brick goes as
+## (index in PuzzleDef.pieces, rotation, x, y), or a toy as (toy, column, x, y).
+var puzzle_tip: String = ""
+var hint_brick: Vector4i = NO_HINT
+var hint_toy: Vector4i = NO_HINT
 
 var _dragging: bool = false
 var _from_card: bool = false
@@ -68,8 +74,13 @@ func pick_piece(index: int, by_pointer: bool = false) -> void:
 	mode = Mode.PIECE
 	offer = index
 	rotation = 0
+	var hinted: BrickPiece = _hinted_piece()
+	if hinted != null and sim.brick_offer[offer] == hinted:
+		rotation = hint_brick.y
 	_grab = _center_offset()
 	origin = _clamped(cursor - _grab)
+	if hinted != null and sim.brick_offer[offer] == hinted:
+		origin = Vector2i(hint_brick.z, hint_brick.w)
 	_dragging = by_pointer
 	_from_card = by_pointer
 	_moved = 0.0
@@ -105,9 +116,9 @@ func confirm_piece() -> bool:
 		update_view()
 		return false
 	cursor = origin + _center_offset()
-	_mark("brick")
+	BuildTips.mark("brick")
 	if sim.wave >= 2:
-		_mark("maze")
+		BuildTips.mark("maze")
 	_reset()
 	changed.emit()
 	update_view()
@@ -170,7 +181,7 @@ func tap_cell(cell: Vector2i) -> void:
 	if tower != null:
 		_reset()
 		selected = tower
-		_mark("upgrade")
+		BuildTips.mark("upgrade")
 		Audio.play_ui(&"ui_click")
 		update_view()
 		_refocus()
@@ -377,12 +388,10 @@ func update_view() -> void:
 			var before: int = sim.path_now()
 			status = tr("HUD_PATH").format({"from": before, "to": after})
 		else:
-			status = tr(_check_key(check))
+			status = tr(BuildTips.check_key(check))
 			bad = true
 	else:
-		var none: Array[Vector2i] = []
-		room.bricks.set_ghost(none, Color.WHITE, true, -1, 0)
-		room.show_preview_path(none)
+		_show_brick_hint()
 	_draw_toy_previews()
 	if status.is_empty():
 		status = _idle_status()
@@ -392,8 +401,32 @@ func update_view() -> void:
 	hud.status_text = status
 	hud.status_bad = bad
 	hud.refresh(sim)
-	hud.show_tip(_tip())
+	var tip: String = "" if blocked else puzzle_tip
+	if tip.is_empty() and not blocked:
+		tip = BuildTips.tip(sim, mode == Mode.PIECE, mode == Mode.TOY)
+	hud.show_tip(tip)
 	_update_hints()
+
+
+## The outline of the brick a puzzle hint asks for, or nothing.
+func _show_brick_hint() -> void:
+	var cells: Array[Vector2i] = []
+	var piece: BrickPiece = _hinted_piece()
+	if piece == null or sim.phase != TdSim.Phase.BUILD:
+		room.bricks.set_ghost(cells, Color.WHITE, true, -1, 0)
+	else:
+		cells = piece.cells_at(hint_brick.y, Vector2i(hint_brick.z, hint_brick.w))
+		var color: Color = GameColors.brick(piece.color)
+		room.bricks.set_ghost(cells, color, true, piece.stud_cell, piece.stud)
+		cells = []
+	room.show_preview_path(cells)
+
+
+func _hinted_piece() -> BrickPiece:
+	if hint_brick.x < 0 or not sim is TdPuzzleSim:
+		return null
+	var box: TdPuzzleSim = sim
+	return box.puzzle.pieces[hint_brick.x]
 
 
 func _draw_toy_previews() -> void:
@@ -410,7 +443,8 @@ func _draw_toy_previews() -> void:
 	else:
 		room.toys.hide_range()
 	if mode != Mode.TOY:
-		room.toys.set_ghost(-1, Vector2i.ZERO, false)
+		var spot: Vector2i = Vector2i(hint_toy.z, hint_toy.w)
+		room.toys.set_ghost(hint_toy.x, spot, hint_toy.x >= 0)
 		_ghost_toy_cell = Vector2i(-9, -9)
 	if _keys and (mode == Mode.CURSOR or mode == Mode.TOY):
 		room.toys.show_cursor(cursor, sim.grid.is_brick(cursor))
@@ -434,9 +468,9 @@ func _buy_at(cell: Vector2i) -> void:
 	_note_bad = false
 	if sim.buy_toy(armed_toy, cell):
 		GameSfx.play(&"toy_place")
-		_mark("toy")
+		BuildTips.mark("toy")
 		cursor = cell
-		if sim.coins < sim.toy_price(armed_toy):
+		if not sim.can_afford(armed_toy):
 			_reset()
 			_refocus()
 		else:
@@ -449,7 +483,7 @@ func _buy_at(cell: Vector2i) -> void:
 		if not sim.grid.is_brick(cell):
 			_note = tr("HUD_NEEDS_BRICK")
 		else:
-			_note = tr("HUD_NO_COINS")
+			_note = tr("HUD_NONE_LEFT" if sim.plan.is_puzzle() else "HUD_NO_COINS")
 	update_view()
 
 
@@ -461,37 +495,13 @@ func _idle_status() -> String:
 		return ""
 	if sim.phase == TdSim.Phase.WAVE:
 		return tr("HUD_DEFEND")
+	if sim.plan.is_puzzle():
+		return tr("PUZZLE_BUILD").format({"steps": sim.path_now()})
 	if sim.can_place_bricks():
 		if sim.brick_picks > 1:
 			return tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
 		return tr("HUD_PICK_BRICK")
 	return tr("HUD_READY")
-
-
-## The onboarding tip that fits the moment, "" when none.
-func _tip() -> String:
-	if sim.is_over() or sim.needs_sticker() or blocked:
-		return ""
-	var building: bool = sim.phase == TdSim.Phase.BUILD
-	if not _seen("brick") and building:
-		return "TIP_PLACE" if mode == Mode.PIECE else "TIP_BRICK"
-	if not _seen("toy") and building:
-		return "TIP_TOY_PLACE" if mode == Mode.TOY else "TIP_TOY"
-	if not _seen("start") and building:
-		return "TIP_START"
-	return _later_tip() if building else ""
-
-
-func _later_tip() -> String:
-	if not _seen("belt") and sim.grid.has_belts:
-		return "TIP_BELT"
-	if not _seen("maze") and sim.wave == 2:
-		return "TIP_MAZE"
-	if not _seen("upgrade") and sim.wave >= 3 and not sim.combat.towers.is_empty():
-		return "TIP_UPGRADE"
-	if not _seen("door") and sim.entry_active(1):
-		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
-	return ""
 
 
 func _update_hints() -> void:
@@ -566,27 +576,6 @@ func _nearest_free_brick(from: Vector2i) -> Vector2i:
 
 func _fraction(point: Vector2) -> Vector2:
 	return point / hud.get_viewport_rect().size
-
-
-func _check_key(check: TdGrid.Check) -> String:
-	match check:
-		TdGrid.Check.BLOCKS_PATH:
-			return "HUD_BLOCKS_PATH"
-		TdGrid.Check.OCCUPIED:
-			return "HUD_OCCUPIED"
-		TdGrid.Check.RESERVED:
-			return "HUD_RESERVED"
-		TdGrid.Check.BELT:
-			return "HUD_ON_BELT"
-	return "HUD_OUTSIDE"
-
-
-func _seen(id: String) -> bool:
-	return MetaProgress.hint_seen(Save.data, id)
-
-
-func _mark(id: String) -> void:
-	MetaProgress.mark_hint(Save.data, id)
 
 
 func _refocus() -> void:

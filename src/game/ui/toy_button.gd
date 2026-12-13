@@ -13,6 +13,7 @@ var armed: bool = false
 var _picture: TextureRect = TextureRect.new()
 var _name: Label = Label.new()
 var _price: Label = Label.new()
+var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, 26.0)
 var _price_row: HBoxContainer = HBoxContainer.new()
 
 
@@ -43,7 +44,7 @@ func _init() -> void:
 	_price_row.add_theme_constant_override("separation", 5)
 	_price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_price_row)
-	_price_row.add_child(HudIcon.create(HudIcon.Kind.COIN, 26.0))
+	_price_row.add_child(_coin)
 	_price.theme_type_variation = &"SmallBoldLabel"
 	_price.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_price_row.add_child(_price)
@@ -56,10 +57,12 @@ func setup(toy_id: int, picture: Texture2D) -> void:
 	_name.text = ToyCatalog.name_key(toy_id)
 
 
-func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool) -> void:
+## left is how many of this toy a puzzle box still holds, -1 when coins are the limit.
+func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left: int = -1) -> void:
 	locked = is_locked
 	armed = is_armed
-	_price.text = str(price)
+	_coin.visible = left < 0
+	_price.text = str(price) if left < 0 else "x%d" % left
 	_price_row.modulate.a = 0.0 if is_locked else 1.0
 	_name.modulate.a = 0.55 if is_locked else 1.0
 	_picture.modulate = Color(1, 1, 1, 0.35) if is_locked or not affordable else Color.WHITE

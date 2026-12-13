@@ -1,0 +1,73 @@
+class_name PuzzleTile
+extends Button
+## The lid of one puzzle box: number, floor plan, name and the stars it earned.
+
+const RUG: Color = Color("7fc4d4")
+const TILES: Color = Color("e9eef2")
+const BELT: Color = Color("5d6470")
+
+var mark: int = 0
+var open: bool = true
+## Locked because it belongs to the full game.
+var paid: bool = false
+
+var _index: int = 0
+var _def: PuzzleDef
+var _belts: Dictionary[Vector2i, int] = {}
+var _name: Label = Label.new()
+
+
+static func create(puzzle_index: int) -> PuzzleTile:
+	var tile: PuzzleTile = PuzzleTile.new()
+	tile._index = puzzle_index
+	tile._def = PuzzleCatalog.puzzle(puzzle_index)
+	tile._belts = RoomCatalog.belts(tile._def.room, tile._def.floor_seed, false)
+	tile.name = "Puzzle%d" % puzzle_index
+	tile._name.theme_type_variation = &"SmallBoldLabel"
+	tile._name.text = tile._def.name_key()
+	tile._name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tile._name.clip_text = true
+	tile._name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	tile.add_child(tile._name)
+	tile._name.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	tile._name.offset_left = 10.0
+	tile._name.offset_right = -10.0
+	tile._name.offset_top = -46.0
+	tile._name.offset_bottom = -10.0
+	return tile
+
+
+func _draw() -> void:
+	var fade: float = 1.0 if open else 0.3
+	_name.modulate.a = 1.0 if open else 0.5
+	var area: Rect2 = Rect2(16.0, 14.0, size.x - 32.0, size.y - 66.0)
+	var cell: float = minf(area.size.x / float(TdGrid.WIDTH), area.size.y / float(TdGrid.HEIGHT))
+	var one: Vector2 = Vector2(cell, cell)
+	var rug: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * cell
+	var at: Vector2 = area.position + (area.size - rug) * 0.5
+	var ground: Color = RUG if _def.room == RoomCatalog.Room.BEDROOM else TILES
+	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5 * fade))
+	draw_rect(Rect2(at, rug), Color(ground, fade))
+	for belt: Vector2i in _belts:
+		draw_rect(Rect2(at + Vector2(belt) * cell, one), Color(BELT, fade))
+	for y: int in _def.map.size():
+		for x: int in TdGrid.WIDTH:
+			var color: int = PuzzleDef.color_of(_def.map[y][x])
+			if color >= 0:
+				var brick: Rect2 = Rect2(at + Vector2(x, y) * cell, one - Vector2.ONE)
+				draw_rect(brick, Color(GameColors.brick(color), fade))
+	_draw_marks(area, fade)
+
+
+func _draw_marks(area: Rect2, fade: float) -> void:
+	var ink: Color = Color(Palette.TEXT, maxf(fade, 0.5))
+	var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
+	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)
+	if not open:
+		var side: Vector2 = Vector2(54.0, 54.0)
+		var middle: Rect2 = Rect2(area.get_center() - side * 0.5, side)
+		HudIcon.paint(self, HudIcon.Kind.LOCK, middle, Color.WHITE)
+	for star: int in mark:
+		var spot: Rect2 = Rect2(size.x - 48.0, 12.0 + float(star) * 38.0, 36.0, 36.0)
+		HudIcon.paint(self, HudIcon.Kind.STAR, spot, Color.WHITE)

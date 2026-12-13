@@ -20,18 +20,23 @@ enum Step {
 const MAX: int = 10
 ## The free version stops here.
 const FREE_MAX: int = 2
-const TOUGH_HP: float = 1.1
-const FRAGILE_LIVES: int = 10
+## Health of the bugs per step. The rules alone do not bite equally hard, this evens the
+## steps out; the room select screen shows the number.
+const HP: PackedFloat32Array = [1.0, 1.08, 1.08, 1.14, 1.14, 1.18, 1.18, 1.25, 1.3, 1.3, 1.36]
+const FRAGILE_LIVES: int = 12
 const OPEN_DOORS_FROM: int = 3
 const THRIFT_BONUS: float = 0.7
-const CHAMPION_EVERY: int = 12
-const CHAMPION_HP: float = 2.5
+const CHAMPION_EVERY: int = 10
+const CHAMPION_HP: float = 3.0
 const HURRY_SPEED: float = 1.08
 const SHORT_OFFER_SIZE: int = 2
+## With the short offer the last sticker choice is gone too.
+const SHORT_OFFER_LAST_STICKER: int = 14
 const EARLY_BOSS_WAVE: int = 10
-## Share of the normal boss health for the guest in wave 10 and the twin in wave 20.
-const GUEST_BOSS_HP: float = 0.35
-const TWIN_BOSS_HP: float = 0.8
+## Share of the normal boss health for the guest in wave 10, per room: the roach king also
+## knocks toys over. Below it the share for the twin in wave 20.
+const GUEST_BOSS_HP: PackedFloat32Array = [0.45, 0.3]
+const TWIN_BOSS_HP: float = 0.9
 const PRICES_MULT: float = 1.1
 ## Extra stars for a win per step.
 const STARS_PER_STEP: int = 2
@@ -39,6 +44,10 @@ const STARS_PER_STEP: int = 2
 
 static func is_valid(rung: int) -> bool:
 	return rung >= 0 and rung <= MAX
+
+
+static func hp_mult(rung: int) -> float:
+	return HP[clampi(rung, 0, MAX)]
 
 
 static func text_key(rung: int) -> String:

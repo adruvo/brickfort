@@ -1,10 +1,22 @@
 class_name TdBot
 extends RefCounted
 ## Plays a run without a person: for the balance test, the bench and the menu backdrop.
-## The careful bot lengthens the maze greedily and puts toys where they see the most
-## path. The careless bot drops bricks anywhere and only ever buys tin soldiers.
+## Four ways to play, so the balance does not follow the habits of one of them:
+## MAZER   the longest maze it finds, many different toys, upgrades what sees most.
+## FOCUS   winds the path around the middle and puts a few fully upgraded toys there,
+##         chosen against the bugs of the next waves.
+## NOVICE  a new player: looks at a handful of spots, buys what it can afford.
+## CARELESS drops bricks anywhere and only ever buys tin soldiers.
 
-const CANDIDATES: int = 90
+enum Style { CARELESS, MAZER, FOCUS, NOVICE }
+
+## Looked at spots per offered brick: a smaller offer means a smaller choice.
+const CANDIDATES: PackedInt32Array = [4, 30, 30, 6]
+const FOCUS_RADIUS: float = 3.2
+## Toys the focused bot buys before the first upgrade, and unfinished ones it puts up with.
+const FOCUS_BASE: int = 4
+const FOCUS_OPEN: int = 4
+const NOVICE_UPGRADE_CHANCE: float = 0.4
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.SOLDIER,
@@ -38,8 +50,22 @@ const STICKER_ORDER: Array[int] = [
 	StickerCatalog.Sticker.TREASURE_MAP,
 	StickerCatalog.Sticker.JAM_JAR,
 ]
+## The focused bot looks at money and at rules that help a tight group of toys.
+const FOCUS_STICKERS: Array[int] = [
+	StickerCatalog.Sticker.GOLD_STAR,
+	StickerCatalog.Sticker.PIGGY_BANK,
+	StickerCatalog.Sticker.WET_PAINT,
+	StickerCatalog.Sticker.DOMINO,
+	StickerCatalog.Sticker.STICKY_TAPE,
+	StickerCatalog.Sticker.CAN_OPENER,
+	StickerCatalog.Sticker.BIG_MARBLES,
+	StickerCatalog.Sticker.GUARD_DOG,
+	StickerCatalog.Sticker.RUBBER_BAND,
+	StickerCatalog.Sticker.GLITTER,
+	StickerCatalog.Sticker.WIND_UP_KEY,
+]
 
-var careful: bool = true
+var style: Style = Style.MAZER
 var bought: int = 0
 ## Lives left after each fought wave, for the balance report.
 var lives_after_wave: PackedInt32Array = PackedInt32Array()
@@ -47,9 +73,9 @@ var lives_after_wave: PackedInt32Array = PackedInt32Array()
 var _rng: SimRng
 
 
-func _init(seed_value: int = 1, is_careful: bool = true) -> void:
+func _init(seed_value: int = 1, play_style: Style = Style.MAZER) -> void:
 	_rng = SimRng.new(seed_value)
-	careful = is_careful
+	style = play_style
 
 
 ## Plays until the run ends or the tick budget is used. Returns true when it ended.
@@ -68,55 +94,79 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 
 ## Everything a player does between two waves.
 func play_build(sim: TdSim) -> void:
-	if sim.needs_sticker():
+	while sim.needs_sticker():
 		sim.choose_sticker(_pick_sticker(sim))
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
-	if careful:
-		_spend_carefully(sim)
-	else:
-		_spend_carelessly(sim)
+	match style:
+		Style.CARELESS:
+			_spend_carelessly(sim)
+		Style.MAZER:
+			_spend_on_many(sim)
+		Style.FOCUS:
+			_spend_on_few(sim)
+		Style.NOVICE:
+			_spend_like_a_novice(sim)
 
 
 func _pick_sticker(sim: TdSim) -> int:
-	if careful:
-		for wanted: int in STICKER_ORDER:
-			var at: int = sim.sticker_offer.find(wanted)
-			if at >= 0:
-				return at
+	if style == Style.NOVICE:
+		return _rng.pick_index(sim.sticker_offer.size())
+	if style == Style.CARELESS:
+		return 0
+	for wanted: int in FOCUS_STICKERS if style == Style.FOCUS else STICKER_ORDER:
+		var at: int = sim.sticker_offer.find(wanted)
+		if at >= 0:
+			return at
 	return 0
 
 
 func _place_brick(sim: TdSim) -> bool:
-	var best_score: int = -1
+	var careless: bool = style == Style.CARELESS
+	var best_score: float = -1.0
 	var best: Vector4i = Vector4i.ZERO
-	var before: int = sim.path_now()
-	for attempt: int in CANDIDATES if careful else 12:
-		var offer: int = _rng.pick_index(sim.brick_offer.size())
+	var before: float = _maze_score(sim, sim.grid.dist)
+	for attempt: int in CANDIDATES[style] * sim.brick_offer.size():
+		var offer: int = attempt % sim.brick_offer.size()
 		var rotation: int = _rng.range_int(0, 3)
 		var origin: Vector2i = Vector2i(
 			_rng.range_int(0, TdGrid.WIDTH - 1), _rng.range_int(0, TdGrid.HEIGHT - 1)
 		)
-		if careful:
+		if careless:
+			offer = _rng.pick_index(sim.brick_offer.size())
+		else:
 			origin = _origin_on_path(sim, offer, rotation)
 		var cells: Array[Vector2i] = sim.brick_offer[offer].cells_at(rotation, origin)
 		if sim.grid.check(cells) != TdGrid.Check.OK:
 			continue
-		var score: int = 0
-		if careful:
-			var field: PackedInt32Array = sim.grid.field_with(cells)
-			score = sim.grid.shortest_walk(field) * 4 + sim.grid.walk_cost(0, field)
+		var score: float = 0.0
+		if not careless:
+			score = _maze_score(sim, sim.grid.field_with(cells))
 		if score > best_score:
 			best_score = score
 			best = Vector4i(offer, rotation, origin.x, origin.y)
-		if not careful:
+		if careless:
 			break
-	if best_score < 0:
-		return false
-	if careful and best_score < before * 4:
+	if best_score < 0.0 or (not careless and best_score < before):
 		return false
 	return sim.place_brick(best.x, best.y, Vector2i(best.z, best.w))
+
+
+## How good a maze is in the eyes of this bot.
+func _maze_score(sim: TdSim, field: PackedInt32Array) -> float:
+	var walk: float = float(sim.grid.shortest_walk(field))
+	if style == Style.NOVICE:
+		return walk
+	if style != Style.FOCUS:
+		return walk + float(sim.grid.walk_cost(0, field)) * 0.25
+	var near: int = 0
+	var middle: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * 0.5
+	for entry: int in TdGrid.ENTRY_COUNT:
+		for index: int in sim.grid.path_cells(entry, field):
+			var at: Vector2 = Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5)
+			near += 1 if at.distance_to(middle) <= FOCUS_RADIUS else 0
+	return walk + float(near) * 0.5
 
 
 ## An origin that puts one cell of the piece on the current path: only those placements
@@ -130,7 +180,7 @@ func _origin_on_path(sim: TdSim, offer: int, rotation: int) -> Vector2i:
 	return on_path - shape[_rng.pick_index(shape.size())]
 
 
-func _spend_carefully(sim: TdSim) -> void:
+func _spend_on_many(sim: TdSim) -> void:
 	var path: Array[Vector2] = _path_points(sim)
 	for guard: int in 40:
 		var wanted: int = 4 + sim.wave
@@ -140,14 +190,51 @@ func _spend_carefully(sim: TdSim) -> void:
 			toy = soldier
 		var did: bool = false
 		if sim.combat.towers.size() < wanted and toy >= 0 and sim.coins >= sim.toy_price(toy):
-			var cell: Vector2i = _best_free_brick(sim, path, toy)
-			if cell.x >= 0 and sim.buy_toy(toy, cell):
-				bought += 1
-				did = true
+			did = _buy(sim, path, toy)
 		if not did:
 			did = _upgrade_best(sim, path)
 		if not did:
 			break
+
+
+## A base of cheap toys, then every toy is finished before the next one is bought.
+func _spend_on_few(sim: TdSim) -> void:
+	var path: Array[Vector2] = _path_points(sim)
+	for guard: int in 40:
+		var count: int = sim.combat.towers.size()
+		var did: bool = false
+		@warning_ignore("integer_division")
+		var base: int = FOCUS_BASE + sim.wave / 2
+		if count >= base:
+			did = _upgrade_best(sim, path)
+		if not did and (count < base or _unfinished(sim) < FOCUS_OPEN):
+			did = _buy(sim, path, _answer_to(sim))
+		if not did:
+			break
+
+
+func _spend_like_a_novice(sim: TdSim) -> void:
+	var path: Array[Vector2] = _path_points(sim)
+	for guard: int in 30:
+		var did: bool = false
+		if sim.combat.towers.size() > 2 and _rng.chance(NOVICE_UPGRADE_CHANCE):
+			var tower: TdTower = sim.combat.towers[_rng.pick_index(sim.combat.towers.size())]
+			did = sim.upgrade_toy(tower.cell, _rng.range_int(1, 2))
+		if not did:
+			var choice: Array[int] = []
+			for toy: int in ToyCatalog.COUNT:
+				if sim.setup.allows_toy(toy) and sim.coins >= sim.toy_price(toy):
+					choice.append(toy)
+			if choice.is_empty():
+				break
+			var wanted: int = choice[_rng.pick_index(choice.size())]
+			var spots: Array[Vector2i] = []
+			for cell: Vector2i in _free_bricks(sim):
+				if _coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3:
+					spots.append(cell)
+			if spots.is_empty():
+				break
+			sim.buy_toy(wanted, spots[_rng.pick_index(spots.size())])
 
 
 func _spend_carelessly(sim: TdSim) -> void:
@@ -165,12 +252,69 @@ func _spend_carelessly(sim: TdSim) -> void:
 		sim.buy_toy(ToyCatalog.Toy.SOLDIER, bricks[_rng.pick_index(bricks.size())])
 
 
+func _buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
+	if toy < 0 or sim.coins < sim.toy_price(toy):
+		return false
+	var cell: Vector2i = _best_free_brick(sim, path, toy)
+	if cell.x < 0 or not sim.buy_toy(toy, cell):
+		return false
+	bought += 1
+	return true
+
+
 func _next_toy(sim: TdSim) -> int:
 	for offset: int in BUILD_ORDER.size():
 		var toy: int = BUILD_ORDER[(bought + offset) % BUILD_ORDER.size()]
 		if sim.setup.allows_toy(toy):
 			return toy
 	return -1
+
+
+## The toy that fits the bugs of this and the next wave best and is not there yet often.
+func _answer_to(sim: TdSim) -> int:
+	var flying: float = 0.0
+	var big: float = 0.0
+	var small: float = 0.0
+	for wave: int in [sim.wave, sim.wave + 1]:
+		for entry: Vector2i in sim.plan.summary(wave):
+			var weight: float = EnemyCatalog.HP[entry.x] * float(entry.y)
+			if EnemyCatalog.FLYING[entry.x]:
+				flying += maxf(weight, 30.0 * float(entry.y)) * 1.5
+			elif EnemyCatalog.HP[entry.x] >= 60.0:
+				big += weight
+			else:
+				small += weight
+	var total: float = maxf(flying + big + small, 1.0)
+	var wish: Dictionary[int, float] = {
+		ToyCatalog.Toy.SOLDIER: 0.9 + flying / total,
+		ToyCatalog.Toy.WATER: 0.75,
+		ToyCatalog.Toy.PLANE: 0.3 + 1.8 * flying / total,
+		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
+		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
+		ToyCatalog.Toy.TOP: 0.4 + 0.8 * small / total,
+		ToyCatalog.Toy.JACK: 0.25 + 0.8 * big / total,
+		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
+	}
+	for tower: TdTower in sim.combat.towers:
+		wish[tower.toy] *= 0.72
+	# With few toys on the rug the best one it can pay now beats a dream.
+	var hurry: bool = sim.combat.towers.size() < FOCUS_BASE + 2
+	var best: int = -1
+	var best_wish: float = 0.0
+	for toy: int in wish:
+		if not sim.setup.allows_toy(toy) or (hurry and sim.coins < sim.toy_price(toy)):
+			continue
+		if wish[toy] > best_wish:
+			best_wish = wish[toy]
+			best = toy
+	return best
+
+
+func _unfinished(sim: TdSim) -> int:
+	var left: int = 0
+	for tower: TdTower in sim.combat.towers:
+		left += 1 if tower.level < ToyCatalog.MAX_LEVEL else 0
+	return left
 
 
 func _path_points(sim: TdSim) -> Array[Vector2]:
@@ -215,6 +359,8 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 			seen += 5
 		if support:
 			seen = _toys_nearby(sim, cell, reach) * 6
+		elif style == Style.FOCUS:
+			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
 		if seen > best_seen:
 			best_seen = seen
 			best = cell

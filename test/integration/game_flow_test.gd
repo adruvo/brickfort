@@ -232,7 +232,7 @@ func test_gamepad_cursor_selects_a_toy_on_the_rug() -> void:
 func test_start_button_runs_a_wave_and_pays_for_clearing_it() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
-	game.bot = TdBot.new(80, true)
+	game.bot = TdBot.new(80, TdBot.Style.MAZER)
 	await runner.simulate_frames(2)
 	assert_int(game.sim.phase).is_equal(TdSim.Phase.WAVE)
 	assert_bool(game.hud.start_button.disabled).is_true()
@@ -312,7 +312,7 @@ func test_hit_stop_and_the_speed_setting_do_not_overwrite_each_other() -> void:
 func test_sticker_choice_comes_after_wave_two_and_applies() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
-	game.bot = TdBot.new(80, true)
+	game.bot = TdBot.new(80, TdBot.Style.MAZER)
 	await runner.simulate_frames(2)
 	game.fast_forward(4000)
 	await runner.simulate_frames(3)

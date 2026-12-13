@@ -170,7 +170,7 @@ func test_same_seed_gives_the_same_run() -> void:
 	var results: Array[String] = []
 	for attempt: int in 2:
 		var sim: TdSim = _sim(4242)
-		var bot: TdBot = TdBot.new(9, true)
+		var bot: TdBot = TdBot.new(9, TdBot.Style.MAZER)
 		for wave: int in 4:
 			if sim.is_over():
 				break
@@ -198,7 +198,7 @@ func test_same_seed_gives_the_same_run() -> void:
 
 func test_save_round_trip_continues_the_same_run() -> void:
 	var sim: TdSim = _sim(77)
-	var bot: TdBot = TdBot.new(3, true)
+	var bot: TdBot = TdBot.new(3, TdBot.Style.MAZER)
 	for wave: int in 3:
 		bot.play_build(sim)
 		_play_wave(sim)

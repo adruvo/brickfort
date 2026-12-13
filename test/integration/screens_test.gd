@@ -75,9 +75,27 @@ func test_sticker_picker_reports_the_choice_and_closes() -> void:
 	assert_bool(picker.is_queued_for_deletion()).is_true()
 
 
+func _book(waves: int) -> RunBook:
+	var book: RunBook = RunBook.new()
+	book.waves = waves
+	book.score = waves * 100 + 21
+	book.stars = 3
+	return book
+
+
+func _texts(screen: Node) -> String:
+	var texts: PackedStringArray = PackedStringArray()
+	for label: Node in screen.find_children("*", "Label", true, false):
+		var line: Label = label
+		texts.append(line.text)
+	return "\n".join(texts)
+
+
 func test_results_show_the_run_and_offer_another() -> void:
-	Save.data["profile"]["stars"] = 7
-	var results: ResultsScreen = ResultsScreen.create(true, 20, 2540, 9, "")
+	var book: RunBook = _book(4)
+	Save.data["profile"]["best_wave"] = 4
+	Save.data["rooms"] = {"bedroom": {"best_wave": 4, "wins": 0, "rung": -1}}
+	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))
 	_open(results)
 	await await_idle_frame()
 	var pressed: Array[String] = []
@@ -86,22 +104,122 @@ func test_results_show_the_run_and_offer_another() -> void:
 	results.again_button().pressed.emit()
 	results.menu_button().pressed.emit()
 	assert_array(pressed).is_equal(["again", "menu"])
+	# The next goal is the same room again, so one big button is enough.
+	assert_bool(results.next_button().visible).is_false()
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(results.again_button())
 
 
+func test_results_lead_to_the_next_goal() -> void:
+	Save.data["profile"]["best_wave"] = 20
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["puzzles"] = {"long_way": 2}
+	var book: RunBook = _book(20)
+	book.won = true
+	book.news.append({"key": "RESULT_NEXT_STEP", "values": {"step": 1}})
+	book.achievements.append("first_win")
+	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))
+	_open(results)
+	await await_idle_frame()
+	var steps: Array[NextStep] = []
+	results.next_pressed.connect(func(step: NextStep) -> void: steps.append(step))
+	results.next_button().pressed.emit()
+	assert_int(steps.size()).is_equal(1)
+	assert_int(steps[0].kind).is_not_equal(NextStep.Kind.FIRST_RUN)
+	assert_str(_texts(results)).contains("Step 1 of the difficulty ladder is open!")
+	assert_object(results.find_child("Earned_first_win", true, false)).is_not_null()
+
+
 func test_daily_results_list_the_local_leaderboard() -> void:
-	Platform.backend.submit_score(GameConfig.LEADERBOARD_DAILY, 321)
-	var results: ResultsScreen = ResultsScreen.create(false, 4, 321, 2, "2026-12-12")
+	var book: RunBook = _book(3)
+	book.daily_key = "2026-12-12"
+	book.board = GameConfig.daily_board(book.daily_key)
+	Platform.backend.submit_score(book.board, 321)
+	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))
 	_open(results)
 	await await_idle_frame()
 	Platform.backend.tick()
 	await await_idle_frame()
-	var texts: Array[String] = []
-	for label: Node in results.find_children("*", "Label", true, false):
-		var line: Label = label
-		texts.append(line.text)
-	assert_bool(texts.any(func(text: String) -> bool: return text.contains("2026-12-12"))).is_true()
-	assert_bool(texts.any(func(text: String) -> bool: return text.contains("321"))).is_true()
+	assert_str(_texts(results)).contains("2026-12-12")
+	assert_str(_texts(results)).contains("321")
+
+
+func test_endless_results_show_the_own_best_list() -> void:
+	MetaProgress.record_endless(Save.data, 0, 9, 950, "2026-12-01")
+	MetaProgress.record_endless(Save.data, 0, 11, 1180, "2026-12-02")
+	var book: RunBook = _book(9)
+	book.endless = true
+	book.place = 2
+	book.board = GameConfig.endless_board(0)
+	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))
+	_open(results)
+	await await_idle_frame()
+	assert_str(_texts(results)).contains("1. wave 11 - 1180")
+	assert_str(_texts(results)).contains("2. wave 9 - 950  <")
+
+
+func test_puzzle_screen_opens_boxes_in_order() -> void:
+	var page: PuzzleScreen = PuzzleScreen.new()
+	_open(page)
+	await await_idle_frame()
+	var chosen: Array[int] = []
+	page.chosen.connect(func(index: int) -> void: chosen.append(index))
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(page.tile(0))
+	page.tile(0).pressed.emit()
+	page.tile(9).pressed.emit()
+	assert_array(chosen).is_equal([0])
+	assert_bool(page.tile(9).open).is_false()
+	page.close()
+
+
+func test_solved_box_leads_to_the_next_one() -> void:
+	MetaProgress.record_puzzle(Save.data, "long_way", false)
+	var done: PuzzleDoneScreen = PuzzleDoneScreen.create(0, 2, false, ["puzzle_1"])
+	_open(done)
+	await await_idle_frame()
+	var chosen: Array[int] = []
+	done.next_pressed.connect(func(index: int) -> void: chosen.append(index))
+	done.next_button().pressed.emit()
+	assert_array(chosen).is_equal([1])
+
+
+func test_challenges_show_the_rules_of_the_week() -> void:
+	var page: ChallengesScreen = ChallengesScreen.new()
+	_open(page)
+	await await_idle_frame()
+	var week: String = MetaProgress.week_key(int(Time.get_unix_time_from_system()))
+	for twist: int in TwistCatalog.for_week(week):
+		assert_object(page.find_child("Twist%d" % twist, true, false)).is_not_null()
+	var modes: Array[int] = []
+	page.chosen.connect(func(mode: RunRequest.Mode) -> void: modes.append(mode))
+	page.daily_button.pressed.emit()
+	assert_array(modes).is_equal([RunRequest.Mode.DAILY])
+	page.close()
+
+
+func test_achievements_page_lists_all_with_progress() -> void:
+	MetaProgress.add_record(Save.data, "pops", 400)
+	var page: AchievementsScreen = AchievementsScreen.new()
+	_open(page)
+	await await_idle_frame()
+	for id: String in AchievementCatalog.ids():
+		assert_object(page.find_child("Ach_%s" % id, true, false)).is_not_null()
+	assert_str(_texts(page)).contains("400/1000")
+	page.close()
+
+
+func test_room_select_offers_the_endless_run_after_a_win() -> void:
+	Save.data["rooms"] = {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1}}
+	var rooms: RoomSelectScreen = RoomSelectScreen.new()
+	_open(rooms)
+	await await_idle_frame()
+	rooms.endless_button().pressed.emit()
+	assert_bool(rooms.endless).is_false()
+	if not Platform.entitlements.is_full_game():
+		return
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	rooms.endless_button().pressed.emit()
+	assert_bool(rooms.endless).is_true()
+	rooms.close()
 
 
 func test_full_game_screen_closes_and_never_charges_by_itself() -> void:

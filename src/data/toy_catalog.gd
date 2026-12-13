@@ -34,6 +34,11 @@ const FRENZY_MAX: float = 1.5
 ## Drum A: how long the beat holds the bugs.
 const BEAT_STUN_SECONDS: float = 0.5
 
+## The surprise box also takes this share of the full health of a bug, however big it is,
+## and cracks a snail shell in one go. Bosses feel a tenth of the share.
+const PUNCH_SHARE: PackedFloat32Array = [0.25, 0.3, 0.4, 0.22, 0.3]
+const PUNCH_BOSS: float = 0.1
+
 const IDS: PackedStringArray = [
 	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack"
 ]

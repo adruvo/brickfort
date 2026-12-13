@@ -1,0 +1,104 @@
+class_name RunBook
+extends RefCounted
+## Books a finished run in the save data and says what came out of it: stars, records, the
+## leaderboard to show and what the run opened. The results screen only draws this.
+
+var won: bool = false
+var waves: int = 0
+var score: int = 0
+var stars: int = 0
+var endless: bool = false
+## Name of the leaderboard this run counts for, "" for none.
+var board: String = ""
+var daily_key: String = ""
+var week: String = ""
+## Place on the local best list of the endless run, 0 when it is not on it.
+var place: int = 0
+var new_best: bool = false
+## What the run opened: translation key and its values.
+var news: Array[Dictionary] = []
+## Ids of achievements earned with this run.
+var achievements: PackedStringArray = PackedStringArray()
+
+
+static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time: int) -> RunBook:
+	var book: RunBook = RunBook.new()
+	var sim: TdSim = start.sim
+	book.won = sim.phase == TdSim.Phase.WON
+	book.waves = sim.waves_cleared
+	book.score = sim.score()
+	book.daily_key = start.daily_key
+	book.week = start.week
+	book.endless = sim.plan.endless
+	var open_before: PackedStringArray = _open_things(data, full_game)
+	var event: bool = not start.daily_key.is_empty() or not start.week.is_empty()
+	if book.endless:
+		book.stars = MetaProgress.record_endless_stars(data, book.waves, book.score)
+		book.place = MetaProgress.record_endless(
+			data, sim.room, book.waves, book.score, RunStart.date_key(unix_time)
+		)
+		book.board = GameConfig.endless_board(sim.room)
+		book.new_best = book.place == 1
+	else:
+		# A daily or weekly run has no step (-1): it opens nothing on the ladder.
+		book.stars = MetaProgress.record_run(
+			data, book.waves, book.won, sim.lives, book.score, sim.room, -1 if event else sim.rung
+		)
+	if not start.daily_key.is_empty():
+		book.board = GameConfig.daily_board(start.daily_key)
+		book._count_event(data, "dailies", MetaProgress.daily_best(data, start.daily_key))
+		book.new_best = MetaProgress.record_daily(data, start.daily_key, book.score)
+	elif not start.week.is_empty():
+		book.board = GameConfig.weekly_board(start.week)
+		book._count_event(data, "weeklies", MetaProgress.weekly_best(data, start.week))
+		book.new_best = MetaProgress.record_weekly(data, start.week, book.score)
+	MetaProgress.clear_run(data)
+	book._count(data, sim)
+	for opened: String in _open_things(data, full_game):
+		if not open_before.has(opened):
+			book.news.append(_news(opened, sim))
+	book.achievements = AchievementBook.collect(data)
+	return book
+
+
+## The first finished daily or weekly run of its date counts, repeats do not.
+func _count_event(data: Dictionary, record: String, best_before: int) -> void:
+	if best_before == 0 and score > 0:
+		MetaProgress.add_record(data, record, 1)
+
+
+func _count(data: Dictionary, sim: TdSim) -> void:
+	MetaProgress.add_record(data, "runs", 1)
+	MetaProgress.add_record(data, "waves", waves)
+	MetaProgress.add_record(data, "pops", sim.enemies.kills)
+	MetaProgress.add_record(data, "bosses", sim.enemies.boss_kills)
+	MetaProgress.raise_record(data, "longest_walk", sim.grid.shortest_path())
+	if not won:
+		return
+	if sim.lives >= TdSim.START_LIVES:
+		MetaProgress.add_record(data, "clean_wins", 1)
+	if sim.combat.stats.toy.size() <= AchievementCatalog.FEW_TOYS:
+		MetaProgress.add_record(data, "few_toys_wins", 1)
+
+
+## Everything this profile may start, as short names to compare before and after a run.
+static func _open_things(data: Dictionary, full_game: bool) -> PackedStringArray:
+	var result: PackedStringArray = PackedStringArray()
+	for room: int in RoomCatalog.COUNT:
+		var id: String = RoomCatalog.IDS[room]
+		if MetaCatalog.room_open(data, room, full_game):
+			if room != RoomCatalog.Room.BEDROOM:
+				result.append("room:%s" % id)
+			for step: int in range(1, MetaCatalog.open_rung(data, room, full_game) + 1):
+				result.append("step:%s:%d" % [id, step])
+		if MetaCatalog.endless_open(data, room, full_game):
+			result.append("endless:%s" % id)
+	return result
+
+
+static func _news(opened: String, sim: TdSim) -> Dictionary:
+	if opened.begins_with("room:"):
+		return {"key": "RESULT_KITCHEN", "values": {}}
+	if opened.begins_with("endless:"):
+		return {"key": "RESULT_ENDLESS", "values": {}}
+	return {"key": "RESULT_NEXT_STEP", "values": {"step": sim.rung + 1}}

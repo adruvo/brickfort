@@ -28,6 +28,10 @@ const LIVES: PackedInt32Array = [1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8]
 const FLYING: Array[bool] = [
 	false, false, false, false, true, false, false, false, true, false, false
 ]
+## Wide bugs do not squeeze past each other: they walk in two lanes and queue up.
+const WIDE: Array[bool] = [false, false, true, true, false, false, false, false, false, true, false]
+## Cells a wide bug keeps behind the one in front of it.
+const WIDE_GAP: float = 0.5
 ## Hits the shell swallows before the snail can be hurt, however strong they are.
 const SHELL: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0]
 ## Dust bunnies fall apart into this many dustlings.

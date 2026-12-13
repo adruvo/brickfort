@@ -1,0 +1,77 @@
+class_name EndlessTable
+extends RefCounted
+## The endless run of a room. It opens with a head start instead of twenty known waves and
+## climbs much faster than a normal run: wave 10 brings the boss, from then on the waves
+## repeat in a new order with more bugs, health and pace grow, and the bugs get used to
+## being slowed, held and punched, so no trick holds forever.
+
+const START_COINS: int = 420
+const START_BRICK_PICKS: int = 6
+const STICKER_EVERY: int = 2
+const BRICKS_PER_WAVE: int = 2
+## From this wave on there is one brick per wave: the rug is getting full.
+const ONE_BRICK_FROM: int = 9
+const BOSS_EVERY: int = 5
+const FIRST_BOSS: int = 10
+const MORE_BOSSES_EVERY: int = 10
+const BELTS_TURN_EVERY: int = 3
+const MORE_BUGS: float = 0.09
+const FASTER: float = 0.02
+const FASTEST: float = 1.8
+## An endless wave counts for this many normal ones.
+const WAVE_STEP: float = 1.6
+## Extra health per wave after the first boss, compounding.
+const TOUGHER: float = 1.05
+## What slows, stuns, pushes and the surprise box lose per wave after the first boss.
+const GRIP_LOSS: float = 0.04
+## Waves of the normal run that come back after the first boss.
+const _LATE: PackedInt32Array = [17, 14, 19, 15, 18, 16]
+
+
+## The normal wave an endless wave is made of.
+static func source_wave(wave: int) -> int:
+	if wave < FIRST_BOSS:
+		return roundi(1.4 + WAVE_STEP * float(wave))
+	return _LATE[(wave - FIRST_BOSS) % _LATE.size()]
+
+
+static func groups(wave: int, room: int) -> Array:
+	if wave < 1:
+		return []
+	var base: Array = WaveTable.groups(source_wave(wave), room)
+	if wave < FIRST_BOSS:
+		return base
+	var share: float = 1.0 + MORE_BUGS * float(wave - FIRST_BOSS)
+	var result: Array = WaveTable.scaled(base, share)
+	if wave % BOSS_EVERY == 0:
+		@warning_ignore("integer_division")
+		var bosses: int = 1 + (wave - FIRST_BOSS) / MORE_BOSSES_EVERY
+		result.push_front([WaveTable.boss_of(room), bosses, 6.0, 2.0, 0])
+	return result
+
+
+## The curve of the normal run in longer steps and without an end.
+static func hp_scale(wave: int, room: int) -> float:
+	var extra: float = pow(TOUGHER, float(maxi(wave - FIRST_BOSS, 0)))
+	return WaveTable.hp_at(1.0 + WAVE_STEP * float(wave), room) * extra
+
+
+static func grip(wave: int) -> float:
+	return clampf(1.0 - GRIP_LOSS * float(wave - FIRST_BOSS), 0.0, 1.0)
+
+
+static func speed_scale(wave: int) -> float:
+	return minf(1.0 + FASTER * float(maxi(wave - FIRST_BOSS, 0)), FASTEST)
+
+
+static func clear_bonus(wave: int) -> int:
+	return WaveTable.clear_bonus(mini(wave * 2, 30))
+
+
+static func bricks_after(wave: int) -> int:
+	return BRICKS_PER_WAVE if wave + 1 < ONE_BRICK_FROM else 1
+
+
+static func belts_turned(wave: int) -> bool:
+	@warning_ignore("integer_division")
+	return ((maxi(wave, 1) - 1) / BELTS_TURN_EVERY) % 2 == 1

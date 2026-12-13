@@ -26,7 +26,7 @@ func _ready() -> void:
 	_view.room = room
 	add_child(_view)
 	var sim: TdSim = TdSim.new(SEED, RunSetup.everything(), room)
-	var bot: TdBot = TdBot.new(5, true)
+	var bot: TdBot = TdBot.new(5, TdBot.Style.MAZER)
 	for wave: int in WAVES:
 		bot.play_build(sim)
 		sim.start_wave()

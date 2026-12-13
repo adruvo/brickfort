@@ -1,21 +1,22 @@
 extends Control
-## Main menu over the living toy room: continue or start a run, the daily run, the toy
-## shelf, settings, quit. Works with keyboard, gamepad, mouse and touch, in portrait and
-## landscape.
+## Main menu over the living toy room. One big card says what comes next (go on with the
+## saved run, or the next goal of the profile), picture tiles lead to everything else.
+## Works with keyboard, gamepad, mouse and touch, in portrait and landscape.
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
-const PANEL_WIDTH: float = 560.0
+const PANEL_WIDTH: float = 600.0
 
 var _room: MenuRoom = MenuRoom.new()
 var _content: Control = Control.new()
 var _title_box: VBoxContainer = VBoxContainer.new()
 var _panel: PanelContainer = PanelContainer.new()
-var _continue: Button
-var _play: Button
-var _daily: Button
-var _shelf: Button
-var _settings: Button
-var _quit: Button
+var _next: NextCard = NextCard.new()
+var _step: NextStep
+var _tiles: GridContainer = GridContainer.new()
+var _rooms: MenuTile
+var _puzzles: MenuTile
+var _challenges: MenuTile
+var _shelf: MenuTile
 var _stars: Label = Label.new()
 var _demo_badge: PanelContainer = PanelContainer.new()
 var _version: Label = Label.new()
@@ -26,8 +27,12 @@ var _hint_panel: PanelContainer = PanelContainer.new()
 func _ready() -> void:
 	GameSfx.register()
 	GameSfx.start_music()
+	# An old profile gets the achievements it already earned.
+	if not AchievementBook.collect(Save.data).is_empty():
+		Save.save_game()
+	AchievementBook.sync(Save.data, Platform.backend)
 	var last: int = MetaProgress.last_choice(Save.data).x
-	if MetaCatalog.room_open(Save.data, last, Platform.entitlements.is_full_game()):
+	if MetaCatalog.room_open(Save.data, last, _full_game()):
 		_room.room.room = last
 	add_child(_room)
 	_content.name = "Content"
@@ -46,9 +51,9 @@ func _ready() -> void:
 	_content.add_child(_hint_panel)
 	_hints.set_hints([&"ui_accept", &"ui_cancel"], ["HINT_SELECT", "HINT_QUIT"])
 	get_viewport().size_changed.connect(_layout)
-	_layout()
 	_refresh()
-	UiOverlay.focus(_continue if _continue.visible else _play)
+	_layout()
+	UiOverlay.focus(_next)
 	Juice.fade_in(_content, 0.35)
 
 
@@ -67,6 +72,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _is_blocked() -> bool:
 	return _content.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED
+
+
+func _full_game() -> bool:
+	return Platform.entitlements.is_full_game()
 
 
 func _build_title() -> void:
@@ -92,45 +101,61 @@ func _build_panel() -> void:
 	_panel.theme_type_variation = &"HudPanel"
 	_content.add_child(_panel)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 12)
 	_panel.add_child(column)
 	var top: HBoxContainer = HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	column.add_child(top)
-	top.add_child(HudIcon.create(HudIcon.Kind.STAR, 44.0))
-	_stars.theme_type_variation = &"SmallBoldLabel"
+	top.add_child(HudIcon.create(HudIcon.Kind.STAR, 48.0))
+	_stars.name = "Stars"
+	_stars.theme_type_variation = &"StatLabel"
 	_stars.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_stars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_stars)
 	_demo_badge.theme_type_variation = &"BadgePanel"
+	_demo_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var badge: Label = Label.new()
 	badge.theme_type_variation = &"SectionLabel"
 	badge.text = "MENU_DEMO_BADGE"
 	_demo_badge.add_child(badge)
 	top.add_child(_demo_badge)
-	_continue = _button(column, "Continue", "MENU_CONTINUE", true)
-	_continue.pressed.connect(_on_continue)
-	_play = _button(column, "Play", "MENU_PLAY", true)
-	_play.pressed.connect(_on_play)
-	_daily = _button(column, "Daily", "MENU_DAILY", false)
-	_daily.pressed.connect(_on_daily)
-	_shelf = _button(column, "Shelf", "MENU_SHELF", false)
-	_shelf.pressed.connect(_on_shelf)
-	_settings = _button(column, "Settings", "MENU_SETTINGS", false)
-	_settings.pressed.connect(_on_settings)
-	_quit = _button(column, "Quit", "MENU_QUIT", false)
-	_quit.pressed.connect(_on_quit)
+	var gap: Control = Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(gap)
+	_icon_button(top, "Trophies", MenuIcon.Kind.TROPHY, "ACH_TITLE").pressed.connect(_on_trophies)
+	_icon_button(top, "Settings", MenuIcon.Kind.GEAR, "MENU_SETTINGS").pressed.connect(_on_settings)
+	var quit: Button = _icon_button(top, "Quit", MenuIcon.Kind.EXIT, "MENU_QUIT")
+	quit.pressed.connect(_on_quit)
 	# Quit makes no sense on phones and consoles handle it themselves.
-	_quit.visible = not OS.has_feature("mobile")
+	quit.visible = not OS.has_feature("mobile")
+	_next.name = "Next"
+	_next.pressed.connect(_on_next)
+	column.add_child(_next)
+	_tiles.add_theme_constant_override("h_separation", 12)
+	_tiles.add_theme_constant_override("v_separation", 12)
+	column.add_child(_tiles)
+	_rooms = _tile("Rooms", MenuIcon.Kind.ROOMS, "MENU_ROOMS", _on_rooms)
+	_puzzles = _tile("Puzzles", MenuIcon.Kind.PUZZLE, "MENU_PUZZLES", _on_puzzles)
+	_challenges = _tile("Challenges", MenuIcon.Kind.CALENDAR, "MENU_CHALLENGES", _on_challenges)
+	_shelf = _tile("Shelf", MenuIcon.Kind.SHELF, "MENU_SHELF_SHORT", _on_shelf)
 
 
-func _button(parent: Control, node_name: String, text: String, primary: bool) -> Button:
+func _tile(node_name: String, icon: MenuIcon.Kind, title: String, action: Callable) -> MenuTile:
+	var tile: MenuTile = MenuTile.create(node_name, icon, title)
+	tile.pressed.connect(action)
+	_tiles.add_child(tile)
+	return tile
+
+
+func _icon_button(parent: Control, node_name: String, icon: MenuIcon.Kind, hint: String) -> Button:
 	var button: Button = Button.new()
 	button.name = node_name
-	button.text = text
-	button.custom_minimum_size = Vector2(0.0, 100.0 if primary else 88.0)
-	if primary:
-		button.theme_type_variation = &"PrimaryButton"
+	button.tooltip_text = hint
+	button.custom_minimum_size = Vector2(96.0, 84.0)
+	var holder: CenterContainer = CenterContainer.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(MenuIcon.create(icon, 50.0))
+	button.add_child(holder)
 	parent.add_child(button)
 	return button
 
@@ -138,6 +163,9 @@ func _button(parent: Control, node_name: String, text: String, primary: bool) ->
 func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
+	_tiles.columns = 4 if portrait else 2
+	for tile: MenuTile in [_rooms, _puzzles, _challenges, _shelf]:
+		tile.custom_minimum_size.y = 196.0 if portrait else 170.0
 	_title_box.set_anchors_and_offsets_preset(
 		Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE
 	)
@@ -149,10 +177,10 @@ func _layout() -> void:
 			Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE
 		)
 		_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_panel.offset_left = 60.0
-		_panel.offset_right = -60.0
+		_panel.offset_left = 40.0
+		_panel.offset_right = -40.0
 		_panel.offset_bottom = -70.0
-		_room.room.fit(Rect2(0.06, 0.17, 0.88, 0.4), full.x / full.y, false)
+		_room.room.fit(Rect2(0.04, 0.16, 0.92, 0.52), full.x / full.y, false)
 	else:
 		var left: float = 90.0
 		_title_box.set_anchors_and_offsets_preset(
@@ -188,78 +216,153 @@ func _layout() -> void:
 
 
 func _refresh() -> void:
-	var has_run: bool = _can_continue()
-	_continue.visible = has_run
-	_play.text = "MENU_NEW_RUN" if has_run else "MENU_PLAY"
-	_play.theme_type_variation = &"" if has_run else &"PrimaryButton"
+	var data: Dictionary = Save.data
+	var full_game: bool = _full_game()
+	_step = NextStep.of(data, full_game)
+	if _can_continue():
+		_next.show_step("MENU_CONTINUE", _saved_run_text())
+	else:
+		_next.show_step(_step.button_key(), _step.sentence(tr))
 	_demo_badge.visible = Platform.entitlements.is_demo()
-	_stars.text = tr("MENU_STARS").format(
-		{"stars": MetaProgress.stars(Save.data), "wave": MetaProgress.best_wave(Save.data)}
+	_stars.text = str(MetaProgress.stars(data))
+	var wins: int = MetaProgress.wins(data)
+	# Before the first run only the big card asks for attention.
+	var started: bool = MetaProgress.best_wave(data) > 0
+	var rooms: String = tr("ROOMS_WINS").format({"wins": wins})
+	if wins == 0:
+		rooms = tr("MENU_BEST").format({"wave": MetaProgress.best_wave(data)})
+	_rooms.show_detail(rooms, false)
+	var solved: int = MetaProgress.puzzles_solved(data).size()
+	_puzzles.show_detail("%d/%d" % [solved, PuzzleCatalog.count()], started and solved == 0)
+	var now: int = int(Time.get_unix_time_from_system())
+	var best: int = MetaProgress.daily_best(data, RunStart.date_key(now))
+	_challenges.show_detail(
+		tr("MENU_DAY_OPEN") if best == 0 else tr("MENU_DAY_DONE").format({"score": best}),
+		started and best == 0
 	)
+	var buys: int = NextStep.affordable(data, full_game).size()
+	var owned: String = "%d/%d" % [MetaProgress.unlocked(data).size(), MetaCatalog.ids().size()]
+	_shelf.show_detail(owned, buys > 0)
 
 
-func _on_continue() -> void:
-	Audio.play_ui(&"ui_confirm")
-	RunRequest.mode = RunRequest.Mode.CONTINUE
-	SceneRouter.go_to_game()
+## "Bedroom, wave 7/20", with the kind of run when it is not a normal one.
+func _saved_run_text() -> String:
+	var saved: Dictionary = MetaProgress.saved_run(Save.data)
+	var sim_data: Dictionary = SimJson.dict_of(saved.get("sim"))
+	var room: int = maxi(RoomCatalog.room_of(str(sim_data.get("room", ""))), 0)
+	var plan: Dictionary = SimJson.dict_of(sim_data.get("plan"))
+	var endless: bool = plan.get("endless") == true
+	var wave: String = tr("HUD_WAVE_ENDLESS" if endless else "HUD_WAVE").format(
+		{"wave": SimJson.int_of(sim_data.get("wave")), "count": WaveTable.COUNT}
+	)
+	var parts: PackedStringArray = [tr(RoomCatalog.name_key(room)), wave]
+	if endless:
+		parts.insert(0, tr("ROOMS_ENDLESS"))
+	elif not str(saved.get("daily", "")).is_empty():
+		parts.insert(0, tr("CHALLENGE_DAILY"))
+	elif not str(saved.get("weekly", "")).is_empty():
+		parts.insert(0, tr("CHALLENGE_WEEKLY"))
+	return ", ".join(parts)
 
 
 func _can_continue() -> bool:
-	return MetaCatalog.can_continue(Save.data, Platform.entitlements.is_full_game())
+	return MetaCatalog.can_continue(Save.data, _full_game())
 
 
-## The very first run starts right away. Later the player picks the room and the step.
-func _on_play() -> void:
-	if MetaProgress.best_wave(Save.data) == 0 and not _can_continue():
-		_start(RunRequest.Mode.NEW)
-		return
+func _on_next() -> void:
+	if _can_continue():
+		RunRequest.mode = RunRequest.Mode.CONTINUE
+		_go()
+	elif _step.kind == NextStep.Kind.SHELF:
+		_on_shelf()
+	elif _step.kind == NextStep.Kind.FULL_GAME:
+		_open(UpsellScreen.new())
+	elif _step.request():
+		_go()
+
+
+func _on_rooms() -> void:
 	var rooms: RoomSelectScreen = RoomSelectScreen.new()
 	rooms.chosen.connect(_on_room_chosen.bind(rooms))
 	UiOverlay.open(_content, rooms, self)
 
 
 func _on_room_chosen(room: int, rung: int, rooms: RoomSelectScreen) -> void:
+	RunRequest.mode = RunRequest.Mode.ENDLESS if rooms.endless else RunRequest.Mode.NEW
 	RunRequest.room = room
 	RunRequest.rung = rung
-	if _can_continue():
-		var dialog: ConfirmDialog = ConfirmDialog.create(
-			"MENU_NEW_RUN_TITLE", "MENU_NEW_RUN_TEXT", "MENU_NEW_RUN_CONFIRM"
-		)
-		UiOverlay.open(rooms.content(), dialog, rooms)
-		dialog.finished.connect(_on_new_run_answer)
+	_start_new_run(rooms.content(), rooms)
+
+
+func _on_challenges() -> void:
+	var page: ChallengesScreen = ChallengesScreen.new()
+	page.chosen.connect(_on_challenge_chosen.bind(page))
+	_open(page)
+
+
+func _on_challenge_chosen(mode: RunRequest.Mode, page: ChallengesScreen) -> void:
+	RunRequest.mode = mode
+	_start_new_run(page.content, page)
+
+
+## Only one run is saved: a new one asks before it takes the place of the old one.
+func _start_new_run(locked: Control, page: Control) -> void:
+	if not _can_continue():
+		_go()
 		return
-	_start(RunRequest.Mode.NEW)
+	var dialog: ConfirmDialog = ConfirmDialog.create(
+		"MENU_NEW_RUN_TITLE", "MENU_NEW_RUN_TEXT", "MENU_NEW_RUN_CONFIRM"
+	)
+	UiOverlay.open(locked, dialog, page)
+	dialog.finished.connect(_on_new_run_answer)
 
 
 func _on_new_run_answer(confirmed: bool) -> void:
 	if confirmed:
-		_start(RunRequest.Mode.NEW)
+		_go()
+	else:
+		RunRequest.reset()
 
 
-func _on_daily() -> void:
-	_start(RunRequest.Mode.DAILY)
+func _on_puzzles() -> void:
+	var page: PuzzleScreen = PuzzleScreen.new()
+	page.chosen.connect(_on_puzzle_chosen)
+	_open(page)
 
 
-func _start(mode: RunRequest.Mode) -> void:
+func _on_puzzle_chosen(index: int) -> void:
+	RunRequest.mode = RunRequest.Mode.PUZZLE
+	RunRequest.puzzle = index
+	_go()
+
+
+func _go() -> void:
 	Audio.play_ui(&"ui_confirm")
-	RunRequest.mode = mode
 	SceneRouter.go_to_game()
+
+
+func _open(page: Control) -> void:
+	UiOverlay.open(_content, page, self)
+
+
+func _on_trophies() -> void:
+	_open(AchievementsScreen.new())
 
 
 func _on_shelf() -> void:
 	var shelf: ShelfScreen = ShelfScreen.new()
 	shelf.closed.connect(_refresh)
-	UiOverlay.open(_content, shelf, self)
+	_open(shelf)
 
 
 func _on_settings() -> void:
 	var screen: Control = SETTINGS_SCENE.instantiate()
-	UiOverlay.open(_content, screen, self)
+	_open(screen)
 
 
 func _on_quit() -> void:
 	var dialog: ConfirmDialog = ConfirmDialog.create("QUIT_TITLE", "QUIT_TEXT", "QUIT_CONFIRM")
-	UiOverlay.open(_content, dialog, self)
+	_open(dialog)
 	dialog.finished.connect(_on_quit_answer)
 
 

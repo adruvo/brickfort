@@ -1,13 +1,17 @@
 class_name RoomSelectScreen
 extends Control
-## Choose the room and the step of the difficulty ladder for a new run. Shows the progress
-## of every room; rooms that are not open yet say what opens them.
+## Choose the room and the kind of run: twenty waves on a step of the difficulty ladder, or
+## the endless run with the best list of the room. Rooms that are not open yet say what
+## opens them.
 
 signal chosen(room: int, rung: int)
 signal closed
 
+const LIST_ROWS: int = 3
+
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
+var endless: bool = false
 
 var _content: MarginContainer = MarginContainer.new()
 var _cards: Array[Button] = []
@@ -18,6 +22,12 @@ var _step_text: Label = Label.new()
 var _easier: Button = Button.new()
 var _harder: Button = Button.new()
 var _start: Button = Button.new()
+var _waves_tab: Button = Button.new()
+var _endless_tab: Button = Button.new()
+var _ladder_panel: Control
+var _endless_panel: PanelContainer = PanelContainer.new()
+var _endless_text: Label = Label.new()
+var _endless_list: Label = Label.new()
 var _pictures: Array[TextureRect] = []
 
 
@@ -52,7 +62,10 @@ func _ready() -> void:
 	column.add_child(_card_box)
 	for id: int in RoomCatalog.COUNT:
 		_card_box.add_child(_card(id))
-	column.add_child(_ladder())
+	column.add_child(_tabs())
+	_ladder_panel = _ladder()
+	column.add_child(_ladder_panel)
+	column.add_child(_endless_box())
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	column.add_child(buttons)
@@ -106,6 +119,10 @@ func harder_button() -> Button:
 
 func easier_button() -> Button:
 	return _easier
+
+
+func endless_button() -> Button:
+	return _endless_tab
 
 
 func content() -> Control:
@@ -162,6 +179,43 @@ func _card(id: int) -> Button:
 	return button
 
 
+## Two buttons side by side: the kind of run.
+func _tabs() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_tab(row, _waves_tab, "Waves", "ROOMS_WAVES", false)
+	_tab(row, _endless_tab, "Endless", "ROOMS_ENDLESS", true)
+	return row
+
+
+func _tab(row: Control, button: Button, node_name: String, text: String, is_endless: bool) -> void:
+	button.name = node_name
+	button.text = text
+	button.custom_minimum_size = Vector2(0.0, 88.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(_on_tab.bind(is_endless))
+	row.add_child(button)
+
+
+func _endless_box() -> Control:
+	_endless_panel.theme_type_variation = &"RowPanel"
+	_endless_panel.custom_minimum_size = Vector2(0.0, 176.0)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	_endless_panel.add_child(row)
+	row.add_child(MenuIcon.create(MenuIcon.Kind.ENDLESS, 110.0))
+	for label: Label in [_endless_text, _endless_list]:
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(label)
+	_endless_text.theme_type_variation = &"DimLabel"
+	_endless_text.text = "ROOMS_ENDLESS_TEXT"
+	_endless_list.theme_type_variation = &"SmallBoldLabel"
+	_endless_list.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return _endless_panel
+
+
 func _ladder() -> Control:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"RowPanel"
@@ -214,10 +268,10 @@ func _layout() -> void:
 	var portrait: bool = full.y > full.x
 	_card_box.vertical = portrait
 	var wide: float = 900.0 if portrait else minf(full.x * 0.4, 700.0)
-	var free_height: float = full.y - (640.0 if portrait else 560.0)
+	var free_height: float = full.y - (760.0 if portrait else 670.0)
 	var high: float = free_height * 0.5 if portrait else free_height
 	for button: Button in _cards:
-		button.custom_minimum_size = Vector2(wide, clampf(high, 300.0, 520.0))
+		button.custom_minimum_size = Vector2(wide, clampf(high, 270.0, 520.0))
 
 
 func _refresh() -> void:
@@ -230,14 +284,32 @@ func _refresh() -> void:
 	_step_name.text = tr("LADDER_TITLE").format({"step": rung, "count": LadderCatalog.MAX})
 	_step_text.text = tr(LadderCatalog.text_key(rung))
 	if rung > 1:
-		_step_text.text += " " + tr("LADDER_PLUS")
+		var more: int = roundi((LadderCatalog.hp_mult(rung) - 1.0) * 100.0)
+		_step_text.text += " " + tr("LADDER_PLUS").format({"percent": more})
 	if rung >= _open_rung() and rung < LadderCatalog.MAX:
 		var next: String = "LADDER_NEXT"
 		if not _full_game() and rung >= LadderCatalog.FREE_MAX:
 			next = "LADDER_FULL"
 		_step_text.text += "\n" + tr(next)
+	_refresh_endless()
 	_easier.disabled = rung <= 0
 	_harder.disabled = rung >= _open_rung()
+
+
+func _refresh_endless() -> void:
+	var open: bool = MetaCatalog.endless_open(Save.data, room, _full_game())
+	endless = endless and open
+	_waves_tab.theme_type_variation = &"" if endless else &"PrimaryButton"
+	_endless_tab.theme_type_variation = &"PrimaryButton" if endless else &""
+	_endless_tab.modulate.a = 1.0 if open else 0.55
+	_ladder_panel.visible = not endless
+	_endless_panel.visible = endless
+	var lines: PackedStringArray = PackedStringArray()
+	for row: Dictionary in MetaProgress.endless_list(Save.data, room).slice(0, LIST_ROWS):
+		var values: Dictionary = row.duplicate()
+		values["place"] = lines.size() + 1
+		lines.append(tr("RESULT_ENDLESS_ROW").format(values))
+	_endless_list.text = "\n".join(lines) if not lines.is_empty() else tr("RESULT_NO_SCORES")
 
 
 func _draw_card(button: Button, id: int) -> void:
@@ -307,6 +379,18 @@ func _on_card(id: int) -> void:
 	if room != id:
 		room = id
 		rung = _open_rung()
+	_refresh()
+
+
+func _on_tab(is_endless: bool) -> void:
+	if is_endless and not MetaCatalog.endless_open(Save.data, room, _full_game()):
+		if not _full_game():
+			UiOverlay.open(_content, UpsellScreen.new(), self)
+		else:
+			Audio.play_ui(&"ui_error")
+			Events.toast_requested.emit("ROOMS_ENDLESS_LOCK")
+		return
+	endless = is_endless
 	_refresh()
 
 

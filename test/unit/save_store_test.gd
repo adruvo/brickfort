@@ -45,10 +45,25 @@ func test_fixture_v2_loads_and_migrates() -> void:
 	assert_int(SaveProfile.runs(data)).is_equal(5)
 
 
-func test_fixture_v5_loads_unchanged() -> void:
-	var store: SaveStore = _store_with("v5.json")
+func test_fixture_v6_loads_unchanged() -> void:
+	var store: SaveStore = _store_with("v6.json")
 	var data: Dictionary = store.load_data()
 	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(MetaProgress.endless_best_wave(data)).is_equal(11)
+	assert_int(MetaProgress.weekly_best(data, "2026-W50")).is_equal(900)
+	assert_int(MetaProgress.puzzle_mark(data, "long_way")).is_equal(2)
+	assert_int(MetaProgress.record(data, "pops")).is_equal(812)
+	assert_bool(AchievementBook.has(data, "first_wave")).is_true()
+
+
+func test_fixture_v5_loads_and_migrates() -> void:
+	var store: SaveStore = _store_with("v5.json")
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
+	# The counters of the achievements start with what the old profile proves.
+	assert_int(MetaProgress.record(data, "runs")).is_equal(6)
+	assert_int(MetaProgress.record(data, "dailies")).is_equal(1)
+	assert_array(MetaProgress.puzzles_solved(data)).is_empty()
 	assert_int(MetaProgress.room_rung(data, RoomCatalog.Room.BEDROOM)).is_equal(2)
 	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.KITCHEN)).is_equal(7)
 	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(1, 0))

@@ -17,10 +17,14 @@ signal sell_pressed
 signal close_tower_pressed
 signal speed_pressed
 signal pause_pressed
+signal hint_pressed
+signal clear_pressed
 
 const TRAY_WIDTH: float = 580.0
 const TRAY_HEIGHT: float = 648.0
 const MARGIN: float = 16.0
+## A puzzle box gives up to four bricks, a run offers three.
+const CARDS: int = 4
 
 ## What the tray shows; set by BuildInput before refresh().
 var placing: bool = false
@@ -29,6 +33,8 @@ var selected: TdTower
 var status_text: String = ""
 var status_bad: bool = false
 var speed: int = 1
+## Number of the puzzle box, 0 in a normal run.
+var puzzle_number: int = 0
 
 var cards: Array[PieceCard] = []
 var toy_buttons: Array[ToyButton] = []
@@ -46,6 +52,9 @@ var sell_button: Button = Button.new()
 var close_button: Button = Button.new()
 var speed_button: Button = Button.new()
 var pause_button: Button = Button.new()
+## Only in a puzzle box: the next hint, and everything back into the box.
+var hint_button: Button = Button.new()
+var clear_button: Button = Button.new()
 var hints: HintBar = HintBar.new()
 var strip: WaveStrip = WaveStrip.new()
 
@@ -57,6 +66,8 @@ var _coins: Label = Label.new()
 var _wave: Label = Label.new()
 var _status: Label = Label.new()
 var _pieces_row: HBoxContainer = HBoxContainer.new()
+var _puzzle_row: HBoxContainer = HBoxContainer.new()
+var _run_stats: Array[Control] = []
 var _place_row: HBoxContainer = HBoxContainer.new()
 var _tower_row: VBoxContainer = VBoxContainer.new()
 var _tower_name: Label = Label.new()
@@ -166,7 +177,7 @@ func refresh(sim: TdSim) -> void:
 			_punch(_coins)
 		_shown_coins = sim.coins
 		_coins.text = str(sim.coins)
-	_wave.text = tr("HUD_WAVE").format({"wave": sim.wave, "count": WaveTable.COUNT})
+	_wave.text = _wave_text(sim)
 	_step.visible = sim.rung > 0
 	_step_icon.visible = sim.rung > 0
 	_step.text = str(sim.rung)
@@ -181,18 +192,28 @@ func refresh(sim: TdSim) -> void:
 		card.visible = index < sim.brick_offer.size()
 		if card.visible:
 			card.show_piece(sim.brick_offer[index])
+	var boxed: bool = sim.plan.is_puzzle()
 	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), TdSim.SKIP_COINS]
+	skip_button.visible = not boxed
+	_puzzle_row.visible = boxed and building and not placing and selected == null
+	for part: Control in _run_stats:
+		part.visible = not boxed
 	for button: ToyButton in toy_buttons:
 		var price: int = sim.toy_price(button.toy)
 		var locked: bool = not sim.setup.allows_toy(button.toy)
-		button.refresh(price, sim.coins >= price, locked, armed_toy == button.toy)
+		var left: int = sim.toys_left(button.toy)
+		button.refresh(price, sim.can_afford(button.toy), locked, armed_toy == button.toy, left)
+		button.visible = not (boxed and locked)
 		button.disabled = locked or sim.is_over()
 	start_button.visible = not placing
 	undo_button.visible = not placing and sim.can_undo_brick()
 	var full: bool = _pieces_row.visible or _place_row.visible or _tower_row.visible
 	strip.refresh(sim, not _portrait or not full)
 	start_button.disabled = not building or sim.needs_sticker()
-	if building:
+	if boxed:
+		start_button.disabled = sim.phase == TdSim.Phase.WON
+		start_button.text = tr("PUZZLE_START" if building else "PUZZLE_RETRY")
+	elif building:
 		start_button.text = tr("HUD_START").format({"wave": sim.wave})
 	else:
 		var left: int = sim.enemies.alive_count + sim.enemies_waiting()
@@ -269,6 +290,10 @@ func _refresh_tower(sim: TdSim) -> void:
 		branch_a.show_branch(toy, first, selected.level, price, affordable)
 		branch_b.show_branch(toy, ToyCatalog.Branch.B, selected.level, price, affordable)
 	sell_button.text = "%s\n+%d" % [tr("HUD_SELL"), sim.sell_value(selected)]
+	if sim.plan.is_puzzle():
+		# No coins and no upgrades here: the toy is as it came out of the box.
+		_top_level.visible = false
+		sell_button.text = tr("PUZZLE_TAKE_BACK")
 
 
 func toy_stats(sim: TdSim, toy: int) -> String:
@@ -296,6 +321,21 @@ func _on_branch(card: BranchCard) -> void:
 	upgrade_pressed.emit(card.branch)
 
 
+func _wave_text(sim: TdSim) -> String:
+	if sim.plan.is_puzzle():
+		return "%d. %s" % [puzzle_number, tr(_puzzle_name(sim))]
+	if sim.plan.endless:
+		return tr("HUD_WAVE_ENDLESS").format({"wave": sim.wave})
+	return tr("HUD_WAVE").format({"wave": sim.wave, "count": WaveTable.COUNT})
+
+
+static func _puzzle_name(sim: TdSim) -> String:
+	if not sim is TdPuzzleSim:
+		return ""
+	var box: TdPuzzleSim = sim
+	return box.puzzle.name_key()
+
+
 static func _number(value: float) -> String:
 	return String.num(value, 1).trim_suffix(".0")
 
@@ -310,6 +350,7 @@ func _build_top() -> void:
 	_gap(row, 14.0)
 	_stat(row, HudIcon.Kind.COIN, _coins)
 	_gap(row, 14.0)
+	_run_stats.assign(row.get_children())
 	_stat(row, HudIcon.Kind.FLAG, _wave)
 	row.add_child(_step_icon)
 	_step.name = "Step"
@@ -350,7 +391,7 @@ func _build_tray() -> void:
 	column.add_child(_status)
 	_pieces_row.add_theme_constant_override("separation", 12)
 	column.add_child(_pieces_row)
-	for index: int in TdSim.OFFER_SIZE:
+	for index: int in CARDS:
 		var card: PieceCard = PieceCard.new()
 		card.name = "Piece%d" % index
 		card.button_down.connect(piece_pressed.emit.bind(index))
@@ -367,6 +408,9 @@ func _build_tray() -> void:
 	_action(_place_row, cancel_button, "Cancel", "COMMON_CANCEL", cancel_pressed, false)
 	_action(_place_row, rotate_button, "Rotate", "HUD_ROTATE", rotate_pressed, false)
 	_action(_place_row, confirm_button, "Confirm", "HUD_PLACE", confirm_pressed, true)
+	_puzzle_row.add_theme_constant_override("separation", 12)
+	_action(_puzzle_row, hint_button, "Hint", "PUZZLE_HINT", hint_pressed, false)
+	_action(_puzzle_row, clear_button, "Clear", "PUZZLE_CLEAR", clear_pressed, false)
 	for button: Button in [cancel_button, rotate_button, confirm_button]:
 		button.custom_minimum_size.y = 150.0
 	_tower_row.add_theme_constant_override("separation", 8)
@@ -411,6 +455,7 @@ func _build_tray() -> void:
 		button.pressed.connect(toy_pressed.emit.bind(toy))
 		_toy_grid.add_child(button)
 		toy_buttons.append(button)
+	column.add_child(_puzzle_row)
 	strip.setup(_icons)
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(strip)

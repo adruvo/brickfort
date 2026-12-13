@@ -25,12 +25,23 @@ const STORE_ITEMS: Dictionary[String, int] = {
 ## Daily leaderboards: one board per UTC date, named daily_seed_2026-12-31.
 const LEADERBOARD_DAILY: String = "daily_seed"
 
-## Achievement and stat api names exactly as created in Steamworks.
-const ACHIEVEMENT_FIRST_WIN: String = "ACH_FIRST_WIN"
+const LEADERBOARD_WEEKLY: String = "weekly"
+const LEADERBOARD_ENDLESS: String = "endless"
+
+## Stat api names exactly as created in Steamworks. Achievements: see AchievementCatalog.
 const STAT_WAVES: String = "stat_waves"
 const STAT_RUNS: String = "stat_runs"
 
 const SUPPORTED_LOCALES: PackedStringArray = ["en", "sk"]
+
+
+## One board per week and one per room for the endless run.
+static func weekly_board(week: String) -> String:
+	return "%s_%s" % [LEADERBOARD_WEEKLY, week]
+
+
+static func endless_board(room: int) -> String:
+	return "%s_%s" % [LEADERBOARD_ENDLESS, RoomCatalog.IDS[room]]
 
 
 static func daily_board(date_key: String) -> String:

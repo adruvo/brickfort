@@ -6,7 +6,7 @@ extends RefCounted
 enum Phase { BUILD, WAVE, WON, LOST }
 
 const TICKS_PER_SECOND: int = 30
-const START_COINS: int = 170
+const START_COINS: int = 190
 const START_LIVES: int = 20
 const START_BRICK_PICKS: int = 2
 const OFFER_SIZE: int = 3
@@ -21,6 +21,8 @@ var setup: RunSetup
 var mods: RunMods = RunMods.new()
 var enemies: TdEnemies
 var combat: TdCombat
+## Which bugs come when: the normal run, the endless one, the weekly twists or a puzzle.
+var plan: WavePlan
 
 var run_seed: int = 0
 ## RoomCatalog.Room and the step of the difficulty ladder (0 is the normal game).
@@ -58,21 +60,30 @@ func _init(
 	seed_value: int,
 	run_setup: RunSetup = null,
 	run_room: int = RoomCatalog.Room.BEDROOM,
-	run_rung: int = 0
+	run_rung: int = 0,
+	run_plan: WavePlan = null
 ) -> void:
 	run_seed = seed_value
-	room = run_room if RoomCatalog.is_valid(run_room) else RoomCatalog.Room.BEDROOM
-	rung = clampi(run_rung, 0, LadderCatalog.MAX)
+	plan = run_plan if run_plan != null else WavePlan.create(run_room, run_rung)
+	plan.room = plan.room if RoomCatalog.is_valid(plan.room) else RoomCatalog.Room.BEDROOM
+	plan.rung = clampi(plan.rung, 0, LadderCatalog.MAX)
+	room = plan.room
+	rung = plan.rung
 	grid = TdGrid.new(room)
-	lay_belts()
+	_lay_belts()
 	rng = SimRng.new(seed_value)
 	setup = run_setup if run_setup != null else RunSetup.new()
+	if plan.has(TwistCatalog.Twist.DRY):
+		setup.toys[ToyCatalog.Toy.WATER] = false
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
 	_use_mods(mods)
-	if has_rule(LadderCatalog.Step.FRAGILE):
-		lives = LadderCatalog.FRAGILE_LIVES
+	lives = plan.start_lives()
+	coins = plan.start_coins()
+	brick_picks = plan.start_bricks()
 	_roll_bricks()
+	if plan.endless:
+		_roll_stickers()
 
 
 ## Is this rule of the difficulty ladder on?
@@ -80,22 +91,16 @@ func has_rule(rule: LadderCatalog.Step) -> bool:
 	return rung >= rule
 
 
-## Lays the belts for the current wave. They turn around a few times per run.
-func lay_belts() -> void:
-	grid.set_belts(RoomCatalog.belts(room, run_seed, RoomCatalog.belts_turned(wave)))
-
-
 ## Did the belts turn around since the wave before this one?
 func belts_just_turned() -> bool:
 	if not grid.has_belts or wave < 2:
 		return false
-	return RoomCatalog.belts_turned(wave) != RoomCatalog.belts_turned(wave - 1)
+	return plan.belts_turned(wave) != plan.belts_turned(wave - 1)
 
 
-func offer_size() -> int:
-	return (
-		LadderCatalog.SHORT_OFFER_SIZE if has_rule(LadderCatalog.Step.SHORT_OFFER) else OFFER_SIZE
-	)
+## How many of this toy are left in a puzzle box, -1 when coins are the only limit.
+func toys_left(_toy: int) -> int:
+	return -1
 
 
 func is_over() -> bool:
@@ -190,10 +195,14 @@ func skip_brick() -> bool:
 
 
 func toy_price(toy: int) -> int:
-	var base: float = float(ToyCatalog.cost(toy))
+	var base: float = float(ToyCatalog.cost(toy)) * mods.toy_mult
 	if has_tag_discount():
 		base *= StickerCatalog.PRICE_TAG_MULT
 	return mods.price(roundi(base))
+
+
+func can_afford(toy: int) -> bool:
+	return coins >= toy_price(toy)
 
 
 ## The price tag sticker halves the first toy of every build phase.
@@ -215,7 +224,7 @@ func sell_value(tower: TdTower) -> int:
 func can_buy_toy(toy: int, cell: Vector2i) -> bool:
 	if is_over() or not setup.allows_toy(toy) or not grid.is_brick(cell):
 		return false
-	return combat.tower_at(cell) == null and coins >= toy_price(toy)
+	return combat.tower_at(cell) == null and can_afford(toy)
 
 
 func buy_toy(toy: int, cell: Vector2i) -> bool:
@@ -263,23 +272,22 @@ func sell_toy(cell: Vector2i) -> bool:
 
 ## Is the entry used by the wave that comes next (or is being fought)?
 func entry_active(entry: int) -> bool:
-	return WaveTable.uses_entry(wave, entry, room, rung)
+	return plan.uses_entry(wave, entry)
 
 
 func start_wave() -> bool:
 	if phase != Phase.BUILD or needs_sticker():
 		return false
-	while brick_picks > 0:
-		skip_brick()
-	_undo_cells.clear()
+	_leave_bricks()
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
 	combat.start_wave()
 	_build_spawns()
-	enemies.hp_mult = WaveTable.hp_scale(wave, room)
-	if has_rule(LadderCatalog.Step.TOUGH):
-		enemies.hp_mult *= LadderCatalog.TOUGH_HP
-	enemies.speed_mult = LadderCatalog.HURRY_SPEED if has_rule(LadderCatalog.Step.HURRY) else 1.0
+	enemies.hp_mult = plan.hp_scale(wave)
+	enemies.speed_mult = plan.speed_scale(wave)
+	enemies.grip = plan.grip(wave)
+	enemies.bounty_mult = plan.bounty_mult()
+	enemies.boss_bounty = plan.boss_bounty(wave)
 	enemies.guard_left = 1 if mods.has(StickerCatalog.Sticker.GUARD_DOG) else 0
 	_leaked = false
 	_bosses = 0
@@ -349,6 +357,7 @@ func to_dict() -> Dictionary:
 		"seed": str(run_seed),
 		"room": RoomCatalog.IDS[room],
 		"rung": rung,
+		"plan": plan.to_dict(),
 		"tag_used": _tag_used,
 		"stats": combat.stats.to_dict(),
 		"rng": str(rng.get_state()),
@@ -357,6 +366,7 @@ func to_dict() -> Dictionary:
 		"lives": lives,
 		"ticks": ticks,
 		"kills": enemies.kills,
+		"boss_kills": enemies.boss_kills,
 		"coins_earned": coins_earned,
 		"brick_picks": brick_picks,
 		"brick_offer": offer_list,
@@ -377,25 +387,25 @@ static func from_dict(data: Dictionary) -> TdSim:
 	var saved_room: int = RoomCatalog.room_of(str(data.get("room", RoomCatalog.IDS[0])))
 	if saved_room < 0:
 		return null
+	var saved_plan: WavePlan = WavePlan.create(saved_room, SimJson.int_of(data.get("rung")))
+	saved_plan.load_dict(SimJson.dict_of(data.get("plan")))
 	var sim: TdSim = TdSim.new(
-		SimJson.int_of(data.get("seed")),
-		RunSetup.from_dict(setup_data),
-		saved_room,
-		SimJson.int_of(data.get("rung"))
+		SimJson.int_of(data.get("seed")), RunSetup.from_dict(setup_data), 0, 0, saved_plan
 	)
 	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
 		return null
 	sim.wave = SimJson.int_of(data.get("wave"))
-	if sim.wave < 1 or sim.wave > WaveTable.COUNT:
+	if sim.wave < 1 or (not sim.plan.endless and sim.wave > WaveTable.COUNT):
 		return null
 	sim.waves_cleared = sim.wave - 1
-	sim.lay_belts()
+	sim._lay_belts()
 	sim._tag_used = data.get("tag_used") == true
 	sim.rng.set_state(SimJson.int_of(data.get("rng")))
 	sim.coins = maxi(SimJson.int_of(data.get("coins")), 0)
 	sim.lives = maxi(SimJson.int_of(data.get("lives")), 1)
 	sim.ticks = maxi(SimJson.int_of(data.get("ticks")), 0)
 	sim.enemies.kills = maxi(SimJson.int_of(data.get("kills")), 0)
+	sim.enemies.boss_kills = maxi(SimJson.int_of(data.get("boss_kills")), 0)
 	sim.coins_earned = maxi(SimJson.int_of(data.get("coins_earned")), 0)
 	sim.brick_picks = clampi(SimJson.int_of(data.get("brick_picks")), 0, 9)
 	sim.brick_offer.clear()
@@ -423,22 +433,33 @@ func _use_mods(run_mods: RunMods) -> void:
 	mods = run_mods
 	if has_rule(LadderCatalog.Step.PRICES):
 		mods.cost_mult = LadderCatalog.PRICES_MULT
+	if plan.has(TwistCatalog.Twist.SALE):
+		mods.toy_mult = TwistCatalog.SALE_MULT
+	if plan.has(TwistCatalog.Twist.LONG_ARMS):
+		mods.extra_reach = TwistCatalog.LONG_ARMS_CELLS
 	combat.adopt(mods, combat.stats)
 
 
 ## Puts one bug of the wave on the rug, with the ladder rules for champions and guests.
 func _spawn(kind: int, entry: int, order: int) -> void:
 	var slot: int = enemies.spawn_at_entry(kind, entry)
+	var every: int = plan.champion_every()
 	if EnemyCatalog.is_boss(kind):
-		if wave < WaveTable.COUNT:
-			enemies.max_hp[slot] *= LadderCatalog.GUEST_BOSS_HP
+		if not plan.endless and wave < WaveTable.COUNT:
+			enemies.max_hp[slot] *= LadderCatalog.GUEST_BOSS_HP[room]
 		elif _bosses > 0:
 			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP
 		enemies.hp[slot] = enemies.max_hp[slot]
 		_bosses += 1
-	elif has_rule(LadderCatalog.Step.CHAMPIONS):
-		if order % LadderCatalog.CHAMPION_EVERY == LadderCatalog.CHAMPION_EVERY - 1:
-			enemies.make_champion(slot)
+	elif every > 0 and order % every == every - 1:
+		enemies.make_champion(slot)
+
+
+## Bricks that were not placed pay a few coins when the wave starts.
+func _leave_bricks() -> void:
+	while brick_picks > 0:
+		skip_brick()
+	_undo_cells.clear()
 
 
 func _use_pick() -> void:
@@ -450,7 +471,7 @@ func _use_pick() -> void:
 
 func _roll_bricks() -> void:
 	brick_offer.clear()
-	for index: int in offer_size():
+	for index: int in _offer_size():
 		var shape: int = setup.shapes[rng.pick_index(setup.shapes.size())]
 		var color: int = rng.range_int(0, BrickCatalog.COLOR_COUNT - 1)
 		var stud: int = BrickCatalog.Stud.NONE
@@ -468,7 +489,7 @@ func _roll_stickers() -> void:
 		if not stickers.has(sticker):
 			pool.append(sticker)
 	rng.shuffle(pool)
-	for index: int in mini(offer_size(), pool.size()):
+	for index: int in mini(_offer_size(), pool.size()):
 		sticker_offer.append(pool[index])
 
 
@@ -478,7 +499,7 @@ func _build_spawns() -> void:
 	_spawn_entry.clear()
 	_spawn_next = 0
 	_wave_ticks = 0
-	for group: Array in WaveTable.groups(wave, room, rung):
+	for group: Array in plan.groups(wave):
 		var kind: int = group[0]
 		var count: int = group[1]
 		var interval: float = group[2]
@@ -511,25 +532,23 @@ func _clear_wave() -> void:
 				float(cell.y) + 0.5,
 				float(COIN_STUD_PAYOUT)
 			)
-	if wave >= WaveTable.COUNT:
+	if wave == plan.last_wave():
 		phase = Phase.WON
 		events.push(TdEvents.Kind.WON)
 		return
 	phase = Phase.BUILD
-	if WaveTable.gives_sticker(wave):
+	if plan.gives_sticker(wave):
 		_roll_stickers()
+	brick_picks = plan.bricks_after(wave)
 	wave += 1
 	_tag_used = false
-	lay_belts()
-	brick_picks = 1
+	_lay_belts()
 	_roll_bricks()
 
 
 ## Coins for a cleared wave, with the stickers that pay per wave.
 func _wave_bonus() -> int:
-	var bonus: float = float(WaveTable.clear_bonus(wave))
-	if has_rule(LadderCatalog.Step.THRIFT):
-		bonus *= LadderCatalog.THRIFT_BONUS
+	var bonus: float = plan.clear_bonus(wave)
 	if mods.has(StickerCatalog.Sticker.PIGGY_BANK):
 		var interest: float = float(coins) * StickerCatalog.PIGGY_BANK_SHARE
 		bonus += minf(interest, float(StickerCatalog.PIGGY_BANK_MAX))
@@ -541,3 +560,14 @@ func _wave_bonus() -> int:
 func _earn(amount: int) -> void:
 	coins += amount
 	coins_earned += amount
+
+
+## Lays the belts for the current wave. They turn around a few times per run.
+func _lay_belts() -> void:
+	grid.set_belts(RoomCatalog.belts(room, run_seed, plan.belts_turned(wave)))
+
+
+func _offer_size() -> int:
+	return (
+		LadderCatalog.SHORT_OFFER_SIZE if has_rule(LadderCatalog.Step.SHORT_OFFER) else OFFER_SIZE
+	)

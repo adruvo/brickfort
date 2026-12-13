@@ -26,8 +26,8 @@ const APP_ID_ENVIRONMENT: String = "SteamAppId"
 ## Valve's public test app (Spacewar). Its stats, achievements and leaderboards are shared by
 ## every developer and land on the real account of the player, so nothing is written there.
 const TEST_APP_ID: int = 480
-## Boards with this prefix (one per day) are created by the first player of the day.
-const DAILY_PREFIX: String = "daily_seed_"
+## Boards with a date in their name are created by the first player of the day or week.
+const DATED_PREFIXES: PackedStringArray = ["daily_seed_", "weekly_"]
 ## Steam.LeaderboardSortMethod descending and Steam.LeaderboardDisplayType numeric
 const SORT_DESCENDING: int = 2
 const DISPLAY_NUMERIC: int = 1
@@ -57,6 +57,10 @@ func _init(steam_singleton: Object, app_id: int) -> void:
 
 func backend_name() -> String:
 	return "steam"
+
+
+func has_online_boards() -> bool:
+	return true
 
 
 func initialize() -> bool:
@@ -323,10 +327,17 @@ func _pump_board_ops() -> void:
 	var board: String = op["board"]
 	if _board_handles.has(board):
 		_run_board_op(op)
-	elif _writes and board.begins_with(DAILY_PREFIX):
+	elif _writes and _is_dated(board):
 		_steam.call("findOrCreateLeaderboard", board, SORT_DESCENDING, DISPLAY_NUMERIC)
 	else:
 		_steam.call("findLeaderboard", board)
+
+
+func _is_dated(board: String) -> bool:
+	for prefix: String in DATED_PREFIXES:
+		if board.begins_with(prefix):
+			return true
+	return false
 
 
 func _run_board_op(op: Dictionary) -> void:
