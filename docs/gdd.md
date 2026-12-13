@@ -28,9 +28,10 @@ for clarity, Toy Story for the room. Names, art, toys and numbers are our own.
 | Input | touch | mouse, keyboard, gamepad |
 
 Both come from one build and one layout system. Free and demo players get the whole
-bedroom with difficulty steps 0 to 2, the tin soldier, the water pistol, the marble cannon
+bedroom with difficulty steps 0 to 2, the daily run, the first 3 puzzle boxes, the tin soldier, the water pistol, the marble cannon
 with both branches each and, through the toy shelf, the robot, coin studs, carpet studs and
 sticker sheet A. The full game adds the kitchen and every later room, steps 3 to 10, the
+endless and the weekly run, the other puzzle boxes, the
 paper planes, the spinning top, the drum, the surprise box, fancy brick shapes and sticker
 sheets B and C. A run of the full game that was saved cannot be continued without it.
 
@@ -45,8 +46,9 @@ The target for the first paid release. All designs, names and art are our own.
 | Kinds of bugs (without dustlings) | 16 | 10 |
 | Stickers | 45 | 26 |
 | Difficulty steps per room | 10 | 10 |
-| Puzzle boxes (fixed bricks and toys, one solution to find) | 40 | none |
-| Modes | run, endless, daily, weekly | run, daily |
+| Puzzle boxes (fixed bricks and toys) | 40 | 15 |
+| Modes | run, endless, daily, weekly, puzzles | all five |
+| Achievements | about 40 | 25 |
 
 Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
@@ -112,18 +114,79 @@ the difficulty steps. The very first run skips it.
 Ten steps per room. Every step adds one rule and keeps the rules below it. Winning a step
 opens the next one in that room, a win pays 2 extra stars per step.
 
-| Step | Rule |
-| --- | --- |
-| 1 | bugs have 10% more health |
-| 2 | 10 lives instead of 20 |
-| 3 | both holes are open from wave 3 |
-| 4 | cleared waves pay 30% fewer coins |
-| 5 | every 12th bug is a golden champion with 2.5 times the health (and twice the coins) |
-| 6 | bugs walk 8% faster |
-| 7 | two bricks and two stickers to choose from instead of three |
-| 8 | the boss already visits in wave 10, with 35% of its health |
-| 9 | toys and upgrades cost 10% more |
-| 10 | two bosses come in wave 20, the second with 80% of the health |
+| Step | Rule | Health of the bugs |
+| --- | --- | --- |
+| 1 | bugs have more health | +8% |
+| 2 | 12 lives instead of 20 | +8% |
+| 3 | both holes are open from wave 3 | +14% |
+| 4 | cleared waves pay 30% fewer coins | +14% |
+| 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +18% |
+| 6 | bugs walk 8% faster | +18% |
+| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +25% |
+| 8 | the boss already visits in wave 10, with 45% of its health (the roach king 30%) | +30% |
+| 9 | toys and upgrades cost 10% more | +30% |
+| 10 | two bosses come in wave 20, the second with 90% of the health | +36% |
+
+The rules alone do not bite equally hard. The health column evens the steps out, and the
+room select screen names it, so nothing is hidden.
+
+## Endless run
+
+Opens per room with its first win. It does not repeat the twenty known waves: the run starts
+with 420 coins, 6 bricks and a sticker, every wave climbs like 1.6 normal ones, a sticker
+comes after every second wave, the boss in wave 10 and then every 5 waves, with a second one
+from wave 20. From wave 10 on the late waves return in a new order with 9% more bugs and 2% more
+pace per wave. Health follows the curve of the normal run without an end, and after wave 10 the bugs
+get used to being slowed, held, pushed and punched (4% per wave), so no trick holds forever.
+The careful bots fall between waves 9 and 20, after about 12 minutes.
+
+The ten best runs per room are kept in the save and shown in the room select screen and in
+the results; the score also goes to the board `endless_<room>`. An endless run pays a star
+per wave and opens nothing on the ladder.
+
+## Puzzle boxes
+
+Fifteen handmade boxes: a floor with glued bricks, a few loose bricks, a few toys and one
+wave. Everything has to be placed well, nothing can be bought, one bug in the toy box loses.
+A failed try puts everything back as it was built, at once. Boxes open in order, two at a
+time, so one hard box never blocks the way. A solved box pays a star, one solved without a
+hint pays two. Hints come in steps: first the idea, then one spot after the other.
+
+| # | Box | Idea |
+| --- | --- | --- |
+| 1 | The long way | close the gap the bugs use |
+| 2 | Three doors | defend one wall, not three |
+| 3 | Hairpin | a top between two lanes hits both |
+| 4 | Boost pad | the pad decides where the toy stands |
+| 5 | Carpet | slow them where the toys can see them |
+| 6 | Light beam | lead the bugs along the beam |
+| 7 | Air mail | flyers ignore the maze |
+| 8 | Snail shell | the surprise box breaks shells |
+| 9 | Treadmill | against the belt is twice as long |
+| 10 | Drum circle | support in the middle |
+| 11 | Two holes | join two ways before the toys |
+| 12 | Dust storm | hold a crowd together for the blast |
+| 13 | Turn back | the right toy for the right bug |
+| 14 | Fly swarm | guard the end of the flight line |
+| 15 | Tea party | everything at once, with the ant queen |
+
+Every box has a stored solution that wins and a naive layout that loses; a test plays both,
+and an empty floor loses too. `tools\puzzle_lab.gd` found the solutions and the health of the
+bugs: at most 3 of 100 random layouts win (8 in the first three boxes).
+
+## Weekly run
+
+Beside the daily run: one seed, one room and 2 or 3 rule twists per ISO week, the same for
+everybody, with everything unlocked. One twist always helps (bricks, coins, stickers, cheaper
+toys, more reach), one or two hurt (a swarm, giants, pace, few lives, less pay, no
+water, champions). It can be played as often as you like; the best score counts. The results
+go to the board `weekly_<week>`.
+
+## Achievements
+
+25, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
+what it already earned. They are shown on their own page with progress and handed to the
+platform through `Platform.backend`. None of them needs luck or a certain date.
 
 ## Toys
 
@@ -142,7 +205,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Marble cannon | 100 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, ground only | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
-| Surprise box | 110 | one huge punch at the toughest bug close by, ground only | Boxing glove: throws it back 3 to 5 cells | Confetti: the punch hits the whole group |
+| Surprise box | 110 | one huge punch at the toughest bug close by: breaks shells, ignores armor and takes a quarter of its full health (a tenth of that from bosses). Ground only | Boxing glove: throws it back 3 to 5 cells | Confetti: the punch hits the whole group |
 
 The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, A2, B1, B2).
 
@@ -161,7 +224,11 @@ The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, 
 | Snail | 95 | 0.6 | the shell swallows 8 hits however strong they are: many weak shots first |
 | Roach king (boss) | 1750 | 0.45 | armor 4, stamps every 6 s: toys within 2.3 cells fall over for 3 s, costs 8 lives |
 
-Hit points grow with the wave: `1 + 0.1 s + 0.012 s^2 + 0.003 s^3` with `s = wave - 1`.
+Wide bugs (dust bunnies, beetles, snails) walk in two lanes and keep their distance in each,
+so a slowed crowd forms a queue instead of one lump.
+
+Hit points grow with the wave: `1 + 0.05 s + 0.006 s^2 + 0.0022 s^3 + 0.00012 s^4` with
+`s = wave - 1`, in the kitchen 5% more.
 Stuns do not stack: after one a bug cannot be held for twice its length, and bosses only
 feel a third of it.
 
@@ -212,7 +279,12 @@ for the full game, the starting set for the free one) so scores can be compared.
 
 ## Onboarding
 
-The player is building within two inputs: Play, then drag the first brick. Tips appear in
+The main menu is one big card and four tiles, not a list. The card always names the next
+goal and starts it: the first run, 10 waves for the kitchen, the first win, the first puzzle,
+the kitchen, the next step, the endless run, the next box (`NextStep`). With a saved run the
+card continues it. The results screen offers the same next goal as its main button.
+
+The player is building within two inputs: the card, then drag the first brick. Tips appear in
 a bubble over the rug only when they fit and never again once done: drag a brick, turn and
 place it, pick a toy, tap a brick, start the wave, build a longer path (wave 2), upgrade a
 toy (wave 3), the door opens (wave 8). The tray always says what the next step is and why
@@ -237,4 +309,4 @@ a placement is refused.
 
 ## Next
 
-Endless mode, puzzle boxes, the weekly run and three more rooms. See `docs/plan.md`.
+A third room with an own rule. See `docs/plan.md`.

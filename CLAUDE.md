@@ -35,10 +35,10 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [smoke|play|looks]  scripted playtest, screenshots in out\autoplay
+tools\autoplay.cmd [WxH] [smoke|play|demo|looks]  scripted playtest, screenshots in out\autoplay
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default
-tools\balance.cmd [runs] [free|demo] [kitchen] [step-N|ladder] [careless] [toys]  bot runs
+tools\balance.cmd 48 [rooms] [ladder|step-N|endless|twists] [free] [novice]  bot runs, see the file
 tools\build_theme.cmd                regenerate src\ui\theme\main_theme.tres
 tools\export.cmd [demo]              release builds in build\
 tools\android.cmd debug|run|log       Android debug APK, install and start, see docs\mobile.md
@@ -66,9 +66,14 @@ tools\steam_check.cmd                check the Steam adapter against the running
 - Bricks are placed only in the build phase. The sim is saved only in the build phase
   (`TdSim.to_dict`); a wave in progress resumes from the build phase before it.
 - Numbers live in the catalogs in `src/data/` (`ToyCatalog`, `EnemyCatalog`, `WaveTable`,
-  `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`). After
+  `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`,
+  `EndlessTable`, `TwistCatalog`, `PuzzleCatalog`, `AchievementCatalog`). After
   changing one, run
-  `tools\balance.cmd 10` and keep `test/unit/balance_test.gd` green.
+  `tools\balance.cmd 48` (two bots) and keep `test/unit/balance_test.gd` green. A change of
+  toys or bugs can break a puzzle box: `test/unit/puzzle_test.gd` says which, and
+  `tools/puzzle_lab.gd -- 400 find <id>` finds a new solution and the right health.
+- Which mode a run has is known only to `WavePlan`; how a run starts and what it pays is in
+  `RunStart` and `RunBook`, the next goal in `NextStep`. Screens do not decide it.
 - Toy tables have five columns: bought, A1, A2, B1, B2 (`ToyCatalog.variant`). Enums of bugs
   and stickers are part of the save format: append, never reorder.
 - The game speed multiplies the sim ticks. Only `HitStop` may write `Engine.time_scale`.

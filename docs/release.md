@@ -104,19 +104,22 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 
 ### Achievements and stats
 
-- Define them in Steamworks > Stats & Achievements with the same API names as the constants
-  in `GameConfig`, then publish the Steamworks changes (they are not live before that).
+- Define them in Steamworks > Stats & Achievements with the API names of
+  `AchievementCatalog` (`ACH_FIRST_WIN`, 25 in all; names and texts are the `ACH_*` rows of
+  `locale/strings.csv`), then publish the Steamworks changes (they are not live before that).
 - Code: `Platform.backend.unlock_achievement(id)`, `set_stat_int`, `add_stat_int`,
   `set_stat_float`, then `store_stats()` at checkpoints (end of run), not every frame.
 - Stats are loaded by the Steam client before the game starts; nothing has to be requested.
 - A stat marked "increment only" in Steamworks refuses a lower value: `set_stat_*` then
   returns false. An int stat cannot be written as float and the other way round.
 
-### Leaderboards (daily seed runs)
+### Leaderboards (daily, weekly and endless runs)
 
 - One board per UTC date: `GameConfig.daily_board("2026-12-31")` is `daily_seed_2026-12-31`.
   The first submit of the day creates it with `findOrCreateLeaderboard` (descending,
   numeric). Tested with `FakeSteam` only; a real run needs an own app id.
+- The weekly run works the same way: `GameConfig.weekly_board("2026-W50")` is `weekly_2026-W50`.
+- `endless_bedroom` and `endless_kitchen` have to be created in Steamworks.
 - Any other board is created in Steamworks > Stats & Achievements > Leaderboards and only
   looked up. Set "Writes: Trusted" to off for a client-written board.
 - While the app id is 480 the adapter writes nothing: no stats, achievements or scores

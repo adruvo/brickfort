@@ -10,11 +10,11 @@ sound is made in code: the repository holds no textures and no audio files.
 
 ## State
 
-Second milestone (2026-12-13): two rooms with their own rule, bugs and boss (the bedroom and
+Third milestone (2026-12-13): two rooms with their own rule, bugs and boss (the bedroom and
 the kitchen with its conveyor belts), 8 toys with 2 exclusive upgrade branches each, 10 kinds
 of bugs, 26 stickers, 11 brick shapes with 3 special studs, a ten step difficulty ladder per
-room, statistics after a run, the toy shelf (meta unlocks for stars), a daily run with a
-leaderboard, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
+room, statistics after a run, the toy shelf (meta unlocks for stars), an endless run per room, a daily
+and a weekly run with leaderboards, 15 puzzle boxes, 25 achievements, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
 [docs/plan.md](docs/plan.md).
 
 ## Play

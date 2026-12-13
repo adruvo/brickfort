@@ -114,26 +114,61 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 3, 6 and 10 of the ladder and asserts that the normal game is winnable, that every band is
 harder than the one before and that the top is rarely won. It also checks run length, income,
 the free toy set (gets far, but with fewer lives) and the careless bot (random bricks,
-soldiers only), which never survives.
+soldiers only), which never survives. `plan_test.gd` checks that endless runs end.
 
 ```
-tools\balance.cmd 14 ladder            a table of all steps in the bedroom
-tools\balance.cmd 14 ladder kitchen    the same in the kitchen
-tools\balance.cmd 8 toys quiet step-6  what every toy variant dealt on step 6
-tools\balance.cmd 8 free careless      the starting toy set, then the careless bot
+tools\balance.cmd 64 ladder rooms        a table of all steps in both rooms, both bots
+tools\balance.cmd 48 endless rooms       how many waves the endless run lasts
+tools\balance.cmd 32 twists              every rule of the weekly run on its own
+tools\balance.cmd 96 novice free rooms   a new player with the starting toys
+tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
+tools\balance.cmd 64 without-jack        is a toy worth its place?
 ```
 
-Use it when changing any number in `src/data/`. Won runs of 14 on 2026-12-13 (careful bot,
-everything unlocked, seeds 1000 to 1013):
+Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
+around a few upgraded toys, `novice` looks one step ahead, saves badly and takes the first
+sticker, `careless` drops bricks anywhere. Runs use 8 threads; every run has its own seed.
+
+Won runs of 64 per bot on 2026-12-13, everything unlocked, seeds 1000 to 1063, in percent:
 
 | Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bedroom | 14 | 14 | 11 | 10 | 8 | 5 | 3 | 7 | 5 | 2 | 2 |
-| Kitchen | 12 | 11 | 8 | 10 | 10 | 9 | 8 | 4 | 2 | 1 | 0 |
+| Bedroom, mazer | 83 | 75 | 63 | 59 | 44 | 34 | 27 | 14 | 11 | 6 | 2 |
+| Bedroom, focus | 83 | 80 | 58 | 56 | 56 | 47 | 42 | 27 | 13 | 6 | 3 |
+| Kitchen, mazer | 84 | 81 | 73 | 67 | 56 | 33 | 27 | 13 | 5 | 2 | 0 |
+| Kitchen, focus | 89 | 89 | 73 | 72 | 53 | 28 | 20 | 16 | 13 | 3 | 0 |
 
-14 runs are a small sample: differences of two or three wins between neighbours are noise.
-A person builds better mazes than the greedy bot, but no person has played a whole run yet:
-see `docs/plan.md`.
+With 64 runs one value is good to about 6 points either way, so neighbours may swap in a
+new sample; both bots together fall at every step. New player, starting toys, 96 runs:
+`novice` wins 10% in the bedroom (12 waves on average, enough for the kitchen) and 8% in the
+kitchen, `mazer` 59% and 36%.
+
+Endless, 48 runs per bot: the careful bots clear 9 to 18 waves in the bedroom (12 on average, best
+27) and 6 to 22 in the kitchen (12 for `mazer`, 16 for `focus`), in 10 to 14 minutes of
+fighting. `novice` clears 8 and 6. No run lasts forever: an earlier version without the loss
+of grip let one `focus` run reach wave 126.
+
+The surprise box against runs without it (step 3, 64 runs per bot): bedroom 59 / 56 with and
+61 / 58 without, kitchen 67 / 72 with and 64 / 69 without. It is a real choice, not a must.
+One box deals 15,000 to 45,000 damage in a run, more than most toys of its price.
+
+A person builds better mazes than a bot, but no person has played a whole run yet: see
+`docs/plan.md`.
+
+## Puzzle boxes
+
+`test/unit/puzzle_test.gd` plays every box three times: the stored solution has to win, an
+empty floor and the naive layout (which uses every brick and toy) have to lose. It also tries
+random layouts. `tools/puzzle_lab.gd` is how the numbers were found:
+
+```
+godot --headless --path . -s res://tools/puzzle_lab.gd -- 500 find hairpin
+godot --headless --path . -s res://tools/puzzle_lab.gd -- 1000 check
+```
+
+`find` raises the health of the bugs until only a few random layouts still win and prints
+the strongest layout as a picture and as rows for the catalog. `check` plays the boxes as
+they are stored.
 
 ## Visual playtest
 
@@ -159,7 +194,10 @@ own settings and save files and always runs with `NO_STEAM=1`. Exit code 0 and t
   unattended run that is lost, the results, stars spent on the toy shelf, the full game
   screen, a whole run won by `TdBot` at 8x speed with screenshots of the busiest moments,
   the menu after the win, the room select screen, a whole run in the kitchen, the statistics,
-  a daily run and its results with the leaderboard. About 5 minutes.
+  a daily run and its results with the leaderboard, an endless and a weekly run, a puzzle
+  box lost, hinted and solved, four more boxes solved, the achievements. About 10 minutes.
+- `demo`: the free version from the first start to its end: what is locked, every screen that
+  asks for the full game, a win with the demo toys, and what the menu offers after it.
 - `looks`: both rooms, all 40 toy variants side by side and every bug (normal, champion,
   hurt) in six pictures. For a quick look while working on the art.
 
