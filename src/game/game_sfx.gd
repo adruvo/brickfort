@@ -15,6 +15,19 @@ const GAP_MSEC: Dictionary[StringName, int] = {
 	&"leak": 120,
 	&"coin": 60,
 }
+## What a phone does with its vibrator next to a sound.
+const HAPTICS: Dictionary[StringName, Haptics.Kind] = {
+	&"brick_pick": Haptics.Kind.TICK,
+	&"brick_rotate": Haptics.Kind.TICK,
+	&"brick_snap": Haptics.Kind.LIGHT,
+	&"brick_bad": Haptics.Kind.MEDIUM,
+	&"toy_place": Haptics.Kind.LIGHT,
+	&"toy_upgrade": Haptics.Kind.LIGHT,
+	&"sticker": Haptics.Kind.LIGHT,
+	&"leak": Haptics.Kind.HEAVY,
+	&"win": Haptics.Kind.HEAVY,
+	&"lose": Haptics.Kind.HEAVY,
+}
 ## The tune: semitone offsets from C5 per eighth note, -99 is a rest.
 const TUNE: PackedInt32Array = [
 	0,
@@ -136,11 +149,13 @@ static func play(sound: StringName, pitch_variation: float = 0.05) -> void:
 			return
 		_last_msec[sound] = now
 	Audio.play_sfx(sound, pitch_variation)
+	if HAPTICS.has(sound):
+		Haptics.play(HAPTICS[sound])
 
 
 static func start_music() -> void:
 	if _music == null:
-		_music = _make_music()
+		_music = make_music()
 	Audio.play_music(_music)
 
 
@@ -198,7 +213,7 @@ static func _stream(bytes: PackedByteArray) -> AudioStreamWAV:
 
 
 ## A quiet music box loop: plucked sine notes with a soft octave.
-static func _make_music() -> AudioStreamWAV:
+static func make_music() -> AudioStreamWAV:
 	var note_frames: int = int(NOTE_SECONDS * float(MIX_RATE))
 	var total: int = note_frames * TUNE.size()
 	var samples: PackedFloat32Array = PackedFloat32Array()
@@ -224,5 +239,7 @@ static func _make_music() -> AudioStreamWAV:
 	var stream: AudioStreamWAV = _stream(bytes)
 	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	stream.loop_begin = 0
-	stream.loop_end = total
+	# The last frame, not the frame count: Godot also reads the frame at loop_end, and one
+	# past the buffer crashes on Android.
+	stream.loop_end = total - 1
 	return stream

@@ -37,6 +37,7 @@ SETTINGS_LANGUAGE_SYSTEM,System,Podľa systému
 SETTINGS_REDUCED_MOTION,Reduced motion,Obmedziť pohyb
 SETTINGS_SCREEN_SHAKE,Screen shake,Otrasy obrazovky
 SETTINGS_COLOR_SAFE,Color-safe palette,Paleta pre farbosleposť
+SETTINGS_HAPTICS,Vibration,Vibrácie
 SETTINGS_CONTROLS,Controls,Ovládanie
 SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
 SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
@@ -172,6 +173,11 @@ UPSELL_WISHLIST,Add to wishlist,Pridať do zoznamu želaní
 UPSELL_LATER,Not now,Teraz nie
 UPSELL_WISHLIST_TOAST,The store page opens here once the game is listed.,"Stránka obchodu sa tu otvorí, keď bude hra v obchode."
 UPSELL_THANKS,Thank you! The full game is unlocked.,Ďakujeme! Plná hra je odomknutá.
+UPSELL_RESTORE,Restore purchase,Obnoviť nákup
+UPSELL_FAILED,The purchase was not completed.,Nákup sa nedokončil.
+UPSELL_PENDING,Waiting for the payment. The full game unlocks when it arrives.,"Čakáme na platbu. Plná hra sa odomkne, keď príde."
+UPSELL_NOTHING,No earlier purchase was found.,Nenašli sme žiadny skorší nákup.
+UPSELL_NO_STORE,The store cannot be reached right now.,Obchod teraz nie je dostupný.
 UPSELL_SHORT,Full game,Plná hra
 RESULT_WON,The toy box is safe!,Debna s hračkami je v bezpečí!
 RESULT_LOST,The bugs got into the toy box,Chrobáky sa dostali do debny

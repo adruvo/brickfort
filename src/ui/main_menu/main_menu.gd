@@ -28,7 +28,7 @@ func _ready() -> void:
 	GameSfx.start_music()
 	add_child(_room)
 	_content.name = "Content"
-	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.keep(_content)
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_content)
 	_build_title()
@@ -239,8 +239,6 @@ func _on_settings() -> void:
 
 
 func _on_quit() -> void:
-	if not _quit.visible:
-		return
 	var dialog: ConfirmDialog = ConfirmDialog.create("QUIT_TITLE", "QUIT_TEXT", "QUIT_CONFIRM")
 	UiOverlay.open(_content, dialog, self)
 	dialog.finished.connect(_on_quit_answer)

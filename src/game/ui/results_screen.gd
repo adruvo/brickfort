@@ -42,7 +42,7 @@ func _ready() -> void:
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.7)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.keep(_content)
 	add_child(_content)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(860.0, 0.0)

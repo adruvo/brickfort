@@ -20,7 +20,7 @@ func _ready() -> void:
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.8)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.keep(_content)
 	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		_content.add_theme_constant_override(side, 40)
 	add_child(_content)
@@ -122,7 +122,7 @@ func _rebuild() -> void:
 			button.disabled = true
 		elif MetaCatalog.needs_full_game(id) and not full_game:
 			button.text = tr("SHELF_FULL_GAME")
-			button.disabled = true
+			button.pressed.connect(_on_full_game)
 		else:
 			button.text = tr("SHELF_BUY").format({"stars": MetaCatalog.cost(id)})
 			button.disabled = not MetaProgress.can_buy(Save.data, id, full_game)
@@ -132,6 +132,13 @@ func _rebuild() -> void:
 		line.add_child(button)
 		_buy_buttons[id] = button
 	UiOverlay.focus(first if first != null else _back)
+
+
+## What the full game adds, and the way to buy or restore it.
+func _on_full_game() -> void:
+	var upsell: UpsellScreen = UpsellScreen.new()
+	upsell.closed.connect(_rebuild)
+	UiOverlay.open(_content, upsell, self)
 
 
 func _on_buy(id: String) -> void:

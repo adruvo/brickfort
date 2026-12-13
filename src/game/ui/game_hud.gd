@@ -70,7 +70,7 @@ var _wanted_tip: String = ""
 
 func _ready() -> void:
 	name = "Hud"
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.keep(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icons)
 	_build_top()
@@ -136,13 +136,15 @@ func is_portrait() -> bool:
 ## The part of the screen the room may use, as fractions.
 func free_rect() -> Rect2:
 	var full: Vector2 = get_viewport_rect().size
-	var top: float = (MARGIN + maxf(_top.size.y, 116.0) + 8.0) / full.y
+	var edge: Vector4 = SafeArea.insets(self)
+	var top: float = (edge.y + MARGIN + maxf(_top.size.y, 116.0) + 8.0) / full.y
 	if _portrait:
-		var tray: float = TRAY_HEIGHT + MARGIN * 2.0
+		var tray: float = TRAY_HEIGHT + MARGIN * 2.0 + edge.w
 		top += 0.04
 		return Rect2(0.02, top, 0.96, 1.0 - top - tray / full.y)
-	var side: float = (TRAY_WIDTH + MARGIN * 2.0) / full.x
-	return Rect2(0.012, top, 1.0 - side - 0.024, 1.0 - top - 0.09)
+	var side: float = (TRAY_WIDTH + MARGIN * 2.0 + edge.z) / full.x
+	var left: float = 0.012 + edge.x / full.x
+	return Rect2(left, top, 1.0 - side - left - 0.012, 1.0 - top - 0.09)
 
 
 func refresh(sim: TdSim) -> void:

@@ -26,7 +26,7 @@
    planes at thumb size. Dust bunnies merge into one white cloud.
 3. **The room is sparse outside the rug** and the HUD is flat boxes. The bed and the wall
    are plain blocks, and the menu shows nothing but the same rug.
-4. Phones were not measured. The frame time is from a desktop PC only.
+4. No real phone was measured, only an emulator (debug build, about 30 fps there).
 5. Sounds are simple synthesized tones. They cover every input but have little character.
 6. One room and one boss. There is no harder mode after the first win except the daily run.
 7. Dated daily boards on Steam are tested with a fake only (app id 480 is never written to).
@@ -36,7 +36,7 @@
 1. Hand playtest on a phone and on a Steam Deck; tune waves, prices and the free set.
 2. Harder modifiers after a win (more hp, fewer coins, a second door) with more stars.
 3. Crowd readability: calmer effects in late waves, outline or rim per bug kind.
-4. Android export preset (exclude `addons/godotsteam`), haptics for the brick click.
+4. Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
 5. Second room (kitchen: tiles, crumbs, a cockroach boss) to prove rooms are data.
 6. Achievements and stats with the real names once the Steam app exists; run
    `tools\steam_check.cmd` then.

@@ -49,6 +49,7 @@ tools\autoplay.cmd 540x960        the same on a phone sized portrait window
 tools\bench.cmd 300               frame time with 300 bugs on the rug
 tools\balance.cmd 10              bot runs: wins and lives per wave
 tools\export.cmd                  Windows + Linux builds in build\
+tools\android.cmd debug           Android debug APK in build\android, then: tools\android.cmd run
 tools\export.cmd demo             demo builds (feature tag "demo")
 ```
 
@@ -59,6 +60,7 @@ tools\export.cmd demo             demo builds (feature tag "demo")
 - [docs/architecture.md](docs/architecture.md): layers, the sim, the view, renderer choice
 - [docs/testing.md](docs/testing.md): tests, balance, visual playtest, measured frame times
 - [docs/release.md](docs/release.md): Steam demo, SteamPipe, leaderboards, Google Play unlock
+- [docs/mobile.md](docs/mobile.md): Android and iOS builds, signing, the purchase
 - [docs/steam-integration.md](docs/steam-integration.md): the Steam adapter and what was verified
 - [CLAUDE.md](CLAUDE.md): conventions for coding agents
 

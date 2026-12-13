@@ -115,3 +115,68 @@ func test_full_game_screen_closes_and_never_charges_by_itself() -> void:
 	assert_bool(upsell.is_queued_for_deletion()).is_false()
 	upsell.close()
 	assert_array(closed).is_equal([true])
+
+
+func test_upsell_on_a_phone_shows_the_price_sells_and_restores() -> void:
+	var old_iap: IapBackend = Platform.iap
+	var old_rights: Entitlements = Platform.entitlements
+	var play: FakePlayBilling = FakePlayBilling.new()
+	play.catalog[GameConfig.FULL_UNLOCK_PRODUCT] = "4,99 EUR"
+	var iap: PlayBillingIap = PlayBillingIap.new(
+		play,
+		PackedStringArray([GameConfig.FULL_UNLOCK_PRODUCT]),
+		create_temp_dir("upsell").path_join("purchases.cfg")
+	)
+	Platform.iap = iap
+	Platform.entitlements = Entitlements.new(
+		Platform.backend,
+		iap,
+		Entitlements.Model.FREE_WITH_UNLOCK,
+		false,
+		GameConfig.DLC_APP_IDS,
+		GameConfig.FULL_UNLOCK_PRODUCT
+	)
+	Platform.entitlements.changed.connect(Events.entitlements_changed.emit)
+	iap.start()
+	play.pump()
+	var upsell: UpsellScreen = UpsellScreen.new()
+	_open(upsell)
+	await await_idle_frame()
+	assert_str(upsell.buy_button().text).contains("4,99 EUR")
+	upsell.restore_button().pressed.emit()
+	assert_bool(upsell.buy_button().disabled).is_true()
+	play.pump()
+	assert_str(SceneRouter.toast_text()).is_equal("UPSELL_NOTHING")
+	upsell.buy_button().pressed.emit()
+	play.finish_sheet(GameConfig.FULL_UNLOCK_PRODUCT, PlayBillingIap.STATE_PENDING)
+	assert_str(SceneRouter.toast_text()).is_equal("UPSELL_PENDING")
+	assert_bool(upsell.buy_button().disabled).is_false()
+	play.purchases.clear()
+	iap.refresh()
+	play.pump()
+	upsell.buy_button().pressed.emit()
+	play.close_sheet()
+	assert_str(SceneRouter.toast_text()).is_equal("UPSELL_FAILED")
+	assert_bool(upsell.is_queued_for_deletion()).is_false()
+	upsell.buy_button().pressed.emit()
+	play.finish_sheet(GameConfig.FULL_UNLOCK_PRODUCT, PlayBillingIap.STATE_PURCHASED)
+	assert_bool(Platform.entitlements.is_full_game()).is_true()
+	assert_bool(upsell.is_queued_for_deletion()).is_true()
+	Platform.iap = old_iap
+	Platform.entitlements = old_rights
+
+
+func test_settings_on_a_phone_have_vibration_and_no_key_bindings() -> void:
+	Mobile.pretend_phone(true)
+	var scene: PackedScene = load("res://src/ui/settings/settings_screen.tscn")
+	var screen: SettingsScreen = scene.instantiate()
+	_open(screen)
+	await await_idle_frame()
+	Mobile.pretend_phone(false)
+	var texts: PackedStringArray = PackedStringArray()
+	for node: Node in screen.find_children("*", "Label", true, false):
+		var label: Label = node
+		texts.append(label.text)
+	assert_array(texts).contains(["SETTINGS_HAPTICS"])
+	assert_array(texts).not_contains(["SETTINGS_CONTROLS", "SETTINGS_WINDOW_MODE"])
+	screen.close()

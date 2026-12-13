@@ -57,3 +57,9 @@ func test_dev_tools_scripts_exist_and_tests_are_not_automated() -> void:
 	DevTools.force_automated = true
 	assert_bool(DevTools.is_automated()).is_true()
 	DevTools.force_automated = false
+
+
+func test_music_loop_ends_inside_the_data() -> void:
+	var music: AudioStreamWAV = GameSfx.make_music()
+	@warning_ignore("integer_division")
+	assert_int(music.loop_end).is_less(music.data.size() / 2)

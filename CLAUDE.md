@@ -41,6 +41,8 @@ tools\bench.cmd [bugs]               performance bench, 300 bugs by default
 tools\balance.cmd [runs] [free|demo] bot runs: who wins, lives per wave
 tools\build_theme.cmd                regenerate src\ui\theme\main_theme.tres
 tools\export.cmd [demo]              release builds in build\
+tools\android.cmd debug|run|log       Android debug APK, install and start, see docs\mobile.md
+tools\build_icon.cmd                 redraw assets\icon from tools\icon_art.gd
 tools\fetch_godotsteam.cmd           download the GodotSteam binaries (once per clone)
 tools\steam_check.cmd                check the Steam adapter against the running Steam client
 ```
@@ -97,6 +99,14 @@ tools\steam_check.cmd                check the Steam adapter against the running
   `Variant` and check `is_instance_valid` first (see `ObjectPool.acquire`).
 - gdtoolkit 4.5.0 parses everything used here, including typed dictionaries. If a newer
   syntax breaks `gdformat`, avoid the syntax.
+
+## Mobile
+
+- Read `docs/mobile.md` first. Never make or commit a release key.
+- New full screen UI: `SafeArea.keep(content)`, not the background. Phone-only choices ask
+  `Mobile.is_phone()`. Nothing is opened directly inside an application notification.
+- `AudioStreamWAV.loop_end` is the last frame, not the length: `total` crashes on Android.
+- After a change to `src/store/play_billing_iap.gd` keep `FakePlayBilling` equal to the plugin.
 
 ## Steam
 

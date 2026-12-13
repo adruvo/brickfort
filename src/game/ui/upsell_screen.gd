@@ -8,6 +8,7 @@ signal closed
 
 var _buy: Button = Button.new()
 var _later: Button = Button.new()
+var _restore: Button = Button.new()
 
 
 func _ready() -> void:
@@ -19,7 +20,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	SafeArea.keep(center)
 	add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(900.0, 0.0)
@@ -66,7 +67,19 @@ func _ready() -> void:
 	_later.text = "UPSELL_LATER"
 	_later.pressed.connect(close)
 	column.add_child(_later)
+	_restore.name = "Restore"
+	_restore.custom_minimum_size = Vector2(0.0, 96.0)
+	_restore.text = "UPSELL_RESTORE"
+	_restore.visible = _sells_unlock()
+	_restore.pressed.connect(_on_restore)
+	column.add_child(_restore)
 	Events.entitlements_changed.connect(_on_entitlements_changed)
+	if _sells_unlock():
+		Platform.iap.products_received.connect(_on_products)
+		Platform.iap.purchase_finished.connect(_on_purchase_finished)
+		Platform.iap.purchase_pending.connect(_on_purchase_pending)
+		Platform.iap.restore_finished.connect(_on_restore_finished)
+		Platform.iap.request_products()
 	UiOverlay.focus(_buy)
 	Juice.fade_in(self, 0.2)
 
@@ -88,6 +101,10 @@ func buy_button() -> Button:
 	return _buy
 
 
+func restore_button() -> Button:
+	return _restore
+
+
 func _sells_unlock() -> bool:
 	var entitlements: Entitlements = Platform.entitlements
 	return (
@@ -97,9 +114,46 @@ func _sells_unlock() -> bool:
 
 func _on_buy() -> void:
 	if _sells_unlock():
+		_set_busy(true)
 		Platform.entitlements.purchase_full_game()
 	else:
 		Events.toast_requested.emit("UPSELL_WISHLIST_TOAST")
+
+
+func _on_restore() -> void:
+	_set_busy(true)
+	Platform.entitlements.restore_purchases()
+
+
+## The price comes from the store, in the player's currency.
+func _on_products(products: Array[StoreProduct]) -> void:
+	for product: StoreProduct in products:
+		if product.id == GameConfig.FULL_UNLOCK_PRODUCT and not product.price_text.is_empty():
+			_buy.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			_buy.text = "%s - %s" % [tr("UPSELL_BUY"), product.price_text]
+
+
+func _on_purchase_finished(_product_id: String, success: bool) -> void:
+	_set_busy(false)
+	if not success:
+		Events.toast_requested.emit("UPSELL_FAILED")
+
+
+func _on_purchase_pending(_product_id: String) -> void:
+	_set_busy(false)
+	Events.toast_requested.emit("UPSELL_PENDING")
+
+
+func _on_restore_finished(reached: bool) -> void:
+	_set_busy(false)
+	if not Platform.entitlements.is_full_game():
+		Events.toast_requested.emit("UPSELL_NOTHING" if reached else "UPSELL_NO_STORE")
+
+
+## While the store works the buttons cannot start a second order.
+func _set_busy(busy: bool) -> void:
+	_buy.disabled = busy
+	_restore.disabled = busy
 
 
 func _on_entitlements_changed() -> void:
