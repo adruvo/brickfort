@@ -14,7 +14,12 @@ var _panels: Array[Control] = []
 
 func _ready() -> void:
 	build("ChallengesScreen", "CHALLENGES_TITLE")
-	body.add_child(label("CHALLENGES_HINT", &"DimLabel"))
+	body.add_child(
+		label(
+			"CHALLENGES_HINT" if Platform.entitlements.is_full_game() else "CHALLENGES_HINT_FREE",
+			&"DimLabel"
+		)
+	)
 	_cards.add_theme_constant_override("separation", 16)
 	body.add_child(_cards)
 	var now: int = int(Time.get_unix_time_from_system())

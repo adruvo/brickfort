@@ -347,6 +347,7 @@ RESULT_ENDLESS_ROW,{place}. wave {wave} - {score},{place}. vlna {wave} - {score}
 RESULT_WORLD,Best players,Najlepší hráči
 RESULT_WEEKLY,Weekly run {week},Týždenná výzva {week}
 CHALLENGES_TITLE,Challenges,Výzvy
+CHALLENGES_HINT_FREE,Everybody plays the same bricks. The free version plays with the first toys.,Všetci hrajú s rovnakými kockami. Voľná verzia hrá s prvými hračkami.
 CHALLENGES_HINT,Everybody plays the same bricks. The full shelf is open here.,Všetci hrajú s rovnakými kockami. Celá polica je tu otvorená.
 CHALLENGE_DAILY,Daily run,Denná výzva
 CHALLENGE_DAILY_TEXT,"Twenty waves, new every day. Your best score of the day counts.","Dvadsať vĺn, každý deň nové. Ráta sa najlepšie skóre dňa."

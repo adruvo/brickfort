@@ -42,8 +42,13 @@ static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 
 ## Points at the toy shelf only while something is left on it.
 static func stars_key() -> String:
-	var bought_all: bool = MetaProgress.unlocked(Save.data).size() >= MetaCatalog.ids().size()
-	return "RESULT_STARS_ONLY" if bought_all else "RESULT_STARS"
+	for id: String in MetaCatalog.ids():
+		var buyable: bool = (
+			Platform.entitlements.is_full_game() or not MetaCatalog.needs_full_game(id)
+		)
+		if buyable and not MetaProgress.is_unlocked(Save.data, id):
+			return "RESULT_STARS"
+	return "RESULT_STARS_ONLY"
 
 
 func _ready() -> void:
@@ -99,13 +104,13 @@ func _ready() -> void:
 		_line(earned, "+%d" % more, &"AccentLabel")
 	column.add_child(earned)
 	_build_board(column)
-	_build_next(column)
+	_build_next(column, wide)
 	var row: GridContainer = GridContainer.new()
 	row.add_theme_constant_override("h_separation", 12)
 	row.add_theme_constant_override("v_separation", 12)
 	column.add_child(row)
-	if wide and _next.visible:
-		_again.reparent(row)
+	if _again.get_parent() == null:
+		row.add_child(_again)
 		_again.custom_minimum_size.y = 96.0
 		_again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stats != null:
@@ -158,7 +163,7 @@ func _line(column: Control, text: String, style: StringName) -> Label:
 
 ## The next goal as the big button. When it is this run again, "Play again" says so and
 ## stays the only big one.
-func _build_next(column: Control) -> void:
+func _build_next(column: Control, wide: bool) -> void:
 	_step = NextStep.of(Save.data, Platform.entitlements.is_full_game())
 	var goal: String = _step.sentence(tr)
 	var same_run: bool = (
@@ -179,7 +184,9 @@ func _build_next(column: Control) -> void:
 		_next.pressed.connect(_on_next)
 		_again.custom_minimum_size = Vector2(0.0, 92.0)
 	column.add_child(_next)
-	column.add_child(_again)
+	# In landscape "Play again" joins the row of small buttons when it is not the big one.
+	if not wide or same_run:
+		column.add_child(_again)
 
 
 func _on_next() -> void:

@@ -458,6 +458,7 @@ func _puzzles() -> void:
 ## The free version as a new player meets it: what is open, what asks for the full game,
 ## and what the big card says on the way.
 func _demo() -> void:
+	await _wait(0.5)
 	Platform.entitlements = Entitlements.new(
 		Platform.backend, Platform.iap, Entitlements.Model.PREMIUM, true, {}, ""
 	)
