@@ -1,0 +1,324 @@
+class_name RoomSelectScreen
+extends Control
+## Choose the room and the step of the difficulty ladder for a new run. Shows the progress
+## of every room; rooms that are not open yet say what opens them.
+
+signal chosen(room: int, rung: int)
+signal closed
+
+var room: int = RoomCatalog.Room.BEDROOM
+var rung: int = 0
+
+var _content: MarginContainer = MarginContainer.new()
+var _cards: Array[Button] = []
+var _pips: Array[Control] = []
+var _card_box: BoxContainer = BoxContainer.new()
+var _step_name: Label = Label.new()
+var _step_text: Label = Label.new()
+var _easier: Button = Button.new()
+var _harder: Button = Button.new()
+var _start: Button = Button.new()
+var _pictures: Array[TextureRect] = []
+
+
+func _ready() -> void:
+	name = "RoomSelectScreen"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var last: Vector2i = MetaProgress.last_choice(Save.data)
+	room = last.x if _is_open(last.x) else RoomCatalog.Room.BEDROOM
+	rung = mini(last.y, _open_rung())
+	var dim: ColorRect = ColorRect.new()
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.82)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	SafeArea.keep(_content)
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		_content.add_theme_constant_override(side, 28)
+	add_child(_content)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_content.add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 16)
+	panel.add_child(column)
+	var title: Label = Label.new()
+	title.theme_type_variation = &"HeaderLabel"
+	title.text = "ROOMS_TITLE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	_card_box.add_theme_constant_override("separation", 16)
+	column.add_child(_card_box)
+	for id: int in RoomCatalog.COUNT:
+		_card_box.add_child(_card(id))
+	column.add_child(_ladder())
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 14)
+	column.add_child(buttons)
+	var back: Button = Button.new()
+	back.name = "Back"
+	back.text = "COMMON_BACK"
+	back.custom_minimum_size = Vector2(240.0, 100.0)
+	back.pressed.connect(close)
+	buttons.add_child(back)
+	_start.name = "Start"
+	_start.text = "ROOMS_START"
+	_start.theme_type_variation = &"PrimaryButton"
+	_start.custom_minimum_size = Vector2(0.0, 100.0)
+	_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_start.pressed.connect(_on_start)
+	buttons.add_child(_start)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	_refresh()
+	UiOverlay.focus(_start)
+	Juice.fade_in(self, 0.15)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _content.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED:
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		Audio.play_ui(&"ui_back")
+		close()
+
+
+func close() -> void:
+	if is_queued_for_deletion():
+		return
+	UiOverlay.close(self)
+	closed.emit()
+
+
+func start_button() -> Button:
+	return _start
+
+
+func card(id: int) -> Button:
+	return _cards[id]
+
+
+func harder_button() -> Button:
+	return _harder
+
+
+func easier_button() -> Button:
+	return _easier
+
+
+func content() -> Control:
+	return _content
+
+
+func _card(id: int) -> Button:
+	var button: Button = Button.new()
+	button.name = "Room%d" % id
+	button.pressed.connect(_on_card.bind(id))
+	button.draw.connect(_draw_card.bind(button, id))
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards.append(button)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 12)
+	button.add_child(margin)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+	var viewport: RoomPicture = RoomPicture.create(id)
+	add_child(viewport)
+	var picture: TextureRect = TextureRect.new()
+	picture.texture = viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(picture)
+	_pictures.append(picture)
+	var head: HBoxContainer = HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(head)
+	var title: Label = Label.new()
+	title.theme_type_variation = &"StatLabel"
+	title.text = RoomCatalog.name_key(id)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var progress: Label = Label.new()
+	progress.theme_type_variation = &"SmallBoldLabel"
+	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	progress.text = _progress(id)
+	head.add_child(progress)
+	var text: Label = Label.new()
+	text.theme_type_variation = &"DimLabel"
+	text.text = RoomCatalog.text_key(id) if _is_open(id) else _lock_key(id)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(0.0, 68.0)
+	column.add_child(text)
+	return button
+
+
+func _ladder() -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = &"RowPanel"
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	panel.add_child(row)
+	_step_button(_easier, "Easier", "-", -1)
+	row.add_child(_easier)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 4)
+	row.add_child(middle)
+	_step_name.theme_type_variation = &"SmallBoldLabel"
+	_step_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_step_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	middle.add_child(_step_name)
+	var pips: HBoxContainer = HBoxContainer.new()
+	pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	pips.add_theme_constant_override("separation", 8)
+	middle.add_child(pips)
+	for step: int in LadderCatalog.MAX + 1:
+		var pip: Control = Control.new()
+		pip.custom_minimum_size = Vector2(34.0, 16.0)
+		pip.draw.connect(_draw_pip.bind(pip, step))
+		pips.add_child(pip)
+		_pips.append(pip)
+	_step_text.theme_type_variation = &"DimLabel"
+	_step_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_step_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_step_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_step_text.custom_minimum_size = Vector2(0.0, 72.0)
+	middle.add_child(_step_text)
+	_step_button(_harder, "Harder", "+", 1)
+	row.add_child(_harder)
+	return panel
+
+
+func _step_button(button: Button, node_name: String, text: String, step: int) -> void:
+	button.name = node_name
+	button.text = text
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.add_theme_font_size_override("font_size", 48)
+	button.custom_minimum_size = Vector2(104.0, 104.0)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.pressed.connect(_on_step.bind(step))
+
+
+func _layout() -> void:
+	var full: Vector2 = get_viewport_rect().size
+	var portrait: bool = full.y > full.x
+	_card_box.vertical = portrait
+	var wide: float = 900.0 if portrait else minf(full.x * 0.4, 700.0)
+	var free_height: float = full.y - (640.0 if portrait else 560.0)
+	var high: float = free_height * 0.5 if portrait else free_height
+	for button: Button in _cards:
+		button.custom_minimum_size = Vector2(wide, clampf(high, 300.0, 520.0))
+
+
+func _refresh() -> void:
+	rung = clampi(rung, 0, _open_rung())
+	for id: int in _cards.size():
+		_cards[id].queue_redraw()
+		_pictures[id].modulate = Color.WHITE if _is_open(id) else Color(0.45, 0.42, 0.55)
+	for pip: Control in _pips:
+		pip.queue_redraw()
+	_step_name.text = tr("LADDER_TITLE").format({"step": rung, "count": LadderCatalog.MAX})
+	_step_text.text = tr(LadderCatalog.text_key(rung))
+	if rung > 1:
+		_step_text.text += " " + tr("LADDER_PLUS")
+	if rung >= _open_rung() and rung < LadderCatalog.MAX:
+		var next: String = "LADDER_NEXT"
+		if not _full_game() and rung >= LadderCatalog.FREE_MAX:
+			next = "LADDER_FULL"
+		_step_text.text += "\n" + tr(next)
+	_easier.disabled = rung <= 0
+	_harder.disabled = rung >= _open_rung()
+
+
+func _draw_card(button: Button, id: int) -> void:
+	if id == room:
+		var box: StyleBoxFlat = StyleBoxFlat.new()
+		box.bg_color = Color(Palette.ACCENT_BRIGHT, 0.0)
+		box.border_color = Palette.ACCENT_BRIGHT
+		box.set_border_width_all(6)
+		box.set_corner_radius_all(16)
+		button.draw_style_box(box, Rect2(Vector2.ZERO, button.size))
+
+
+func _draw_pip(pip: Control, step: int) -> void:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.set_corner_radius_all(8)
+	var won: bool = step <= MetaProgress.room_rung(Save.data, room)
+	if won:
+		box.bg_color = Palette.STAR
+	elif step <= _open_rung():
+		box.bg_color = Palette.SURFACE
+	else:
+		box.bg_color = Color(Palette.TEXT, 0.14)
+	if step == rung:
+		box.border_color = Palette.ACCENT
+		box.set_border_width_all(4)
+	elif step <= _open_rung():
+		box.border_color = Palette.OUTLINE_BRIGHT
+		box.set_border_width_all(2)
+	pip.draw_style_box(box, Rect2(Vector2.ZERO, pip.size))
+
+
+func _progress(id: int) -> String:
+	if not _is_open(id):
+		return ""
+	var wins: int = MetaProgress.room_wins(Save.data, id)
+	var best: int = MetaProgress.room_best_wave(Save.data, id)
+	if wins > 0:
+		return tr("ROOMS_WINS").format({"wins": wins})
+	return tr("ROOMS_BEST").format({"wave": best, "count": WaveTable.COUNT})
+
+
+func _lock_key(id: int) -> String:
+	if RoomCatalog.needs_full_game(id) and not _full_game():
+		return "ROOMS_LOCK_FULL"
+	return "ROOMS_LOCK_WAVES"
+
+
+func _is_open(id: int) -> bool:
+	return MetaCatalog.room_open(Save.data, id, _full_game())
+
+
+func _open_rung() -> int:
+	return MetaCatalog.open_rung(Save.data, room, _full_game())
+
+
+func _full_game() -> bool:
+	return Platform.entitlements.is_full_game()
+
+
+func _on_card(id: int) -> void:
+	if not _is_open(id):
+		if RoomCatalog.needs_full_game(id) and not _full_game():
+			UiOverlay.open(_content, UpsellScreen.new(), self)
+		else:
+			Audio.play_ui(&"ui_error")
+		return
+	if room != id:
+		room = id
+		rung = _open_rung()
+	_refresh()
+
+
+func _on_step(step: int) -> void:
+	rung += step
+	_refresh()
+	# A button that just got disabled would drop the focus.
+	if _harder.disabled and _harder.has_focus():
+		UiOverlay.focus(_easier if not _easier.disabled else _start)
+	elif _easier.disabled and _easier.has_focus():
+		UiOverlay.focus(_harder if not _harder.disabled else _start)
+
+
+func _on_start() -> void:
+	chosen.emit(room, rung)

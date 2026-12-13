@@ -45,10 +45,20 @@ func test_fixture_v2_loads_and_migrates() -> void:
 	assert_int(SaveProfile.runs(data)).is_equal(5)
 
 
-func test_fixture_v4_loads_unchanged() -> void:
-	var store: SaveStore = _store_with("v4.json")
+func test_fixture_v5_loads_unchanged() -> void:
+	var store: SaveStore = _store_with("v5.json")
 	var data: Dictionary = store.load_data()
 	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
+	assert_int(MetaProgress.room_rung(data, RoomCatalog.Room.BEDROOM)).is_equal(2)
+	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.KITCHEN)).is_equal(7)
+	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(1, 0))
+
+
+func test_fixture_v4_loads_and_migrates() -> void:
+	var store: SaveStore = _store_with("v4.json")
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
+	assert_int(MetaProgress.room_wins(data, RoomCatalog.Room.BEDROOM)).is_equal(1)
 	assert_int(MetaProgress.stars(data)).is_equal(7)
 	assert_int(MetaProgress.wins(data)).is_equal(1)
 	assert_bool(MetaProgress.is_unlocked(data, "stud_coin")).is_true()

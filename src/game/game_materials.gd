@@ -10,6 +10,10 @@ const WOOD: Shader = preload("res://src/game/shaders/wood.gdshader")
 const PATH: Shader = preload("res://src/game/shaders/path.gdshader")
 const RING: Shader = preload("res://src/game/shaders/ring.gdshader")
 const BAR: Shader = preload("res://src/game/shaders/bar.gdshader")
+const OUTLINE: Shader = preload("res://src/game/shaders/outline.gdshader")
+const BELT: Shader = preload("res://src/game/shaders/belt.gdshader")
+const TILES: Shader = preload("res://src/game/shaders/tiles.gdshader")
+const PICNIC: Shader = preload("res://src/game/shaders/picnic.gdshader")
 const GLOW: Shader = preload("res://src/game/shaders/glow.gdshader")
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
@@ -24,8 +28,25 @@ static func matte() -> ShaderMaterial:
 	return _shared("matte", PLASTIC, {"roughness": 0.85, "coat": 0.0, "rim_power": 0.08})
 
 
-static func enemy() -> ShaderMaterial:
-	return _shared("enemy", ENEMY, {})
+## The bugs with their dark rim. Bosses are built big, so their rim is thinner.
+static func enemy(boss: bool = false) -> ShaderMaterial:
+	var material: ShaderMaterial = _shared("boss" if boss else "enemy", ENEMY, {})
+	if material.next_pass == null:
+		var key: String = "boss_outline" if boss else "outline"
+		material.next_pass = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
+	return material
+
+
+static func belt() -> ShaderMaterial:
+	return _shared("belt", BELT, {})
+
+
+static func tiles() -> ShaderMaterial:
+	return _shared("tiles", TILES, {})
+
+
+static func picnic() -> ShaderMaterial:
+	return _shared("picnic", PICNIC, {})
 
 
 static func rug() -> ShaderMaterial:

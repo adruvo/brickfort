@@ -13,6 +13,10 @@ var waves: int = 0
 var score: int = 0
 var stars_earned: int = 0
 var daily_key: String = ""
+## Statistics of the run, null hides the button.
+var stats: RunStats
+## A line about what this run opened, "" for nothing.
+var news: String = ""
 
 var _content: CenterContainer = CenterContainer.new()
 var _again: Button = Button.new()
@@ -76,6 +80,15 @@ func _ready() -> void:
 	earned.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(earned)
+	if not news.is_empty():
+		var line: Label = Label.new()
+		line.name = "News"
+		line.theme_type_variation = &"AccentLabel"
+		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		line.text = news
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(line)
 	if not daily_key.is_empty():
 		_board = VBoxContainer.new()
 		_board.add_theme_constant_override("separation", 4)
@@ -92,6 +105,8 @@ func _ready() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	column.add_child(row)
+	if stats != null:
+		_small_button(row, "Stats", "RESULT_STATS").pressed.connect(open_stats)
 	_small_button(row, "Shelf", "MENU_SHELF").pressed.connect(_on_shelf)
 	if not Platform.entitlements.is_full_game():
 		_full_button = _small_button(row, "FullGame", "UPSELL_SHORT")
@@ -109,6 +124,10 @@ func again_button() -> Button:
 
 func menu_button() -> Button:
 	return _menu
+
+
+func open_stats() -> void:
+	UiOverlay.open(_content, StatsScreen.create(stats), self)
 
 
 func open_upsell() -> void:

@@ -4,6 +4,8 @@ extends RefCounted
 
 var toy: int = 0
 var level: int = 0
+## ToyCatalog.Branch, chosen with the first upgrade and kept for good.
+var branch: int = ToyCatalog.Branch.NONE
 var cell: Vector2i = Vector2i.ZERO
 ## Ticks until the next shot.
 var cooldown: int = 0
@@ -16,20 +18,52 @@ var boosted: bool = false
 ## Where it last shot at, for the view to turn the toy.
 var aim: Vector2 = Vector2.ZERO
 var shots: int = 0
+## Ticks until a toy a boss knocked over stands up again.
+var stunned: int = 0
+## Frenzy of the spinning top, 0 to ToyCatalog.FRENZY_MAX. Ends with the wave.
+var frenzy: float = 0.0
+## Row in RunStats.
+var row: int = -1
+## From stickers, studs, drums and neighbours; set by TdCombat.refresh().
+var damage_mult: float = 1.0
+var rate_mult: float = 1.0
+var reach_bonus: float = 0.0
+## Extra fire rate from the best drum nearby, and the RunStats row of that drum.
+var hurry: float = 0.0
+var drum_row: int = -1
 
 
 func center() -> Vector2:
 	return Vector2(cell) + Vector2(0.5, 0.5)
 
 
+## Column of the ToyCatalog tables.
+func variant() -> int:
+	return ToyCatalog.variant(level, branch)
+
+
 func to_dict() -> Dictionary:
-	return {"toy": toy, "level": level, "x": cell.x, "y": cell.y, "spent": spent, "fresh": fresh}
+	return {
+		"toy": toy,
+		"level": level,
+		"branch": branch,
+		"x": cell.x,
+		"y": cell.y,
+		"spent": spent,
+		"fresh": fresh,
+		"row": row,
+	}
 
 
 static func from_dict(data: Dictionary) -> TdTower:
 	var tower: TdTower = TdTower.new()
 	tower.toy = SimJson.int_of(data.get("toy"), -1)
 	tower.level = clampi(SimJson.int_of(data.get("level")), 0, ToyCatalog.MAX_LEVEL)
+	# Runs saved before the branches existed continue with the first one.
+	var wanted: int = SimJson.int_of(data.get("branch"), ToyCatalog.Branch.A)
+	if tower.level > 0:
+		tower.branch = clampi(wanted, ToyCatalog.Branch.A, ToyCatalog.Branch.B)
+	tower.row = SimJson.int_of(data.get("row"), -1)
 	tower.cell = Vector2i(SimJson.int_of(data.get("x"), -1), SimJson.int_of(data.get("y"), -1))
 	tower.spent = maxi(SimJson.int_of(data.get("spent")), 0)
 	tower.fresh = data.get("fresh") == true

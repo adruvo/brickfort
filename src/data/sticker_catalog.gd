@@ -1,6 +1,8 @@
 class_name StickerCatalog
 extends RefCounted
-## Stickers are the run upgrades (relics). Each can be taken once per run.
+## Stickers are the run upgrades (relics). Each can be taken once per run. Most of them add
+## a rule instead of a percentage. The order is part of the save format: new stickers go to
+## the end.
 
 enum Sticker {
 	GOLD_STAR,
@@ -15,9 +17,23 @@ enum Sticker {
 	GLITTER,
 	PRICE_TAG,
 	SPARE_BRICKS,
+	JAM_JAR,
+	FIRECRACKER,
+	DOMINO,
+	LONE_KNIGHT,
+	WET_PAINT,
+	NIGHT_LIGHT,
+	GUARD_DOG,
+	FLY_PAPER,
+	CAN_OPENER,
+	MOVING_BOX,
+	TREASURE_MAP,
+	RED_CRAYON,
+	BLUE_CRAYON,
+	YELLOW_CRAYON,
 }
 
-const COUNT: int = 12
+const COUNT: int = 26
 const IDS: PackedStringArray = [
 	"gold_star",
 	"sharp_pencil",
@@ -31,8 +47,22 @@ const IDS: PackedStringArray = [
 	"glitter",
 	"price_tag",
 	"spare_bricks",
+	"jam_jar",
+	"firecracker",
+	"domino",
+	"lone_knight",
+	"wet_paint",
+	"night_light",
+	"guard_dog",
+	"fly_paper",
+	"can_opener",
+	"moving_box",
+	"treasure_map",
+	"red_crayon",
+	"blue_crayon",
+	"yellow_crayon",
 ]
-## Stickers every profile starts with. The rest come from the two sticker sheets.
+## Stickers every profile starts with. The rest come from the three sticker sheets.
 const BASE: Array[int] = [
 	Sticker.GOLD_STAR,
 	Sticker.SHARP_PENCIL,
@@ -40,9 +70,71 @@ const BASE: Array[int] = [
 	Sticker.WIND_UP_KEY,
 	Sticker.BAND_AID,
 	Sticker.SPARE_BRICKS,
+	Sticker.RED_CRAYON,
+	Sticker.BLUE_CRAYON,
+	Sticker.YELLOW_CRAYON,
 ]
-const SHEET_A: Array[int] = [Sticker.STICKY_TAPE, Sticker.PIGGY_BANK, Sticker.BIG_MARBLES]
-const SHEET_B: Array[int] = [Sticker.BUBBLE_GUM, Sticker.GLITTER, Sticker.PRICE_TAG]
+const SHEET_A: Array[int] = [
+	Sticker.STICKY_TAPE,
+	Sticker.PIGGY_BANK,
+	Sticker.BIG_MARBLES,
+	Sticker.DOMINO,
+	Sticker.LONE_KNIGHT,
+]
+const SHEET_B: Array[int] = [
+	Sticker.BUBBLE_GUM,
+	Sticker.GLITTER,
+	Sticker.PRICE_TAG,
+	Sticker.WET_PAINT,
+	Sticker.JAM_JAR,
+	Sticker.GUARD_DOG,
+]
+const SHEET_C: Array[int] = [
+	Sticker.FIRECRACKER,
+	Sticker.NIGHT_LIGHT,
+	Sticker.FLY_PAPER,
+	Sticker.CAN_OPENER,
+	Sticker.MOVING_BOX,
+	Sticker.TREASURE_MAP,
+]
+
+# The numbers of the rules.
+const GOLD_STAR_EVERY: int = 10
+const GOLD_STAR_COINS: int = 10
+const SHARP_PENCIL_MULT: float = 2.0
+const RUBBER_BAND_CELLS: float = 0.5
+const WIND_UP_SECONDS: float = 8.0
+const WIND_UP_RATE: float = 2.0
+const STICKY_TAPE_MULT: float = 3.0
+const PIGGY_BANK_SHARE: float = 0.1
+const PIGGY_BANK_MAX: int = 40
+const BAND_AID_LIVES: int = 2
+const BIG_MARBLES_MULT: float = 1.4
+const BUBBLE_GUM_EVERY: int = 5
+const BUBBLE_GUM_KEEP: float = 0.5
+const GLITTER_EVERY: int = 6
+const GLITTER_MULT: float = 3.0
+const PRICE_TAG_MULT: float = 0.5
+const SPARE_BRICKS_PICKS: int = 2
+const JAM_JAR_EVERY: int = 4
+const FIRECRACKER_EVERY: int = 8
+const FIRECRACKER_RADIUS: float = 1.3
+const FIRECRACKER_SHARE: float = 0.8
+const DOMINO_NEIGHBOURS: int = 2
+const DOMINO_MULT: float = 1.25
+const LONE_KNIGHT_MULT: float = 1.6
+const WET_PAINT_MULT: float = 1.3
+const NIGHT_LIGHT_CELLS: float = 4.0
+const NIGHT_LIGHT_RATE: float = 1.6
+const FLY_PAPER_KEEP: float = 0.7
+const TREASURE_MAP_COINS: int = 1
+const RED_CRAYON_MULT: float = 1.5
+const BLUE_CRAYON_CELLS: float = 1.0
+const YELLOW_CRAYON_RATE: float = 1.4
+## Brick color of each crayon, an index into GameColors.BRICKS.
+const RED_BRICK: int = 0
+const YELLOW_BRICK: int = 1
+const BLUE_BRICK: int = 2
 
 
 static func is_valid(sticker: int) -> bool:

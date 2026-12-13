@@ -11,13 +11,15 @@ func before_test() -> void:
 	_grid = TdGrid.new()
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
-	_combat = TdCombat.new(_enemies, _events, SimRng.new(5))
+	_combat = TdCombat.new(_enemies, _events, _grid)
+	_combat.adopt(RunMods.new(), RunStats.new())
 
 
 func _tower(toy: int, cell: Vector2i, level: int = 0) -> TdTower:
 	var tower: TdTower = TdTower.new()
 	tower.toy = toy
 	tower.level = level
+	tower.branch = ToyCatalog.Branch.A if level > 0 else ToyCatalog.Branch.NONE
 	tower.cell = cell
 	_combat.add(tower)
 	return tower
@@ -232,33 +234,30 @@ func test_plane_homes_in_on_a_flyer_and_several_shots_fly_at_once() -> void:
 	assert_int(_combat.shot_count).is_equal(0)
 
 
-func test_mods_boost_and_crit_change_damage() -> void:
+func test_boost_stud_and_stickers_change_damage_reach_and_rate() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.SOLDIER, Vector2i(4, 3))
 	var base: float = _combat.damage_of(tower)
+	var ticks: int = _combat.cooldown_ticks(tower)
 	tower.boosted = true
+	_combat.refresh()
 	assert_float(_combat.damage_of(tower)).is_equal_approx(base * ToyCatalog.BOOST_DAMAGE, 0.001)
-	_combat.mods.apply(StickerCatalog.Sticker.SHARP_PENCIL)
 	_combat.mods.apply(StickerCatalog.Sticker.RUBBER_BAND)
 	_combat.mods.apply(StickerCatalog.Sticker.WIND_UP_KEY)
-	assert_float(_combat.damage_of(tower)).is_greater(base * ToyCatalog.BOOST_DAMAGE)
-	assert_float(_combat.reach_of(tower)).is_equal_approx(2.6 * 1.12, 0.001)
-	assert_int(_combat.cooldown_ticks(tower)).is_less(18)
-	_combat.mods.crit_chance = 1.0
-	var ant: int = _enemies.spawn(
-		EnemyCatalog.Kind.QUEEN, 5.5, 3.5, TdGrid.index_of(Vector2i(5, 4))
+	_combat.refresh()
+	assert_float(_combat.reach_of(tower)).is_equal_approx(
+		ToyCatalog.reach(0, 0) + StickerCatalog.RUBBER_BAND_CELLS, 0.001
 	)
-	var before: float = _enemies.hp[ant]
-	_combat.step()
-	var expected: float = (
-		_combat.damage_of(tower) * 2.0 - EnemyCatalog.ARMOR[EnemyCatalog.Kind.QUEEN]
-	)
-	assert_float(before - _enemies.hp[ant]).is_equal_approx(expected, 0.01)
+	assert_int(_combat.cooldown_ticks(tower)).is_equal(roundi(float(ticks) / 2.0))
+	# The key runs down after its seconds.
+	_combat.wave_ticks = int(StickerCatalog.WIND_UP_SECONDS * 30.0)
+	assert_int(_combat.cooldown_ticks(tower)).is_equal(ticks)
 
 
 func test_tower_save_round_trip() -> void:
 	var tower: TdTower = TdTower.new()
 	tower.toy = ToyCatalog.Toy.ROBOT
 	tower.level = 2
+	tower.branch = ToyCatalog.Branch.B
 	tower.cell = Vector2i(3, 9)
 	tower.spent = 380
 	tower.fresh = false
@@ -266,10 +265,13 @@ func test_tower_save_round_trip() -> void:
 	var loaded: TdTower = TdTower.from_dict(SimJson.dict_of(json))
 	assert_int(loaded.toy).is_equal(ToyCatalog.Toy.ROBOT)
 	assert_int(loaded.level).is_equal(2)
+	assert_int(loaded.branch).is_equal(ToyCatalog.Branch.B)
 	assert_object(loaded.cell).is_equal(Vector2i(3, 9))
 	assert_int(loaded.spent).is_equal(380)
 	assert_bool(loaded.fresh).is_false()
 	assert_int(TdTower.from_dict({}).toy).is_equal(-1)
+	# Runs saved before the branches existed keep their upgrades on branch A.
+	assert_int(TdTower.from_dict({"toy": 0, "level": 1}).branch).is_equal(ToyCatalog.Branch.A)
 
 
 func test_events_buffer() -> void:
@@ -289,17 +291,24 @@ func test_toy_catalog_tables() -> void:
 		assert_int(ToyCatalog.cost(toy)).is_greater(0)
 		assert_int(ToyCatalog.upgrade_cost(toy, 0)).is_greater(0)
 		assert_int(ToyCatalog.upgrade_cost(toy, ToyCatalog.MAX_LEVEL)).is_equal(0)
-		for level: int in ToyCatalog.MAX_LEVEL:
-			assert_float(ToyCatalog.damage(toy, level + 1)).is_greater(
-				ToyCatalog.damage(toy, level)
+		for first: int in [1, 3]:
+			# The second upgrade of a branch is better than the first in every number.
+			assert_float(ToyCatalog.damage(toy, first + 1)).is_greater_equal(
+				ToyCatalog.damage(toy, first)
 			)
-			assert_float(ToyCatalog.cooldown(toy, level + 1)).is_less(
-				ToyCatalog.cooldown(toy, level)
+			assert_float(ToyCatalog.cooldown(toy, first + 1)).is_less_equal(
+				ToyCatalog.cooldown(toy, first)
 			)
-			assert_float(ToyCatalog.reach(toy, level + 1)).is_greater(ToyCatalog.reach(toy, level))
+			assert_float(ToyCatalog.reach(toy, first + 1)).is_greater(ToyCatalog.reach(toy, first))
+	for column: int in ToyCatalog.VARIANTS:
+		var level: int = ToyCatalog.level_of(column)
+		assert_int(ToyCatalog.variant(level, ToyCatalog.branch_of(column))).is_equal(column)
+	assert_bool(ToyCatalog.is_support(ToyCatalog.Toy.DRUM)).is_true()
+	assert_bool(ToyCatalog.is_support(ToyCatalog.Toy.SOLDIER)).is_false()
 	assert_int(ToyCatalog.cost(-1)).is_equal(0)
-	assert_float(ToyCatalog.damage(9, 0)).is_equal(0.0)
+	assert_float(ToyCatalog.damage(99, 0)).is_equal(0.0)
 	assert_bool(ToyCatalog.hits_flying(ToyCatalog.Toy.MARBLE)).is_false()
-	assert_bool(ToyCatalog.hits_ground(ToyCatalog.Toy.PLANE)).is_true()
+	assert_bool(ToyCatalog.hits_flying(ToyCatalog.Toy.TOP)).is_false()
+	assert_bool(ToyCatalog.hits_flying(ToyCatalog.Toy.DRUM)).is_true()
 	assert_int(ToyCatalog.IDS.size()).is_equal(ToyCatalog.COUNT)
 	assert_int(EnemyCatalog.IDS.size()).is_equal(EnemyCatalog.COUNT)

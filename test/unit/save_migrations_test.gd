@@ -87,7 +87,7 @@ func test_v3_migrates_and_keeps_profile_and_unlocks() -> void:
 		"daily": {"2026-12-01": 4},
 	}
 	var data: Dictionary = SaveMigrations.migrate(source)
-	assert_int(SaveMigrations.version_of(data)).is_equal(4)
+	assert_int(SaveMigrations.version_of(data)).is_equal(SaveMigrations.CURRENT_VERSION)
 	assert_int(SaveProfile.best_score(data)).is_equal(9)
 	assert_int(MetaProgress.stars(data)).is_equal(0)
 	assert_bool(MetaProgress.has_saved_run(data)).is_false()
@@ -99,3 +99,26 @@ func test_v3_with_broken_profile_still_migrates() -> void:
 	var data: Dictionary = SaveMigrations.migrate({"version": 3, "profile": "nope"})
 	assert_int(MetaProgress.stars(data)).is_equal(0)
 	assert_int(SaveProfile.runs(data)).is_equal(0)
+
+
+func test_v4_progress_moves_into_the_bedroom() -> void:
+	var source: Dictionary = {
+		"version": 4, "profile": {"best_wave": 20, "wins": 2, "stars": 5}, "run": {}, "hints": ["a"]
+	}
+	var data: Dictionary = SaveMigrations.migrate(source)
+	assert_int(SaveMigrations.version_of(data)).is_equal(5)
+	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)).is_equal(20)
+	assert_int(MetaProgress.room_wins(data, RoomCatalog.Room.BEDROOM)).is_equal(2)
+	assert_int(MetaProgress.room_rung(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
+	assert_int(MetaProgress.stars(data)).is_equal(5)
+	# A winner of the first version may play the kitchen right away.
+	assert_bool(MetaCatalog.room_open(data, RoomCatalog.Room.KITCHEN, true)).is_true()
+
+
+func test_v4_without_a_win_or_with_a_broken_profile() -> void:
+	var data: Dictionary = SaveMigrations.migrate({"version": 4, "profile": {"best_wave": 6}})
+	assert_int(MetaProgress.room_rung(data, RoomCatalog.Room.BEDROOM)).is_equal(-1)
+	assert_int(MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)).is_equal(6)
+	data = SaveMigrations.migrate({"version": 4, "profile": "nope"})
+	assert_int(MetaProgress.room_wins(data, RoomCatalog.Room.BEDROOM)).is_equal(0)

@@ -12,7 +12,7 @@ signal start_pressed
 signal rotate_pressed
 signal confirm_pressed
 signal cancel_pressed
-signal upgrade_pressed
+signal upgrade_pressed(branch: int)
 signal sell_pressed
 signal close_tower_pressed
 signal speed_pressed
@@ -38,7 +38,10 @@ var undo_button: Button = Button.new()
 var confirm_button: Button = Button.new()
 var rotate_button: Button = Button.new()
 var cancel_button: Button = Button.new()
-var upgrade_button: Button = Button.new()
+## The two ways to upgrade; after the first upgrade only branch_a is left, with the chosen
+## branch on it.
+var branch_a: BranchCard = BranchCard.new()
+var branch_b: BranchCard = BranchCard.new()
 var sell_button: Button = Button.new()
 var close_button: Button = Button.new()
 var speed_button: Button = Button.new()
@@ -57,6 +60,10 @@ var _pieces_row: HBoxContainer = HBoxContainer.new()
 var _place_row: HBoxContainer = HBoxContainer.new()
 var _tower_row: VBoxContainer = VBoxContainer.new()
 var _tower_name: Label = Label.new()
+var _branches: BoxContainer = BoxContainer.new()
+var _top_level: Label = Label.new()
+var _step: Label = Label.new()
+var _step_icon: HudIcon = HudIcon.create(HudIcon.Kind.LADDER, 46.0)
 var _toy_grid: GridContainer = GridContainer.new()
 var _tip: PanelContainer = PanelContainer.new()
 var _tip_label: Label = Label.new()
@@ -94,7 +101,8 @@ func _ready() -> void:
 ## Places the bars for the orientation.
 func layout(portrait: bool) -> void:
 	_portrait = portrait
-	_toy_grid.columns = 5 if portrait else 3
+	_toy_grid.columns = 4 if portrait else 2
+	_branches.vertical = not portrait
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE)
 	_top.offset_left = MARGIN
 	_top.offset_top = MARGIN
@@ -159,6 +167,9 @@ func refresh(sim: TdSim) -> void:
 		_shown_coins = sim.coins
 		_coins.text = str(sim.coins)
 	_wave.text = tr("HUD_WAVE").format({"wave": sim.wave, "count": WaveTable.COUNT})
+	_step.visible = sim.rung > 0
+	_step_icon.visible = sim.rung > 0
+	_step.text = str(sim.rung)
 	speed_button.text = "%dx" % speed
 	var building: bool = sim.phase == TdSim.Phase.BUILD
 	var offers: bool = sim.can_place_bricks() and not placing and selected == null
@@ -234,44 +245,55 @@ func first_focus() -> Control:
 	if _pieces_row.visible and cards[0].visible:
 		return cards[0]
 	if _tower_row.visible:
-		return upgrade_button if not upgrade_button.disabled else sell_button
+		for card: BranchCard in [branch_a, branch_b]:
+			if card.visible and not card.disabled:
+				return card
+		return sell_button
 	return start_button if not start_button.disabled else toy_buttons[0]
 
 
 func _refresh_tower(sim: TdSim) -> void:
-	var toy_name: String = tr("TOY_%s" % ToyCatalog.IDS[selected.toy].to_upper())
-	_tower_name.text = tr("HUD_TOWER").format({"name": toy_name, "level": selected.level + 1})
-	_tower_name.text += "\n" + _upgrade_stats(sim)
+	var toy: int = selected.toy
+	var title: String = tr(ToyCatalog.name_key(toy))
+	if selected.level > 0:
+		title = tr(ToyCatalog.branch_name_key(toy, selected.branch))
+	_tower_name.text = tr("HUD_TOWER").format({"name": title, "level": selected.level + 1})
+	_tower_name.text += "\n" + _stats_text(sim, selected)
 	var price: int = sim.upgrade_price(selected)
-	upgrade_button.disabled = price <= 0 or sim.coins < price
+	var affordable: bool = sim.coins >= price
+	branch_a.visible = price > 0
+	branch_b.visible = price > 0 and selected.level == 0
+	_top_level.visible = price <= 0
 	if price > 0:
-		upgrade_button.text = "%s\n%d" % [tr("HUD_UPGRADE"), price]
-	else:
-		upgrade_button.text = tr("HUD_MAX_LEVEL")
+		var first: int = selected.branch if selected.level > 0 else ToyCatalog.Branch.A
+		branch_a.show_branch(toy, first, selected.level, price, affordable)
+		branch_b.show_branch(toy, ToyCatalog.Branch.B, selected.level, price, affordable)
 	sell_button.text = "%s\n+%d" % [tr("HUD_SELL"), sim.sell_value(selected)]
-
-
-## "Damage 8 -> 13, range 2.6 -> 2.9", or only the values now on the top level.
-func _upgrade_stats(sim: TdSim) -> String:
-	var level: int = selected.level
-	var boost: float = ToyCatalog.BOOST_DAMAGE if selected.boosted else 1.0
-	var reach_now: float = sim.combat.reach_of(selected)
-	var damage: String = _number(ToyCatalog.damage(selected.toy, level) * boost)
-	var reach: String = _number(reach_now)
-	if level < ToyCatalog.MAX_LEVEL:
-		var scale_up: float = reach_now / ToyCatalog.reach(selected.toy, level)
-		var next_damage: float = ToyCatalog.damage(selected.toy, level + 1) * boost
-		damage += " -> " + _number(next_damage)
-		reach += " -> " + _number(ToyCatalog.reach(selected.toy, level + 1) * scale_up)
-	return tr("HUD_STATS").format({"damage": damage, "range": reach})
 
 
 func toy_stats(sim: TdSim, toy: int) -> String:
 	var probe: TdTower = TdTower.new()
 	probe.toy = toy
-	var damage: String = _number(ToyCatalog.damage(toy, 0))
-	var reach: String = _number(sim.combat.reach_of(probe))
-	return tr("HUD_STATS").format({"damage": damage, "range": reach})
+	return _stats_text(sim, probe)
+
+
+## "Damage 8, range 2.6", with what the toy dealt so far; a drum shows its tempo instead.
+func _stats_text(sim: TdSim, tower: TdTower) -> String:
+	var values: Dictionary[String, String] = {
+		"damage": _number(sim.combat.damage_of(tower)),
+		"range": _number(sim.combat.reach_of(tower)),
+		"tempo": str(roundi(ToyCatalog.special(tower.toy, tower.variant()) * 100.0)),
+	}
+	var key: String = "HUD_STATS_DRUM" if ToyCatalog.is_support(tower.toy) else "HUD_STATS"
+	var text: String = tr(key).format(values)
+	var dealt: int = sim.combat.stats.row_damage(tower.row)
+	if dealt > 0:
+		text += "\n" + tr("HUD_DEALT").format({"damage": dealt})
+	return text
+
+
+func _on_branch(card: BranchCard) -> void:
+	upgrade_pressed.emit(card.branch)
 
 
 static func _number(value: float) -> String:
@@ -289,6 +311,11 @@ func _build_top() -> void:
 	_stat(row, HudIcon.Kind.COIN, _coins)
 	_gap(row, 14.0)
 	_stat(row, HudIcon.Kind.FLAG, _wave)
+	row.add_child(_step_icon)
+	_step.name = "Step"
+	_step.theme_type_variation = &"StatLabel"
+	_step.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	row.add_child(_step)
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
@@ -346,20 +373,37 @@ func _build_tray() -> void:
 	column.add_child(_tower_row)
 	_tower_name.theme_type_variation = &"SmallBoldLabel"
 	_tower_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_tower_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tower_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tower_row.add_child(_tower_name)
+	_tower_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tower_name.size_flags_stretch_ratio = 2.2
+	_tower_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tower_name.add_theme_constant_override("line_spacing", -3)
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	_tower_row.add_child(buttons)
-	_action(buttons, upgrade_button, "Upgrade", "", upgrade_pressed, true)
+	buttons.add_child(_tower_name)
+	_branches.add_theme_constant_override("separation", 10)
+	_tower_row.add_child(_branches)
+	for card: BranchCard in [branch_a, branch_b]:
+		card.pressed.connect(_on_branch.bind(card))
+		_branches.add_child(card)
+	branch_a.name = "BranchA"
+	branch_b.name = "BranchB"
+	_top_level.theme_type_variation = &"DimLabel"
+	_top_level.text = "HUD_MAX_LEVEL"
+	_top_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_top_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_top_level.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_top_level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_level.custom_minimum_size = Vector2(0.0, 72.0)
+	_branches.add_child(_top_level)
 	_action(buttons, sell_button, "Sell", "", sell_pressed, false)
 	_action(buttons, close_button, "CloseTower", "COMMON_CLOSE", close_tower_pressed, false)
-	for button: Button in [upgrade_button, sell_button, close_button]:
-		button.custom_minimum_size.y = 100.0
-		button.add_theme_font_size_override("font_size", 27)
-	_toy_grid.add_theme_constant_override("h_separation", 10)
-	_toy_grid.add_theme_constant_override("v_separation", 10)
+	for button: Button in [sell_button, close_button]:
+		button.custom_minimum_size.y = 92.0
+		button.add_theme_font_size_override("font_size", 26)
+	_toy_grid.add_theme_constant_override("h_separation", 8)
+	_toy_grid.add_theme_constant_override("v_separation", 8)
 	column.add_child(_toy_grid)
 	for toy: int in ToyCatalog.COUNT:
 		var button: ToyButton = ToyButton.new()

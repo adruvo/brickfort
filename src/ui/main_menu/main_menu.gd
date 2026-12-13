@@ -26,6 +26,9 @@ var _hint_panel: PanelContainer = PanelContainer.new()
 func _ready() -> void:
 	GameSfx.register()
 	GameSfx.start_music()
+	var last: int = MetaProgress.last_choice(Save.data).x
+	if MetaCatalog.room_open(Save.data, last, Platform.entitlements.is_full_game()):
+		_room.room.room = last
 	add_child(_room)
 	_content.name = "Content"
 	SafeArea.keep(_content)
@@ -185,7 +188,7 @@ func _layout() -> void:
 
 
 func _refresh() -> void:
-	var has_run: bool = MetaProgress.has_saved_run(Save.data)
+	var has_run: bool = _can_continue()
 	_continue.visible = has_run
 	_play.text = "MENU_NEW_RUN" if has_run else "MENU_PLAY"
 	_play.theme_type_variation = &"" if has_run else &"PrimaryButton"
@@ -201,12 +204,28 @@ func _on_continue() -> void:
 	SceneRouter.go_to_game()
 
 
+func _can_continue() -> bool:
+	return MetaCatalog.can_continue(Save.data, Platform.entitlements.is_full_game())
+
+
+## The very first run starts right away. Later the player picks the room and the step.
 func _on_play() -> void:
-	if MetaProgress.has_saved_run(Save.data):
+	if MetaProgress.best_wave(Save.data) == 0 and not _can_continue():
+		_start(RunRequest.Mode.NEW)
+		return
+	var rooms: RoomSelectScreen = RoomSelectScreen.new()
+	rooms.chosen.connect(_on_room_chosen.bind(rooms))
+	UiOverlay.open(_content, rooms, self)
+
+
+func _on_room_chosen(room: int, rung: int, rooms: RoomSelectScreen) -> void:
+	RunRequest.room = room
+	RunRequest.rung = rung
+	if _can_continue():
 		var dialog: ConfirmDialog = ConfirmDialog.create(
 			"MENU_NEW_RUN_TITLE", "MENU_NEW_RUN_TEXT", "MENU_NEW_RUN_CONFIRM"
 		)
-		UiOverlay.open(_content, dialog, self)
+		UiOverlay.open(rooms.content(), dialog, rooms)
 		dialog.finished.connect(_on_new_run_answer)
 		return
 	_start(RunRequest.Mode.NEW)

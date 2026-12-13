@@ -14,7 +14,7 @@ const SKIP_COINS: int = 12
 const STUD_CHANCE: float = 0.35
 const COIN_STUD_PAYOUT: int = 6
 
-var grid: TdGrid = TdGrid.new()
+var grid: TdGrid
 var events: TdEvents = TdEvents.new()
 var rng: SimRng
 var setup: RunSetup
@@ -23,6 +23,9 @@ var enemies: TdEnemies
 var combat: TdCombat
 
 var run_seed: int = 0
+## RoomCatalog.Room and the step of the difficulty ladder (0 is the normal game).
+var room: int = RoomCatalog.Room.BEDROOM
+var rung: int = 0
 var phase: Phase = Phase.BUILD
 ## The wave being fought, or during the build phase the wave that comes next.
 var wave: int = 1
@@ -36,6 +39,10 @@ var brick_offer: Array[BrickPiece] = []
 var sticker_offer: Array[int] = []
 var stickers: PackedInt32Array = PackedInt32Array()
 
+## The price tag sticker was used in this build phase.
+var _tag_used: bool = false
+var _leaked: bool = false
+var _bosses: int = 0
 ## The last placed brick, its offer and the random state before it, for undo.
 var _undo_cells: Array[Vector2i] = []
 var _undo_offer: Array[BrickPiece] = []
@@ -45,17 +52,50 @@ var _spawn_kind: PackedInt32Array = PackedInt32Array()
 var _spawn_entry: PackedInt32Array = PackedInt32Array()
 var _spawn_next: int = 0
 var _wave_ticks: int = 0
-var _coin_fraction: float = 0.0
 
 
-func _init(seed_value: int, run_setup: RunSetup = null) -> void:
+func _init(
+	seed_value: int,
+	run_setup: RunSetup = null,
+	run_room: int = RoomCatalog.Room.BEDROOM,
+	run_rung: int = 0
+) -> void:
 	run_seed = seed_value
+	room = run_room if RoomCatalog.is_valid(run_room) else RoomCatalog.Room.BEDROOM
+	rung = clampi(run_rung, 0, LadderCatalog.MAX)
+	grid = TdGrid.new(room)
+	lay_belts()
 	rng = SimRng.new(seed_value)
 	setup = run_setup if run_setup != null else RunSetup.new()
 	enemies = TdEnemies.new(grid, events)
-	combat = TdCombat.new(enemies, events, rng)
-	combat.mods = mods
+	combat = TdCombat.new(enemies, events, grid)
+	_use_mods(mods)
+	if has_rule(LadderCatalog.Step.FRAGILE):
+		lives = LadderCatalog.FRAGILE_LIVES
 	_roll_bricks()
+
+
+## Is this rule of the difficulty ladder on?
+func has_rule(rule: LadderCatalog.Step) -> bool:
+	return rung >= rule
+
+
+## Lays the belts for the current wave. They turn around a few times per run.
+func lay_belts() -> void:
+	grid.set_belts(RoomCatalog.belts(room, run_seed, RoomCatalog.belts_turned(wave)))
+
+
+## Did the belts turn around since the wave before this one?
+func belts_just_turned() -> bool:
+	if not grid.has_belts or wave < 2:
+		return false
+	return RoomCatalog.belts_turned(wave) != RoomCatalog.belts_turned(wave - 1)
+
+
+func offer_size() -> int:
+	return (
+		LadderCatalog.SHORT_OFFER_SIZE if has_rule(LadderCatalog.Step.SHORT_OFFER) else OFFER_SIZE
+	)
 
 
 func is_over() -> bool:
@@ -76,9 +116,9 @@ func choose_sticker(index: int) -> bool:
 	var sticker: int = sticker_offer[index]
 	stickers.append(sticker)
 	mods.apply(sticker)
+	combat.refresh()
 	lives += mods.gift_lives
 	brick_picks += mods.gift_brick_picks
-	enemies.speed_mult = mods.enemy_speed_mult
 	sticker_offer.clear()
 	if brick_picks > 0 and brick_offer.is_empty():
 		_roll_bricks()
@@ -91,11 +131,16 @@ func check_brick(offer: int, rotation: int, origin: Vector2i) -> TdGrid.Check:
 	return grid.check(brick_offer[offer].cells_at(rotation, origin))
 
 
-## Shortest entry path if the piece were placed, -1 when it may not be placed.
+## The walk of the bugs now: the cheaper of the two entries, in steps of open floor.
+func path_now() -> int:
+	return grid.shortest_walk()
+
+
+## The same walk if the piece were placed, -1 when it may not be placed.
 func path_after(offer: int, rotation: int, origin: Vector2i) -> int:
 	if check_brick(offer, rotation, origin) != TdGrid.Check.OK:
 		return -1
-	return grid.shortest_path(grid.field_with(brick_offer[offer].cells_at(rotation, origin)))
+	return grid.shortest_walk(grid.field_with(brick_offer[offer].cells_at(rotation, origin)))
 
 
 func place_brick(offer: int, rotation: int, origin: Vector2i) -> bool:
@@ -145,7 +190,15 @@ func skip_brick() -> bool:
 
 
 func toy_price(toy: int) -> int:
-	return mods.price(ToyCatalog.cost(toy))
+	var base: float = float(ToyCatalog.cost(toy))
+	if has_tag_discount():
+		base *= StickerCatalog.PRICE_TAG_MULT
+	return mods.price(roundi(base))
+
+
+## The price tag sticker halves the first toy of every build phase.
+func has_tag_discount() -> bool:
+	return phase == Phase.BUILD and not _tag_used and mods.has(StickerCatalog.Sticker.PRICE_TAG)
 
 
 func upgrade_price(tower: TdTower) -> int:
@@ -154,7 +207,7 @@ func upgrade_price(tower: TdTower) -> int:
 
 
 func sell_value(tower: TdTower) -> int:
-	if tower.fresh:
+	if tower.fresh or mods.has(StickerCatalog.Sticker.MOVING_BOX):
 		return tower.spent
 	return int(float(tower.spent) * ToyCatalog.SELL_FACTOR)
 
@@ -174,6 +227,7 @@ func buy_toy(toy: int, cell: Vector2i) -> bool:
 	tower.spent = toy_price(toy)
 	tower.fresh = phase == Phase.BUILD
 	tower.boosted = grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST
+	_tag_used = _tag_used or phase == Phase.BUILD
 	tower.aim = tower.center() + Vector2(0.0, -1.0)
 	tower.cooldown = TdCombat.RETRY_TICKS
 	coins -= tower.spent
@@ -181,7 +235,8 @@ func buy_toy(toy: int, cell: Vector2i) -> bool:
 	return true
 
 
-func upgrade_toy(cell: Vector2i) -> bool:
+## The first upgrade picks the branch (ToyCatalog.Branch), the second one keeps it.
+func upgrade_toy(cell: Vector2i, branch: int = ToyCatalog.Branch.A) -> bool:
 	var tower: TdTower = combat.tower_at(cell)
 	if tower == null or is_over():
 		return false
@@ -191,6 +246,9 @@ func upgrade_toy(cell: Vector2i) -> bool:
 	coins -= price
 	tower.spent += price
 	tower.level += 1
+	if tower.level == 1:
+		tower.branch = clampi(branch, ToyCatalog.Branch.A, ToyCatalog.Branch.B)
+	combat.refresh()
 	return true
 
 
@@ -205,7 +263,7 @@ func sell_toy(cell: Vector2i) -> bool:
 
 ## Is the entry used by the wave that comes next (or is being fought)?
 func entry_active(entry: int) -> bool:
-	return WaveTable.uses_entry(wave, entry)
+	return WaveTable.uses_entry(wave, entry, room, rung)
 
 
 func start_wave() -> bool:
@@ -216,10 +274,15 @@ func start_wave() -> bool:
 	_undo_cells.clear()
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
-		tower.cooldown = TdCombat.RETRY_TICKS
+	combat.start_wave()
 	_build_spawns()
-	enemies.hp_mult = WaveTable.hp_scale(wave)
-	enemies.speed_mult = mods.enemy_speed_mult
+	enemies.hp_mult = WaveTable.hp_scale(wave, room)
+	if has_rule(LadderCatalog.Step.TOUGH):
+		enemies.hp_mult *= LadderCatalog.TOUGH_HP
+	enemies.speed_mult = LadderCatalog.HURRY_SPEED if has_rule(LadderCatalog.Step.HURRY) else 1.0
+	enemies.guard_left = 1 if mods.has(StickerCatalog.Sticker.GUARD_DOG) else 0
+	_leaked = false
+	_bosses = 0
 	phase = Phase.WAVE
 	events.push(TdEvents.Kind.WAVE_STARTED, float(wave))
 	return true
@@ -249,15 +312,16 @@ func step() -> void:
 	_wave_ticks += 1
 	while _spawn_next < _spawn_keys.size() and _spawn_keys[_spawn_next] >> 12 <= _wave_ticks:
 		var seq: int = _spawn_keys[_spawn_next] & 4095
-		enemies.spawn_at_entry(_spawn_kind[seq], _spawn_entry[seq])
+		_spawn(_spawn_kind[seq], _spawn_entry[seq], _spawn_next)
 		_spawn_next += 1
 	combat.step()
 	enemies.step()
 	if enemies.pending_bounty > 0:
-		_earn_scaled(float(enemies.pending_bounty) * mods.coin_mult)
+		_earn(enemies.pending_bounty)
 		enemies.pending_bounty = 0
 	if enemies.pending_lives > 0:
 		lives = maxi(lives - enemies.pending_lives, 0)
+		_leaked = true
 		enemies.pending_lives = 0
 	if lives <= 0:
 		phase = Phase.LOST
@@ -268,7 +332,7 @@ func step() -> void:
 
 ## Points for the leaderboard: progress first, then how cleanly it was done.
 func score() -> int:
-	var total: int = waves_cleared * 100 + enemies.kills
+	var total: int = waves_cleared * (100 + rung * 10) + enemies.kills
 	if phase == Phase.WON:
 		total += 500 + lives * 25
 	return total
@@ -283,6 +347,10 @@ func to_dict() -> Dictionary:
 		offer_list.append(piece.to_dict())
 	return {
 		"seed": str(run_seed),
+		"room": RoomCatalog.IDS[room],
+		"rung": rung,
+		"tag_used": _tag_used,
+		"stats": combat.stats.to_dict(),
 		"rng": str(rng.get_state()),
 		"wave": wave,
 		"coins": coins,
@@ -290,7 +358,6 @@ func to_dict() -> Dictionary:
 		"ticks": ticks,
 		"kills": enemies.kills,
 		"coins_earned": coins_earned,
-		"coin_fraction": _coin_fraction,
 		"brick_picks": brick_picks,
 		"brick_offer": offer_list,
 		"sticker_offer": sticker_offer.duplicate(),
@@ -306,20 +373,30 @@ static func from_dict(data: Dictionary) -> TdSim:
 	if not data.has("seed") or not data.has("grid") or not data.has("wave"):
 		return null
 	var setup_data: Dictionary = SimJson.dict_of(data.get("setup"))
-	var sim: TdSim = TdSim.new(SimJson.int_of(data.get("seed")), RunSetup.from_dict(setup_data))
+	# Saves from before the second room have no room and no ladder step: the bedroom.
+	var saved_room: int = RoomCatalog.room_of(str(data.get("room", RoomCatalog.IDS[0])))
+	if saved_room < 0:
+		return null
+	var sim: TdSim = TdSim.new(
+		SimJson.int_of(data.get("seed")),
+		RunSetup.from_dict(setup_data),
+		saved_room,
+		SimJson.int_of(data.get("rung"))
+	)
 	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
 		return null
 	sim.wave = SimJson.int_of(data.get("wave"))
 	if sim.wave < 1 or sim.wave > WaveTable.COUNT:
 		return null
 	sim.waves_cleared = sim.wave - 1
+	sim.lay_belts()
+	sim._tag_used = data.get("tag_used") == true
 	sim.rng.set_state(SimJson.int_of(data.get("rng")))
 	sim.coins = maxi(SimJson.int_of(data.get("coins")), 0)
 	sim.lives = maxi(SimJson.int_of(data.get("lives")), 1)
 	sim.ticks = maxi(SimJson.int_of(data.get("ticks")), 0)
 	sim.enemies.kills = maxi(SimJson.int_of(data.get("kills")), 0)
 	sim.coins_earned = maxi(SimJson.int_of(data.get("coins_earned")), 0)
-	sim._coin_fraction = clampf(SimJson.float_of(data.get("coin_fraction")), 0.0, 1.0)
 	sim.brick_picks = clampi(SimJson.int_of(data.get("brick_picks")), 0, 9)
 	sim.brick_offer.clear()
 	for raw: Variant in SimJson.array_of(data.get("brick_offer")):
@@ -329,9 +406,8 @@ static func from_dict(data: Dictionary) -> TdSim:
 	sim.sticker_offer = SimJson.int_list(data.get("sticker_offer"), 0, StickerCatalog.COUNT - 1)
 	for sticker: int in SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1):
 		sim.stickers.append(sticker)
-	sim.mods = RunMods.from_stickers(sim.stickers)
-	sim.combat.mods = sim.mods
-	sim.enemies.speed_mult = sim.mods.enemy_speed_mult
+	sim._use_mods(RunMods.from_stickers(sim.stickers))
+	sim.combat.adopt(sim.mods, RunStats.from_dict(SimJson.dict_of(data.get("stats"))))
 	for raw: Variant in SimJson.array_of(data.get("towers")):
 		var tower: TdTower = TdTower.from_dict(SimJson.dict_of(raw))
 		var fits: bool = ToyCatalog.is_valid(tower.toy) and sim.grid.is_brick(tower.cell)
@@ -343,6 +419,28 @@ static func from_dict(data: Dictionary) -> TdSim:
 	return sim
 
 
+func _use_mods(run_mods: RunMods) -> void:
+	mods = run_mods
+	if has_rule(LadderCatalog.Step.PRICES):
+		mods.cost_mult = LadderCatalog.PRICES_MULT
+	combat.adopt(mods, combat.stats)
+
+
+## Puts one bug of the wave on the rug, with the ladder rules for champions and guests.
+func _spawn(kind: int, entry: int, order: int) -> void:
+	var slot: int = enemies.spawn_at_entry(kind, entry)
+	if EnemyCatalog.is_boss(kind):
+		if wave < WaveTable.COUNT:
+			enemies.max_hp[slot] *= LadderCatalog.GUEST_BOSS_HP
+		elif _bosses > 0:
+			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP
+		enemies.hp[slot] = enemies.max_hp[slot]
+		_bosses += 1
+	elif has_rule(LadderCatalog.Step.CHAMPIONS):
+		if order % LadderCatalog.CHAMPION_EVERY == LadderCatalog.CHAMPION_EVERY - 1:
+			enemies.make_champion(slot)
+
+
 func _use_pick() -> void:
 	brick_picks -= 1
 	brick_offer.clear()
@@ -352,7 +450,7 @@ func _use_pick() -> void:
 
 func _roll_bricks() -> void:
 	brick_offer.clear()
-	for index: int in OFFER_SIZE:
+	for index: int in offer_size():
 		var shape: int = setup.shapes[rng.pick_index(setup.shapes.size())]
 		var color: int = rng.range_int(0, BrickCatalog.COLOR_COUNT - 1)
 		var stud: int = BrickCatalog.Stud.NONE
@@ -370,7 +468,7 @@ func _roll_stickers() -> void:
 		if not stickers.has(sticker):
 			pool.append(sticker)
 	rng.shuffle(pool)
-	for index: int in mini(OFFER_SIZE, pool.size()):
+	for index: int in mini(offer_size(), pool.size()):
 		sticker_offer.append(pool[index])
 
 
@@ -380,7 +478,7 @@ func _build_spawns() -> void:
 	_spawn_entry.clear()
 	_spawn_next = 0
 	_wave_ticks = 0
-	for group: Array in WaveTable.groups(wave):
+	for group: Array in WaveTable.groups(wave, room, rung):
 		var kind: int = group[0]
 		var count: int = group[1]
 		var interval: float = group[2]
@@ -397,8 +495,10 @@ func _build_spawns() -> void:
 func _clear_wave() -> void:
 	waves_cleared = wave
 	combat.clear_shots()
-	var bonus: int = WaveTable.clear_bonus(wave) + mods.wave_bonus
+	var bonus: int = _wave_bonus()
 	_earn(bonus)
+	if not _leaked and mods.has(StickerCatalog.Sticker.BAND_AID):
+		lives += 1
 	events.push(TdEvents.Kind.WAVE_CLEARED, float(wave), 0.0, 0.0, float(bonus))
 	for index: int in TdGrid.SIZE:
 		if grid.brick[index] != 0 and grid.stud[index] == BrickCatalog.Stud.COIN:
@@ -419,17 +519,25 @@ func _clear_wave() -> void:
 	if WaveTable.gives_sticker(wave):
 		_roll_stickers()
 	wave += 1
+	_tag_used = false
+	lay_belts()
 	brick_picks = 1
 	_roll_bricks()
+
+
+## Coins for a cleared wave, with the stickers that pay per wave.
+func _wave_bonus() -> int:
+	var bonus: float = float(WaveTable.clear_bonus(wave))
+	if has_rule(LadderCatalog.Step.THRIFT):
+		bonus *= LadderCatalog.THRIFT_BONUS
+	if mods.has(StickerCatalog.Sticker.PIGGY_BANK):
+		var interest: float = float(coins) * StickerCatalog.PIGGY_BANK_SHARE
+		bonus += minf(interest, float(StickerCatalog.PIGGY_BANK_MAX))
+	if mods.has(StickerCatalog.Sticker.TREASURE_MAP):
+		bonus += float(grid.shortest_path() * StickerCatalog.TREASURE_MAP_COINS)
+	return int(bonus)
 
 
 func _earn(amount: int) -> void:
 	coins += amount
 	coins_earned += amount
-
-
-func _earn_scaled(amount: float) -> void:
-	_coin_fraction += amount
-	var whole: int = floori(_coin_fraction)
-	_coin_fraction -= float(whole)
-	_earn(whole)

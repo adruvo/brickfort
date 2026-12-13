@@ -4,11 +4,11 @@ extends RefCounted
 ## floor. Legs carry the animation weight 1 / -1 and wings 2 for the enemy shader.
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
-const DRAW_SCALE: PackedFloat32Array = [1.45, 1.4, 1.3, 1.35, 1.4, 1.75, 0.8]
+const DRAW_SCALE: PackedFloat32Array = [1.45, 1.4, 1.3, 1.35, 1.4, 1.75, 0.8, 1.4, 1.15, 1.35, 1.6]
 ## Height the kind is drawn at above the floor.
-const DRAW_HEIGHT: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0]
+const DRAW_HEIGHT: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0, 0.0, 1.1, 0.0, 0.0]
 ## Height of the health bar above the floor.
-const BAR_HEIGHT: PackedFloat32Array = [0.62, 0.7, 1.0, 0.8, 1.95, 2.1, 0.65]
+const BAR_HEIGHT: PackedFloat32Array = [0.62, 0.7, 1.0, 0.8, 1.95, 2.1, 0.65, 0.65, 1.6, 1.05, 2.0]
 
 
 static func mesh(kind: int) -> ArrayMesh:
@@ -24,8 +24,23 @@ static func mesh(kind: int) -> ArrayMesh:
 			_wasp(kit)
 		EnemyCatalog.Kind.QUEEN:
 			_ant(kit, 2.3, true)
+		EnemyCatalog.Kind.ROACH:
+			_roach(kit, 1.0, false)
+		EnemyCatalog.Kind.FRUIT_FLY:
+			_fruit_fly(kit)
+		EnemyCatalog.Kind.SNAIL:
+			_snail(kit, true)
+		EnemyCatalog.Kind.ROACH_KING:
+			_roach(kit, 2.5, true)
 		_:
 			_bunny(kit)
+	return kit.commit()
+
+
+## The snail after its shell broke.
+static func bare_snail() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	_snail(kit, false)
 	return kit.commit()
 
 
@@ -151,3 +166,96 @@ static func _wasp(kit: MeshKit) -> void:
 		var wing: Basis = Basis(Vector3.UP, side * 0.5)
 		kit.box(Vector3(side * 0.17, 0.1, 0.02), Vector3(0.3, 0.008, 0.13), Color("e8f6ff"), wing)
 	kit.anim(0.0)
+
+
+## Long flat body, wing covers with a seam and very long feelers.
+static func _roach(kit: MeshKit, s: float, king: bool) -> void:
+	var body: Color = GameColors.ROACH_KING if king else GameColors.ROACH
+	kit.ball(Vector3(0.0, 0.12, -0.08) * s, Vector3(0.15, 0.085, 0.28) * s, body, 12, 6)
+	kit.ball(
+		Vector3(0.0, 0.14, 0.16) * s, Vector3(0.13, 0.08, 0.11) * s, body.lightened(0.22), 12, 6
+	)
+	kit.ball(Vector3(0.0, 0.11, 0.28) * s, Vector3(0.08, 0.06, 0.06) * s, body.darkened(0.3), 8, 5)
+	kit.box(Vector3(0.0, 0.205, -0.1) * s, Vector3(0.012, 0.012, 0.4) * s, body.darkened(0.5))
+	for side: float in [-1.0, 1.0]:
+		kit.ball(Vector3(side * 0.05, 0.14, 0.32) * s, Vector3.ONE * 0.026 * s, Color.WHITE, 6, 4)
+		kit.ball(
+			Vector3(side * 0.05, 0.145, 0.342) * s, Vector3.ONE * 0.014 * s, GameColors.INK, 5, 3
+		)
+		var feeler: Basis = Basis(Vector3.UP, side * 0.45) * Basis(Vector3.RIGHT, -0.35)
+		kit.box(Vector3(side * 0.12, 0.2, 0.44) * s, Vector3(0.014, 0.014, 0.34) * s, body, feeler)
+		kit.box(
+			Vector3(side * 0.07, 0.185, -0.16) * s,
+			Vector3(0.03, 0.012, 0.22) * s,
+			body.lightened(0.3)
+		)
+	_legs(kit, 3, 0.24 * s, 0.06 * s, 0.13 * s)
+	if not king:
+		return
+	# The king: a crown, a red cape and a golden belly band.
+	kit.cylinder(Vector3(0.0, 0.23, 0.2) * s, 0.085 * s, 0.05 * s, GameColors.GOLD, 10)
+	for point: int in 5:
+		var angle: float = TAU * float(point) / 5.0
+		var at: Vector3 = Vector3(cos(angle) * 0.075, 0.28, 0.2 + sin(angle) * 0.075) * s
+		kit.cylinder(at, 0.024 * s, 0.07 * s, GameColors.GOLD, 5, 0.0)
+	kit.box(
+		Vector3(0.0, 0.215, -0.16) * s,
+		Vector3(0.24, 0.015, 0.34) * s,
+		Color("d9342b"),
+		Basis(Vector3.RIGHT, -0.12)
+	)
+	kit.box(Vector3(0.0, 0.2, -0.335) * s, Vector3(0.26, 0.02, 0.05) * s, Color.WHITE)
+
+
+static func _fruit_fly(kit: MeshKit) -> void:
+	var red: Color = GameColors.FRUIT_FLY
+	kit.ball(Vector3(0.0, 0.0, -0.06), Vector3(0.075, 0.07, 0.11), Color("f0a030"), 8, 5)
+	kit.ball(Vector3(0.0, 0.02, 0.07), Vector3(0.075, 0.07, 0.07), Color("b86a20"), 8, 5)
+	for side: float in [-1.0, 1.0]:
+		kit.ball(Vector3(side * 0.055, 0.04, 0.12), Vector3.ONE * 0.055, red, 8, 5)
+	kit.anim(2.0)
+	for side: float in [-1.0, 1.0]:
+		var wing: Basis = Basis(Vector3.UP, side * -0.5)
+		kit.box(Vector3(side * 0.13, 0.08, -0.05), Vector3(0.18, 0.008, 0.1), Color.WHITE, wing)
+	kit.anim(0.0)
+
+
+static func _snail(kit: MeshKit, with_shell: bool) -> void:
+	var skin: Color = GameColors.SNAIL
+	kit.ball(Vector3(0.0, 0.07, 0.0), Vector3(0.11, 0.075, 0.36), skin, 10, 5)
+	kit.ball(Vector3(0.0, 0.17, 0.27), Vector3(0.1, 0.13, 0.1), skin, 10, 6)
+	for side: float in [-1.0, 1.0]:
+		kit.cylinder(Vector3(side * 0.055, 0.34, 0.3), 0.018, 0.16, skin, 6)
+		kit.ball(Vector3(side * 0.055, 0.43, 0.31), Vector3.ONE * 0.045, Color.WHITE, 8, 5)
+		kit.ball(Vector3(side * 0.055, 0.435, 0.345), Vector3.ONE * 0.022, GameColors.INK, 6, 4)
+	if not with_shell:
+		kit.ball(Vector3(0.0, 0.15, -0.08), Vector3(0.1, 0.1, 0.15), skin.lightened(0.2), 10, 6)
+		kit.box(
+			Vector3(0.0, 0.24, -0.08),
+			Vector3(0.18, 0.02, 0.05),
+			Color.WHITE,
+			Basis(Vector3.UP, 0.7)
+		)
+		kit.box(
+			Vector3(0.0, 0.245, -0.08),
+			Vector3(0.18, 0.02, 0.05),
+			Color.WHITE,
+			Basis(Vector3.UP, -0.7)
+		)
+		return
+	# The shell: a fat disc on its edge with a spiral of lighter rings.
+	var shell: Color = GameColors.SNAIL_SHELL
+	var side_way: Basis = Basis(Vector3.BACK, PI * 0.5)
+	kit.ball(Vector3(0.0, 0.32, -0.07), Vector3(0.19, 0.26, 0.26), shell, 14, 8)
+	for ring: int in 3:
+		var size: float = 0.2 - float(ring) * 0.065
+		var tone: Color = Color("fff0d8") if ring % 2 == 0 else shell
+		kit.cylinder(
+			Vector3(0.0, 0.33, -0.07),
+			size,
+			0.33 + float(ring) * 0.04,
+			tone,
+			14,
+			size * 0.9,
+			side_way
+		)

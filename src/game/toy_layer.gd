@@ -14,6 +14,8 @@ var _levels: Dictionary[int, int] = {}
 var _recoil: Dictionary[int, float] = {}
 var _pop: Dictionary[int, float] = {}
 var _yaw: Dictionary[int, float] = {}
+var _spin: Dictionary[int, float] = {}
+var _lying: Dictionary[int, float] = {}
 var _time: float = 0.0
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _ring_material: ShaderMaterial = GameMaterials.ring(Color.WHITE)
@@ -39,31 +41,31 @@ func _ready() -> void:
 	add_child(_cursor)
 
 
-static func base_mesh(toy: int, level: int) -> ArrayMesh:
-	var key: int = toy * 10 + level
+static func base_mesh(toy: int, variant: int) -> ArrayMesh:
+	var key: int = toy * 10 + variant
 	if not _bases.has(key):
-		_bases[key] = ToyModels.base(toy, level)
+		_bases[key] = ToyModels.base(toy, variant)
 	return _bases[key]
 
 
-static func head_mesh(toy: int, level: int) -> ArrayMesh:
-	var key: int = toy * 10 + level
+static func head_mesh(toy: int, variant: int) -> ArrayMesh:
+	var key: int = toy * 10 + variant
 	if not _heads.has(key):
-		_heads[key] = ToyModels.head(toy, level)
+		_heads[key] = ToyModels.head(toy, variant)
 	return _heads[key]
 
 
 ## A toy as a small scene: the root, with children "Base" and "Head".
-static func build(toy: int, level: int, material: Material) -> Node3D:
+static func build(toy: int, variant: int, material: Material) -> Node3D:
 	var root: Node3D = Node3D.new()
 	var base: MeshInstance3D = MeshInstance3D.new()
 	base.name = "Base"
-	base.mesh = base_mesh(toy, level)
+	base.mesh = base_mesh(toy, variant)
 	base.material_override = material
 	root.add_child(base)
 	var head: MeshInstance3D = MeshInstance3D.new()
 	head.name = "Head"
-	head.mesh = head_mesh(toy, level)
+	head.mesh = head_mesh(toy, variant)
 	head.material_override = material
 	root.add_child(head)
 	return root
@@ -77,15 +79,15 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
 		alive[key] = true
-		if _nodes.has(key) and _levels[key] == tower.toy * 10 + tower.level:
+		if _nodes.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
 			continue
 		if _nodes.has(key):
 			_nodes[key].queue_free()
-		var node: Node3D = build(tower.toy, tower.level, GameMaterials.plastic())
+		var node: Node3D = build(tower.toy, tower.variant(), GameMaterials.plastic())
 		node.position = RoomSpace.cell_center(tower.cell, TOP)
 		add_child(node)
 		_nodes[key] = node
-		_levels[key] = tower.toy * 10 + tower.level
+		_levels[key] = tower.toy * 10 + tower.variant()
 		if not _yaw.has(key):
 			_yaw[key] = 0.0
 		if animate:
@@ -99,6 +101,8 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_yaw.erase(key)
 			_recoil.erase(key)
 			_pop.erase(key)
+			_spin.erase(key)
+			_lying.erase(key)
 	return changed
 
 
@@ -123,8 +127,12 @@ func update(combat: TdCombat, delta: float) -> void:
 		var recoil: float = maxf(before - delta * 6.0, 0.0)
 		_recoil[key] = recoil
 		var wobble: float = 0.0 if still else sin(_time * 2.2 + float(key)) * 0.045
-		head.rotation = Vector3(-recoil * 0.22, yaw, wobble)
-		head.position = Vector3(0.0, 0.0, 0.0) - Vector3(sin(yaw), 0.0, cos(yaw)) * recoil * 0.09
+		_pose_head(tower, head, key, recoil, wobble, delta)
+		# A toy the roach king knocked over lies on its side.
+		var tilt: float = _lying.get(key, 0.0)
+		var lying: float = move_toward(tilt, 1.0 if tower.stunned > 0 else 0.0, delta * 5.0)
+		_lying[key] = lying
+		node.rotation.z = lying * 1.35
 		var scale_now: float = 1.0 + float(tower.level) * 0.1
 		if _pop.has(key):
 			var t: float = _pop[key] + delta * 3.4
@@ -135,6 +143,37 @@ func update(combat: TdCombat, delta: float) -> void:
 				scale_now *= 1.0 + sin(t * PI) * 0.35 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
 		node.scale = Vector3.ONE * scale_now
+
+
+## How the head moves: guns recoil, the top spins, the drum hops, the box springs open.
+func _pose_head(
+	tower: TdTower, head: Node3D, key: int, recoil: float, wobble: float, delta: float
+) -> void:
+	var yaw: float = _yaw[key]
+	var back: Vector3 = Vector3(sin(yaw), 0.0, cos(yaw))
+	match tower.toy:
+		ToyCatalog.Toy.TOP:
+			var pace: float = 5.0 + recoil * 14.0 + tower.frenzy * 12.0
+			var turned: float = _spin.get(key, 0.0)
+			if tower.stunned == 0 and not Juice.reduced_motion:
+				turned = fmod(turned + delta * pace, TAU)
+				_spin[key] = turned
+			head.rotation = Vector3(wobble, turned, wobble * 1.5)
+			head.position = Vector3.ZERO
+		ToyCatalog.Toy.DRUM:
+			var hop: float = absf(sin(_time * 5.0 + float(key)))
+			if Juice.reduced_motion:
+				hop = 0.0
+			head.rotation = Vector3(0.0, 0.0, wobble)
+			head.position = Vector3(0.0, hop * 0.05 + recoil * 0.14, 0.0)
+			head.scale = Vector3(1.0 + recoil * 0.14, 1.0 - recoil * 0.14, 1.0 + recoil * 0.14)
+		ToyCatalog.Toy.JACK:
+			head.rotation = Vector3(recoil * 0.5, yaw, wobble)
+			head.position = back * recoil * 0.12
+			head.scale = Vector3(1.0, 1.0 + recoil * 0.55, 1.0)
+		_:
+			head.rotation = Vector3(-recoil * 0.22, yaw, wobble)
+			head.position = -back * recoil * 0.09
 
 
 func show_range(center: Vector2, reach: float, color: Color) -> void:

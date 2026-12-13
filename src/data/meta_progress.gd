@@ -26,13 +26,39 @@ static func is_unlocked(data: Dictionary, id: String) -> bool:
 	return unlocked(data).has(id)
 
 
-## One star per two cleared waves, five for the win and up to four for lives kept.
-static func stars_for_run(waves_cleared: int, won: bool, lives: int) -> int:
+static func room_best_wave(data: Dictionary, room: int) -> int:
+	return SimJson.int_of(_room(data, room).get("best_wave"))
+
+
+static func room_wins(data: Dictionary, room: int) -> int:
+	return SimJson.int_of(_room(data, room).get("wins"))
+
+
+## The highest ladder step won in a room, -1 when the room was never won.
+static func room_rung(data: Dictionary, room: int) -> int:
+	return SimJson.int_of(_room(data, room).get("rung"), -1)
+
+
+## Room and ladder step the player started last, to offer them again.
+static func last_choice(data: Dictionary) -> Vector2i:
+	var last: Dictionary = SimJson.dict_of(data.get("last"))
+	var room: int = RoomCatalog.room_of(str(last.get("room", RoomCatalog.IDS[0])))
+	return Vector2i(maxi(room, 0), clampi(SimJson.int_of(last.get("rung")), 0, LadderCatalog.MAX))
+
+
+static func set_last_choice(data: Dictionary, room: int, rung: int) -> void:
+	data["last"] = {"room": RoomCatalog.IDS[room], "rung": rung}
+
+
+## One star per two cleared waves, five for the win, up to four for lives kept and two per
+## ladder step of a won run.
+static func stars_for_run(waves_cleared: int, won: bool, lives: int, rung: int = 0) -> int:
 	@warning_ignore("integer_division")
 	var total: int = maxi(waves_cleared, 0) / 2
 	if won:
 		@warning_ignore("integer_division")
 		total += WIN_STARS + clampi(lives, 0, 20) / 5
+		total += rung * LadderCatalog.STARS_PER_STEP
 	return total
 
 
@@ -56,9 +82,23 @@ static func buy(data: Dictionary, id: String, full_game: bool) -> bool:
 
 ## Books a finished run. Returns the stars it earned.
 static func record_run(
-	data: Dictionary, waves_cleared: int, won: bool, lives: int, score: int
+	data: Dictionary,
+	waves_cleared: int,
+	won: bool,
+	lives: int,
+	score: int,
+	room: int = RoomCatalog.Room.BEDROOM,
+	rung: int = 0
 ) -> int:
-	var earned: int = stars_for_run(waves_cleared, won, lives)
+	var earned: int = stars_for_run(waves_cleared, won, lives, maxi(rung, 0))
+	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
+	rooms[RoomCatalog.IDS[room]] = {
+		"best_wave": maxi(room_best_wave(data, room), waves_cleared),
+		"wins": room_wins(data, room) + (1 if won else 0),
+		# A daily run has no step (-1): it opens nothing on the ladder.
+		"rung": maxi(room_rung(data, room), rung if won else -1),
+	}
+	data["rooms"] = rooms
 	SaveProfile.record_run(data, score, 0)
 	_set_profile(data, "stars", stars(data) + earned)
 	_set_profile(data, "best_wave", maxi(best_wave(data), waves_cleared))
@@ -116,6 +156,12 @@ static func mark_hint(data: Dictionary, id: String) -> void:
 	var list: Array = SimJson.array_of(data.get("hints")).duplicate()
 	list.append(id)
 	data["hints"] = list
+
+
+static func _room(data: Dictionary, room: int) -> Dictionary:
+	if not RoomCatalog.is_valid(room):
+		return {}
+	return SimJson.dict_of(SimJson.dict_of(data.get("rooms")).get(RoomCatalog.IDS[room]))
 
 
 static func _profile_int(data: Dictionary, key: String) -> int:

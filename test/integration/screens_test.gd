@@ -180,3 +180,81 @@ func test_settings_on_a_phone_have_vibration_and_no_key_bindings() -> void:
 	assert_array(texts).contains(["SETTINGS_HAPTICS"])
 	assert_array(texts).not_contains(["SETTINGS_CONTROLS", "SETTINGS_WINDOW_MODE"])
 	screen.close()
+
+
+func test_room_select_shows_progress_and_starts_the_chosen_step() -> void:
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 3, "rung": 1}}
+	var screen: RoomSelectScreen = RoomSelectScreen.new()
+	_open(screen)
+	await await_idle_frame()
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(screen.start_button())
+	var picked: Array[Vector2i] = []
+	screen.chosen.connect(func(room: int, rung: int) -> void: picked.append(Vector2i(room, rung)))
+	for press: int in 5:
+		screen.harder_button().pressed.emit()
+	# Step 1 was won, so step 2 is the highest one, however often the button is pressed.
+	assert_int(screen.rung).is_equal(2)
+	screen.easier_button().pressed.emit()
+	assert_int(screen.rung).is_equal(1)
+	if Platform.entitlements.is_full_game():
+		screen.card(RoomCatalog.Room.KITCHEN).pressed.emit()
+		assert_int(screen.room).is_equal(RoomCatalog.Room.KITCHEN)
+		assert_int(screen.rung).is_equal(0)
+		screen.start_button().pressed.emit()
+		assert_array(picked).is_equal([Vector2i(1, 0)])
+	else:
+		screen.start_button().pressed.emit()
+		assert_array(picked).is_equal([Vector2i(0, 1)])
+
+
+func test_room_select_keeps_the_kitchen_shut_until_it_is_earned() -> void:
+	var screen: RoomSelectScreen = RoomSelectScreen.new()
+	_open(screen)
+	await await_idle_frame()
+	screen.card(RoomCatalog.Room.KITCHEN).pressed.emit()
+	assert_int(screen.room).is_equal(RoomCatalog.Room.BEDROOM)
+	assert_bool(screen.harder_button().disabled).is_true()
+	var closed: Array[bool] = []
+	screen.closed.connect(func() -> void: closed.append(true))
+	screen.close()
+	assert_array(closed).is_equal([true])
+
+
+func test_statistics_list_the_strongest_toy_first_and_survive_an_empty_run() -> void:
+	var stats: RunStats = RunStats.new()
+	for toy: int in [ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.JACK, ToyCatalog.Toy.SOLDIER]:
+		stats.source = stats.add_row(toy)
+		stats.count_damage(1200.0 if toy == ToyCatalog.Toy.JACK else 400.0)
+	var screen: StatsScreen = StatsScreen.create(stats)
+	_open(screen)
+	await await_idle_frame()
+	assert_int(screen.row_count()).is_equal(2)
+	var texts: PackedStringArray = PackedStringArray()
+	for node: Node in screen.find_children("*", "Label", true, false):
+		var label: Label = node
+		texts.append(label.text)
+	assert_array(texts).contains(["1 200  (60%)", "800  (40%)"])
+	screen.close()
+	var empty: StatsScreen = StatsScreen.create(RunStats.new())
+	_open(empty)
+	await await_idle_frame()
+	assert_int(empty.row_count()).is_equal(1)
+	empty.close()
+
+
+func test_statistics_of_every_toy_fit_on_a_wide_and_on_a_tall_screen() -> void:
+	var window: Window = get_tree().root
+	var before: Vector2i = window.content_scale_size
+	for base: Vector2i in [ScreenFit.LANDSCAPE, ScreenFit.PORTRAIT]:
+		window.content_scale_size = base
+		var stats: RunStats = RunStats.new()
+		for toy: int in ToyCatalog.COUNT:
+			stats.add_row(toy)
+		var screen: StatsScreen = StatsScreen.create(stats)
+		window.add_child(screen)
+		await await_idle_frame()
+		await await_idle_frame()
+		var back: Button = screen.find_child("Back", true, false)
+		assert_float(back.get_global_rect().end.y).is_less(screen.get_viewport_rect().size.y)
+		screen.free()
+	window.content_scale_size = before

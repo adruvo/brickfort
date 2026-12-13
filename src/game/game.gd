@@ -4,7 +4,7 @@ extends Control
 ## at a fixed rate, turns sim events into effects and sound, saves the run in every build
 ## phase and books the result at the end. All rules are in src/sim.
 
-const SPEEDS: Array[int] = [1, 2]
+const SPEEDS: Array[int] = [1, 2, 3]
 
 ## The speed the player chose last, kept between runs.
 static var chosen_speed: int = 1
@@ -29,8 +29,9 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	GameSfx.register()
-	GameSfx.start_music()
 	sim = _create_sim()
+	GameSfx.start_music(sim.room)
+	room.room = sim.room
 	add_child(room)
 	add_child(hud)
 	add_child(build)
@@ -79,6 +80,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		open_pause()
 		return
+	if event.is_action_pressed(&"game_speed") and _pause_menu == null and _picker == null:
+		get_viewport().set_input_as_handled()
+		_on_speed()
+		return
 	build.handle_room_input(event)
 
 
@@ -110,16 +115,19 @@ func start_wave() -> void:
 		MetaProgress.mark_hint(Save.data, "maze")
 	if sim.entry_active(1):
 		MetaProgress.mark_hint(Save.data, "door")
+	if sim.grid.has_belts:
+		MetaProgress.mark_hint(Save.data, "belt")
 	_ticker.reset()
 	build.reset()
 	room.refresh()
 	_play_events()
-	_announce_bug(WaveTable.new_kind(sim.wave))
+	_announce_bug(WaveTable.new_kind(sim.wave, sim.room, sim.rung))
 
 
 ## Introduces a bug the first time a run meets it.
 func _announce_bug(kind: int) -> void:
-	if kind <= EnemyCatalog.Kind.ANT:
+	var known: bool = kind <= EnemyCatalog.Kind.ANT
+	if known or (sim.room == RoomCatalog.Room.KITCHEN and kind < EnemyCatalog.Kind.ROACH):
 		return
 	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
 	if EnemyCatalog.is_boss(kind):
@@ -152,9 +160,11 @@ func fast_forward(ticks: int) -> void:
 func _create_sim() -> TdSim:
 	var mode: RunRequest.Mode = RunRequest.mode
 	var forced: int = RunRequest.forced_seed
+	var wanted_room: int = RunRequest.room
+	var wanted_rung: int = RunRequest.rung
 	RunRequest.reset()
 	var full_game: bool = Platform.entitlements.is_full_game()
-	if mode == RunRequest.Mode.CONTINUE and MetaProgress.has_saved_run(Save.data):
+	if mode == RunRequest.Mode.CONTINUE and MetaCatalog.can_continue(Save.data, full_game):
 		var saved: Dictionary = MetaProgress.saved_run(Save.data)
 		var loaded: TdSim = TdSim.from_dict(SimJson.dict_of(saved.get("sim")))
 		if loaded != null:
@@ -168,12 +178,18 @@ func _create_sim() -> TdSim:
 		daily_key = MetaProgress.date_key(year, month, day)
 		# The same toys and bricks for everyone, so the scores can be compared.
 		var fair: RunSetup = RunSetup.everything() if full_game else RunSetup.new()
-		return TdSim.new(SimRng.daily_seed(year, month, day), fair)
+		var daily_room: int = day % RoomCatalog.COUNT if full_game else RoomCatalog.Room.BEDROOM
+		return TdSim.new(SimRng.daily_seed(year, month, day), fair, daily_room)
 	var seed_value: int = forced
 	if seed_value == 0:
 		seed_value = int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
 	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(Save.data), full_game)
-	return TdSim.new(seed_value, setup)
+	# The request may come from an old menu: the rules of the profile decide.
+	if not MetaCatalog.room_open(Save.data, wanted_room, full_game):
+		wanted_room = RoomCatalog.Room.BEDROOM
+	wanted_rung = clampi(wanted_rung, 0, MetaCatalog.open_rung(Save.data, wanted_room, full_game))
+	MetaProgress.set_last_choice(Save.data, wanted_room, wanted_rung)
+	return TdSim.new(seed_value, setup, wanted_room, wanted_rung)
 
 
 func _layout() -> void:
@@ -211,6 +227,15 @@ func _play_events() -> void:
 				_on_wave_cleared(int(events.value(index, 0)), int(events.value(index, 3)))
 			TdEvents.Kind.STUD_COINS:
 				GameSfx.play(&"coin")
+			TdEvents.Kind.SHELL_BROKE:
+				GameSfx.play(&"shell")
+			TdEvents.Kind.STOMP:
+				GameSfx.play(&"stomp", 0.0)
+				_shake.add_trauma(0.6)
+			TdEvents.Kind.BANG:
+				GameSfx.play(&"bang", 0.1)
+			TdEvents.Kind.GUARDED:
+				GameSfx.play(&"bark")
 			TdEvents.Kind.WON, TdEvents.Kind.LOST:
 				_finish.call_deferred()
 	events.clear()
@@ -228,6 +253,9 @@ func _after_wave() -> void:
 	build.reset()
 	room.refresh()
 	_save_run()
+	if sim.belts_just_turned():
+		hud.banner(tr("TOAST_BELTS"), 3.5)
+		GameSfx.play(&"belts", 0.0)
 	_check_sticker()
 	if _picker == null:
 		UiOverlay.focus(hud.first_focus())
@@ -278,7 +306,11 @@ func _finish() -> void:
 	build.reset()
 	build.blocked = true
 	hud.refresh(sim)
-	var stars: int = MetaProgress.record_run(Save.data, sim.waves_cleared, won, sim.lives, score)
+	var ranked: int = -1 if not daily_key.is_empty() else sim.rung
+	var kitchen_before: bool = _kitchen_open()
+	var stars: int = MetaProgress.record_run(
+		Save.data, sim.waves_cleared, won, sim.lives, score, sim.room, ranked
+	)
 	MetaProgress.clear_run(Save.data)
 	if not daily_key.is_empty():
 		MetaProgress.record_daily(Save.data, daily_key, score)
@@ -291,6 +323,13 @@ func _finish() -> void:
 	Save.save_game()
 	GameSfx.play(&"win" if won else &"lose", 0.0)
 	_results = ResultsScreen.create(won, sim.waves_cleared, score, stars, daily_key)
+	_results.stats = sim.combat.stats
+	if won and ranked >= 0:
+		var open: int = MetaCatalog.open_rung(Save.data, sim.room, true)
+		if open > sim.rung and Platform.entitlements.is_full_game():
+			_results.news = tr("RESULT_NEXT_STEP").format({"step": sim.rung + 1})
+	if _kitchen_open() and not kitchen_before:
+		_results.news = tr("RESULT_KITCHEN")
 	_results.again_pressed.connect(_on_again)
 	_results.menu_pressed.connect(_on_menu_requested)
 	UiOverlay.open(hud, _results, self)
@@ -319,8 +358,15 @@ func _on_resumed() -> void:
 	Events.pause_changed.emit(false)
 
 
+func _kitchen_open() -> bool:
+	var full_game: bool = Platform.entitlements.is_full_game()
+	return MetaCatalog.room_open(Save.data, RoomCatalog.Room.KITCHEN, full_game)
+
+
 func _on_again() -> void:
 	_leaving = true
+	RunRequest.room = sim.room
+	RunRequest.rung = sim.rung
 	SceneRouter.go_to_game()
 
 

@@ -1,12 +1,15 @@
 class_name TdCombat
 extends RefCounted
-## Toys choosing targets and shooting, and the projectiles in the air.
+## Toys choosing targets and shooting, and the projectiles in the air. What a toy does
+## depends on its variant (bought, branch A or B, see ToyCatalog).
 
-enum Shot { PLANE, MARBLE }
+enum Shot { PLANE, MARBLE, BOMBER, JAM }
 
 const DT: float = 1.0 / 30.0
 const RETRY_TICKS: int = 3
-const STRIDE: int = 11
+## How often a toy that never fires is looked at again.
+const TICKS_IDLE: int = 30
+const STRIDE: int = 13
 const F_X: int = 0
 const F_Y: int = 1
 const F_PREV_X: int = 2
@@ -18,9 +21,15 @@ const F_TO_Y: int = 7
 const F_PROGRESS: int = 8
 const F_DAMAGE: int = 9
 const F_RADIUS: int = 10
+const F_ROW: int = 11
+const F_HOPS: int = 12
 
 var towers: Array[TdTower] = []
 var mods: RunMods = RunMods.new()
+var stats: RunStats = RunStats.new()
+var puddles: TdPuddles = TdPuddles.new()
+## Ticks since the wave began (the wind-up key looks at it).
+var wave_ticks: int = 0
 
 ## Projectiles: shot_count in flight, STRIDE floats each in shot_data (see the F_ consts).
 var shot_count: int = 0
@@ -31,14 +40,26 @@ var shot_target_born: PackedInt32Array = PackedInt32Array()
 
 var _enemies: TdEnemies
 var _events: TdEvents
-var _rng: SimRng
+var _grid: TdGrid
 var _by_cell: Dictionary[int, TdTower] = {}
+var _picked: PackedInt32Array = PackedInt32Array()
 
 
-func _init(enemies: TdEnemies, events: TdEvents, rng: SimRng) -> void:
+func _init(enemies: TdEnemies, events: TdEvents, grid: TdGrid) -> void:
 	_enemies = enemies
 	_events = events
-	_rng = rng
+	_grid = grid
+	_enemies.stats = stats
+	_enemies.puddles = puddles
+
+
+## Replaces the sticker rules and the statistics (a loaded run).
+func adopt(run_mods: RunMods, run_stats: RunStats) -> void:
+	mods = run_mods
+	stats = run_stats
+	_enemies.mods = run_mods
+	_enemies.stats = run_stats
+	refresh()
 
 
 func tower_at(cell: Vector2i) -> TdTower:
@@ -46,95 +67,318 @@ func tower_at(cell: Vector2i) -> TdTower:
 
 
 func add(tower: TdTower) -> void:
+	if tower.row < 0 or tower.row >= stats.toy.size():
+		tower.row = stats.add_row(tower.toy)
 	towers.append(tower)
 	_by_cell[TdGrid.index_of(tower.cell)] = tower
+	refresh()
 
 
 func remove(tower: TdTower) -> void:
 	towers.erase(tower)
 	_by_cell.erase(TdGrid.index_of(tower.cell))
+	refresh()
+
+
+## Works out what studs, stickers, drums and neighbours do for every toy. Call it after a
+## toy was added, removed or upgraded and after a sticker was taken.
+func refresh() -> void:
+	_enemies.pops.coin_spots.clear()
+	for tower: TdTower in towers:
+		_refresh_tower(tower)
+	for drum: TdTower in towers:
+		if drum.toy != ToyCatalog.Toy.DRUM:
+			continue
+		var reach: float = reach_of(drum)
+		var share: float = ToyCatalog.special(drum.toy, drum.variant())
+		for tower: TdTower in towers:
+			if tower.toy == ToyCatalog.Toy.DRUM:
+				continue
+			if tower.center().distance_to(drum.center()) <= reach:
+				tower.hurry = maxf(tower.hurry, share)
+				tower.drum_row = drum.row
+		var pay: int = ToyCatalog.extra(drum.toy, drum.variant())
+		if pay > 0:
+			_enemies.pops.coin_spots.append(drum.center().x)
+			_enemies.pops.coin_spots.append(drum.center().y)
+			_enemies.pops.coin_spots.append(reach * reach)
+			_enemies.pops.coin_spots.append(float(pay))
 
 
 func reach_of(tower: TdTower) -> float:
-	return ToyCatalog.reach(tower.toy, tower.level) * mods.range_mult
+	return ToyCatalog.reach(tower.toy, tower.variant()) + tower.reach_bonus
 
 
 func damage_of(tower: TdTower) -> float:
-	var boost: float = ToyCatalog.BOOST_DAMAGE if tower.boosted else 1.0
-	return ToyCatalog.damage(tower.toy, tower.level) * mods.damage_mult * boost
+	return ToyCatalog.damage(tower.toy, tower.variant()) * tower.damage_mult
+
+
+func rate_of(tower: TdTower) -> float:
+	var rate: float = tower.rate_mult * (1.0 + tower.hurry) * (1.0 + tower.frenzy)
+	if mods.has(StickerCatalog.Sticker.WIND_UP_KEY):
+		if float(wave_ticks) * DT < StickerCatalog.WIND_UP_SECONDS:
+			rate *= StickerCatalog.WIND_UP_RATE
+	return rate
 
 
 func cooldown_ticks(tower: TdTower) -> int:
-	var seconds: float = ToyCatalog.cooldown(tower.toy, tower.level) / mods.rate_mult
+	var seconds: float = ToyCatalog.cooldown(tower.toy, tower.variant()) / rate_of(tower)
 	return maxi(roundi(seconds / DT), 1)
+
+
+func hits_flying(toy: int) -> bool:
+	return ToyCatalog.hits_flying(toy) or mods.has(StickerCatalog.Sticker.FLY_PAPER)
+
+
+## A new wave: every toy stands, is loaded and calm.
+func start_wave() -> void:
+	wave_ticks = 0
+	for tower: TdTower in towers:
+		tower.cooldown = RETRY_TICKS
+		tower.stunned = 0
+		tower.frenzy = 0.0
 
 
 func clear_shots() -> void:
 	shot_count = 0
+	puddles.clear()
+	for tower: TdTower in towers:
+		tower.stunned = 0
+		tower.frenzy = 0.0
 
 
 func step() -> void:
+	wave_ticks += 1
+	_take_stomps()
 	for index: int in towers.size():
 		var tower: TdTower = towers[index]
+		if tower.stunned > 0:
+			tower.stunned -= 1
+			continue
 		tower.cooldown -= 1
 		if tower.cooldown > 0:
 			continue
+		if ToyCatalog.cooldown(tower.toy, tower.variant()) <= 0.0:
+			tower.cooldown = TICKS_IDLE
+			continue
+		stats.source = tower.row
 		if _fire(index, tower):
 			tower.cooldown = cooldown_ticks(tower)
 			tower.shots += 1
+			if tower.hurry > 0.0:
+				stats.count_help(tower.drum_row)
 		else:
 			tower.cooldown = RETRY_TICKS
 	_step_shots()
+	puddles.step(_enemies)
+	stats.source = -1
+
+
+func _refresh_tower(tower: TdTower) -> void:
+	tower.damage_mult = ToyCatalog.BOOST_DAMAGE if tower.boosted else 1.0
+	tower.rate_mult = 1.0
+	tower.reach_bonus = 0.0
+	tower.hurry = 0.0
+	tower.drum_row = -1
+	if mods.has(StickerCatalog.Sticker.RUBBER_BAND):
+		tower.reach_bonus += StickerCatalog.RUBBER_BAND_CELLS
+	var color: int = _grid.brick[TdGrid.index_of(tower.cell)] - 1
+	if color == StickerCatalog.RED_BRICK and mods.has(StickerCatalog.Sticker.RED_CRAYON):
+		tower.damage_mult *= StickerCatalog.RED_CRAYON_MULT
+	if color == StickerCatalog.BLUE_BRICK and mods.has(StickerCatalog.Sticker.BLUE_CRAYON):
+		tower.reach_bonus += StickerCatalog.BLUE_CRAYON_CELLS
+	if color == StickerCatalog.YELLOW_BRICK and mods.has(StickerCatalog.Sticker.YELLOW_CRAYON):
+		tower.rate_mult *= StickerCatalog.YELLOW_CRAYON_RATE
+	if mods.has(StickerCatalog.Sticker.NIGHT_LIGHT):
+		if Vector2(tower.cell).distance_to(Vector2(_grid.goal)) <= StickerCatalog.NIGHT_LIGHT_CELLS:
+			tower.rate_mult *= StickerCatalog.NIGHT_LIGHT_RATE
+	var neighbours: int = 0
+	for way: Vector2i in TdGrid.NEIGHBOURS:
+		var cell: Vector2i = tower.cell + way
+		if TdGrid.in_bounds(cell) and tower_at(cell) != null:
+			neighbours += 1
+	if neighbours >= StickerCatalog.DOMINO_NEIGHBOURS and mods.has(StickerCatalog.Sticker.DOMINO):
+		tower.damage_mult *= StickerCatalog.DOMINO_MULT
+	if neighbours == 0 and mods.has(StickerCatalog.Sticker.LONE_KNIGHT):
+		tower.damage_mult *= StickerCatalog.LONE_KNIGHT_MULT
+
+
+## The roach king stamped: toys nearby fall over.
+func _take_stomps() -> void:
+	var data: PackedFloat32Array = _enemies.stomps
+	if data.is_empty():
+		return
+	for at: int in range(0, data.size(), 2):
+		var from: Vector2 = Vector2(data[at], data[at + 1])
+		for tower: TdTower in towers:
+			if tower.center().distance_to(from) <= EnemyCatalog.STOMP_RADIUS:
+				tower.stunned = int(EnemyCatalog.STOMP_STUN_SECONDS / DT)
+	_enemies.stomps.clear()
 
 
 func _fire(index: int, tower: TdTower) -> bool:
 	var from: Vector2 = tower.center()
 	var reach: float = reach_of(tower)
+	var column: int = tower.variant()
+	var branch: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.NONE
 	var prefer: int = 0
 	if tower.toy == ToyCatalog.Toy.WATER:
 		prefer = 1
 	elif tower.toy == ToyCatalog.Toy.PLANE:
 		prefer = 2
-	var flying: bool = ToyCatalog.hits_flying(tower.toy)
+	elif tower.toy == ToyCatalog.Toy.JACK:
+		prefer = 3
+	var flying: bool = hits_flying(tower.toy)
 	var target: int = _enemies.first_in_range(from.x, from.y, reach, true, flying, prefer)
 	if target < 0:
 		return false
 	var at: Vector2 = Vector2(_enemies.x[target], _enemies.y[target])
 	var amount: float = damage_of(tower)
-	var crit: bool = mods.crit_chance > 0.0 and _rng.chance(mods.crit_chance)
-	if crit:
-		amount *= 2.0
+	var glitter: bool = mods.has(StickerCatalog.Sticker.GLITTER)
+	var special: bool = (
+		glitter and tower.shots % StickerCatalog.GLITTER_EVERY == (StickerCatalog.GLITTER_EVERY - 1)
+	)
+	if special:
+		amount *= StickerCatalog.GLITTER_MULT
 	tower.aim = at
-	_events.push(TdEvents.Kind.FIRE, float(index), at.x, at.y, 1.0 if crit else 0.0)
+	_events.push(TdEvents.Kind.FIRE, float(index), at.x, at.y, 1.0 if special else 0.0)
 	match tower.toy:
 		ToyCatalog.Toy.SOLDIER:
-			_enemies.damage(target, amount)
+			_fire_soldier(index, tower, target, amount, special)
 		ToyCatalog.Toy.ROBOT:
-			var end: Vector2 = from + (at - from).normalized() * reach
-			if at.distance_squared_to(from) < 0.0001:
-				end = at
-			_enemies.damage_line(from, end, ToyCatalog.BEAM_WIDTH, amount)
+			_fire_robot(from, at, reach, amount, tower, branch)
 		ToyCatalog.Toy.WATER:
-			var keep: float = 1.0 - ToyCatalog.special(tower.toy, tower.level)
-			var seconds: float = ToyCatalog.SLOW_SECONDS * mods.slow_time_mult
-			_enemies.slow(target, keep, int(seconds / DT))
-			_enemies.damage(target, amount)
+			_fire_water(tower, target, reach, amount, branch)
 		ToyCatalog.Toy.PLANE:
-			_launch(Shot.PLANE, from, at, amount, ToyCatalog.PLANE_SPLASH, target)
+			_fire_plane(tower, target, reach, amount, branch)
 		ToyCatalog.Toy.MARBLE:
-			var lead: Vector2 = Vector2(
-				_enemies.x[target] - _enemies.prev_x[target],
-				_enemies.y[target] - _enemies.prev_y[target]
-			)
-			var land: Vector2 = at + lead * (ToyCatalog.MARBLE_FLIGHT / DT) * 0.8
-			var radius: float = ToyCatalog.special(tower.toy, tower.level) * mods.splash_mult
-			_launch(Shot.MARBLE, from, land, amount, radius, -1)
+			_fire_marble(tower, target, amount, branch)
+		ToyCatalog.Toy.TOP:
+			var before: int = stats.pops[tower.row]
+			_enemies.damage_area(from.x, from.y, reach, amount, true, flying)
+			if branch == ToyCatalog.Branch.B:
+				var popped: int = stats.pops[tower.row] - before
+				var speed_up: float = float(popped) * ToyCatalog.FRENZY_STEP
+				tower.frenzy = minf(tower.frenzy + speed_up, ToyCatalog.FRENZY_MAX)
+		ToyCatalog.Toy.DRUM:
+			_enemies.damage_area(from.x, from.y, reach, amount, true, true)
+			_enemies.stun_area(from.x, from.y, reach, ToyCatalog.BEAT_STUN_SECONDS)
+		ToyCatalog.Toy.JACK:
+			var size: float = ToyCatalog.special(tower.toy, column)
+			if branch == ToyCatalog.Branch.B:
+				var wide: float = size * mods.splash_mult()
+				_enemies.damage_area(at.x, at.y, wide, amount, true, flying)
+				_events.push(TdEvents.Kind.BANG, 1.0, at.x, at.y, wide)
+			elif not _enemies.damage(target, amount, true) and size > 0.0:
+				_enemies.push_back(target, size)
 	return true
 
 
-func _launch(
-	kind: int, from: Vector2, to: Vector2, amount: float, radius: float, target: int
+## Branch A shoots through everything in a line, branch B at several bugs at once.
+func _fire_soldier(index: int, tower: TdTower, target: int, amount: float, special: bool) -> void:
+	var column: int = tower.variant()
+	if tower.level > 0 and tower.branch == ToyCatalog.Branch.A:
+		var from: Vector2 = tower.center()
+		var at: Vector2 = Vector2(_enemies.x[target], _enemies.y[target])
+		var end: Vector2 = from + (at - from).normalized() * reach_of(tower)
+		_enemies.damage_line(from, end, ToyCatalog.BULLET_WIDTH, amount)
+		return
+	_enemies.damage(target, amount)
+	var more: int = int(ToyCatalog.special(tower.toy, column)) - 1
+	if more <= 0:
+		return
+	_picked.clear()
+	_picked.append(target)
+	var center: Vector2 = tower.center()
+	var reach: float = reach_of(tower)
+	for shot: int in more:
+		var next: int = _enemies.first_in_range(center.x, center.y, reach, true, true, 0, _picked)
+		if next < 0:
+			return
+		_picked.append(next)
+		_events.push(
+			TdEvents.Kind.FIRE,
+			float(index),
+			_enemies.x[next],
+			_enemies.y[next],
+			1.0 if special else 0.0
+		)
+		_enemies.damage(next, amount)
+
+
+## Branch A burns in four directions, branch B shocks what it hits.
+func _fire_robot(
+	from: Vector2, at: Vector2, reach: float, amount: float, tower: TdTower, branch: int
 ) -> void:
+	var way: Vector2 = (at - from).normalized()
+	if way == Vector2.ZERO:
+		way = Vector2.DOWN
+	var stun: float = 0.0
+	if branch == ToyCatalog.Branch.B:
+		stun = ToyCatalog.special(tower.toy, tower.variant())
+	_enemies.damage_line(from, from + way * reach, ToyCatalog.BEAM_WIDTH, amount, stun)
+	if branch != ToyCatalog.Branch.A:
+		return
+	for turn: int in range(1, 4):
+		var side: Vector2 = way.rotated(float(turn) * PI * 0.5)
+		# The beams share their first part, so bugs next to the robot are not hit four times.
+		var start: Vector2 = from + side * (ToyCatalog.BEAM_WIDTH * 1.5)
+		_enemies.damage_line(start, from + side * reach, ToyCatalog.BEAM_WIDTH, amount)
+
+
+## Branch A freezes with every sixth jet, branch B wets everything in reach.
+func _fire_water(tower: TdTower, target: int, reach: float, amount: float, branch: int) -> void:
+	var keep: float = 1.0 - ToyCatalog.special(tower.toy, tower.variant())
+	var ticks: int = int(ToyCatalog.SLOW_SECONDS * mods.slow_time_mult() / DT)
+	if branch == ToyCatalog.Branch.B:
+		var from: Vector2 = tower.center()
+		_enemies.slow_area(from.x, from.y, reach, keep, ticks, true)
+		_enemies.damage_area(from.x, from.y, reach, amount, true, true)
+		return
+	_enemies.slow(target, keep, ticks)
+	if branch == ToyCatalog.Branch.A:
+		if tower.shots % ToyCatalog.FREEZE_EVERY == ToyCatalog.FREEZE_EVERY - 1:
+			_enemies.stun(target, ToyCatalog.FREEZE_SECONDS)
+	_enemies.damage(target, amount)
+
+
+## Branch A launches a squadron at different bugs, branch B one heavy bomber.
+func _fire_plane(tower: TdTower, target: int, reach: float, amount: float, branch: int) -> void:
+	var column: int = tower.variant()
+	var from: Vector2 = tower.center()
+	var radius: float = ToyCatalog.special(tower.toy, column) * mods.splash_mult()
+	var kind: int = Shot.BOMBER if branch == ToyCatalog.Branch.B else Shot.PLANE
+	_launch(kind, from, target, amount, radius, tower.row)
+	var planes: int = ToyCatalog.extra(tower.toy, column)
+	_picked.clear()
+	_picked.append(target)
+	for plane: int in range(1, planes):
+		var next: int = _enemies.first_in_range(from.x, from.y, reach, true, true, 2, _picked)
+		if next < 0:
+			next = target
+		else:
+			_picked.append(next)
+		# The squadron fans out before it turns to its targets.
+		var fan: float = (float(plane) - float(planes - 1) * 0.5) * 0.5
+		_launch(kind, from + Vector2(fan, 0.0), next, amount, radius, tower.row)
+
+
+## Branch A hops on to the next bugs, branch B leaves a puddle of jam.
+func _fire_marble(tower: TdTower, target: int, amount: float, branch: int) -> void:
+	var column: int = tower.variant()
+	var radius: float = ToyCatalog.special(tower.toy, column) * mods.splash_mult()
+	var kind: int = Shot.JAM if branch == ToyCatalog.Branch.B else Shot.MARBLE
+	_launch(kind, tower.center(), target, amount, radius, tower.row)
+	var at: int = (shot_count - 1) * STRIDE
+	shot_data[at + F_HOPS] = float(ToyCatalog.extra(tower.toy, column))
+
+
+func _launch(kind: int, from: Vector2, target: int, amount: float, radius: float, row: int) -> void:
+	var to: Vector2 = Vector2(_enemies.x[target], _enemies.y[target])
+	if kind == Shot.MARBLE or kind == Shot.JAM:
+		# Marbles do not home in: they land where the bug will be.
+		var lead: Vector2 = to - Vector2(_enemies.prev_x[target], _enemies.prev_y[target])
+		to += lead * (ToyCatalog.MARBLE_FLIGHT / DT) * 0.8
 	var slot: int = shot_count
 	shot_count += 1
 	if shot_kind.size() < shot_count:
@@ -155,8 +399,10 @@ func _launch(
 	shot_data[at + F_PROGRESS] = 0.0
 	shot_data[at + F_DAMAGE] = amount
 	shot_data[at + F_RADIUS] = radius
+	shot_data[at + F_ROW] = float(row)
+	shot_data[at + F_HOPS] = 0.0
 	shot_target[slot] = target
-	shot_target_born[slot] = _enemies.born_tick[target] if target >= 0 else 0
+	shot_target_born[slot] = _enemies.born_tick[target]
 
 
 func _step_shots() -> void:
@@ -167,7 +413,7 @@ func _step_shots() -> void:
 		shot_data[at + F_PREV_X] = shot_data[at + F_X]
 		shot_data[at + F_PREV_Y] = shot_data[at + F_Y]
 		var landed: bool = false
-		if shot_kind[slot] == Shot.MARBLE:
+		if shot_kind[slot] == Shot.MARBLE or shot_kind[slot] == Shot.JAM:
 			var t: float = minf(shot_data[at + F_PROGRESS] + marble_step, 1.0)
 			shot_data[at + F_PROGRESS] = t
 			shot_data[at + F_X] = lerpf(shot_data[at + F_FROM_X], shot_data[at + F_TO_X], t)
@@ -175,8 +421,7 @@ func _step_shots() -> void:
 			landed = t >= 1.0
 		else:
 			landed = _step_plane(slot, at)
-		if landed:
-			_land(slot, at)
+		if landed and not _land(slot, at):
 			_drop_shot(slot)
 		else:
 			slot += 1
@@ -201,14 +446,36 @@ func _step_plane(slot: int, at: int) -> bool:
 	return false
 
 
-func _land(slot: int, at: int) -> void:
+## Returns true when the marble hops on and stays in the air.
+func _land(slot: int, at: int) -> bool:
 	var kind: int = shot_kind[slot]
-	var flying: bool = kind == Shot.PLANE
+	var plane: bool = kind == Shot.PLANE or kind == Shot.BOMBER
+	var flying: bool = plane or mods.has(StickerCatalog.Sticker.FLY_PAPER)
 	var x: float = shot_data[at + F_X]
 	var y: float = shot_data[at + F_Y]
 	var radius: float = shot_data[at + F_RADIUS]
-	_enemies.damage_area(x, y, radius, shot_data[at + F_DAMAGE], true, flying)
+	var amount: float = shot_data[at + F_DAMAGE]
+	stats.source = int(shot_data[at + F_ROW])
+	_enemies.damage_area(x, y, radius, amount, true, flying)
 	_events.push(TdEvents.Kind.IMPACT, float(kind), x, y, radius)
+	if kind == Shot.JAM:
+		var hurt: float = amount * ToyCatalog.JAM_DAMAGE_SHARE
+		puddles.add(x, y, radius, ToyCatalog.JAM_SECONDS, hurt, stats.source)
+	if shot_data[at + F_HOPS] < 1.0:
+		return false
+	var next: int = _enemies.first_in_range(
+		x, y, ToyCatalog.BOUNCE_FAR, true, flying, 0, PackedInt32Array(), ToyCatalog.BOUNCE_NEAR
+	)
+	if next < 0:
+		return false
+	shot_data[at + F_HOPS] -= 1.0
+	shot_data[at + F_DAMAGE] = amount * ToyCatalog.BOUNCE_KEEP
+	shot_data[at + F_PROGRESS] = 0.0
+	shot_data[at + F_FROM_X] = x
+	shot_data[at + F_FROM_Y] = y
+	shot_data[at + F_TO_X] = _enemies.x[next]
+	shot_data[at + F_TO_Y] = _enemies.y[next]
+	return true
 
 
 func _drop_shot(slot: int) -> void:

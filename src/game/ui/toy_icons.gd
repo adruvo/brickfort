@@ -18,7 +18,10 @@ func _ready() -> void:
 		bug.mesh = EnemyModels.mesh(kind)
 		bug.material_override = GameMaterials.matte()
 		var box: AABB = bug.mesh.get_aabb()
-		_bugs.append(_render(bug, box.get_longest_axis_size() * 0.98, box.get_center().y))
+		# The long feelers of the roaches may reach to the edge: the body is what counts.
+		var feelers: bool = kind == EnemyCatalog.Kind.ROACH or kind == EnemyCatalog.Kind.ROACH_KING
+		var frame: float = box.get_longest_axis_size() * (0.72 if feelers else 0.98)
+		_bugs.append(_render(bug, frame, box.get_center().y))
 
 
 func texture(toy: int) -> Texture2D:

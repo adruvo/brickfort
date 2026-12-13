@@ -3,7 +3,7 @@ extends RefCounted
 ## What a run may use: decided by the meta unlocks and the demo limits, then handed to the
 ## sim so the rules never look at save data or the store.
 
-var toys: Array[bool] = [true, false, true, false, true]
+var toys: Array[bool] = [true, false, true, false, true, false, false, false]
 var shapes: Array[int] = BrickCatalog.BASE_SHAPES.duplicate()
 var studs: Array[int] = [BrickCatalog.Stud.BOOST]
 var stickers: Array[int] = StickerCatalog.BASE.duplicate()
@@ -12,11 +12,12 @@ var stickers: Array[int] = StickerCatalog.BASE.duplicate()
 ## Everything unlocked: used by tests, the bench and the balance bot.
 static func everything() -> RunSetup:
 	var setup: RunSetup = RunSetup.new()
-	setup.toys = [true, true, true, true, true]
+	setup.toys.fill(true)
 	setup.shapes.append_array(BrickCatalog.FANCY_SHAPES)
 	setup.studs = [BrickCatalog.Stud.BOOST, BrickCatalog.Stud.SLOW, BrickCatalog.Stud.COIN]
 	setup.stickers.append_array(StickerCatalog.SHEET_A)
 	setup.stickers.append_array(StickerCatalog.SHEET_B)
+	setup.stickers.append_array(StickerCatalog.SHEET_C)
 	return setup
 
 

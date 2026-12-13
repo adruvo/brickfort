@@ -144,7 +144,7 @@ func test_every_key_used_in_code_is_translated() -> void:
 	for row: PackedStringArray in _csv_rows():
 		keys[row[0]] = true
 	var prefixes: String = "MENU|COMMON|QUIT|HINT|SETTINGS|ACTION|PAUSE|GAME|TOAST"
-	prefixes += "|HUD|TIP|SHELF|UPSELL|RESULT|BUG"
+	prefixes += "|HUD|TIP|SHELF|UPSELL|RESULT|BUG|ROOMS|STATS"
 	var regex: RegEx = RegEx.create_from_string('"((?:%s)_[A-Z0-9_]+)"' % prefixes)
 	var found_keys: int = 0
 	for found: RegExMatch in regex.search_all(_source_text("res://src")):
@@ -185,3 +185,19 @@ func test_catalog_built_keys_are_translated() -> void:
 			. is_true()
 		)
 		assert_bool(keys.has("TOY_%s_TEXT" % toy_id.to_upper())).is_true()
+	for toy: int in ToyCatalog.COUNT:
+		for branch: int in [ToyCatalog.Branch.A, ToyCatalog.Branch.B]:
+			var branch_key: String = ToyCatalog.branch_name_key(toy, branch)
+			assert_bool(keys.has(branch_key)).override_failure_message(branch_key).is_true()
+			assert_bool(keys.has(ToyCatalog.branch_text_key(toy, branch))).is_true()
+	for room: int in RoomCatalog.COUNT:
+		assert_bool(keys.has(RoomCatalog.name_key(room))).is_true()
+		assert_bool(keys.has(RoomCatalog.text_key(room))).is_true()
+	for step: int in LadderCatalog.MAX + 1:
+		var step_key: String = LadderCatalog.text_key(step)
+		assert_bool(keys.has(step_key)).override_failure_message(step_key).is_true()
+	for kind: int in range(1, EnemyCatalog.COUNT):
+		if kind == EnemyCatalog.Kind.DUSTLING:
+			continue
+		var bug_key: String = "BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()
+		assert_bool(keys.has(bug_key)).override_failure_message(bug_key).is_true()

@@ -14,7 +14,14 @@ const STUD_BOOST: Color = Color("ff5a1f")
 const STUD_SLOW: Color = Color("35c9d6")
 const STUD_COIN: Color = Color("ffd23e")
 const TOYS: Array[Color] = [
-	Color("d9342b"), Color("3fb7c4"), Color("47c95e"), Color("f2efe6"), Color("7a56d8")
+	Color("d9342b"),
+	Color("3fb7c4"),
+	Color("47c95e"),
+	Color("f2efe6"),
+	Color("7a56d8"),
+	Color("ff5fa2"),
+	Color("2f5fd6"),
+	Color("ff9d2e")
 ]
 const SKIN: Color = Color("f2c79b")
 const INK: Color = Color("2d2545")
@@ -27,6 +34,11 @@ const BUNNY: Color = Color("b9b6c4")
 const BEETLE: Color = Color("1f9e86")
 const WASP: Color = Color("ffc21a")
 const QUEEN: Color = Color("6e1f2e")
+const ROACH: Color = Color("b0602a")
+const FRUIT_FLY: Color = Color("d8452f")
+const SNAIL: Color = Color("f0c08a")
+const SNAIL_SHELL: Color = Color("e0567a")
+const ROACH_KING: Color = Color("7c3414")
 
 
 static func stud(kind: int) -> Color:
@@ -42,3 +54,23 @@ static func stud(kind: int) -> Color:
 
 static func brick(color_index: int) -> Color:
 	return BRICKS[clampi(color_index, 0, BRICKS.size() - 1)]
+
+
+## Main color of a bug: its bits when it pops.
+static func bug(kind: int) -> Color:
+	match kind:
+		EnemyCatalog.Kind.SPIDER:
+			return SPIDER.lightened(0.2)
+		EnemyCatalog.Kind.BUNNY, EnemyCatalog.Kind.DUSTLING:
+			return BUNNY
+		EnemyCatalog.Kind.BEETLE:
+			return BEETLE
+		EnemyCatalog.Kind.WASP:
+			return WASP
+		EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.ROACH_KING:
+			return ROACH
+		EnemyCatalog.Kind.FRUIT_FLY:
+			return FRUIT_FLY
+		EnemyCatalog.Kind.SNAIL:
+			return SNAIL_SHELL
+	return ANT_HEAD

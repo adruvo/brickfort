@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 func test_default_setup_is_the_free_toy_set() -> void:
 	var setup: RunSetup = MetaCatalog.setup_for([], false)
-	assert_array(setup.toys).is_equal([true, false, true, false, true])
+	assert_array(setup.toys).is_equal([true, false, true, false, true, false, false, false])
 	assert_array(setup.studs).is_equal([BrickCatalog.Stud.BOOST])
 	assert_int(setup.stickers.size()).is_equal(StickerCatalog.BASE.size())
 
@@ -15,9 +15,12 @@ func test_unlocks_widen_the_setup_and_full_items_need_the_full_game() -> void:
 	assert_bool(free.allows_toy(ToyCatalog.Toy.ROBOT)).is_true()
 	assert_bool(free.allows_toy(ToyCatalog.Toy.PLANE)).is_false()
 	assert_int(free.shapes.size()).is_equal(BrickCatalog.BASE_SHAPES.size())
-	assert_int(free.stickers.size()).is_equal(9)
+	assert_int(free.stickers.size()).is_equal(
+		StickerCatalog.BASE.size() + StickerCatalog.SHEET_A.size()
+	)
 	var full: RunSetup = MetaCatalog.setup_for(all, true)
-	assert_array(full.toys).is_equal([true, true, true, true, true])
+	assert_bool(full.toys.has(false)).is_false()
+	assert_int(full.toys.size()).is_equal(ToyCatalog.COUNT)
 	assert_int(full.shapes.size()).is_equal(BrickCatalog.SHAPE_COUNT)
 	assert_int(full.stickers.size()).is_equal(StickerCatalog.COUNT)
 	assert_int(full.studs.size()).is_equal(3)
@@ -42,6 +45,8 @@ func test_stars_for_run() -> void:
 	assert_int(MetaProgress.stars_for_run(9, false, 3)).is_equal(4)
 	assert_int(MetaProgress.stars_for_run(20, true, 20)).is_equal(19)
 	assert_int(MetaProgress.stars_for_run(20, true, 4)).is_equal(15)
+	assert_int(MetaProgress.stars_for_run(20, true, 4, 3)).is_equal(21)
+	assert_int(MetaProgress.stars_for_run(9, false, 3, 3)).is_equal(4)
 
 
 func test_record_run_and_buy() -> void:
@@ -93,9 +98,63 @@ func test_saved_run_daily_and_hints() -> void:
 func test_run_request_reset() -> void:
 	RunRequest.mode = RunRequest.Mode.DAILY
 	RunRequest.forced_seed = 9
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.rung = 4
 	RunRequest.reset()
 	assert_int(RunRequest.mode).is_equal(RunRequest.Mode.NEW)
 	assert_int(RunRequest.forced_seed).is_equal(0)
+	assert_int(RunRequest.room).is_equal(RoomCatalog.Room.BEDROOM)
+	assert_int(RunRequest.rung).is_equal(0)
+
+
+func test_rooms_and_ladder_steps_open_by_playing_and_by_the_full_game() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	var bedroom: int = RoomCatalog.Room.BEDROOM
+	var kitchen: int = RoomCatalog.Room.KITCHEN
+	assert_bool(MetaCatalog.room_open(data, bedroom, false)).is_true()
+	assert_bool(MetaCatalog.room_open(data, kitchen, true)).is_false()
+	assert_bool(MetaCatalog.room_open(data, 7, true)).is_false()
+	assert_int(MetaCatalog.open_rung(data, bedroom, true)).is_equal(0)
+	MetaProgress.record_run(data, RoomCatalog.KITCHEN_FROM_WAVE, false, 0, 10)
+	assert_bool(MetaCatalog.room_open(data, kitchen, true)).is_true()
+	# The free version never opens the kitchen.
+	assert_bool(MetaCatalog.room_open(data, kitchen, false)).is_false()
+	assert_int(MetaProgress.room_rung(data, bedroom)).is_equal(-1)
+	MetaProgress.record_run(data, 20, true, 5, 10, bedroom, 0)
+	assert_int(MetaCatalog.open_rung(data, bedroom, true)).is_equal(1)
+	assert_int(MetaCatalog.open_rung(data, kitchen, true)).is_equal(0)
+	MetaProgress.record_run(data, 20, true, 5, 10, bedroom, 4)
+	assert_int(MetaCatalog.open_rung(data, bedroom, true)).is_equal(5)
+	assert_int(MetaCatalog.open_rung(data, bedroom, false)).is_equal(LadderCatalog.FREE_MAX)
+	# A daily win counts as a win, but not on the ladder.
+	MetaProgress.record_run(data, 20, true, 5, 10, kitchen, -1)
+	assert_int(MetaProgress.room_wins(data, kitchen)).is_equal(1)
+	assert_int(MetaProgress.room_rung(data, kitchen)).is_equal(-1)
+	assert_int(MetaProgress.room_best_wave(data, kitchen)).is_equal(20)
+	assert_int(MetaProgress.room_wins(data, 9)).is_equal(0)
+
+
+func test_last_choice_is_remembered_and_repaired() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i.ZERO)
+	MetaProgress.set_last_choice(data, RoomCatalog.Room.KITCHEN, 3)
+	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(1, 3))
+	data["last"] = {"room": "cellar", "rung": 99}
+	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(0, LadderCatalog.MAX))
+
+
+func test_the_free_version_cannot_continue_a_run_of_the_full_game() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	assert_bool(MetaCatalog.can_continue(data, true)).is_false()
+	MetaProgress.save_run(data, TdSim.new(5).to_dict(), "")
+	assert_bool(MetaCatalog.can_continue(data, false)).is_true()
+	MetaProgress.save_run(data, TdSim.new(5, null, RoomCatalog.Room.KITCHEN).to_dict(), "")
+	assert_bool(MetaCatalog.can_continue(data, false)).is_false()
+	assert_bool(MetaCatalog.can_continue(data, true)).is_true()
+	var steep: int = LadderCatalog.FREE_MAX + 1
+	MetaProgress.save_run(data, TdSim.new(5, null, 0, steep).to_dict(), "")
+	assert_bool(MetaCatalog.can_continue(data, false)).is_false()
+	assert_bool(MetaCatalog.can_continue(data, true)).is_true()
 
 
 func test_screen_fit_picks_portrait_or_landscape() -> void:

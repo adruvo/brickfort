@@ -10,6 +10,11 @@ const GAP_MSEC: Dictionary[StringName, int] = {
 	&"shot_water": 90,
 	&"shot_plane": 110,
 	&"shot_marble": 110,
+	&"shot_top": 130,
+	&"shot_drum": 200,
+	&"shot_jack": 140,
+	&"bang": 90,
+	&"shell": 80,
 	&"impact": 70,
 	&"pop": 45,
 	&"leak": 120,
@@ -64,10 +69,46 @@ const TUNE: PackedInt32Array = [
 	-99,
 ]
 const NOTE_SECONDS: float = 0.27
+## The kitchen hops along in a minor key, a little faster.
+const KITCHEN_TUNE: PackedInt32Array = [
+	-3,
+	-99,
+	4,
+	0,
+	9,
+	-99,
+	7,
+	4,
+	-5,
+	-99,
+	2,
+	-1,
+	7,
+	-99,
+	5,
+	2,
+	-7,
+	-99,
+	0,
+	-3,
+	5,
+	-99,
+	9,
+	5,
+	-8,
+	-1,
+	4,
+	8,
+	11,
+	8,
+	4,
+	-99,
+]
+const KITCHEN_NOTE_SECONDS: float = 0.23
 
 static var _registered: bool = false
 static var _last_msec: Dictionary[StringName, int] = {}
-static var _music: AudioStreamWAV
+static var _music: Dictionary[int, AudioStreamWAV] = {}
 
 
 static func register() -> void:
@@ -95,6 +136,27 @@ static func register() -> void:
 	Audio.register(&"shot_water", SfxSynth.tone(900.0, 500.0, 0.1, 0.16, 0.8, 9))
 	Audio.register(&"shot_plane", SfxSynth.tone(500.0, 1100.0, 0.12, 0.14, 0.6, 11))
 	Audio.register(&"shot_marble", SfxSynth.tone(240.0, 90.0, 0.13, 0.4, 0.15))
+	Audio.register(&"shot_top", SfxSynth.tone(620.0, 760.0, 0.11, 0.12, 0.35, 15))
+	Audio.register(
+		&"shot_drum",
+		mix([t.call(120.0, 55.0, 0.24, 0.5), t.call(900.0, 300.0, 0.05, 0.2, 0.8, 17)])
+	)
+	Audio.register(
+		&"shot_jack", chain([t.call(260.0, 900.0, 0.09, 0.3), t.call(900.0, 520.0, 0.14, 0.28)])
+	)
+	Audio.register(&"bang", SfxSynth.tone(520.0, 70.0, 0.2, 0.42, 0.7, 19))
+	Audio.register(&"shell", SfxSynth.tone(1700.0, 300.0, 0.12, 0.34, 0.6, 21))
+	Audio.register(
+		&"stomp", mix([t.call(90.0, 38.0, 0.42, 0.6, 0.1), t.call(300.0, 60.0, 0.2, 0.35, 0.8, 23)])
+	)
+	Audio.register(
+		&"bark",
+		chain([t.call(420.0, 240.0, 0.09, 0.4, 0.3, 25), t.call(460.0, 230.0, 0.12, 0.4, 0.3)])
+	)
+	Audio.register(
+		&"belts",
+		chain([t.call(330.0, 440.0, 0.12, 0.25, 0.3), t.call(440.0, 330.0, 0.2, 0.25, 0.3)])
+	)
 	Audio.register(&"impact", SfxSynth.tone(160.0, 60.0, 0.16, 0.4, 0.4, 13))
 	Audio.register(&"pop", SfxSynth.tone(820.0, 1500.0, 0.045, 0.18, 0.15))
 	Audio.register(&"leak", SfxSynth.tone(330.0, 150.0, 0.28, 0.4, 0.05))
@@ -153,10 +215,10 @@ static func play(sound: StringName, pitch_variation: float = 0.05) -> void:
 		Haptics.play(HAPTICS[sound])
 
 
-static func start_music() -> void:
-	if _music == null:
-		_music = make_music()
-	Audio.play_music(_music)
+static func start_music(room: int = RoomCatalog.Room.BEDROOM) -> void:
+	if not _music.has(room):
+		_music[room] = make_music(room)
+	Audio.play_music(_music[room])
 
 
 ## Sounds on top of each other.
@@ -213,16 +275,19 @@ static func _stream(bytes: PackedByteArray) -> AudioStreamWAV:
 
 
 ## A quiet music box loop: plucked sine notes with a soft octave.
-static func make_music() -> AudioStreamWAV:
-	var note_frames: int = int(NOTE_SECONDS * float(MIX_RATE))
-	var total: int = note_frames * TUNE.size()
+static func make_music(room: int = RoomCatalog.Room.BEDROOM) -> AudioStreamWAV:
+	var kitchen: bool = room == RoomCatalog.Room.KITCHEN
+	var tune: PackedInt32Array = KITCHEN_TUNE if kitchen else TUNE
+	var seconds: float = KITCHEN_NOTE_SECONDS if kitchen else NOTE_SECONDS
+	var note_frames: int = int(seconds * float(MIX_RATE))
+	var total: int = note_frames * tune.size()
 	var samples: PackedFloat32Array = PackedFloat32Array()
 	samples.resize(total)
 	var ring: int = note_frames * 4
-	for note: int in TUNE.size():
-		if TUNE[note] == -99:
+	for note: int in tune.size():
+		if tune[note] == -99:
 			continue
-		var freq: float = 523.25 * pow(2.0, float(TUNE[note]) / 12.0)
+		var freq: float = 523.25 * pow(2.0, float(tune[note]) / 12.0)
 		var bass: bool = note % 4 == 0
 		var start: int = note * note_frames
 		for frame: int in ring:

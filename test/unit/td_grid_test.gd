@@ -10,26 +10,27 @@ func test_empty_rug_has_straight_paths() -> void:
 	assert_int(grid.brick_count()).is_equal(0)
 	var path: PackedInt32Array = grid.path_cells(0)
 	assert_int(path.size()).is_equal(15)
-	assert_int(path[0]).is_equal(TdGrid.index_of(TdGrid.ENTRIES[0]))
-	assert_int(path[path.size() - 1]).is_equal(TdGrid.index_of(TdGrid.GOAL))
-	assert_int(grid.next_cell(TdGrid.index_of(TdGrid.GOAL))).is_equal(-1)
+	assert_int(path[0]).is_equal(TdGrid.index_of(grid.entries[0]))
+	assert_int(path[path.size() - 1]).is_equal(TdGrid.index_of(grid.goal))
+	assert_int(grid.next_cell(TdGrid.index_of(grid.goal))).is_equal(-1)
 
 
 func test_index_and_cell_round_trip() -> void:
+	var grid: TdGrid = TdGrid.new()
 	for index: int in TdGrid.SIZE:
 		assert_int(TdGrid.index_of(TdGrid.cell_of(index))).is_equal(index)
 	assert_bool(TdGrid.in_bounds(Vector2i(-1, 0))).is_false()
 	assert_bool(TdGrid.in_bounds(Vector2i(10, 14))).is_true()
 	assert_bool(TdGrid.in_bounds(Vector2i(11, 0))).is_false()
-	assert_bool(TdGrid.is_reserved(TdGrid.GOAL)).is_true()
-	assert_bool(TdGrid.is_reserved(Vector2i(3, 3))).is_false()
+	assert_bool(grid.is_reserved(grid.goal)).is_true()
+	assert_bool(grid.is_reserved(Vector2i(3, 3))).is_false()
 
 
 func test_check_rejects_out_of_bounds_overlap_and_reserved() -> void:
 	var grid: TdGrid = TdGrid.new()
 	assert_int(grid.check([Vector2i(-1, 2)])).is_equal(TdGrid.Check.OUT_OF_BOUNDS)
-	assert_int(grid.check([TdGrid.GOAL])).is_equal(TdGrid.Check.RESERVED)
-	assert_int(grid.check([TdGrid.ENTRIES[1]])).is_equal(TdGrid.Check.RESERVED)
+	assert_int(grid.check([grid.goal])).is_equal(TdGrid.Check.RESERVED)
+	assert_int(grid.check([grid.entries[1]])).is_equal(TdGrid.Check.RESERVED)
 	grid.place([Vector2i(2, 2)], 0, -1, 0)
 	assert_int(grid.check([Vector2i(2, 2)])).is_equal(TdGrid.Check.OCCUPIED)
 	assert_int(grid.check([Vector2i(3, 2)])).is_equal(TdGrid.Check.OK)
@@ -80,7 +81,7 @@ func test_grid_save_round_trip_and_bad_data() -> void:
 	assert_bool(TdGrid.new().load_dict({})).is_false()
 	var blocked: Dictionary = grid.to_dict()
 	var bricks: Array = blocked["brick"]
-	bricks[TdGrid.index_of(TdGrid.GOAL)] = 1
+	bricks[TdGrid.index_of(grid.goal)] = 1
 	assert_bool(TdGrid.new().load_dict(blocked)).is_false()
 
 

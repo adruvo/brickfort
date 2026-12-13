@@ -15,6 +15,20 @@ const COLORS: Array[Color] = [
 	Color("6a4c93"),
 	Color("1f8f4d"),
 	Color("c81d25"),
+	Color("b3154a"),
+	Color("ff5a1f"),
+	Color("2d2545"),
+	Color("4d6fb3"),
+	Color("35a7ff"),
+	Color("d98a00"),
+	Color("8a5a36"),
+	Color("7aa51d"),
+	Color("607086"),
+	Color("b97a48"),
+	Color("c0762b"),
+	Color("e5383b"),
+	Color("2f7fe6"),
+	Color("e0a400"),
 ]
 
 var sticker: int = 0
@@ -109,10 +123,101 @@ func _glyph(c: Vector2, u: float, white: Color, back: Color) -> void:
 				white
 			)
 			draw_circle(c + Vector2(-0.55, 0.0) * u, u * 0.17, back, true, -1.0, true)
-		_:
+		StickerCatalog.Sticker.SPARE_BRICKS:
 			draw_rect(Rect2(c + Vector2(-1.0, -0.4) * u, Vector2(2.0, 1.2) * u), white)
 			for x: float in [-0.75, 0.15]:
 				draw_rect(Rect2(c + Vector2(x, -0.75) * u, Vector2(0.6, 0.4) * u), white)
+		_:
+			_new_glyph(c, u, white, back)
+
+
+func _new_glyph(c: Vector2, u: float, white: Color, back: Color) -> void:
+	match sticker:
+		StickerCatalog.Sticker.JAM_JAR:
+			draw_rect(Rect2(c + Vector2(-0.65, -0.45) * u, Vector2(1.3, 1.4) * u), white)
+			draw_rect(Rect2(c + Vector2(-0.75, -0.95) * u, Vector2(1.5, 0.36) * u), white)
+			_ellipse(c + Vector2(0.0, 0.3) * u, Vector2(0.38, 0.38) * u, back)
+		StickerCatalog.Sticker.FIRECRACKER:
+			var way: Vector2 = Vector2(0.5, -0.866) * u
+			draw_line(c - way * 0.9, c + way * 0.35, white, u * 0.6, true)
+			draw_line(c + way * 0.35, c + way * 0.85, white, u * 0.12, true)
+			_sparkle(c + way * 1.05, u * 0.5, white)
+		StickerCatalog.Sticker.DOMINO:
+			draw_rect(Rect2(c + Vector2(-1.1, -0.55) * u, Vector2(2.2, 1.1) * u), white)
+			draw_line(c + Vector2(0.0, -0.45) * u, c + Vector2(0.0, 0.45) * u, back, u * 0.1)
+			for dot: Vector2 in [
+				Vector2(-0.8, -0.28), Vector2(-0.55, 0.0), Vector2(-0.3, 0.28), Vector2(0.55, 0.0)
+			]:
+				draw_circle(c + dot * u, u * 0.14, back, true, -1.0, true)
+		StickerCatalog.Sticker.LONE_KNIGHT:
+			# A helmet with a visor and a plume.
+			draw_circle(c + Vector2(0.0, -0.15) * u, u * 0.72, white, true, -1.0, true)
+			draw_rect(Rect2(c + Vector2(-0.72, -0.15) * u, Vector2(1.44, 1.05) * u), white)
+			draw_rect(Rect2(c + Vector2(-0.5, -0.15) * u, Vector2(1.0, 0.2) * u), back)
+			draw_line(c + Vector2(0.0, 0.1) * u, c + Vector2(0.0, 0.8) * u, back, u * 0.12)
+			draw_arc(c + Vector2(0.35, -0.85) * u, u * 0.4, PI, TAU, 12, white, u * 0.25, true)
+		StickerCatalog.Sticker.WET_PAINT:
+			draw_rect(Rect2(c + Vector2(-0.9, -0.9) * u, Vector2(1.8, 0.65) * u), white)
+			for drop: Vector2 in [Vector2(-0.6, 0.35), Vector2(0.0, 0.75), Vector2(0.6, 0.1)]:
+				var end: Vector2 = c + drop * u
+				draw_line(Vector2(end.x, c.y - 0.4 * u), end, white, u * 0.34, true)
+				draw_circle(end, u * 0.17, white, true, -1.0, true)
+		StickerCatalog.Sticker.NIGHT_LIGHT:
+			draw_circle(c, u * 0.95, white, true, -1.0, true)
+			draw_circle(c + Vector2(0.42, -0.25) * u, u * 0.78, back, true, -1.0, true)
+			_sparkle(c + Vector2(0.6, 0.2) * u, u * 0.36, white)
+		StickerCatalog.Sticker.GUARD_DOG:
+			# A paw print.
+			_ellipse(c + Vector2(0.0, 0.4) * u, Vector2(0.62, 0.5) * u, white)
+			for toe: Vector2 in [
+				Vector2(-0.75, -0.1),
+				Vector2(-0.28, -0.62),
+				Vector2(0.28, -0.62),
+				Vector2(0.75, -0.1)
+			]:
+				_ellipse(c + toe * u, Vector2(0.23, 0.3) * u, white)
+		StickerCatalog.Sticker.FLY_PAPER:
+			_ellipse(c + Vector2(0.0, 0.2) * u, Vector2(0.28, 0.62) * u, white)
+			for side: float in [-1.0, 1.0]:
+				_ellipse(c + Vector2(side * 0.6, -0.15) * u, Vector2(0.52, 0.28) * u, white)
+			draw_circle(c + Vector2(0.0, -0.5) * u, u * 0.26, white, true, -1.0, true)
+		StickerCatalog.Sticker.CAN_OPENER:
+			draw_circle(c, u * 0.8, white, true, -1.0, true)
+			for tooth: int in 8:
+				var way: Vector2 = Vector2.from_angle(TAU * float(tooth) / 8.0) * u
+				draw_line(c + way * 0.7, c + way * 1.12, white, u * 0.3, true)
+			draw_circle(c, u * 0.34, back, true, -1.0, true)
+		StickerCatalog.Sticker.MOVING_BOX:
+			draw_rect(Rect2(c + Vector2(-0.95, -0.4) * u, Vector2(1.9, 1.3) * u), white)
+			for side: float in [-1.0, 1.0]:
+				draw_line(
+					c + Vector2(side * 0.85, -0.42) * u,
+					c + Vector2(side * 0.35, -0.95) * u,
+					white,
+					u * 0.2,
+					true
+				)
+			draw_rect(Rect2(c + Vector2(-0.14, -0.4) * u, Vector2(0.28, 0.6) * u), back)
+		StickerCatalog.Sticker.TREASURE_MAP:
+			draw_rect(Rect2(c + Vector2(-1.0, -0.8) * u, Vector2(2.0, 1.6) * u), white)
+			for step: int in 3:
+				var at: Vector2 = (
+					c + Vector2(-0.75 + float(step) * 0.35, 0.45 - float(step) * 0.3) * u
+				)
+				draw_circle(at, u * 0.1, back, true, -1.0, true)
+			for way: Vector2 in [Vector2(0.25, 0.25), Vector2(0.25, -0.25)]:
+				var mark: Vector2 = c + Vector2(0.5, -0.3) * u
+				draw_line(mark - way * u, mark + way * u, back, u * 0.17, true)
+		_:
+			# Crayons: a stick with a tip and a paper band.
+			var way: Vector2 = Vector2(0.7071, -0.7071) * u
+			var side: Vector2 = Vector2(0.7071, 0.7071) * u * 0.3
+			draw_line(c - way * 1.1, c + way * 0.45, white, u * 0.6, true)
+			draw_colored_polygon(
+				[c + way * 0.45 + side, c + way * 0.45 - side, c + way * 1.2], white
+			)
+			draw_line(c - way * 0.7 + side, c - way * 0.7 - side, back, u * 0.12, true)
+			draw_line(c + way * 0.1 + side, c + way * 0.1 - side, back, u * 0.12, true)
 
 
 func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:

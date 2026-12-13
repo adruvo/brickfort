@@ -181,8 +181,8 @@ func tap_cell(cell: Vector2i) -> void:
 		cancel()
 
 
-func upgrade_selected() -> void:
-	if selected != null and sim.upgrade_toy(selected.cell):
+func upgrade_selected(branch: int = ToyCatalog.Branch.A) -> void:
+	if selected != null and sim.upgrade_toy(selected.cell, branch):
 		GameSfx.play(&"toy_upgrade")
 		changed.emit()
 		update_view()
@@ -374,7 +374,7 @@ func update_view() -> void:
 		hud.confirm_button.disabled = not valid
 		if valid:
 			var after: int = sim.path_after(offer, rotation, origin)
-			var before: int = sim.grid.shortest_path()
+			var before: int = sim.path_now()
 			status = tr("HUD_PATH").format({"from": before, "to": after})
 		else:
 			status = tr(_check_key(check))
@@ -479,12 +479,18 @@ func _tip() -> String:
 		return "TIP_TOY_PLACE" if mode == Mode.TOY else "TIP_TOY"
 	if not _seen("start") and building:
 		return "TIP_START"
-	if not _seen("maze") and building and sim.wave == 2:
+	return _later_tip() if building else ""
+
+
+func _later_tip() -> String:
+	if not _seen("belt") and sim.grid.has_belts:
+		return "TIP_BELT"
+	if not _seen("maze") and sim.wave == 2:
 		return "TIP_MAZE"
-	if not _seen("upgrade") and building and sim.wave >= 3 and not sim.combat.towers.is_empty():
+	if not _seen("upgrade") and sim.wave >= 3 and not sim.combat.towers.is_empty():
 		return "TIP_UPGRADE"
-	if not _seen("door") and building and sim.entry_active(1):
-		return "TIP_DOOR"
+	if not _seen("door") and sim.entry_active(1):
+		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
 	return ""
 
 
@@ -570,6 +576,8 @@ func _check_key(check: TdGrid.Check) -> String:
 			return "HUD_OCCUPIED"
 		TdGrid.Check.RESERVED:
 			return "HUD_RESERVED"
+		TdGrid.Check.BELT:
+			return "HUD_ON_BELT"
 	return "HUD_OUTSIDE"
 
 

@@ -9,8 +9,9 @@ extends RefCounted
 ## v2: {version, best_score, runs}
 ## v3: {version, profile: {best_score, runs, pickups}, unlocked: [], daily: {}}
 ## v4: profile gains stars, wins and best_wave; run: {} (a saved run), hints: []
+## v5: rooms: {id: {best_wave, wins, rung}}, last: {room, rung}
 
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 
 
 static func defaults() -> Dictionary:
@@ -22,6 +23,8 @@ static func defaults() -> Dictionary:
 		"daily": {},
 		"run": {},
 		"hints": [],
+		"rooms": {},
+		"last": {},
 	}
 
 
@@ -58,6 +61,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				result = _v2_to_v3(result)
 			3:
 				result = _v3_to_v4(result)
+			4:
+				result = _v4_to_v5(result)
 		version += 1
 		result["version"] = version
 	return _fill_missing(result, defaults())
@@ -94,6 +99,24 @@ static func _v3_to_v4(data: Dictionary) -> Dictionary:
 	data["run"] = {}
 	data["hints"] = []
 	data["version"] = 4
+	return data
+
+
+## Everything played so far happened in the bedroom on the normal step.
+static func _v4_to_v5(data: Dictionary) -> Dictionary:
+	var best: int = 0
+	var won: int = 0
+	var raw: Variant = data.get("profile")
+	if raw is Dictionary:
+		var profile: Dictionary = raw
+		best = _int_of(profile.get("best_wave", 0))
+		won = _int_of(profile.get("wins", 0))
+	data["rooms"] = {}
+	if best > 0:
+		var rung: int = 0 if won > 0 else -1
+		data["rooms"] = {"bedroom": {"best_wave": best, "wins": won, "rung": rung}}
+	data["last"] = {}
+	data["version"] = 5
 	return data
 
 

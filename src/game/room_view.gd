@@ -10,6 +10,9 @@ const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 6.0
 
+## RoomCatalog.Room to build; set it before the view enters the tree.
+var room: int = RoomCatalog.Room.BEDROOM
+var belts: BeltLayer = BeltLayer.new()
 var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
 var enemies: EnemyLayer = EnemyLayer.new()
@@ -27,8 +30,8 @@ var _sun: DirectionalLight3D = DirectionalLight3D.new()
 
 
 func _ready() -> void:
-	RoomDecor.build(self)
-	for layer: Node3D in [path, preview, bricks, toys, enemies, fx]:
+	RoomDecor.build(self, room)
+	for layer: Node3D in [belts, path, preview, bricks, toys, enemies, fx]:
 		add_child(layer)
 	preview.position.y = 0.01
 	camera.fov = FOV
@@ -37,8 +40,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	_sun.rotation = Vector3(deg_to_rad(-40.0), deg_to_rad(-128.0), 0.0)
-	_sun.light_color = Color("fff0d6")
-	_sun.light_energy = 0.95
+	var kitchen: bool = room == RoomCatalog.Room.KITCHEN
+	_sun.light_color = Color("fff8ee") if kitchen else Color("fff0d6")
+	_sun.light_energy = 0.9 if kitchen else 0.95
 	_sun.shadow_enabled = true
 	_sun.shadow_blur = 1.6
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -49,7 +53,7 @@ func _ready() -> void:
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("2a2238")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("aab4d8")
+	environment.ambient_light_color = Color("c3cfd8") if kitchen else Color("aab4d8")
 	environment.ambient_light_energy = 0.5
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 2.2
@@ -61,6 +65,7 @@ func _ready() -> void:
 
 func bind(sim: TdSim) -> void:
 	_sim = sim
+	belts.sync(sim.grid)
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
 	show_current_path()
@@ -69,6 +74,7 @@ func bind(sim: TdSim) -> void:
 ## Redraws bricks and toys after the sim changed. New bricks get a dust puff.
 ## Returns how many brick cells and toys are new, as Vector2i(bricks, toys).
 func refresh() -> Vector2i:
+	belts.sync(_sim.grid)
 	var fresh: Array[Vector2i] = bricks.sync(_sim.grid)
 	for cell: Vector2i in fresh:
 		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("e9dcc0"), 7, 2.0)
@@ -81,7 +87,7 @@ func refresh() -> Vector2i:
 
 func show_current_path() -> void:
 	var entries: Array[int] = []
-	for entry: int in TdGrid.ENTRIES.size():
+	for entry: int in TdGrid.ENTRY_COUNT:
 		if _sim.entry_active(entry):
 			entries.append(entry)
 	path.show_paths(_sim.grid, _sim.grid.dist, entries)
@@ -93,7 +99,7 @@ func show_preview_path(cells: Array[Vector2i]) -> void:
 		preview.hide_paths()
 		return
 	var entries: Array[int] = []
-	for entry: int in TdGrid.ENTRIES.size():
+	for entry: int in TdGrid.ENTRY_COUNT:
 		if _sim.entry_active(entry):
 			entries.append(entry)
 	preview.show_paths(_sim.grid, _sim.grid.field_with(cells), entries)
@@ -105,21 +111,28 @@ func play_event(events: TdEvents, index: int) -> void:
 	var x: float = events.value(index, 1)
 	var y: float = events.value(index, 2)
 	var d: float = events.value(index, 3)
+	var full: float = calm()
 	match events.kind_at(index):
 		TdEvents.Kind.FIRE:
 			_play_fire(int(a), x, y, d > 0.5)
 		TdEvents.Kind.IMPACT:
-			var marble: bool = int(a) == TdCombat.Shot.MARBLE
+			var shot: int = int(a)
+			var marble: bool = shot == TdCombat.Shot.MARBLE or shot == TdCombat.Shot.JAM
 			var color: Color = Color("9db8ff") if marble else Color("fff3c4")
+			if shot == TdCombat.Shot.JAM:
+				color = Color("ff4d7a")
+			elif shot == TdCombat.Shot.BOMBER:
+				color = Color("ff9d3c")
+			color.a = full
 			fx.ring(RoomSpace.world(x, y, 0.06 if marble else 1.3), d, color)
-			fx.burst(RoomSpace.world(x, y, 0.2 if marble else 1.3), color, 6, 2.4)
+			fx.burst(RoomSpace.world(x, y, 0.2 if marble else 1.3), color, roundi(6.0 * full), 2.4)
 		TdEvents.Kind.DIED:
 			var kind: int = int(a)
 			var height: float = EnemyModels.DRAW_HEIGHT[kind] + 0.2
-			var bits: int = 22 if EnemyCatalog.is_boss(kind) else 6
-			fx.burst(RoomSpace.world(x, y, height), _enemy_color(kind), bits, 2.6)
+			var bits: int = 22 if EnemyCatalog.is_boss(kind) else roundi(6.0 * full)
+			fx.burst(RoomSpace.world(x, y, height), GameColors.bug(kind), bits, 2.6)
 			if d >= NUMBER_FROM_COINS:
-				var coins: String = "+%d" % roundi(d * _sim.mods.coin_mult)
+				var coins: String = "+%d" % int(d)
 				var at: Vector3 = RoomSpace.world(x, y, height + 0.7)
 				fx.number(at, coins, GameColors.GOLD, EnemyCatalog.is_boss(kind))
 		TdEvents.Kind.LEAKED:
@@ -128,6 +141,22 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.STUD_COINS:
 			fx.burst(RoomSpace.world(x, y, RoomSpace.BRICK_HEIGHT + 0.4), GameColors.GOLD, 5, 2.2)
 			fx.number(RoomSpace.world(x, y, 1.3), "+%d" % int(d), GameColors.GOLD)
+		TdEvents.Kind.SHELL_BROKE:
+			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.SNAIL_SHELL, 8, 2.8)
+		TdEvents.Kind.STOMP:
+			fx.ring(RoomSpace.world(x, y, 0.1), d * 1.1, Color("ff7a3c"), 0.6)
+			fx.ring(RoomSpace.world(x, y, 0.75), d, Color("ffe0a0"), 0.45)
+			fx.burst(RoomSpace.world(x, y, 0.3), Color("d8c9a8"), 18, 3.4)
+		TdEvents.Kind.BANG:
+			fx.ring(RoomSpace.world(x, y, 0.1), d, Color("ffb13c"), 0.35)
+			if a > 0.5:
+				for color: Color in [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a")]:
+					fx.burst(RoomSpace.world(x, y, 0.7), color, roundi(8.0 * full), 3.2)
+			else:
+				fx.burst(RoomSpace.world(x, y, 0.4), Color("ff8a1f"), roundi(12.0 * full), 3.4)
+		TdEvents.Kind.GUARDED:
+			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("53d3ff"), 0.45)
+			fx.burst(RoomSpace.world(x, y, 0.8), Color("53d3ff"), 10, 3.0)
 
 
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
@@ -219,39 +248,80 @@ func _projected_bounds() -> Rect2:
 	return box
 
 
-func _play_fire(tower_index: int, x: float, y: float, crit: bool) -> void:
+## How much of every effect to show: crowds and small screens get calmer ones, so the bugs
+## stay the loudest thing on the rug. 1 is everything.
+func calm() -> float:
+	var crowd: float = clampf(1.15 - float(_sim.enemies.alive_count) / 110.0, 0.4, 1.0)
+	return crowd * (0.8 if _aspect < 1.0 else 1.0)
+
+
+func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
 	if tower_index < 0 or tower_index >= _sim.combat.towers.size():
 		return
 	var tower: TdTower = _sim.combat.towers[tower_index]
 	toys.fire(tower)
+	var branch: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.NONE
+	var first: bool = branch == ToyCatalog.Branch.A
+	var second: bool = branch == ToyCatalog.Branch.B
+	var full: float = calm()
+	var reach: float = _sim.combat.reach_of(tower)
 	var from: Vector3 = RoomSpace.cell_center(tower.cell, RoomSpace.BRICK_HEIGHT + 0.6)
 	var to: Vector3 = RoomSpace.world(x, y, 0.2)
 	var muzzle: Vector3 = from + (to - from).normalized() * 0.45
+	var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+	var floor_at: Vector3 = Vector3(from.x, RoomSpace.BRICK_HEIGHT + 0.12, from.z)
+	if special:
+		fx.burst(muzzle, Color("ffe14d"), roundi(8.0 * full), 2.6)
 	match tower.toy:
 		ToyCatalog.Toy.SOLDIER:
-			var color: Color = Color("fff3a8") if not crit else Color("ff9d3c")
-			fx.streak(muzzle, to, color, 0.05 if not crit else 0.09, 0.09)
+			if first:
+				var end: Vector3 = Vector3(from.x, 0.3, from.z) + flat * reach
+				fx.streak(muzzle, end, Color("bfe9ff"), 0.075, 0.16)
+			else:
+				var color: Color = Color("ff9d3c") if second else Color("fff3a8")
+				fx.streak(muzzle, to, color, 0.05 * (0.6 + 0.4 * full), 0.08)
 		ToyCatalog.Toy.ROBOT:
-			var reach: float = _sim.combat.reach_of(tower)
-			var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
-			var end: Vector3 = Vector3(from.x, 0.25, from.z) + flat * reach
-			fx.streak(muzzle + Vector3(0.0, 0.15, 0.0), end, Color("ff4d4d"), 0.2, 0.22)
-			fx.streak(muzzle + Vector3(0.0, 0.15, 0.0), end, Color("ffd6d6"), 0.07, 0.22)
+			var high: Vector3 = muzzle + Vector3(0.0, 0.15, 0.0)
+			if second:
+				_lightning(from + Vector3(0.0, 0.6, 0.0), flat * reach)
+				return
+			for turn: int in 4 if first else 1:
+				var way: Vector3 = flat.rotated(Vector3.UP, float(turn) * PI * 0.5)
+				var start: Vector3 = from + way * 0.4 if first else high
+				var end: Vector3 = Vector3(from.x, 0.25, from.z) + way * reach
+				fx.streak(start, end, Color("ff4d4d"), 0.2 * (0.5 + 0.5 * full), 0.22)
+				fx.streak(start, end, Color("ffd6d6"), 0.07, 0.22)
 		ToyCatalog.Toy.WATER:
-			fx.streak(muzzle - Vector3(0.0, 0.15, 0.0), to, Color("7fd0ff"), 0.08, 0.12)
+			if second:
+				fx.ring(floor_at, reach, Color(Color("63c4ff"), full), 0.4)
+			else:
+				var color: Color = Color("d8f6ff") if first else Color("7fd0ff")
+				fx.streak(muzzle - Vector3(0.0, 0.15, 0.0), to, color, 0.08, 0.12)
+		ToyCatalog.Toy.TOP:
+			var tone: Color = Color("ff8a3c") if second else Color("ff9ac4")
+			fx.ring(floor_at, reach, Color(tone, 0.55 * full), 0.3)
+		ToyCatalog.Toy.DRUM:
+			fx.ring(floor_at, reach, Color(Color("ffd23e"), full), 0.5)
+			fx.ring(floor_at, reach * 0.6, Color(Color("ff8a1f"), full), 0.4)
+		ToyCatalog.Toy.JACK:
+			if not second:
+				fx.streak(from + Vector3(0.0, 0.3, 0.0), to, Color("c9d2de"), 0.12, 0.12)
+				fx.burst(to + Vector3(0.0, 0.2, 0.0), Color("ffe27a"), 8, 3.0)
 
 
-func _enemy_color(kind: int) -> Color:
-	match kind:
-		EnemyCatalog.Kind.SPIDER:
-			return GameColors.SPIDER.lightened(0.2)
-		EnemyCatalog.Kind.BUNNY, EnemyCatalog.Kind.DUSTLING:
-			return GameColors.BUNNY
-		EnemyCatalog.Kind.BEETLE:
-			return GameColors.BEETLE
-		EnemyCatalog.Kind.WASP:
-			return GameColors.WASP
-	return GameColors.ANT_HEAD
+## A jagged blue beam for the shock robot.
+func _lightning(from: Vector3, way: Vector3) -> void:
+	var side: Vector3 = way.cross(Vector3.UP).normalized()
+	var last: Vector3 = from
+	var pieces: int = 5
+	for piece: int in range(1, pieces + 1):
+		var t: float = float(piece) / float(pieces)
+		var next: Vector3 = from + way * t
+		next.y = lerpf(from.y, 0.3, t)
+		if piece < pieces:
+			next += side * (0.3 if piece % 2 == 0 else -0.3)
+		fx.streak(last, next, Color("6fdcff"), 0.13, 0.2)
+		last = next
 
 
 func _dust_motes() -> CPUParticles3D:

@@ -1,7 +1,8 @@
 class_name RoomDecor
 extends RefCounted
-## Builds the bedroom around the rug: floor boards, the rug, the bed the bugs come from
-## under, the wall with the door gap, the toy box they are after and loose toys.
+## Builds the scenery of a room (the kitchen is in KitchenDecor). The bedroom has floor
+## boards, the rug, the bed the bugs come from under, the wall with the door gap, the toy
+## box they are after and loose toys.
 
 const RUG_HALF: Vector2 = Vector2(6.45, 8.45)
 const WALL: Color = Color("b9d6cf")
@@ -11,21 +12,24 @@ const BLANKET_STRIPE: Color = Color("f4d35e")
 const CHEST: Color = Color("d9342b")
 
 
-static func build(parent: Node3D) -> void:
-	_add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
-	_add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
-	_add(parent, _fringe(), GameMaterials.matte())
+static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
+	if room == RoomCatalog.Room.KITCHEN:
+		KitchenDecor.build(parent)
+		return
+	add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
+	add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
+	add(parent, _fringe(), GameMaterials.matte())
 	# The bed and the wall cast no shadow: it would lie as a dark band over the rug.
 	for mesh: Mesh in [_bed(), _wall()]:
-		var big: MeshInstance3D = _add(parent, mesh, GameMaterials.matte())
+		var big: MeshInstance3D = add(parent, mesh, GameMaterials.matte())
 		big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_add(parent, _toy_box(), GameMaterials.plastic())
-	_add(parent, _loose_toys(), GameMaterials.plastic())
-	var dark: MeshInstance3D = _add(parent, _darkness(), _dark_material())
+	add(parent, _toy_box(), GameMaterials.plastic())
+	add(parent, _loose_toys(), GameMaterials.plastic())
+	var dark: MeshInstance3D = add(parent, _darkness(), dark_material())
 	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func _add(parent: Node3D, mesh: Mesh, material: Material) -> MeshInstance3D:
+static func add(parent: Node3D, mesh: Mesh, material: Material) -> MeshInstance3D:
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.material_override = material
@@ -33,15 +37,15 @@ static func _add(parent: Node3D, mesh: Mesh, material: Material) -> MeshInstance
 	return instance
 
 
-static func _add_plane(parent: Node3D, size: Vector2, height: float, material: Material) -> void:
+static func add_plane(parent: Node3D, size: Vector2, height: float, material: Material) -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
-	var instance: MeshInstance3D = _add(parent, plane, material)
+	var instance: MeshInstance3D = add(parent, plane, material)
 	instance.position.y = height
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func _dark_material() -> StandardMaterial3D:
+static func dark_material() -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = Color("140f1f")
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -118,7 +122,9 @@ static func _wall() -> ArrayMesh:
 
 static func _toy_box() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	var center: Vector3 = RoomSpace.cell_center(TdGrid.GOAL) + Vector3(0.0, 0.0, 0.42)
+	var center: Vector3 = (
+		RoomSpace.cell_center(RoomCatalog.goal(RoomCatalog.Room.BEDROOM)) + Vector3(0.0, 0.0, 0.42)
+	)
 	var wide: float = 1.9
 	var deep: float = 1.25
 	var high: float = 0.62

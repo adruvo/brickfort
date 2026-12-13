@@ -4,7 +4,7 @@ extends RefCounted
 ## A flat float buffer so the sim allocates nothing per event. The view reads and clears.
 
 enum Kind {
-	FIRE,  ## a = tower index, b c = target position, d = 1 on a critical hit
+	FIRE,  ## a = tower index, b c = target position, d = 1 on a glitter hit
 	IMPACT,  ## a = projectile kind, b c = position, d = radius
 	DIED,  ## a = enemy kind, b c = position, d = coins
 	LEAKED,  ## a = enemy kind, b c = position, d = lives lost
@@ -13,6 +13,10 @@ enum Kind {
 	STUD_COINS,  ## b c = cell center, d = coins
 	WON,
 	LOST,
+	SHELL_BROKE,  ## a = enemy kind, b c = position
+	STOMP,  ## b c = position, d = radius in which toys fell over
+	BANG,  ## b c = position, d = radius of a firecracker
+	GUARDED,  ## a = enemy kind, b c = position of a bug the guard dog threw out
 }
 
 const STRIDE: int = 5

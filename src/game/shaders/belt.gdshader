@@ -1,0 +1,26 @@
+// Conveyor belt of the toy train set: dark rubber ribs that run along -v with bright
+// arrows on top and two steel rails at the sides.
+shader_type spatial;
+
+uniform vec3 rubber : source_color = vec3(0.2, 0.2, 0.27);
+uniform vec3 rail : source_color = vec3(0.72, 0.76, 0.84);
+uniform vec3 arrow : source_color = vec3(1.0, 0.72, 0.16);
+uniform float speed = 1.1;
+
+void fragment() {
+	vec2 uv = UV - 0.5;
+	float side = abs(uv.x);
+	float move = uv.y + TIME * speed;
+	float ribs = smoothstep(0.35, 0.5, abs(fract(move * 6.0) - 0.5));
+	vec3 color = rubber * (1.0 - 0.28 * ribs);
+	float along = fract(move - side * 0.8);
+	float chevron = smoothstep(0.0, 0.05, along) * (1.0 - smoothstep(0.26, 0.31, along));
+	chevron *= 1.0 - smoothstep(0.24, 0.28, side);
+	color = mix(color, arrow, chevron * 0.92);
+	float edge = smoothstep(0.4, 0.42, side);
+	color = mix(color, rail * (0.85 + 0.3 * smoothstep(0.47, 0.44, side)), edge);
+	ALBEDO = color;
+	ROUGHNESS = mix(0.75, 0.3, edge);
+	SPECULAR = 0.4;
+	EMISSION = arrow * chevron * 0.12;
+}

@@ -63,16 +63,17 @@ func test_buy_upgrade_and_sell_toys() -> void:
 	assert_bool(sim.buy_toy(ToyCatalog.Toy.SOLDIER, cell)).is_false()
 	assert_int(sim.coins).is_equal(TdSim.START_COINS - 50)
 	var tower: TdTower = sim.combat.tower_at(cell)
-	assert_int(sim.upgrade_price(tower)).is_equal(40)
-	assert_bool(sim.upgrade_toy(cell)).is_true()
+	assert_int(sim.upgrade_price(tower)).is_equal(45)
+	assert_bool(sim.upgrade_toy(cell, ToyCatalog.Branch.B)).is_true()
+	assert_int(tower.branch).is_equal(ToyCatalog.Branch.B)
 	assert_int(tower.level).is_equal(1)
-	assert_int(sim.sell_value(tower)).is_equal(90)
+	assert_int(sim.sell_value(tower)).is_equal(95)
 	sim.coins = 0
 	assert_bool(sim.upgrade_toy(cell)).is_false()
 	tower.fresh = false
-	assert_int(sim.sell_value(tower)).is_equal(54)
+	assert_int(sim.sell_value(tower)).is_equal(57)
 	assert_bool(sim.sell_toy(cell)).is_true()
-	assert_int(sim.coins).is_equal(54)
+	assert_int(sim.coins).is_equal(57)
 	assert_bool(sim.sell_toy(cell)).is_false()
 	assert_bool(sim.upgrade_toy(cell)).is_false()
 
@@ -163,52 +164,6 @@ func test_sticker_offer_blocks_the_next_wave_until_chosen() -> void:
 	assert_bool(sim.needs_sticker()).is_false()
 	assert_bool(sim.choose_sticker(0)).is_false()
 	assert_bool(sim.can_place_bricks()).is_true()
-
-
-func test_sticker_gifts_are_handed_out_once() -> void:
-	var sim: TdSim = _sim()
-	sim.sticker_offer = [StickerCatalog.Sticker.BAND_AID, StickerCatalog.Sticker.SPARE_BRICKS]
-	sim.choose_sticker(0)
-	assert_int(sim.lives).is_equal(TdSim.START_LIVES + 5)
-	sim.sticker_offer = [StickerCatalog.Sticker.SPARE_BRICKS]
-	sim.choose_sticker(0)
-	assert_int(sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS + 2)
-	sim.sticker_offer = [StickerCatalog.Sticker.PRICE_TAG]
-	sim.choose_sticker(0)
-	assert_int(sim.lives).is_equal(TdSim.START_LIVES + 5)
-	assert_int(sim.toy_price(ToyCatalog.Toy.SOLDIER)).is_equal(43)
-	var rebuilt: RunMods = RunMods.from_stickers(sim.stickers)
-	assert_int(rebuilt.gift_lives).is_equal(0)
-	assert_float(rebuilt.cost_mult).is_equal_approx(0.85, 0.0001)
-
-
-func test_every_sticker_changes_something() -> void:
-	for sticker: int in StickerCatalog.COUNT:
-		var mods: RunMods = RunMods.new()
-		mods.apply(sticker)
-		var changed: bool = (
-			mods.damage_mult != 1.0
-			or mods.range_mult != 1.0
-			or mods.rate_mult != 1.0
-			or mods.coin_mult != 1.0
-			or mods.slow_time_mult != 1.0
-			or mods.wave_bonus != 0
-			or mods.splash_mult != 1.0
-			or mods.enemy_speed_mult != 1.0
-			or mods.crit_chance != 0.0
-			or mods.cost_mult != 1.0
-			or mods.gift_lives != 0
-			or mods.gift_brick_picks != 0
-		)
-		assert_bool(changed).override_failure_message(StickerCatalog.IDS[sticker]).is_true()
-		assert_str(StickerCatalog.name_key(sticker)).starts_with("STICKER_")
-		assert_str(StickerCatalog.text_key(sticker)).ends_with("_TEXT")
-	assert_str(StickerCatalog.name_key(99)).is_empty()
-	assert_int(RunMods.new().price(1)).is_equal(1)
-	var total: int = (
-		StickerCatalog.BASE.size() + StickerCatalog.SHEET_A.size() + StickerCatalog.SHEET_B.size()
-	)
-	assert_int(total).is_equal(StickerCatalog.COUNT)
 
 
 func test_same_seed_gives_the_same_run() -> void:

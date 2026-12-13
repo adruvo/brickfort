@@ -3,11 +3,11 @@ extends Node3D
 ## Short lived effects from pools: tracers, beams, water streams, splash rings, dust and
 ## pop bursts, and the projectiles in flight. Nothing is created while playing.
 
-const STREAKS: int = 28
-const RINGS: int = 10
-const BURSTS: int = 10
-const SHOTS: int = 48
-const NUMBERS: int = 18
+const STREAKS: int = 48
+const RINGS: int = 24
+const BURSTS: int = 14
+const SHOTS: int = 64
+const NUMBERS: int = 14
 const NUMBER_SECONDS: float = 0.9
 const ARC_HEIGHT: float = 1.7
 
@@ -28,6 +28,9 @@ var _number_life: PackedFloat32Array = PackedFloat32Array()
 var _next_number: int = 0
 var _marbles: MultiMesh = MultiMesh.new()
 var _planes: MultiMesh = MultiMesh.new()
+var _bombers: MultiMesh = MultiMesh.new()
+var _jam_balls: MultiMesh = MultiMesh.new()
+var _puddles: MultiMesh = MultiMesh.new()
 
 
 func _ready() -> void:
@@ -81,6 +84,9 @@ func _ready() -> void:
 		_number_life.append(0.0)
 	_add_shots(_marbles, ToyModels.marble())
 	_add_shots(_planes, ToyModels.paper_plane())
+	_add_shots(_bombers, ToyModels.bomber())
+	_add_shots(_jam_balls, ToyModels.jam_ball())
+	_add_shots(_puddles, ToyModels.puddle())
 
 
 ## A glowing line that fades: a tracer, a beam or a water jet.
@@ -177,11 +183,14 @@ func update(combat: TdCombat, alpha: float, delta: float) -> void:
 		label.modulate.a = left
 		label.outline_modulate.a = left
 	_draw_shots(combat, alpha)
+	_draw_puddles(combat.puddles)
 
 
 func _draw_shots(combat: TdCombat, alpha: float) -> void:
 	var marbles: int = 0
 	var planes: int = 0
+	var bombers: int = 0
+	var jams: int = 0
 	for slot: int in combat.shot_count:
 		var at: int = slot * TdCombat.STRIDE
 		var data: PackedFloat32Array = combat.shot_data
@@ -189,19 +198,47 @@ func _draw_shots(combat: TdCombat, alpha: float) -> void:
 		var y: float = lerpf(data[at + TdCombat.F_PREV_Y], data[at + TdCombat.F_Y], alpha)
 		var dx: float = data[at + TdCombat.F_TO_X] - x
 		var dy: float = data[at + TdCombat.F_TO_Y] - y
-		if combat.shot_kind[slot] == TdCombat.Shot.MARBLE and marbles < SHOTS:
+		var kind: int = combat.shot_kind[slot]
+		if kind == TdCombat.Shot.MARBLE or kind == TdCombat.Shot.JAM:
 			var t: float = data[at + TdCombat.F_PROGRESS]
 			var height: float = 0.9 + sin(t * PI) * ARC_HEIGHT - t * 0.75
-			_marbles.set_instance_transform(
-				marbles, Transform3D(Basis.IDENTITY, RoomSpace.world(x, y, height))
-			)
-			marbles += 1
-		elif planes < SHOTS:
-			var basis: Basis = Basis(Vector3.UP, atan2(dx, dy))
-			_planes.set_instance_transform(planes, Transform3D(basis, RoomSpace.world(x, y, 1.35)))
+			var place: Transform3D = Transform3D(Basis.IDENTITY, RoomSpace.world(x, y, height))
+			if kind == TdCombat.Shot.JAM and jams < SHOTS:
+				_jam_balls.set_instance_transform(jams, place)
+				jams += 1
+			elif kind == TdCombat.Shot.MARBLE and marbles < SHOTS:
+				_marbles.set_instance_transform(marbles, place)
+				marbles += 1
+			continue
+		var basis: Basis = Basis(Vector3.UP, atan2(dx, dy))
+		var place: Transform3D = Transform3D(basis, RoomSpace.world(x, y, 1.35))
+		if kind == TdCombat.Shot.BOMBER and bombers < SHOTS:
+			_bombers.set_instance_transform(bombers, place)
+			bombers += 1
+		elif kind == TdCombat.Shot.PLANE and planes < SHOTS:
+			_planes.set_instance_transform(planes, place)
 			planes += 1
 	_marbles.visible_instance_count = marbles
 	_planes.visible_instance_count = planes
+	_bombers.visible_instance_count = bombers
+	_jam_balls.visible_instance_count = jams
+
+
+## Jam on the floor: grows quickly, dries up at the end.
+func _draw_puddles(puddles: TdPuddles) -> void:
+	for slot: int in puddles.count:
+		var left: float = float(puddles.ticks[slot])
+		var age: float = float(puddles.total[slot]) - left
+		var size: float = puddles.radius[slot] * minf(age / 5.0, 1.0) * minf(left / 12.0, 1.0)
+		var turn: Basis = Basis(Vector3.UP, float(puddles.total[slot] + slot * 2))
+		_puddles.set_instance_transform(
+			slot,
+			Transform3D(
+				turn.scaled(Vector3(size, 1.0, size)),
+				RoomSpace.world(puddles.x[slot], puddles.y[slot], 0.035 + float(slot) * 0.0006)
+			)
+		)
+	_puddles.visible_instance_count = puddles.count
 
 
 func _add_shots(multi: MultiMesh, mesh: Mesh) -> void:

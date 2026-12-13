@@ -1,8 +1,8 @@
 class_name WaveTable
 extends RefCounted
-## The twenty waves of the bedroom. A group is
+## The twenty waves of every room. A group is
 ## [kind, count, seconds between spawns, start delay in seconds, entry index].
-## Entry 0 is under the bed, entry 1 is the door gap (used from wave 8).
+## Entry 0 is the hole at the top edge, entry 1 the one at the left edge.
 
 const COUNT: int = 20
 ## A sticker choice is offered after clearing these waves.
@@ -14,7 +14,16 @@ const T: int = EnemyCatalog.Kind.BEETLE
 const W: int = EnemyCatalog.Kind.WASP
 const Q: int = EnemyCatalog.Kind.QUEEN
 
-const _WAVES: Array[Array] = [
+const R: int = EnemyCatalog.Kind.ROACH
+const F: int = EnemyCatalog.Kind.FRUIT_FLY
+const N: int = EnemyCatalog.Kind.SNAIL
+const K: int = EnemyCatalog.Kind.ROACH_KING
+const BEDROOM: int = RoomCatalog.Room.BEDROOM
+
+## Health factor of a room over the bedroom.
+const ROOM_HP: PackedFloat32Array = [1.0, 1.0]
+
+const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.2, 0.0, 0]],
 	[[A, 10, 0.9, 0.0, 0]],
 	[[A, 10, 0.8, 0.0, 0], [S, 3, 1.5, 7.0, 0]],
@@ -37,26 +46,80 @@ const _WAVES: Array[Array] = [
 	[[Q, 1, 1.0, 2.0, 0], [A, 26, 0.6, 0.0, 1], [T, 6, 2.4, 10.0, 0], [W, 6, 2.0, 18.0, 1]],
 ]
 
+const _KITCHEN: Array[Array] = [
+	[[R, 3, 2.2, 0.0, 0]],
+	[[R, 5, 1.6, 0.0, 0], [A, 6, 0.8, 4.0, 0]],
+	[[F, 7, 0.5, 0.0, 0], [R, 4, 1.8, 3.0, 0]],
+	[[R, 8, 1.1, 0.0, 0], [A, 12, 0.5, 3.0, 0]],
+	[[N, 3, 3.2, 0.0, 0], [F, 10, 0.4, 4.0, 0]],
+	[[R, 10, 0.9, 0.0, 1], [S, 8, 0.8, 4.0, 0]],
+	[[N, 5, 2.4, 0.0, 0], [A, 18, 0.45, 2.0, 1]],
+	[[F, 20, 0.28, 0.0, 1], [R, 10, 1.0, 2.0, 0]],
+	[[T, 6, 2.0, 0.0, 0], [N, 4, 2.6, 2.0, 1], [A, 14, 0.5, 6.0, 0]],
+	[[R, 20, 0.6, 0.0, 0], [S, 14, 0.5, 5.0, 1]],
+	[[N, 8, 1.8, 0.0, 1], [F, 22, 0.26, 4.0, 0], [T, 5, 2.0, 6.0, 0]],
+	[[R, 18, 0.7, 0.0, 1], [A, 34, 0.3, 3.0, 0], [N, 4, 2.4, 8.0, 0]],
+	[[T, 10, 1.5, 0.0, 0], [F, 36, 0.2, 5.0, 1]],
+	[[N, 12, 1.4, 0.0, 0], [R, 18, 0.7, 3.0, 1]],
+	[[S, 30, 0.35, 0.0, 0], [T, 10, 1.4, 3.0, 1], [F, 30, 0.2, 10.0, 0]],
+	[[R, 34, 0.4, 0.0, 0], [N, 10, 1.5, 4.0, 1]],
+	[[A, 56, 0.22, 0.0, 1], [T, 12, 1.3, 3.0, 0], [F, 36, 0.18, 9.0, 1]],
+	[[N, 16, 1.1, 0.0, 0], [S, 30, 0.35, 5.0, 1], [R, 16, 0.7, 10.0, 0]],
+	[[R, 40, 0.35, 0.0, 1], [T, 14, 1.1, 2.0, 0], [F, 50, 0.14, 12.0, 0], [N, 8, 1.4, 8.0, 1]],
+	[[K, 1, 1.0, 2.0, 0], [R, 20, 0.8, 0.0, 1], [F, 40, 0.3, 12.0, 0], [N, 6, 2.4, 8.0, 1]],
+]
 
-static func groups(wave: int) -> Array:
+
+## The groups of a wave, with the ladder rules that change who comes and from where.
+static func groups(wave: int, room: int = BEDROOM, rung: int = 0) -> Array:
 	if wave < 1 or wave > COUNT:
 		return []
-	return _WAVES[wave - 1]
+	var table: Array[Array] = _KITCHEN if room == RoomCatalog.Room.KITCHEN else _BEDROOM
+	var base: Array = table[wave - 1]
+	if rung < LadderCatalog.Step.OPEN_DOORS:
+		return base
+	var result: Array = _through_both_doors(base) if wave >= LadderCatalog.OPEN_DOORS_FROM else base
+	if rung >= LadderCatalog.Step.EARLY_BOSS and wave == LadderCatalog.EARLY_BOSS_WAVE:
+		result = result + [[boss_of(room), 1, 1.0, 5.0, 0]]
+	if rung >= LadderCatalog.Step.TWO_BOSSES and wave == COUNT:
+		result = result + [[boss_of(room), 1, 1.0, 8.0, 1]]
+	return result
+
+
+## Splits the groups of a wave that only uses one hole between both of them.
+static func _through_both_doors(base: Array) -> Array:
+	var result: Array = []
+	for group: Array in base:
+		var entry: int = group[4]
+		var count: int = group[1]
+		if entry == 1:
+			return base
+		if count < 2:
+			result.append(group)
+			continue
+		var interval: float = group[2]
+		var delay: float = group[3]
+		@warning_ignore("integer_division")
+		var half: int = count / 2
+		result.append([group[0], count - half, interval * 2.0, delay, 0])
+		result.append([group[0], half, interval * 2.0, delay + interval, 1])
+	return result
 
 
 ## Enemy health grows with the wave number.
-static func hp_scale(wave: int) -> float:
+static func hp_scale(wave: int, room: int = BEDROOM) -> float:
 	var step: float = float(maxi(wave, 1) - 1)
-	return 1.0 + 0.1 * step + 0.012 * step * step + 0.003 * step * step * step
+	var scale: float = 1.0 + 0.1 * step + 0.012 * step * step + 0.003 * step * step * step
+	return scale * ROOM_HP[room]
 
 
 static func clear_bonus(wave: int) -> int:
 	return 30 + wave * 4
 
 
-static func enemy_count(wave: int) -> int:
+static func enemy_count(wave: int, room: int = BEDROOM, rung: int = 0) -> int:
 	var total: int = 0
-	for group: Array in groups(wave):
+	for group: Array in groups(wave, room, rung):
 		var count: int = group[1]
 		total += count
 	return total
@@ -64,9 +127,9 @@ static func enemy_count(wave: int) -> int:
 
 ## What comes in a wave for the preview: one Vector2i(kind, count) per kind, in order of
 ## appearance in the table, the boss first.
-static func summary(wave: int) -> Array[Vector2i]:
+static func summary(wave: int, room: int = BEDROOM, rung: int = 0) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	for group: Array in groups(wave):
+	for group: Array in groups(wave, room, rung):
 		var kind: int = group[0]
 		var count: int = group[1]
 		var found: bool = false
@@ -80,11 +143,11 @@ static func summary(wave: int) -> Array[Vector2i]:
 
 
 ## The kind of bug that is met for the first time in this wave, -1 when there is none.
-static func new_kind(wave: int) -> int:
-	for entry: Vector2i in summary(wave):
+static func new_kind(wave: int, room: int = BEDROOM, rung: int = 0) -> int:
+	for entry: Vector2i in summary(wave, room, rung):
 		var known: bool = false
 		for earlier: int in range(1, wave):
-			for old: Vector2i in summary(earlier):
+			for old: Vector2i in summary(earlier, room, rung):
 				known = known or old.x == entry.x
 		if not known:
 			return entry.x
@@ -92,12 +155,17 @@ static func new_kind(wave: int) -> int:
 
 
 ## True when a group of this wave comes through the given entry.
-static func uses_entry(wave: int, entry: int) -> bool:
-	for group: Array in groups(wave):
+static func uses_entry(wave: int, entry: int, room: int = BEDROOM, rung: int = 0) -> bool:
+	for group: Array in groups(wave, room, rung):
 		var group_entry: int = group[4]
 		if group_entry == entry:
 			return true
 	return false
+
+
+## The boss that closes a room.
+static func boss_of(room: int) -> int:
+	return K if room == RoomCatalog.Room.KITCHEN else Q
 
 
 static func gives_sticker(wave: int) -> bool:

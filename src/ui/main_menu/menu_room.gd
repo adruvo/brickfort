@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 
 func _restart() -> void:
 	_round += 1
-	_sim = TdSim.new(2026 + _round * 17, RunSetup.everything())
+	_sim = TdSim.new(2026 + _round * 17, RunSetup.everything(), room.room)
 	_bot = TdBot.new(40 + _round, true)
 	# Skip the empty first waves: the menu should show a maze right away.
 	for wave: int in 4:

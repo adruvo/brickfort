@@ -1,0 +1,138 @@
+extends GdUnitTestSuite
+## LadderCatalog: every step of the difficulty ladder adds its one rule to the sim.
+
+
+func _sim(rung: int) -> TdSim:
+	return TdSim.new(11, RunSetup.everything(), RoomCatalog.Room.BEDROOM, rung)
+
+
+func test_lookups_and_what_is_open() -> void:
+	assert_bool(LadderCatalog.is_valid(0)).is_true()
+	assert_bool(LadderCatalog.is_valid(LadderCatalog.MAX + 1)).is_false()
+	assert_str(LadderCatalog.text_key(3)).is_equal("LADDER_3")
+	assert_str(LadderCatalog.text_key(-1)).is_empty()
+	assert_int(LadderCatalog.highest_open(-1, true)).is_equal(0)
+	assert_int(LadderCatalog.highest_open(10, true)).is_equal(10)
+	assert_int(LadderCatalog.highest_open(6, false)).is_equal(LadderCatalog.FREE_MAX)
+	assert_int(_sim(99).rung).is_equal(LadderCatalog.MAX)
+
+
+func test_steps_stack() -> void:
+	var sim: TdSim = _sim(LadderCatalog.Step.THRIFT)
+	assert_bool(sim.has_rule(LadderCatalog.Step.TOUGH)).is_true()
+	assert_bool(sim.has_rule(LadderCatalog.Step.THRIFT)).is_true()
+	assert_bool(sim.has_rule(LadderCatalog.Step.CHAMPIONS)).is_false()
+
+
+func test_tough_fragile_and_hurry() -> void:
+	var normal: TdSim = _sim(0)
+	normal.start_wave()
+	assert_float(normal.enemies.hp_mult).is_equal(1.0)
+	assert_int(normal.lives).is_equal(TdSim.START_LIVES)
+	var tough: TdSim = _sim(LadderCatalog.Step.TOUGH)
+	tough.start_wave()
+	assert_float(tough.enemies.hp_mult).is_equal(LadderCatalog.TOUGH_HP)
+	assert_int(_sim(LadderCatalog.Step.FRAGILE).lives).is_equal(LadderCatalog.FRAGILE_LIVES)
+	var hurry: TdSim = _sim(LadderCatalog.Step.HURRY)
+	hurry.start_wave()
+	assert_float(hurry.enemies.speed_mult).is_equal(LadderCatalog.HURRY_SPEED)
+
+
+func test_open_doors_uses_both_entries_from_wave_three() -> void:
+	var sim: TdSim = _sim(LadderCatalog.Step.OPEN_DOORS)
+	assert_bool(sim.entry_active(1)).is_false()
+	sim.wave = 3
+	assert_bool(sim.entry_active(1)).is_true()
+	# The same bugs, only from two sides.
+	for wave: int in range(1, 8):
+		assert_int(WaveTable.enemy_count(wave, 0, 3)).is_equal(WaveTable.enemy_count(wave))
+
+
+func test_thrift_and_prices_cost_coins() -> void:
+	var earned: Array[int] = []
+	for rung: int in [LadderCatalog.Step.OPEN_DOORS, LadderCatalog.Step.THRIFT]:
+		var sim: TdSim = _sim(rung)
+		sim.lives = 999
+		sim.start_wave()
+		while sim.phase == TdSim.Phase.WAVE:
+			sim.step()
+		earned.append(sim.coins)
+	assert_int(earned[0] - earned[1]).is_equal(34 - int(34.0 * LadderCatalog.THRIFT_BONUS))
+	assert_int(_sim(LadderCatalog.Step.EARLY_BOSS).toy_price(0)).is_equal(50)
+	var dear: TdSim = _sim(LadderCatalog.Step.PRICES)
+	assert_int(dear.toy_price(0)).is_equal(55)
+	# The price rule survives a restart.
+	assert_int(TdSim.from_dict(dear.to_dict()).toy_price(0)).is_equal(55)
+
+
+func test_every_twelfth_bug_is_a_champion() -> void:
+	var sim: TdSim = _sim(LadderCatalog.Step.CHAMPIONS)
+	sim.wave = 4
+	sim.start_wave()
+	var champions: int = 0
+	var seen: Dictionary[int, bool] = {}
+	while sim.enemies_waiting() > 0:
+		sim.lives = 999
+		sim.step()
+		for slot: int in sim.enemies.count:
+			var born: int = sim.enemies.born_tick[slot] * 1000 + slot
+			if sim.enemies.is_alive(slot) and not seen.has(born):
+				seen[born] = true
+				champions += sim.enemies.elite[slot]
+	@warning_ignore("integer_division")
+	assert_int(champions).is_equal(WaveTable.enemy_count(4) / LadderCatalog.CHAMPION_EVERY)
+
+
+func test_champions_have_more_health_and_pay_double() -> void:
+	var sim: TdSim = _sim(LadderCatalog.Step.CHAMPIONS)
+	var slot: int = sim.enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 5.5, 60)
+	sim.enemies.make_champion(slot)
+	var health: float = EnemyCatalog.HP[0] * LadderCatalog.CHAMPION_HP
+	assert_float(sim.enemies.hp[slot]).is_equal(health)
+	sim.enemies.damage(slot, 999.0)
+	assert_int(sim.enemies.pending_bounty).is_equal(EnemyCatalog.BOUNTY[0] * 2)
+
+
+func test_short_offer_gives_two_to_choose_from() -> void:
+	assert_int(_sim(LadderCatalog.Step.HURRY).brick_offer.size()).is_equal(3)
+	var sim: TdSim = _sim(LadderCatalog.Step.SHORT_OFFER)
+	assert_int(sim.brick_offer.size()).is_equal(2)
+	sim.lives = 9999
+	for wave: int in 2:
+		sim.start_wave()
+		while sim.phase == TdSim.Phase.WAVE:
+			sim.step()
+	assert_int(sim.sticker_offer.size()).is_equal(2)
+
+
+func test_bosses_come_early_and_as_a_pair() -> void:
+	for room: int in RoomCatalog.COUNT:
+		var boss: int = WaveTable.boss_of(room)
+		for entry: Vector2i in WaveTable.summary(LadderCatalog.EARLY_BOSS_WAVE, room, 7):
+			assert_int(entry.x).is_not_equal(boss)
+		var early: int = 0
+		for entry: Vector2i in WaveTable.summary(LadderCatalog.EARLY_BOSS_WAVE, room, 8):
+			early += entry.y if entry.x == boss else 0
+		assert_int(early).is_equal(1)
+		assert_int(WaveTable.summary(WaveTable.COUNT, room, 9)[0].y).is_equal(1)
+		assert_int(WaveTable.summary(WaveTable.COUNT, room, 10)[0].y).is_equal(2)
+	var sim: TdSim = _sim(LadderCatalog.Step.EARLY_BOSS)
+	sim.wave = LadderCatalog.EARLY_BOSS_WAVE
+	sim.start_wave()
+	var health: float = 0.0
+	for tick: int in 200:
+		sim.step()
+		for slot: int in sim.enemies.count:
+			if sim.enemies.kind[slot] == EnemyCatalog.Kind.QUEEN:
+				health = sim.enemies.max_hp[slot]
+	var full: float = EnemyCatalog.HP[EnemyCatalog.Kind.QUEEN] * sim.enemies.hp_mult
+	assert_float(health).is_equal_approx(full * LadderCatalog.GUEST_BOSS_HP, 1.0)
+
+
+func test_higher_steps_score_more() -> void:
+	var low: TdSim = _sim(0)
+	var high: TdSim = _sim(10)
+	low.waves_cleared = 5
+	high.waves_cleared = 5
+	assert_int(high.score()).is_greater(low.score())
+	assert_int(TdSim.from_dict(high.to_dict()).rung).is_equal(10)

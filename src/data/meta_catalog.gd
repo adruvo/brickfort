@@ -8,10 +8,21 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "toy_robot", "cost": 6, "full": false},
 	{"id": "stud_slow", "cost": 8, "full": false},
 	{"id": "stickers_a", "cost": 10, "full": false},
+	{"id": "toy_top", "cost": 9, "full": true},
 	{"id": "toy_plane", "cost": 12, "full": true},
 	{"id": "bricks_fancy", "cost": 12, "full": true},
+	{"id": "toy_drum", "cost": 12, "full": true},
+	{"id": "toy_jack", "cost": 14, "full": true},
 	{"id": "stickers_b", "cost": 15, "full": true},
+	{"id": "stickers_c", "cost": 18, "full": true},
 ]
+const _TOY_UNLOCKS: Dictionary[int, String] = {
+	ToyCatalog.Toy.ROBOT: "toy_robot",
+	ToyCatalog.Toy.PLANE: "toy_plane",
+	ToyCatalog.Toy.TOP: "toy_top",
+	ToyCatalog.Toy.DRUM: "toy_drum",
+	ToyCatalog.Toy.JACK: "toy_jack",
+}
 
 
 static func ids() -> PackedStringArray:
@@ -46,10 +57,9 @@ static func text_key(id: String) -> String:
 ## The run setup for a profile. Full game items count only when the game is owned.
 static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 	var setup: RunSetup = RunSetup.new()
-	if _has(unlocked, "toy_robot", full_game):
-		setup.toys[ToyCatalog.Toy.ROBOT] = true
-	if _has(unlocked, "toy_plane", full_game):
-		setup.toys[ToyCatalog.Toy.PLANE] = true
+	for toy: int in _TOY_UNLOCKS:
+		if _has(unlocked, _TOY_UNLOCKS[toy], full_game):
+			setup.toys[toy] = true
 	if _has(unlocked, "stud_coin", full_game):
 		setup.studs.append(BrickCatalog.Stud.COIN)
 	if _has(unlocked, "stud_slow", full_game):
@@ -60,16 +70,44 @@ static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 		setup.stickers.append_array(StickerCatalog.SHEET_A)
 	if _has(unlocked, "stickers_b", full_game):
 		setup.stickers.append_array(StickerCatalog.SHEET_B)
+	if _has(unlocked, "stickers_c", full_game):
+		setup.stickers.append_array(StickerCatalog.SHEET_C)
 	return setup
 
 
 ## The unlock that gives a toy, "" for the toys every profile has.
 static func unlock_of_toy(toy: int) -> String:
-	if toy == ToyCatalog.Toy.ROBOT:
-		return "toy_robot"
-	if toy == ToyCatalog.Toy.PLANE:
-		return "toy_plane"
-	return ""
+	return _TOY_UNLOCKS.get(toy, "")
+
+
+## May this profile start a run in the room? Every room but the first belongs to the full
+## game, and the kitchen opens once the bedroom was played far enough.
+static func room_open(data: Dictionary, room: int, full_game: bool) -> bool:
+	if not RoomCatalog.is_valid(room):
+		return false
+	if room == RoomCatalog.Room.BEDROOM:
+		return true
+	if RoomCatalog.needs_full_game(room) and not full_game:
+		return false
+	var reached: int = MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)
+	return reached >= RoomCatalog.KITCHEN_FROM_WAVE
+
+
+## May the saved run go on? A run in a room of the full game waits until it is back.
+static func can_continue(data: Dictionary, full_game: bool) -> bool:
+	if not MetaProgress.has_saved_run(data):
+		return false
+	var sim_data: Dictionary = SimJson.dict_of(MetaProgress.saved_run(data).get("sim"))
+	var room: int = RoomCatalog.room_of(str(sim_data.get("room", RoomCatalog.IDS[0])))
+	var rung: int = SimJson.int_of(sim_data.get("rung"))
+	if not RoomCatalog.is_valid(room):
+		return false
+	return full_game or (not RoomCatalog.needs_full_game(room) and rung <= LadderCatalog.FREE_MAX)
+
+
+## Highest ladder step this profile may start in the room.
+static func open_rung(data: Dictionary, room: int, full_game: bool) -> int:
+	return LadderCatalog.highest_open(MetaProgress.room_rung(data, room), full_game)
 
 
 static func _has(unlocked: Array, id: String, full_game: bool) -> bool:

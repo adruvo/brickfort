@@ -10,24 +10,33 @@ const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.WATER,
 	ToyCatalog.Toy.MARBLE,
+	ToyCatalog.Toy.TOP,
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.ROBOT,
 	ToyCatalog.Toy.PLANE,
+	ToyCatalog.Toy.DRUM,
 	ToyCatalog.Toy.MARBLE,
+	ToyCatalog.Toy.JACK,
 	ToyCatalog.Toy.WATER,
 	ToyCatalog.Toy.PLANE,
 	ToyCatalog.Toy.ROBOT,
 	ToyCatalog.Toy.SOLDIER,
+	ToyCatalog.Toy.TOP,
 ]
 const STICKER_ORDER: Array[int] = [
-	StickerCatalog.Sticker.SHARP_PENCIL,
 	StickerCatalog.Sticker.WIND_UP_KEY,
-	StickerCatalog.Sticker.GOLD_STAR,
-	StickerCatalog.Sticker.RUBBER_BAND,
+	StickerCatalog.Sticker.DOMINO,
 	StickerCatalog.Sticker.GLITTER,
+	StickerCatalog.Sticker.RUBBER_BAND,
+	StickerCatalog.Sticker.SHARP_PENCIL,
+	StickerCatalog.Sticker.CAN_OPENER,
+	StickerCatalog.Sticker.FIRECRACKER,
+	StickerCatalog.Sticker.GOLD_STAR,
+	StickerCatalog.Sticker.WET_PAINT,
 	StickerCatalog.Sticker.PRICE_TAG,
-	StickerCatalog.Sticker.PIGGY_BANK,
-	StickerCatalog.Sticker.BIG_MARBLES,
+	StickerCatalog.Sticker.RED_CRAYON,
+	StickerCatalog.Sticker.TREASURE_MAP,
+	StickerCatalog.Sticker.JAM_JAR,
 ]
 
 var careful: bool = true
@@ -82,7 +91,7 @@ func _pick_sticker(sim: TdSim) -> int:
 func _place_brick(sim: TdSim) -> bool:
 	var best_score: int = -1
 	var best: Vector4i = Vector4i.ZERO
-	var before: int = sim.grid.shortest_path()
+	var before: int = sim.path_now()
 	for attempt: int in CANDIDATES if careful else 12:
 		var offer: int = _rng.pick_index(sim.brick_offer.size())
 		var rotation: int = _rng.range_int(0, 3)
@@ -97,7 +106,7 @@ func _place_brick(sim: TdSim) -> bool:
 		var score: int = 0
 		if careful:
 			var field: PackedInt32Array = sim.grid.field_with(cells)
-			score = sim.grid.shortest_path(field) * 4 + sim.grid.path_length(0, field)
+			score = sim.grid.shortest_walk(field) * 4 + sim.grid.walk_cost(0, field)
 		if score > best_score:
 			best_score = score
 			best = Vector4i(offer, rotation, origin.x, origin.y)
@@ -124,15 +133,14 @@ func _origin_on_path(sim: TdSim, offer: int, rotation: int) -> Vector2i:
 func _spend_carefully(sim: TdSim) -> void:
 	var path: Array[Vector2] = _path_points(sim)
 	for guard: int in 40:
-		@warning_ignore("integer_division")
-		var wanted: int = 3 + sim.wave * 3 / 2
+		var wanted: int = 4 + sim.wave
 		var toy: int = _next_toy(sim)
 		var soldier: int = ToyCatalog.Toy.SOLDIER
 		if toy >= 0 and sim.coins < sim.toy_price(toy) and sim.combat.towers.size() < 4:
 			toy = soldier
 		var did: bool = false
 		if sim.combat.towers.size() < wanted and toy >= 0 and sim.coins >= sim.toy_price(toy):
-			var cell: Vector2i = _best_free_brick(sim, path, ToyCatalog.reach(toy, 0))
+			var cell: Vector2i = _best_free_brick(sim, path, toy)
 			if cell.x >= 0 and sim.buy_toy(toy, cell):
 				bought += 1
 				did = true
@@ -167,12 +175,12 @@ func _next_toy(sim: TdSim) -> int:
 
 func _path_points(sim: TdSim) -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for entry: int in TdGrid.ENTRIES.size():
+	for entry: int in TdGrid.ENTRY_COUNT:
 		for index: int in sim.grid.path_cells(entry):
 			points.append(Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5))
 		# Wasps fly straight from the entry to the toy box: watch that lane too.
-		var from: Vector2 = Vector2(TdGrid.ENTRIES[entry]) + Vector2(0.5, 0.5)
-		var to: Vector2 = Vector2(TdGrid.GOAL) + Vector2(0.5, 0.5)
+		var from: Vector2 = Vector2(sim.grid.entries[entry]) + Vector2(0.5, 0.5)
+		var to: Vector2 = Vector2(sim.grid.goal) + Vector2(0.5, 0.5)
 		for step: int in range(2, 10, 2):
 			points.append(from.lerp(to, float(step) / 10.0))
 	return points
@@ -196,17 +204,29 @@ func _coverage(cell: Vector2i, path: Array[Vector2], reach: float) -> int:
 	return seen
 
 
-func _best_free_brick(sim: TdSim, path: Array[Vector2], reach: float) -> Vector2i:
+func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
+	var reach: float = ToyCatalog.reach(toy, 0)
+	var support: bool = ToyCatalog.is_support(toy)
 	var best: Vector2i = Vector2i(-1, -1)
 	var best_seen: int = 2
 	for cell: Vector2i in _free_bricks(sim):
 		var seen: int = _coverage(cell, path, reach) * 2
 		if sim.grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST:
 			seen += 5
+		if support:
+			seen = _toys_nearby(sim, cell, reach) * 6
 		if seen > best_seen:
 			best_seen = seen
 			best = cell
 	return best
+
+
+func _toys_nearby(sim: TdSim, cell: Vector2i, reach: float) -> int:
+	var near: int = 0
+	for tower: TdTower in sim.combat.towers:
+		if Vector2(tower.cell).distance_to(Vector2(cell)) <= reach:
+			near += 0 if ToyCatalog.is_support(tower.toy) else 1
+	return near
 
 
 func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
@@ -216,8 +236,13 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 		var price: int = sim.upgrade_price(tower)
 		if price <= 0 or price > sim.coins:
 			continue
-		var seen: int = _coverage(tower.cell, path, sim.combat.reach_of(tower))
+		# A branch that was started is finished before the next one begins.
+		var seen: int = _coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
 		if seen > best_seen:
 			best_seen = seen
 			best = tower
-	return best != null and sim.upgrade_toy(best.cell)
+	if best == null:
+		return false
+	# Every second toy takes the other branch, so both of them get played.
+	var branch: int = ToyCatalog.Branch.A if best.row % 2 == 0 else ToyCatalog.Branch.B
+	return sim.upgrade_toy(best.cell, branch)

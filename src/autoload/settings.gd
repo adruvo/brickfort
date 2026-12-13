@@ -15,6 +15,7 @@ const REMAPPABLE_ACTIONS: Array[StringName] = [
 	&"move_right",
 	&"action_primary",
 	&"action_secondary",
+	&"game_speed",
 	&"pause",
 ]
 

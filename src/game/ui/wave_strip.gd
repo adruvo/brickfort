@@ -76,7 +76,7 @@ func _rebuild(sim: TdSim, large: bool) -> void:
 	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if large else BoxContainer.ALIGNMENT_BEGIN
 	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if large else BoxContainer.ALIGNMENT_END
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
-	for entry: Vector2i in WaveTable.summary(sim.wave):
+	for entry: Vector2i in WaveTable.summary(sim.wave, sim.room, sim.rung):
 		_bugs.add_child(_bug_card(entry.x, entry.y, large))
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()

@@ -3,14 +3,12 @@ extends RefCounted
 ## The rug: a grid of floor cells where bricks become walls. Enemies walk the shortest
 ## floor path from an entry to the toy box; the distance field is rebuilt on placement.
 
-enum Check { OK, OUT_OF_BOUNDS, OCCUPIED, RESERVED, BLOCKS_PATH }
+enum Check { OK, OUT_OF_BOUNDS, OCCUPIED, RESERVED, BLOCKS_PATH, BELT }
 
 const WIDTH: int = 11
 const HEIGHT: int = 15
 const SIZE: int = WIDTH * HEIGHT
-const GOAL: Vector2i = Vector2i(5, 14)
-## Entry 0: under the bed (top edge). Entry 1: the door gap (left edge).
-const ENTRIES: Array[Vector2i] = [Vector2i(5, 0), Vector2i(0, 4)]
+const ENTRY_COUNT: int = 2
 ## Direction the enemies come from, used to start them just outside the rug.
 const ENTRY_OUTSIDE: Array[Vector2i] = [Vector2i(0, -1), Vector2i(-1, 0)]
 ## Neighbour order decides ties, so it is part of the rules: down, left, right, up.
@@ -18,6 +16,10 @@ const NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)
 ]
 const SLOW_ZONE_FACTOR: float = 0.7
+
+## Where the toy box stands and where the bugs come in (see RoomCatalog).
+var goal: Vector2i = RoomCatalog.goal(RoomCatalog.Room.BEDROOM)
+var entries: Array[Vector2i] = RoomCatalog.entries(RoomCatalog.Room.BEDROOM)
 
 ## 0 = floor, otherwise brick color + 1.
 var brick: PackedByteArray = PackedByteArray()
@@ -27,11 +29,17 @@ var stud: PackedByteArray = PackedByteArray()
 var dist: PackedInt32Array = PackedInt32Array()
 ## 1 on floor cells next to a slow carpet stud.
 var slow_zone: PackedByteArray = PackedByteArray()
+## RoomCatalog.Belt of the floor cells with a conveyor belt. No brick can stand there.
+var belt: PackedByteArray = PackedByteArray()
+var has_belts: bool = false
 
 var _queue: PackedInt32Array = PackedInt32Array()
 
 
-func _init() -> void:
+func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
+	goal = RoomCatalog.goal(room)
+	entries = RoomCatalog.entries(room)
+	belt.resize(SIZE)
 	brick.resize(SIZE)
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
@@ -52,8 +60,33 @@ static func in_bounds(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.x < WIDTH and cell.y >= 0 and cell.y < HEIGHT
 
 
-static func is_reserved(cell: Vector2i) -> bool:
-	return cell == GOAL or ENTRIES.has(cell)
+func is_reserved(cell: Vector2i) -> bool:
+	return cell == goal or entries.has(cell)
+
+
+## Lays the conveyor belts of the room (cell -> RoomCatalog.Belt).
+func set_belts(tiles: Dictionary[Vector2i, int]) -> void:
+	belt.fill(0)
+	for cell: Vector2i in tiles:
+		belt[index_of(cell)] = tiles[cell]
+	has_belts = not tiles.is_empty()
+
+
+## How much faster or slower a walker gets on this cell when it moves by (dx, dy).
+func belt_factor(index: int, dx: float, dy: float) -> float:
+	var flow: float = 0.0
+	match belt[index]:
+		RoomCatalog.Belt.RIGHT:
+			flow = dx
+		RoomCatalog.Belt.LEFT:
+			flow = -dx
+		RoomCatalog.Belt.UP:
+			flow = -dy
+		RoomCatalog.Belt.DOWN:
+			flow = dy
+	if flow > 0.01:
+		return RoomCatalog.BELT_WITH
+	return RoomCatalog.BELT_AGAINST if flow < -0.01 else 1.0
 
 
 func is_brick(cell: Vector2i) -> bool:
@@ -88,8 +121,10 @@ func check(cells: Array[Vector2i]) -> Check:
 	for cell: Vector2i in cells:
 		if is_reserved(cell):
 			return Check.RESERVED
+		if belt[index_of(cell)] != 0:
+			return Check.BELT
 	var field: PackedInt32Array = field_with(cells)
-	for entry: Vector2i in ENTRIES:
+	for entry: Vector2i in entries:
 		if field[index_of(entry)] < 0:
 			return Check.BLOCKS_PATH
 	return Check.OK
@@ -128,12 +163,36 @@ func rebuild() -> void:
 
 ## Steps from the entry to the toy box in the given field (default: the current one).
 func path_length(entry: int, field: PackedInt32Array = dist) -> int:
-	return field[index_of(ENTRIES[entry])]
+	return field[index_of(entries[entry])]
 
 
 ## The shorter of the two entry paths: the weakest side of the maze.
 func shortest_path(field: PackedInt32Array = dist) -> int:
 	return mini(path_length(0, field), path_length(1, field))
+
+
+## What the walk costs from an entry, in steps of open floor: a step against a belt counts
+## double, a step with it about half. Without belts this is the path length.
+func walk_cost(entry: int, field: PackedInt32Array = dist) -> int:
+	if not has_belts:
+		return path_length(entry, field)
+	var at: int = index_of(entries[entry])
+	if field[at] < 0:
+		return -1
+	var total: float = 0.0
+	var next: int = next_cell(at, field)
+	while next >= 0:
+		var way: Vector2i = cell_of(next) - cell_of(at)
+		total += 0.5 / belt_factor(at, float(way.x), float(way.y))
+		total += 0.5 / belt_factor(next, float(way.x), float(way.y))
+		at = next
+		next = next_cell(at, field)
+	return roundi(total)
+
+
+## The cheaper of the two entry walks: the weakest side of the maze.
+func shortest_walk(field: PackedInt32Array = dist) -> int:
+	return mini(walk_cost(0, field), walk_cost(1, field))
 
 
 ## Next cell on the way to the toy box, -1 at the goal or when walled in.
@@ -155,7 +214,7 @@ func next_cell(index: int, field: PackedInt32Array = dist) -> int:
 ## Cell indices from the entry to the toy box, both included.
 func path_cells(entry: int, field: PackedInt32Array = dist) -> PackedInt32Array:
 	var result: PackedInt32Array = PackedInt32Array()
-	var at: int = index_of(ENTRIES[entry])
+	var at: int = index_of(entries[entry])
 	if field[at] < 0:
 		return result
 	while at >= 0:
@@ -168,11 +227,11 @@ func _flood(blocked: PackedByteArray) -> PackedInt32Array:
 	var field: PackedInt32Array = PackedInt32Array()
 	field.resize(SIZE)
 	field.fill(-1)
-	var goal: int = index_of(GOAL)
-	if blocked[goal] != 0:
+	var last: int = index_of(goal)
+	if blocked[last] != 0:
 		return field
-	field[goal] = 0
-	_queue[0] = goal
+	field[last] = 0
+	_queue[0] = last
 	var head: int = 0
 	var tail: int = 1
 	while head < tail:
@@ -212,7 +271,7 @@ func load_dict(data: Dictionary) -> bool:
 	for index: int in SIZE:
 		brick[index] = clampi(bricks[index], 0, BrickCatalog.COLOR_COUNT)
 		stud[index] = clampi(studs[index], 0, 3) if brick[index] != 0 else 0
-	for reserved: Vector2i in [GOAL, ENTRIES[0], ENTRIES[1]]:
+	for reserved: Vector2i in [goal, entries[0], entries[1]]:
 		if brick[index_of(reserved)] != 0:
 			return false
 	rebuild()
