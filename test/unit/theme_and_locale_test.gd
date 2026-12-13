@@ -144,6 +144,7 @@ func test_every_key_used_in_code_is_translated() -> void:
 	for row: PackedStringArray in _csv_rows():
 		keys[row[0]] = true
 	var prefixes: String = "MENU|COMMON|QUIT|HINT|SETTINGS|ACTION|PAUSE|GAME|TOAST"
+	prefixes += "|HUD|TIP|SHELF|UPSELL|RESULT"
 	var regex: RegEx = RegEx.create_from_string('"((?:%s)_[A-Z0-9_]+)"' % prefixes)
 	var found_keys: int = 0
 	for found: RegExMatch in regex.search_all(_source_text("res://src")):
@@ -164,3 +165,23 @@ func test_translations_are_loaded_for_both_languages() -> void:
 	TranslationServer.set_locale("sk")
 	assert_str(tr("MENU_PLAY")).is_equal("Hrať")
 	TranslationServer.set_locale(before)
+
+
+func test_catalog_built_keys_are_translated() -> void:
+	var keys: Dictionary[String, bool] = {}
+	for row: PackedStringArray in _csv_rows():
+		keys[row[0]] = true
+	for id: String in MetaCatalog.ids():
+		assert_bool(keys.has(MetaCatalog.name_key(id))).override_failure_message(id).is_true()
+		assert_bool(keys.has(MetaCatalog.text_key(id))).override_failure_message(id).is_true()
+	for sticker: int in StickerCatalog.COUNT:
+		var name_key: String = StickerCatalog.name_key(sticker)
+		assert_bool(keys.has(name_key)).override_failure_message(name_key).is_true()
+		assert_bool(keys.has(StickerCatalog.text_key(sticker))).is_true()
+	for toy_id: String in ToyCatalog.IDS:
+		(
+			assert_bool(keys.has("TOY_%s" % toy_id.to_upper()))
+			. override_failure_message(toy_id)
+			. is_true()
+		)
+		assert_bool(keys.has("TOY_%s_TEXT" % toy_id.to_upper())).is_true()

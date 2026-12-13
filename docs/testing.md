@@ -7,7 +7,7 @@ Four layers, from fast to slow. All of them are run by CI except the Windows scr
 | Lint and type check | `tools\lint.cmd` | Format, style, every script compiles with unsafe code as errors |
 | Unit and integration tests | `tools\run_tests.cmd --headless` | Rules, save, settings, platform, store, UI navigation |
 | Coverage report | `tools\coverage_report.cmd` | Every non-view class is named in a test |
-| Visual playtest | `tools\autoplay.cmd` | The real game walks menu -> settings -> game -> pause -> quit; screenshots |
+| Visual playtest | `tools\autoplay.cmd` | The real game is played: menu, building, waves, loss, shelf, win, daily; screenshots |
 
 ## Lint and type check
 
@@ -92,6 +92,8 @@ test/fixtures/       saves/v1.json ... one file per save version, broken files, 
   (`test_every_version_has_a_fixture` fails when one is missing).
 - Platform code is tested against `NullBackend` and, for the Steam adapter, against
   `test/fixtures/fake_steam.gd`, which mirrors the GodotSteam method and signal names.
+  Test runs set `NO_STEAM=1` and never use a real Steam account. The real client is
+  checked by hand with `tools\steam_check.cmd` (see `docs/steam-integration.md`).
 
 ## Coverage report
 
@@ -106,38 +108,76 @@ command fails when a class outside the view folders (`src/game`, `src/ui/main_me
 `settings`, `pause`, `dialogs`, `widgets`) is not named. It must stay at 100 percent. It is
 a floor, not a proof: it shows that a test exists, not that the test is good.
 
+## Balance test
+
+`test/unit/balance_test.gd` plays whole runs headless with `TdBot` and asserts that the
+room is winnable but not trivially: the careful bot (greedy maze lengthening, toys placed
+by path coverage) wins most seeded runs with everything unlocked, the careless bot (random
+bricks, soldiers only) never survives, and the free toy set gets far but is harder.
+`tools\balance.cmd [runs] [free|demo]` prints the same runs with lives after every wave;
+use it when changing any number in `src/data/`.
+
+Numbers on 2026-12-12 (seeds 1000 to 1009): everything unlocked 9 of 10 wins with 3 to 20
+lives left and 15 to 18 minutes of wave time at 1x; free profile with all free unlocks 2
+of 10 (most runs end in waves 18 to 19); a new free profile 0 of 10 (waves 13 to 19); the
+careless bot loses in waves 4 to 9. A person builds better mazes than the greedy bot, but
+no person has played the free set to the end yet: see `docs/plan.md`.
+
 ## Visual playtest
 
 ```
-tools\autoplay.cmd                 1920x1080, screenshots in out\autoplay
+tools\autoplay.cmd                 1920x1080, the whole game, screenshots in out\autoplay
 tools\autoplay.cmd 1280x800        Steam Deck size
-tools\screenshots.cmd              1920x1080, 1280x800, 2560x1080 into out\screens\<size>
+tools\autoplay.cmd 540x960         phone in portrait
+tools\autoplay.cmd 1280x800 smoke  the short walk that CI runs
+tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
 
-`tools/autoplay.gd` is attached when the game starts with `-- --autoplay=smoke`. It sends
-real key and gamepad events, checks the expected screen after each step and saves a PNG
-with `get_viewport().get_texture().get_image()` after `RenderingServer.frame_post_draw`.
-It needs a real window (not `--headless`). It uses its own settings and save files. Exit
-code 0 and the line `AUTOPLAY OK` mean every step saw the screen it expected.
+`tools/autoplay.gd` is attached when the game starts with `-- --autoplay=smoke` or
+`--autoplay=play`. It sends real mouse, key and gamepad events, checks what it expects
+after each step and saves a PNG with `get_viewport().get_texture().get_image()` after
+`RenderingServer.frame_post_draw`. It needs a real window (not `--headless`). It uses its
+own settings and save files and always runs with `NO_STEAM=1`. Exit code 0 and the line
+`AUTOPLAY OK` mean every step saw what it expected.
+
+- `smoke`: menu, toy shelf, settings (also in Slovak), a brick dragged with the mouse and
+  turned by a tap, a brick placed with the keyboard, toys bought with the mouse, a wave,
+  2x speed, a toy upgraded, the gamepad cursor, pause, back to the menu.
+- `play`: smoke, then Continue from the save (bricks, toys and wave are compared), an
+  unattended run that is lost, the results, stars spent on the toy shelf, the full game
+  screen, a whole run won by `TdBot` at 8x speed with screenshots of the busiest moments,
+  the menu after the win, a daily run and its results with the leaderboard. About 4
+  minutes.
+
+The bot only decides what to build in the long run; the first bricks, toys, menus and
+dialogs are driven by input events like a player's.
 
 The screenshots are for looking at. After any visible change open them and check: nothing
-clipped or overlapping at 1280x800, focus ring visible, text readable, hints match the
-device. `out/` is ignored by git and by Godot (`out/.gdignore`).
-
-To cover a new screen add steps to `_smoke()` or a new scenario function.
+clipped or overlapping at 1280x800 and in portrait, focus ring visible, text readable,
+bugs and toys readable against the rug. `out/` is ignored by git and by Godot.
 
 ## Performance bench
 
 ```
-tools\bench.cmd 5000
+tools\bench.cmd 300
 ```
 
-`tools/bench.gd` spawns N pooled sprites, moves them every frame, recycles some through
-`ObjectPool` and prints average, p95 and worst frame time plus `Performance` monitors
-(process time, node count, draw calls, static memory). Vsync is turned off for the run.
-Reference on a desktop PC with a mid-range GPU, 5000 objects: about 3.3 ms
-average frame time. Copy the pattern to measure a real game's hot path and keep the number
-in the game's docs so regressions are visible.
+`tools/bench.gd` builds a late game maze with `TdBot` (63 bricks, 28 toys), keeps N bugs
+alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
+script cost per frame and `Performance` monitors. Vsync is off for the run.
+
+Measured on 2026-12-12, Windows desktop PC with a mid-range discrete GPU, Compatibility
+renderer, MSAA 4x:
+
+| Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
+| --- | --- | --- | --- | --- | --- | --- |
+| 314 | 1920x1080 | 1.99 | 2.81 | 4.26 | 0.86 | 101 |
+| 314 | 1080x1920 (portrait) | 1.97 | 2.79 | 5.92 | 0.85 | 100 |
+| 619 | 1920x1080 | 2.75 | 4.05 | 6.23 | 1.59 | 104 |
+
+That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
+the script cost (0.86 ms here) is the part that scales with a slower CPU, and the draw
+call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI
 
@@ -149,5 +189,5 @@ in the game's docs so regressions are visible.
 3. export Windows and Linux (full and demo), start the Linux build headless for 120 frames
 4. upload test reports and builds as artifacts
 
-A second job runs the autoplay smoke under `xvfb` at 1280x800 and uploads the screenshots.
+A second job runs the autoplay smoke walk under `xvfb` at 1280x800 and uploads the screenshots.
 It uses software rendering and is marked `continue-on-error`: it informs, it does not block.

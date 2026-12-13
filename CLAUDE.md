@@ -1,5 +1,8 @@
 # Conventions for agents working in this repository
 
+Brickfort: a maze-building tower defense roguelite in a toy room. Design in `docs/gdd.md`,
+open work in `docs/plan.md`.
+
 Godot 4.7.2 standard build (not .NET). GDScript only. Read `docs/architecture.md` first.
 
 ## Hard rules
@@ -32,11 +35,14 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH]             scripted playtest, screenshots in out\autoplay
-tools\screenshots.cmd                the same at 1920x1080, 1280x800 and 2560x1080
-tools\bench.cmd [count]              performance bench
+tools\autoplay.cmd [WxH] [smoke|play]  scripted playtest, screenshots in out\autoplay
+tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
+tools\bench.cmd [bugs]               performance bench, 300 bugs by default
+tools\balance.cmd [runs] [free|demo] bot runs: who wins, lives per wave
 tools\build_theme.cmd                regenerate src\ui\theme\main_theme.tres
 tools\export.cmd [demo]              release builds in build\
+tools\fetch_godotsteam.cmd           download the GodotSteam binaries (once per clone)
+tools\steam_check.cmd                check the Steam adapter against the running Steam client
 ```
 
 `GODOT_BIN` overrides the Godot executable. Lint needs `pip install "gdtoolkit==4.5.0"`.
@@ -47,9 +53,28 @@ tools\export.cmd [demo]              release builds in build\
    names it, or `tools\coverage_report.cmd` fails.
 2. `tools\lint.cmd`, then `tools\run_tests.cmd --headless`.
 3. Anything visible changed: run `tools\autoplay.cmd` and look at the PNG files yourself.
-   The UI must look deliberate at 1920x1080 and at 1280x800.
+   The UI must look deliberate at 1920x1080, at 1280x800 and in portrait (540x960).
 4. After adding a script with `class_name`, the class cache must be refreshed
    (`godot --headless --path . --import`); the tool scripts do it for you.
+
+## Brickfort rules
+
+- The run is `TdSim` (`src/sim/td_sim.gd`). The view never changes sim state except through
+  its methods; `BuildInput` is the only place that turns input into those calls.
+- Bricks are placed only in the build phase. The sim is saved only in the build phase
+  (`TdSim.to_dict`); a wave in progress resumes from the build phase before it.
+- Numbers live in the catalogs in `src/data/` (`ToyCatalog`, `EnemyCatalog`, `WaveTable`,
+  `StickerCatalog`, `BrickCatalog`, `MetaCatalog`). After changing one, run
+  `tools\balance.cmd 10` and keep `test/unit/balance_test.gd` green.
+- Art is code: meshes from `MeshKit`, shaders in `src/game/shaders/`, sounds from `GameSfx`.
+  No imported textures or audio files.
+- Both orientations always: `GameHud.layout(portrait)` and `RoomView.fit()`. Check a change
+  in `540x960` and in `1920x1080`.
+- Bugs are drawn by `EnemyLayer` with one MultiMesh per model. Never a node per bug.
+- Packed arrays are passed by reference. A flat buffer (`TdCombat.shot_data`) is fine;
+  packed arrays stored inside an `Array` are not relied on.
+- A `-s` tool script with a compile error hangs. Run `tools\lint.cmd` first and wrap long
+  runs in a timeout.
 
 ## Gotchas found while building the template
 
@@ -69,6 +94,15 @@ tools\export.cmd [demo]              release builds in build\
   `Variant` and check `is_instance_valid` first (see `ObjectPool.acquire`).
 - gdtoolkit 4.5.0 parses everything used here, including typed dictionaries. If a newer
   syntax breaks `gdformat`, avoid the syntax.
+
+## Steam
+
+- Read `docs/steam-integration.md` before touching `src/platform/steam_*.gd`.
+- The binaries in `addons/godotsteam/win64` and `linux64` are fetched, never committed.
+- Tools run with `NO_STEAM=1`. Only `tools\steam_check.cmd` uses the real Steam client; run
+  it after every change to `SteamBackend` or `SteamLobby` and keep `FakeSteam` equal to the
+  real signatures. It must not print or store the Steam id or the player's name.
+- Steam answers arrive in `tick()`. `FakeSteam` does the same; tests pump with `tick()`.
 
 ## Changing shared pieces
 

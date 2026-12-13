@@ -1,6 +1,8 @@
 # Architecture
 
-Godot 4.7.2 (standard build), GDScript only, statically typed everywhere. This template is
+Brickfort is a maze-building tower defense in a toy room (design: `docs/gdd.md`).
+Godot 4.7.2 (standard build), GDScript only, statically typed everywhere. The game part
+is described in the section "Brickfort" at the end of this page. This template is
 the starting point for several small commercial games, so the rules below are about keeping
 game rules testable and keeping store and platform code out of the game.
 
@@ -11,7 +13,8 @@ src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine t
 src/data/       Plain data and file formats: GameConfig, save store + migrations, settings data.
 src/core/       Engine helpers without game rules: object pool, juice, screen shake, hit-stop,
                 input glyphs, procedural sounds, dev tool hook.
-src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter).
+src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter),
+                PlatformLobby with LocalLobby (ENet on localhost) and SteamLobby (co-op).
 src/store/      Entitlements and the IapBackend interface (NullIap, PlatformInventoryIap).
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/ui/         Theme, screens and widgets.
@@ -20,7 +23,8 @@ src/game/       The game view. Reads input, steps the sim, draws, adds juice.
 
 Allowed direction of dependencies: `game` and `ui` may use everything. `autoload` may use
 `core`, `data`, `platform`, `store`. `sim` may use only `sim` (and plain data classes).
-Nothing outside `src/platform/steam_backend.gd` may mention Steam.
+Nothing outside `src/platform/steam_backend.gd` and `src/platform/steam_lobby.gd` may call
+Steam. `tools/steam_check.gd` is the one tool that does, to check the adapter.
 
 ## The sim rule
 
@@ -31,8 +35,8 @@ Everything that decides the outcome of the game lives in `src/sim/` as `RefCount
 - time only through `step()` calls. The view turns frame time into steps with `FixedTick`.
 
 This makes a run reproducible from its seed (daily runs, replays, bug reports) and lets unit
-tests run thousands of ticks in milliseconds. `src/sim/placeholder_sim.gd` and
-`src/game/game.gd` show the pattern and are meant to be deleted.
+tests run thousands of ticks in milliseconds. A whole 20 wave run takes about 1.5 seconds
+headless, which is what makes the balance test possible.
 
 ## Autoloads
 
@@ -60,6 +64,7 @@ game code
    |  Platform.entitlements.is_full_game() / owns_dlc(id) / owns(product)
    |  Platform.iap.purchase(product) / request_products()
    |  Platform.backend.unlock_achievement / set_stat_int / submit_score / fetch_top ...
+   |  Platform.backend.lobby().create / join / create_host_peer / create_client_peer
    v
 Entitlements ----> IapBackend ------------> NullIap                (editor, tests, no SDK)
      |                  \-----------------> PlatformInventoryIap   (Steam Inventory Service)
@@ -67,15 +72,27 @@ Entitlements ----> IapBackend ------------> NullIap                (editor, test
 PlatformBackend <-----------------------------------/
      |---- NullBackend    local JSON: achievements, stats, leaderboards, inventory
      \---- SteamBackend   GodotSteam through Object.call(), only if the extension is loaded
+
+PlatformLobby (base: not available)
+     |---- LocalLobby     NullBackend: two instances on one machine, ENet on localhost
+     \---- SteamLobby     Steam lobby + SteamMultiplayerPeer (Steam networking)
 ```
 
 - `PlatformFactory.create()` uses `SteamBackend` only when `ClassDB.class_exists("Steam")`,
-  the singleton exists and `steamInitEx` reports success. Otherwise `NullBackend`.
-  GodotSteam binaries are not in this repository.
+  the singleton exists, Steam was not switched off (`--no-steam` or `NO_STEAM=1`) and
+  `steamInitEx` reports success. Otherwise `NullBackend`.
+- The GodotSteam 4.24 GDExtension is in `addons/godotsteam/`; its binaries are fetched by
+  `tools\fetch_godotsteam.cmd`, not committed. The adapter is checked against the real
+  Steam client with `tools\steam_check.cmd`. Details: `docs/steam-integration.md`.
+- Every tool script runs with `NO_STEAM=1`, so tests never touch a real Steam account.
 - `PlatformBackend` covers: achievements, stats (int and float), DLC ownership,
   leaderboards (`submit_score`, `fetch_top`, `fetch_around_player`) and the hosted item store
-  (`list_store_items`, `start_purchase`, `owned_items`). Answers that need the network arrive
-  as signals. Connect before calling: `NullBackend` emits before the call returns.
+  (`list_store_items`, `start_purchase`, `owned_items`), the store page
+  (`open_store_page`), rich presence and the co-op lobby (`lobby()`). Answers that need the
+  network arrive as signals. Connect before calling: `NullBackend` emits before the call
+  returns, `SteamBackend` on a later `tick()`.
+- Co-op: `lobby()` gives a `PlatformLobby` whose `create_host_peer()` /
+  `create_client_peer()` return a `MultiplayerPeer` for Godot's high-level multiplayer.
 - Cloud saves are Steam Auto-Cloud: configured in Steamworks, no code.
 - `ISteamMicroTxn` is deliberately not used. It needs an own web server.
 - No paid random rewards. Every `StoreItem` / `StoreProduct` has fixed, listed content.
@@ -121,7 +138,7 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 - The smallest font in the theme is 24 px, which is 16 px on a 1280x800 screen. A test
   enforces it.
 - `ThemeBuilder` builds the theme in code from `Palette`; `tools/build_theme.cmd` saves it
-  to `src/ui/theme/main_theme.tres`, the project default theme. Font: Outfit (OFL).
+  to `src/ui/theme/main_theme.tres`, the project default theme. Font: Fredoka (OFL).
 - Every screen works with keyboard, gamepad, mouse and touch: a first focus is set on
   open, focus states are visible, `UiOverlay` locks the screen below a modal and gives the
   focus back on close.
@@ -133,5 +150,77 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
-`--autoplay=smoke` (scripted playtest with screenshots) and `--bench=N` (performance bench).
+`--autoplay=smoke|play` (scripted playtest with screenshots) and `--bench=N` (performance
+bench with N bugs).
 The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from exports.
+
+## Brickfort
+
+### Sim (`src/sim/`)
+
+| Class | Job |
+| --- | --- |
+| `TdSim` | One run: phases BUILD / WAVE / WON / LOST, coins, lives, brick offers, sticker offers, buying toys, `step()` at 30 ticks per second, `to_dict` / `from_dict` |
+| `TdGrid` | 11 x 15 rug, bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BLOCKS_PATH`), path of every entry |
+| `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, splitting dust bunnies, the queen's brood, flying wasps |
+| `TdCombat`, `TdTower` | Toys: targeting, cooldowns, beam, slow, lobbed marbles and paper planes in one flat buffer |
+| `TdEvents` | Flat list of what happened in a tick (fire, impact, died, leaked, wave cleared ...). The view reads it for effects and sound and clears it |
+| `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; the sum of the sticker effects |
+| `TdBot` | Plays a run by itself: greedy maze lengthening and coverage based toy placement. Used by the balance test, the menu backdrop, the bench and the scripted playtest |
+
+Bricks can only be placed between waves, so the path never changes while bugs walk. A piece
+that would cut any active entry off from the toy box is refused by `TdGrid.check` and the
+view shows why.
+
+### Data (`src/data/`)
+
+`ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves, sticker waves, hp scaling),
+`StickerCatalog` (12), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
+unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, the saved
+run, daily bests, seen hints inside the save dictionary), `RunRequest` (how the next game
+scene starts: new, continue, daily).
+
+### View (`src/game/`)
+
+```
+Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
+  RoomView (Node3D)            camera fit for portrait / landscape, light, picking
+    RoomDecor                  floor, rug, bed, wall with the door gap, toy box, loose toys
+    BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
+    ToyLayer                   toy nodes: turning heads, recoil, wobble, range ring, cursor
+    EnemyLayer                 one MultiMesh per bug model + one for health bars
+    FxLayer                    pooled tracers, beams, rings, bursts, projectiles
+    PathLayer x2               marching chevrons: current path and the preview
+  GameHud (Control)            top bar, tray (offers, toys, start), tip bubble, hints
+  BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
+  StickerPicker / ResultsScreen / ShelfScreen / UpsellScreen / PauseMenu   overlays
+```
+
+All meshes are generated by `MeshKit` (vertex colors, no textures); shaders are in
+`src/game/shaders/` (glossy plastic with a fresnel rim, woven rug, wood boards, animated
+bug legs and wings driven by per instance data). Sounds and the music box loop are
+synthesized by `GameSfx`.
+
+### Orientation
+
+One build serves phones in portrait and desktops in landscape. `ScreenFit` (hooked in
+`SceneRouter`) switches the content scale base between 1080x1920 and 1920x1080 when the
+window changes shape. `GameHud.layout()` moves the tray to the bottom (portrait) or to the
+right (landscape) and `RoomView.fit()` frames the rug inside the free rectangle; in
+landscape the camera looks from the side so the long axis of the rug runs across the
+screen. `BuildInput` turns direction keys accordingly.
+
+### Renderer
+
+The project uses the Compatibility renderer (OpenGL ES 3) on every platform. Reasons:
+it runs on the widest range of phones (including ones without Vulkan), it is what CI can
+run under a virtual display, and the look needs nothing Compatibility lacks: one
+directional light with a shadow, unshaded and simple lit shaders, no post effects. MSAA is
+4x on desktop and 2x on mobile. Cost is kept flat by drawing bricks and bugs as MultiMeshes
+(about 100 draw calls with 300 bugs). Measured numbers are in `docs/testing.md`.
+
+### Save
+
+Save version 4 adds `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,
+`daily`, `run` (the sim of a run in progress) and `hints`. The run is written after every
+build action, so killing the app loses at most the wave in progress.
