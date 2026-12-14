@@ -1,12 +1,18 @@
 class_name ToyButton
 extends Button
-## One toy in the tray as a flat card: its picture on the left, name and price on the right.
-## Shows a lock when the toy is not unlocked yet, and dims when the coins do not reach.
+## One toy in the shop: a big picture, a big price and the small name. A toy the coins do not
+## reach keeps its picture and price readable on a pale tile. Toys that are not unlocked yet
+## are not in the shop at all (GameHud).
 
-const HEIGHT: float = 80.0
-## The side tray of a 16:9 screen has more toys than height.
-const SLIM_HEIGHT: float = 59.0
-const PICTURE: float = 70.0
+const GAP: float = 8.0
+## From this width on the name stands above the price, not under the picture.
+const WIDE: float = 210.0
+const COIN_SIDE: float = 26.0
+const NAME_HIGH: float = 26.0
+const POOR_PRICE: Color = Color("b3261e")
+## The rendered pictures have a margin around the toy.
+const OVERSCAN: float = 1.22
+const POOR: Color = Color(1.0, 1.0, 1.0, 0.45)
 
 var toy: int = 0
 var locked: bool = false
@@ -15,48 +21,27 @@ var armed: bool = false
 var _picture: TextureRect = TextureRect.new()
 var _name: Label = Label.new()
 var _price: Label = Label.new()
-var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, 26.0)
-var _price_row: HBoxContainer = HBoxContainer.new()
-var _column: VBoxContainer = VBoxContainer.new()
+var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, COIN_SIDE)
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(200.0, HEIGHT)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row: HBoxContainer = HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
-	add_child(row)
+	clip_contents = true
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_picture.custom_minimum_size = Vector2(PICTURE, 0.0)
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_picture)
-	var column: VBoxContainer = _column
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", -4)
-	row.add_child(column)
+	add_child(_picture)
 	_name.theme_type_variation = &"KeycapLabel"
-	_name.add_theme_font_size_override("font_size", 23)
 	_name.clip_text = true
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(_name)
-	_price_row.add_theme_constant_override("separation", 5)
-	_price_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_price_row)
-	_price_row.add_child(_coin)
-	_price.theme_type_variation = &"SmallBoldLabel"
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_name)
+	add_child(_coin)
+	_price.theme_type_variation = &"StatLabel"
 	_price.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_price_row.add_child(_price)
-
-
-func set_height(high: float) -> void:
-	custom_minimum_size.y = clampf(high, SLIM_HEIGHT, HEIGHT)
-	_picture.custom_minimum_size.x = minf(high - 4.0, PICTURE)
-	_column.add_theme_constant_override("separation", -9 if high < 68.0 else -4)
+	_price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_price)
+	resized.connect(_place)
 
 
 func setup(toy_id: int, picture: Texture2D) -> void:
@@ -72,11 +57,44 @@ func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left
 	armed = is_armed
 	_coin.visible = left < 0
 	_price.text = str(price) if left < 0 else "x%d" % left
-	_price_row.modulate.a = 0.0 if is_locked else 1.0
-	_name.modulate.a = 0.55 if is_locked else 1.0
-	_picture.modulate = Color(1, 1, 1, 0.35) if is_locked or not affordable else Color.WHITE
-	_price.modulate = Palette.negative() if not affordable else Color.WHITE
+	_price.add_theme_color_override("font_color", Palette.TEXT if affordable else POOR_PRICE)
+	_picture.modulate = Color.WHITE if affordable else Color(0.82, 0.8, 0.86, 0.75)
+	_name.modulate.a = 1.0 if affordable else 0.75
+	self_modulate = Color.WHITE if affordable or is_armed else POOR
 	queue_redraw()
+
+
+func _place() -> void:
+	var inner: Rect2 = Rect2(Vector2.ZERO, size).grow(-GAP)
+	inner.size.y -= 2.0
+	var wide: bool = size.x >= WIDE
+	var high: float = inner.size.y if wide else inner.size.y - NAME_HIGH + 4.0
+	var side: float = minf(high, inner.size.x * 0.4)
+	var spill: float = side * (OVERSCAN - 1.0)
+	_picture.position = inner.position + Vector2(-spill * 0.5, (high - side - spill) * 0.5)
+	_picture.size = Vector2(side + spill, side + spill)
+	var left: float = inner.position.x + side + 6.0
+	var price_top: float = inner.position.y
+	var price_high: float = high
+	if wide:
+		var middle: float = inner.get_center().y
+		_name.position = Vector2(left, middle - NAME_HIGH - 4.0)
+		_name.size = Vector2(inner.end.x - left, NAME_HIGH)
+		price_top = middle - 4.0
+		price_high = 40.0
+	else:
+		_name.position = Vector2(inner.position.x, inner.end.y - NAME_HIGH)
+		_name.size = Vector2(inner.size.x, NAME_HIGH)
+	_name.horizontal_alignment = (
+		HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
+	)
+	_name.add_theme_font_size_override("font_size", 23 if wide else 21)
+	_price.add_theme_font_size_override("font_size", 30)
+	_coin.size = Vector2(COIN_SIDE, COIN_SIDE)
+	_coin.position = Vector2(left, price_top + (price_high - COIN_SIDE) * 0.5)
+	var text_left: float = left + (COIN_SIDE + 4.0 if _coin.visible else 0.0)
+	_price.position = Vector2(text_left, price_top)
+	_price.size = Vector2(inner.end.x - text_left, price_high)
 
 
 func _draw() -> void:
@@ -84,9 +102,3 @@ func _draw() -> void:
 		var ring: StyleBox = get_theme_stylebox(&"focus", &"Button")
 		draw_style_box(ring, Rect2(Vector2.ZERO, size))
 		draw_rect(Rect2(Vector2(6.0, 6.0), size - Vector2(12.0, 12.0)), Color(Palette.FOCUS, 0.14))
-	if locked:
-		var side: float = 34.0
-		var at: Vector2 = Vector2(
-			5.0 + (_picture.custom_minimum_size.x - side) * 0.5, (size.y - side) * 0.5
-		)
-		HudIcon.paint(self, HudIcon.Kind.LOCK, Rect2(at, Vector2(side, side)), Color.WHITE)

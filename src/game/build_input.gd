@@ -372,6 +372,7 @@ func update_view() -> void:
 		return
 	var status: String = _note
 	var bad: bool = _note_bad
+	var walk_after: int = -1
 	if mode == Mode.PIECE and offer < sim.brick_offer.size():
 		var piece: BrickPiece = sim.brick_offer[offer]
 		var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
@@ -384,14 +385,16 @@ func update_view() -> void:
 		room.show_preview_path(cells if valid else none)
 		hud.confirm_button.disabled = not valid
 		if valid:
-			var after: int = sim.path_after(offer, rotation, origin)
-			var before: int = sim.path_now()
-			status = tr("HUD_PATH").format({"from": before, "to": after})
+			walk_after = sim.path_after(offer, rotation, origin)
+			status = tr("HUD_PATH").format({"from": sim.path_now(), "to": walk_after})
+			if piece.stud != BrickCatalog.Stud.NONE:
+				status += "\n" + tr(BrickCatalog.stud_key(piece.stud))
 		else:
 			status = tr(BuildTips.check_key(check))
 			bad = true
 	else:
 		_show_brick_hint()
+	hud.walk_after = walk_after
 	_draw_toy_previews()
 	if status.is_empty():
 		status = _idle_status()
@@ -494,13 +497,15 @@ func _idle_status() -> String:
 	if selected != null or sim.is_over() or sim.needs_sticker():
 		return ""
 	if sim.phase == TdSim.Phase.WAVE:
-		return tr("PUZZLE_DEFEND" if sim.plan.is_puzzle() else "HUD_DEFEND")
+		if sim.plan.is_puzzle():
+			return tr("PUZZLE_DEFEND")
+		return tr("HUD_DEFEND") if sim.coins >= sim.toy_price(ToyCatalog.Toy.SOLDIER) else ""
 	if sim.plan.is_puzzle():
 		return tr("PUZZLE_BUILD").format({"steps": sim.path_now()})
 	if sim.can_place_bricks():
 		if sim.brick_picks > 1:
 			return tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
-		return tr("HUD_PICK_BRICK")
+		return tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
 	return tr("HUD_READY")
 
 

@@ -24,6 +24,30 @@ func _draw() -> void:
 	paint(self, piece, rotation_steps, Rect2(Vector2(10.0, 10.0), size - Vector2(20.0, 26.0)))
 
 
+## The sign of a special stud: an arrow up for strength, a snowflake, a coin.
+static func _paint_stud(canvas: CanvasItem, stud: int, at: Vector2, reach: float) -> void:
+	match stud:
+		BrickCatalog.Stud.BOOST:
+			for step: float in [-0.35, 0.45]:
+				canvas.draw_polyline(
+					[
+						at + Vector2(-0.75, step + 0.35) * reach,
+						at + Vector2(0.0, step - 0.4) * reach,
+						at + Vector2(0.75, step + 0.35) * reach
+					],
+					Color.WHITE,
+					reach * 0.32,
+					true
+				)
+		BrickCatalog.Stud.SLOW:
+			for turn: int in 3:
+				var arm: Vector2 = Vector2.UP.rotated(float(turn) * PI / 3.0) * reach
+				canvas.draw_line(at - arm, at + arm, Color.WHITE, reach * 0.28, true)
+		_:
+			var box: Rect2 = Rect2(at - Vector2(reach, reach) * 1.3, Vector2(reach, reach) * 2.6)
+			HudIcon.paint(canvas, HudIcon.Kind.COIN, box, Color.WHITE)
+
+
 ## Draws a piece centered in rect.
 static func paint(canvas: CanvasItem, offered: BrickPiece, rotation: int, rect: Rect2) -> void:
 	var cells: Array[Vector2i] = BrickCatalog.cells(offered.shape, rotation)
@@ -44,7 +68,8 @@ static func paint(canvas: CanvasItem, offered: BrickPiece, rotation: int, rect: 
 		if special:
 			var mark: Color = GameColors.stud(offered.stud)
 			canvas.draw_circle(body.get_center(), cell * 0.36, Color.WHITE, true, -1.0, true)
-			canvas.draw_circle(body.get_center(), cell * 0.28, mark, true, -1.0, true)
+			canvas.draw_circle(body.get_center(), cell * 0.31, mark, true, -1.0, true)
+			_paint_stud(canvas, offered.stud, body.get_center(), cell * 0.2)
 			continue
 		for sx: float in [0.28, 0.72]:
 			for sy: float in [0.26, 0.68]:

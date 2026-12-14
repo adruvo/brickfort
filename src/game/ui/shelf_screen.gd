@@ -10,12 +10,15 @@ var _rows: VBoxContainer = VBoxContainer.new()
 var _back: Button = Button.new()
 var _buy_buttons: Dictionary[String, Button] = {}
 var _content: MarginContainer = MarginContainer.new()
+var _icons: ToyIcons = ToyIcons.new()
 
 
 func _ready() -> void:
 	name = "ShelfScreen"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_icons.with_bugs = false
+	add_child(_icons)
 	var dim: ColorRect = ColorRect.new()
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.8)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -89,49 +92,84 @@ func _rebuild() -> void:
 		_rows.remove_child(child)
 		child.queue_free()
 	_buy_buttons.clear()
-	var full_game: bool = Platform.entitlements.is_full_game()
 	_stars.text = str(MetaProgress.stars(Save.data))
-	var first: Control = null
+	# What is already here goes to the end: the top is for what can still be had.
+	var order: Array[String] = []
+	var owned: Array[String] = []
 	for id: String in MetaCatalog.ids():
-		var owned: bool = MetaProgress.is_unlocked(Save.data, id)
-		var row: PanelContainer = PanelContainer.new()
-		row.theme_type_variation = &"RowPanel"
-		_rows.add_child(row)
-		var line: HBoxContainer = HBoxContainer.new()
-		line.add_theme_constant_override("separation", 16)
-		row.add_child(line)
-		var texts: VBoxContainer = VBoxContainer.new()
-		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(texts)
-		var title: Label = Label.new()
-		title.theme_type_variation = &"SmallBoldLabel"
-		title.text = MetaCatalog.name_key(id)
-		texts.add_child(title)
-		var text: Label = Label.new()
-		text.theme_type_variation = &"DimLabel"
-		text.text = MetaCatalog.text_key(id)
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		texts.add_child(text)
-		var button: Button = Button.new()
-		button.name = "Buy_%s" % id
-		button.custom_minimum_size = Vector2(250.0, 92.0)
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		if owned:
-			button.text = tr("SHELF_OWNED")
-			button.disabled = true
-		elif MetaCatalog.needs_full_game(id) and not full_game:
-			button.text = tr("SHELF_FULL_GAME")
-			button.pressed.connect(_on_full_game)
-		else:
-			button.text = tr("SHELF_BUY").format({"stars": MetaCatalog.cost(id)})
-			button.disabled = not MetaProgress.can_buy(Save.data, id, full_game)
-			button.pressed.connect(_on_buy.bind(id))
-			if not button.disabled and first == null:
-				first = button
-		line.add_child(button)
-		_buy_buttons[id] = button
+		(owned if MetaProgress.is_unlocked(Save.data, id) else order).append(id)
+	var count: int = order.size()
+	order.append_array(owned)
+	var first: Button = null
+	for index: int in order.size():
+		var button: Button = _add_row(order[index], index >= count)
+		if first == null and not button.disabled:
+			first = button
 	UiOverlay.focus(first if first != null else _back)
+
+
+func _add_row(id: String, owned: bool) -> Button:
+	var row: PanelContainer = PanelContainer.new()
+	row.theme_type_variation = &"RowPanel"
+	_rows.add_child(row)
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 20)
+	row.add_child(line)
+	line.add_child(ShelfPicture.create(id, _icons))
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.add_theme_constant_override("separation", 0)
+	line.add_child(texts)
+	var title: Label = Label.new()
+	title.theme_type_variation = &"SmallBoldLabel"
+	title.text = MetaCatalog.name_key(id)
+	texts.add_child(title)
+	var text: Label = Label.new()
+	text.theme_type_variation = &"DimLabel"
+	text.text = MetaCatalog.text_key(id)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texts.add_child(text)
+	var button: Button = Button.new()
+	button.name = "Buy_%s" % id
+	button.custom_minimum_size = Vector2(190.0, 84.0)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	line.add_child(button)
+	_buy_buttons[id] = button
+	var full_game: bool = Platform.entitlements.is_full_game()
+	if owned:
+		button.text = tr("SHELF_OWNED")
+		button.disabled = true
+	elif MetaCatalog.needs_full_game(id) and not full_game:
+		button.text = tr("SHELF_FULL_GAME")
+		button.pressed.connect(_on_full_game)
+	else:
+		button.disabled = not MetaProgress.can_buy(Save.data, id, full_game)
+		button.pressed.connect(_on_buy.bind(id))
+		if not button.disabled:
+			button.theme_type_variation = &"PrimaryButton"
+		_add_price(button, MetaCatalog.cost(id))
+	return button
+
+
+## A star and the price: shorter than any sentence.
+func _add_price(button: Button, stars: int) -> void:
+	var holder: CenterContainer = CenterContainer.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(holder)
+	var price: HBoxContainer = HBoxContainer.new()
+	price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(price)
+	price.add_child(HudIcon.create(HudIcon.Kind.STAR, 42.0))
+	var label: Label = Label.new()
+	label.theme_type_variation = &"StatLabel"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = str(stars)
+	if not button.disabled:
+		label.add_theme_color_override("font_color", Palette.ACCENT_TEXT)
+	price.add_child(label)
 
 
 ## What the full game adds, and the way to buy or restore it.

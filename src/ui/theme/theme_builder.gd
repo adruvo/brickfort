@@ -145,6 +145,15 @@ static func _panels(theme: Theme) -> void:
 	bubble.content_margin_bottom = 14.0
 	theme.set_type_variation("BubblePanel", "PanelContainer")
 	theme.set_stylebox("panel", "BubblePanel", bubble)
+	var plate: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.BACKGROUND_DEEP, 0)
+	plate.set_corner_radius_all(16)
+	plate.set_content_margin_all(10.0)
+	theme.set_type_variation("BoardPlate", "PanelContainer")
+	theme.set_stylebox("panel", "BoardPlate", plate)
+	var plain: StyleBoxEmpty = StyleBoxEmpty.new()
+	plain.set_content_margin_all(10.0)
+	theme.set_type_variation("BoardPlain", "PanelContainer")
+	theme.set_stylebox("panel", "BoardPlain", plain)
 	var hint: StyleBoxFlat = _box(Color(Palette.SURFACE, 0.92), Palette.OUTLINE, 2)
 	hint.set_corner_radius_all(18)
 	hint.content_margin_left = 16.0

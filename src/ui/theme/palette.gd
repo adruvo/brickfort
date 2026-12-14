@@ -5,7 +5,6 @@ extends RefCounted
 
 const BACKGROUND_DEEP: Color = Color("2a2238")
 const BACKGROUND: Color = Color("f3e6cc")
-const BACKGROUND_GLOW: Color = Color("ffd98a")
 const SURFACE: Color = Color("fff8ea")
 const SURFACE_RAISED: Color = Color("ffe3a6")
 const SURFACE_HOVER: Color = Color("ffd27a")

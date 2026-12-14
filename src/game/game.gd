@@ -78,6 +78,7 @@ func _process(delta: float) -> void:
 				break
 	elif bot != null and sim.phase == TdSim.Phase.BUILD and _picker == null:
 		_bot_build()
+	room.hush(delta, sim.phase == TdSim.Phase.WAVE)
 	var alpha: float = _ticker.alpha() if sim.phase == TdSim.Phase.WAVE else 1.0
 	var still: bool = Juice.reduced_motion
 	_shake.strength = 0.0 if still else Settings.data.screen_shake
@@ -129,6 +130,8 @@ func start_wave() -> void:
 	if not sim.plan.is_puzzle():
 		_mark_seen()
 	_ticker.reset()
+	# Old news would hide what comes now.
+	hud.board.end_banner()
 	build.reset()
 	room.refresh()
 	_play_events()

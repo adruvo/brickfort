@@ -8,13 +8,15 @@ signal chosen(room: int, rung: int)
 signal closed
 
 const LIST_ROWS: int = 3
+## The margin of the screen and the padding of the panel, above and below.
+const PANEL_EDGES: float = 160.0
 
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
 var endless: bool = false
 
 var _content: MarginContainer = MarginContainer.new()
-var _cards: Array[Button] = []
+var _cards: Array[RoomCard] = []
 var _pips: Array[Control] = []
 var _card_box: GridContainer = GridContainer.new()
 var _step_name: Label = Label.new()
@@ -28,8 +30,11 @@ var _ladder_panel: Control
 var _endless_panel: PanelContainer = PanelContainer.new()
 var _endless_text: Label = Label.new()
 var _endless_list: Label = Label.new()
-var _pictures: Array[TextureRect] = []
 var _parcel: Button = Button.new()
+var _column: VBoxContainer = VBoxContainer.new()
+var _tab_row: HBoxContainer = HBoxContainer.new()
+## What only makes sense once a step of the ladder is open.
+var _ladder_parts: Array[Control] = []
 
 
 func _ready() -> void:
@@ -51,7 +56,7 @@ func _ready() -> void:
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_content.add_child(panel)
-	var column: VBoxContainer = VBoxContainer.new()
+	var column: VBoxContainer = _column
 	column.add_theme_constant_override("separation", 16)
 	panel.add_child(column)
 	var title: Label = Label.new()
@@ -63,7 +68,10 @@ func _ready() -> void:
 	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)
 	for id: int in RoomCatalog.COUNT:
-		_card_box.add_child(_card(id))
+		var room_card: RoomCard = RoomCard.create(id, _is_open(id))
+		room_card.pressed.connect(_on_card.bind(id))
+		_card_box.add_child(room_card)
+		_cards.append(room_card)
 	column.add_child(_tabs())
 	_ladder_panel = _ladder()
 	column.add_child(_ladder_panel)
@@ -123,10 +131,6 @@ func easier_button() -> Button:
 	return _easier
 
 
-func parcel_button() -> Button:
-	return _parcel
-
-
 func endless_button() -> Button:
 	return _endless_tab
 
@@ -135,59 +139,9 @@ func content() -> Control:
 	return _content
 
 
-func _card(id: int) -> Button:
-	var button: Button = Button.new()
-	button.name = "Room%d" % id
-	button.pressed.connect(_on_card.bind(id))
-	button.draw.connect(_draw_card.bind(button, id))
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cards.append(button)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 12)
-	button.add_child(margin)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 4)
-	margin.add_child(column)
-	var viewport: RoomPicture = RoomPicture.create(id)
-	add_child(viewport)
-	var picture: TextureRect = TextureRect.new()
-	picture.texture = viewport.get_texture()
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(picture)
-	_pictures.append(picture)
-	var head: VBoxContainer = VBoxContainer.new()
-	head.add_theme_constant_override("separation", 0)
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(head)
-	var title: Label = Label.new()
-	title.theme_type_variation = &"StatLabel"
-	title.text = RoomCatalog.name_key(id)
-	head.add_child(title)
-	var progress: Label = Label.new()
-	progress.theme_type_variation = &"SmallBoldLabel"
-	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	progress.text = _progress(id)
-	head.add_child(progress)
-	var text: Label = Label.new()
-	text.theme_type_variation = &"DimLabel"
-	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	text.text = tr(RoomCatalog.text_key(id)) if _is_open(id) else _lock_text(id)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size = Vector2(0.0, 136.0)
-	column.add_child(text)
-	return button
-
-
 ## Two buttons side by side: the kind of run.
 func _tabs() -> Control:
-	var row: HBoxContainer = HBoxContainer.new()
+	var row: HBoxContainer = _tab_row
 	row.add_theme_constant_override("separation", 12)
 	_tab(row, _waves_tab, "Waves", "ROOMS_WAVES", false)
 	_tab(row, _endless_tab, "Endless", "ROOMS_ENDLESS", true)
@@ -263,6 +217,7 @@ func _ladder() -> Control:
 	middle.add_child(_parcel)
 	_step_button(_harder, "Harder", "+", 1)
 	row.add_child(_harder)
+	_ladder_parts = [_easier, _harder, _step_name, pips, _step_text]
 	return panel
 
 
@@ -281,23 +236,29 @@ func _layout() -> void:
 	var portrait: bool = full.y > full.x
 	_card_box.columns = 2 if portrait else 4
 	var wide: float = 460.0 if portrait else minf((full.x - 190.0) * 0.25, 440.0)
-	var free_height: float = full.y - (760.0 if portrait else 670.0)
-	var high: float = free_height * 0.5 if portrait else free_height
-	for button: Button in _cards:
-		button.custom_minimum_size = Vector2(wide, clampf(high, 270.0, 480.0))
+	# The cards get the height that everything else leaves.
+	var edge: Vector4 = SafeArea.insets(self)
+	var rows: float = 2.0 if portrait else 1.0
+	var others: float = PANEL_EDGES + (rows - 1.0) * 14.0
+	for part: Node in _column.get_children():
+		var line: Control = part
+		if line != _card_box and line.visible:
+			others += line.get_combined_minimum_size().y + 16.0
+	var high: float = (full.y - edge.y - edge.w - others) / rows
+	for button: RoomCard in _cards:
+		button.custom_minimum_size = Vector2(wide, clampf(high, 250.0, 480.0))
 
 
 func _refresh() -> void:
 	rung = clampi(rung, 0, _open_rung())
 	for id: int in _cards.size():
-		_cards[id].queue_redraw()
-		_pictures[id].modulate = Color.WHITE if _is_open(id) else Color(0.45, 0.42, 0.55)
+		_cards[id].chosen = id == room
 	for pip: Control in _pips:
 		pip.queue_redraw()
 	_step_name.text = tr("LADDER_TITLE").format({"step": rung, "count": LadderCatalog.MAX})
-	_step_text.text = tr(LadderCatalog.text_key(rung))
+	var more: int = roundi((LadderCatalog.hp_mult(rung, room) - 1.0) * 100.0)
+	_step_text.text = tr(LadderCatalog.text_key(rung)).format({"percent": more})
 	if rung > 1:
-		var more: int = roundi((LadderCatalog.hp_mult(rung) - 1.0) * 100.0)
 		_step_text.text += " " + tr("LADDER_PLUS").format({"percent": more})
 	if rung >= _open_rung() and rung < LadderCatalog.MAX:
 		var next: String = "LADDER_NEXT"
@@ -308,6 +269,7 @@ func _refresh() -> void:
 	_refresh_endless()
 	_easier.disabled = rung <= 0
 	_harder.disabled = rung >= _open_rung()
+	_layout.call_deferred()
 
 
 ## Teddy's parcel lies here while the room was lost and never won.
@@ -324,7 +286,12 @@ func _refresh_endless() -> void:
 	_waves_tab.theme_type_variation = &"" if endless else &"PrimaryButton"
 	_endless_tab.theme_type_variation = &"PrimaryButton" if endless else &""
 	_endless_tab.modulate.a = 1.0 if open else 0.55
-	_ladder_panel.visible = not endless
+	# Before the first win here there is nothing to choose: only the rooms and the button.
+	_tab_row.visible = MetaProgress.room_wins(Save.data, room) > 0
+	var steps: bool = _open_rung() > 0
+	for part: Control in _ladder_parts:
+		part.visible = steps
+	_ladder_panel.visible = not endless and (steps or _parcel.visible)
 	_endless_panel.visible = endless
 	var lines: PackedStringArray = PackedStringArray()
 	for row: Dictionary in MetaProgress.endless_list(Save.data, room).slice(0, LIST_ROWS):
@@ -332,16 +299,6 @@ func _refresh_endless() -> void:
 		values["place"] = lines.size() + 1
 		lines.append(tr("RESULT_ENDLESS_ROW").format(values))
 	_endless_list.text = "\n".join(lines) if not lines.is_empty() else tr("RESULT_NO_SCORES")
-
-
-func _draw_card(button: Button, id: int) -> void:
-	if id == room:
-		var box: StyleBoxFlat = StyleBoxFlat.new()
-		box.bg_color = Color(Palette.ACCENT_BRIGHT, 0.0)
-		box.border_color = Palette.ACCENT_BRIGHT
-		box.set_border_width_all(6)
-		box.set_corner_radius_all(16)
-		button.draw_style_box(box, Rect2(Vector2.ZERO, button.size))
 
 
 func _draw_pip(pip: Control, step: int) -> void:
@@ -361,23 +318,6 @@ func _draw_pip(pip: Control, step: int) -> void:
 		box.border_color = Palette.OUTLINE_BRIGHT
 		box.set_border_width_all(2)
 	pip.draw_style_box(box, Rect2(Vector2.ZERO, pip.size))
-
-
-func _progress(id: int) -> String:
-	if not _is_open(id):
-		return ""
-	var wins: int = MetaProgress.room_wins(Save.data, id)
-	var best: int = MetaProgress.room_best_wave(Save.data, id)
-	if wins > 0:
-		return tr("ROOMS_WINS").format({"wins": wins})
-	return tr("ROOMS_BEST").format({"wave": best, "count": WaveTable.COUNT})
-
-
-func _lock_text(id: int) -> String:
-	if RoomCatalog.needs_full_game(id) and not _full_game():
-		return tr("ROOMS_LOCK_FULL")
-	var first: String = tr(RoomCatalog.name_key(RoomCatalog.before(id)))
-	return tr("ROOMS_LOCK_WAVES").format({"room": first})
 
 
 func _is_open(id: int) -> bool:

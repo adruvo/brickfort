@@ -1,0 +1,92 @@
+class_name RoomCard
+extends Button
+## One room on the room select screen: its picture, the best run there and the rule of the
+## room, or what opens the door when it is still closed.
+
+var id: int = 0
+var open: bool = false
+## Draws the frame of the chosen room.
+var chosen: bool = false:
+	set(value):
+		chosen = value
+		queue_redraw()
+
+
+static func create(room: int, is_open: bool) -> RoomCard:
+	var card: RoomCard = RoomCard.new()
+	card.id = room
+	card.open = is_open
+	return card
+
+
+func _ready() -> void:
+	name = "Room%d" % id
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 12)
+	add_child(margin)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+	var viewport: RoomPicture = RoomPicture.create(id)
+	add_child(viewport)
+	var picture: TextureRect = TextureRect.new()
+	picture.texture = viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(picture)
+	picture.modulate = Color.WHITE if open else Color(0.45, 0.42, 0.55)
+	var head: VBoxContainer = VBoxContainer.new()
+	head.add_theme_constant_override("separation", 0)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(head)
+	var title: Label = Label.new()
+	title.theme_type_variation = &"StatLabel"
+	title.text = RoomCatalog.name_key(id)
+	head.add_child(title)
+	var progress: Label = Label.new()
+	progress.theme_type_variation = &"SmallBoldLabel"
+	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	progress.text = _progress()
+	head.add_child(progress)
+	var text: Label = Label.new()
+	text.theme_type_variation = &"DimLabel"
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.text = tr(RoomCatalog.text_key(id)) if open else _lock_text()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size = Vector2(0.0, 136.0)
+	column.add_child(text)
+
+
+func _draw() -> void:
+	if not chosen:
+		return
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(Palette.ACCENT_BRIGHT, 0.0)
+	box.border_color = Palette.ACCENT_BRIGHT
+	box.set_border_width_all(6)
+	box.set_corner_radius_all(16)
+	draw_style_box(box, Rect2(Vector2.ZERO, size))
+
+
+func _progress() -> String:
+	if not open:
+		return ""
+	var wins: int = MetaProgress.room_wins(Save.data, id)
+	var best: int = MetaProgress.room_best_wave(Save.data, id)
+	if wins > 0:
+		return tr("ROOMS_WINS").format({"wins": wins})
+	return tr("ROOMS_BEST").format({"wave": best, "count": WaveTable.COUNT})
+
+
+func _lock_text() -> String:
+	if RoomCatalog.needs_full_game(id) and not Platform.entitlements.is_full_game():
+		return tr("ROOMS_LOCK_FULL")
+	var first: String = tr(RoomCatalog.name_key(RoomCatalog.before(id)))
+	return tr("ROOMS_LOCK_WAVES").format({"room": first})

@@ -26,6 +26,9 @@ var _next: NextCard = NextCard.new()
 var _step: NextStep
 var _board: VBoxContainer = VBoxContainer.new()
 var _board_head: String = ""
+var _stars_label: Label
+var _shelf: Button
+var _row: GridContainer
 var _star_row: HBoxContainer = HBoxContainer.new()
 var _full_button: Button
 var _menu: Button
@@ -85,7 +88,7 @@ func _ready() -> void:
 	_star_row.add_theme_constant_override("separation", 6)
 	_star_row.custom_minimum_size = Vector2(0.0, 64.0)
 	column.add_child(_star_row)
-	_line(column, _stars_line(), &"SmallBoldLabel")
+	_stars_label = _line(column, _stars_line(), &"SmallBoldLabel")
 	if book.review != null:
 		column.add_child(_review_box())
 	for opened: Dictionary in book.news:
@@ -119,23 +122,29 @@ func _ready() -> void:
 		_again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stats != null:
 		_small_button(row, "Stats", "RESULT_STATS").pressed.connect(open_stats)
-	var shelf: Button = _small_button(row, "Shelf", "RESULT_SHELF")
-	shelf.pressed.connect(_on_shelf)
+	_shelf = _small_button(row, "Shelf", "RESULT_SHELF")
+	_shelf.pressed.connect(_on_shelf)
 	# What the big button already offers is not repeated.
-	shelf.visible = _step.kind != NextStep.Kind.SHELF
+	_shelf.visible = _step.kind != NextStep.Kind.SHELF
 	if not Platform.entitlements.is_full_game():
 		_full_button = _small_button(row, "FullGame", "UPSELL_SHORT")
 		_full_button.pressed.connect(open_upsell)
 		_full_button.visible = _step.kind != NextStep.Kind.FULL_GAME
 	_menu = _small_button(row, "ToMenu", "RESULT_MENU")
 	_menu.pressed.connect(menu_pressed.emit)
-	var shown: int = 0
-	for button: Control in row.get_children():
-		shown += 1 if button.visible else 0
-	row.columns = 2 if shown == 4 and not wide else shown
+	_row = row
+	_fit_row()
 	UiOverlay.focus(_again if not _next.visible else _next)
 	Juice.fade_in(self, 0.25)
 	_show_stars()
+
+
+func _fit_row() -> void:
+	var shown: int = 0
+	for button: Control in _row.get_children():
+		shown += 1 if button.visible else 0
+	var wide: bool = not ScreenFit.is_portrait(get_viewport_rect().size)
+	_row.columns = 2 if shown == 4 and not wide else shown
 
 
 func again_button() -> Button:
@@ -315,4 +324,19 @@ func _on_leaderboard(board: String, entries: Array[LeaderboardEntry], success: b
 
 
 func _on_shelf() -> void:
-	UiOverlay.open(_content, ShelfScreen.new(), self)
+	var shelf: ShelfScreen = ShelfScreen.new()
+	shelf.closed.connect(_on_shelf_closed)
+	UiOverlay.open(_content, shelf, self)
+
+
+## The stars and the next goal after a visit to the shelf.
+func _on_shelf_closed() -> void:
+	_stars_label.text = _stars_line()
+	if not _next.visible:
+		return
+	_step = NextStep.of(Save.data, Platform.entitlements.is_full_game())
+	_next.show_step(_step.button_key(), _step.sentence(tr))
+	# The big button may now offer this very run.
+	_again.visible = not _step.is_run_in(_room, _rung)
+	_shelf.visible = _step.kind != NextStep.Kind.SHELF
+	_fit_row()

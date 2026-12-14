@@ -10,6 +10,9 @@ const LONG_FEELERS: Array[int] = [
 	EnemyCatalog.Kind.SILVERFISH,
 ]
 
+## False leaves the bugs out: the toy shelf shows only toys.
+var with_bugs: bool = true
+
 var _viewports: Array[SubViewport] = []
 var _bugs: Array[SubViewport] = []
 
@@ -18,7 +21,7 @@ func _ready() -> void:
 	for toy: int in ToyCatalog.COUNT:
 		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.plastic())
 		_viewports.append(_render(model, 1.25, 0.5))
-	for kind: int in EnemyCatalog.COUNT:
+	for kind: int in EnemyCatalog.COUNT if with_bugs else 0:
 		var bug: MeshInstance3D = MeshInstance3D.new()
 		bug.mesh = EnemyModels.mesh(kind)
 		bug.material_override = GameMaterials.matte()

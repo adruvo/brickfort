@@ -385,10 +385,9 @@ func test_the_side_tray_holds_every_toy_and_the_start_button() -> void:
 	for sticker: int in 6:
 		game.sim.stickers.append(sticker)
 	game.hud.layout(false)
-	for button: ToyButton in game.hud.toy_buttons:
-		button.set_height(ToyButton.SLIM_HEIGHT)
 	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
-	var limit: float = 1080.0 - 2.0 * GameHud.MARGIN
+	# The window of the tests is high: the tray takes up to 120 pixels more than on 16:9.
+	var limit: float = 1200.0 - 2.0 * GameHud.MARGIN
 	game.hud.refresh(game.sim)
 	await runner.simulate_frames(2)
 	assert_float(tray.get_combined_minimum_size().y).is_less_equal(limit)
@@ -400,3 +399,40 @@ func test_the_side_tray_holds_every_toy_and_the_start_button() -> void:
 	game.hud.refresh(game.sim)
 	await runner.simulate_frames(2)
 	assert_float(tray.get_combined_minimum_size().y).is_less_equal(limit)
+
+
+func test_fourteen_toys_would_fit_beside_the_rug_too() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	game.hud.layout(false)
+	game.hud.refresh(game.sim)
+	var grid: GridContainer = game.hud.toy_buttons[0].get_parent()
+	var count: int = game.hud.toy_buttons.size()
+	game.hud.fit_shop(14)
+	while count < 14:
+		var more: Control = Control.new()
+		more.custom_minimum_size = game.hud.toy_buttons[0].custom_minimum_size
+		grid.add_child(more)
+		count += 1
+	await runner.simulate_frames(2)
+	assert_int(grid.columns).is_equal(3)
+	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
+	assert_float(tray.get_combined_minimum_size().y).is_less_equal(1200.0 - 2.0 * GameHud.MARGIN)
+
+
+func test_the_lane_shows_news_before_tips_and_never_lies_on_the_rug() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var board: TrayBoard = _game(runner).hud.board
+	board.show_tip("TIP_BRICK")
+	assert_bool(board.has_text()).is_true()
+	board.announce("Hello", 5.0)
+	var label: Label = null
+	var tray: Node = _game(runner).hud.find_child("Tray", false, false)
+	assert_bool(tray.is_ancestor_of(board)).is_true()
+	for child: Node in board.get_children():
+		if child is Label:
+			label = child
+	assert_str(label.text).is_equal("Hello")
+	board.end_banner()
+	assert_str(label.text).is_not_equal("Hello")
