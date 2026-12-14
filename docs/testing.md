@@ -205,7 +205,7 @@ the longest way and the best view for the toys.
 Measured on 2026-12-14 with 400 to 1000 layouts per box: random ones win 6.4% in the first box
 and at most 2.2% in the others. Clever ones, which only "make the way as long as you can", win
 40% in the first box, which teaches just that, and 0 to 30% in the others. Before, over half of
-them won in Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea with the queen.
+them won in Three doors, Hairpin, Drum circle, Two holes, Dust storm and Queen's tea.
 
 | Box | clever before | clever now |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ them won in Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea wit
 | Drum circle | over 50% | 12% |
 | Two holes | over 50% | 10% |
 | Dust storm | over 50% | 27% |
-| Tea with the queen | over 50% | 30% |
+| Queen's tea | over 50% | 30% |
 
 The ten boxes of the bathroom and the attic were found with 350 random and 350 clever layouts
 per box at the stored health: random ones win 0 to 1.1%, clever ones 0.9 to 20%.

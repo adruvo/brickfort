@@ -502,7 +502,7 @@ PUZZLE_TURN_BACK_HINT,The sharpshooter and the surprise box belong to the beetle
 PUZZLE_FLY_SWARM_NAME,Fly swarm,Roj mušiek
 PUZZLE_FLY_SWARM_TEXT,"Flies over the walls, roaches between them.","Mušky ponad steny, šváby pomedzi ne."
 PUZZLE_FLY_SWARM_HINT,Flies always take the same line to the toy box. Guard its end.,Mušky letia stále tou istou čiarou k debne. Stráž jej koniec.
-PUZZLE_TEA_PARTY_NAME,Tea with the queen,Čaj s kráľovnou
+PUZZLE_TEA_PARTY_NAME,Queen's tea,Čaj s kráľovnou
 PUZZLE_TEA_PARTY_TEXT,"The ant queen comes alone, almost. Use everything.","Kráľovná príde sama, skoro. Použi všetko."
 PUZZLE_TEA_PARTY_HINT,She is slow. Make her walk past every toy twice.,Je pomalá. Nech prejde okolo každej hračky dvakrát.
 GIFT_BRICK,+{bricks} bricks,+{bricks} kocky
