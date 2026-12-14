@@ -17,6 +17,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 2. Run variance | 2 branches per toy, 26 stickers with rules, the kitchen, the ladder, 3 toys, statistics, 3x speed | done |
 | 3. Reasons to return | endless mode after a win, 15 puzzle boxes, weekly run with a fixed set of rules, achievements, a ladder that falls steadily | done |
 | 4. Third and fourth room | the bathroom and the attic, 4 bugs, 2 bosses, 3 toys, 10 stickers, 10 puzzle boxes; a first hour that teaches | done |
+| 4b. Quality round | no new content: readable late waves, a shop and a shelf that can be scanned, one lane for messages, rooms in order, a surprise box worth buying | done |
 | 5. Fifth room | a room, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character, a person plays every room | next |
 | 6. Release | balance from real players, store pages, real phones and Steam Deck, demo festival build | |
 
@@ -26,12 +27,26 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
   a reason and one thing to try on the results screen. The median new player (a short sighted
   bot) wins in run 4 instead of run 10.
 - Eleven puzzle boxes sharpened: building the longest way alone no longer solves them.
-- The surprise box swallows one big bug whole and pays four times its coins.
 - The bathroom (a pipe as a shortcut, silverfish, woodlice, the centipede) and the attic (the
   toy box in the middle, fireflies, long-legs, the stag beetle).
 - Modelling clay, the magnifying glass, the toy train; ten stickers; ten puzzle boxes; six
   achievements. Save version 7.
 - The scripted playtest walks all four rooms, in English and Slovak, in three sizes.
+
+## Done in the quality round
+
+Played from an empty save as a new player first (`tools\autoplay.cmd 540x960 first`), then
+fixed in the order of what hurt most:
+
+- The shop shows only toys the player has, with a big picture and a big price. No grey tiles.
+- The length of the bugs' way, the one number a maze is about, stands in the top bar and shows
+  the change while a brick is held.
+- Messages, tips and the boss have a lane of their own on the tray. Nothing covers the rug.
+- The shelf has pictures. The results update after something was bought there.
+- The ladder and the endless run appear with the first win, not as locked rows before it.
+- While a wave runs, bricks, toys and floor step back and the bugs are cut out like stickers.
+- The surprise box throws bugs back the way they came, even a boss stumbles.
+- The bedroom is the first room in difficulty too, and step 10 can be won.
 
 ## Known weak points (most important first)
 
@@ -39,10 +54,10 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
    and toys with real input events and then lets the bot build. The feel of dragging on a
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
-2. The bedroom is harder than the rooms behind it for the careful bots (83 and 72% at the
-   normal step, the others 84 to 100%). The ant queen decides it.
-3. Step 10 of the ladder is practically unwinnable for the bots (0 to 2%).
-4. The surprise box makes no measurable difference for the win rate of the bots.
+2. Where twenty toys stand close together in the attic they still hide the bugs behind them.
+3. The kitchen is the hardest room for a new player, though it is the second one and easy for
+   the careful bots (`docs/testing.md`, careers).
+4. The results of the first run name an achievement without saying what it was for.
 5. No real phone was measured, only an emulator (debug build).
 6. Sounds are simple synthesized tones. They cover every input but have little character.
 7. Dated boards on Steam are tested with a fake only (app id 480 is never written to).

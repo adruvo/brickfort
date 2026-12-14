@@ -129,42 +129,41 @@ Four bots play differently: `mazer` builds the longest way and spreads toys, `fo
 around a few upgraded toys, `novice` looks one step ahead, saves badly and takes the first
 sticker, `careless` drops bricks anywhere. Runs use 12 threads; every run has its own seed.
 
-Won runs of 64 per bot on 2026-12-14, everything unlocked, seeds 1000 to 1063, in percent.
-Only these four steps were measured with the content of the fourth milestone:
+Won runs of 64 per cell on 2026-12-14, everything unlocked, seeds 1000 to 1063, in percent,
+`mazer / focus`:
 
-| Step | 0 | 3 | 6 | 10 |
-| --- | --- | --- | --- | --- |
-| Bedroom, mazer / focus / novice | 83 / 72 / 22 | 58 / 41 | 25 / 9 | 0 / 2 |
-| Kitchen, mazer / focus / novice | 97 / 100 / 33 | 72 / 64 | 22 / 14 | 0 / 0 |
-| Bathroom, mazer / focus / novice | 98 / 100 / 31 | 75 / 66 | 34 / 5 | 2 / 0 |
-| Attic, mazer / focus / novice | 92 / 84 / 42 | 72 / 50 | 30 / 25 | 0 / 2 |
+| Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bedroom | 97 / 94 | 89 / 91 | 84 / 77 | 83 / 73 | 69 / 55 | 47 / 41 | 34 / 36 | 25 / 23 | 19 / 22 | 6 / 9 | 5 / 8 |
+| Kitchen | 95 / 100 | 95 / 100 | 89 / 98 | 83 / 91 | 64 / 73 | 41 / 56 | 33 / 45 | 28 / 42 | 23 / 48 | 13 / 22 | 3 / 8 |
+| Bathroom | 94 / 94 | 94 / 94 | 89 / 81 | 81 / 84 | 78 / 56 | 58 / 30 | 45 / 25 | 36 / 17 | 27 / 16 | 14 / 9 | 6 / 5 |
+| Attic | 88 / 91 | 88 / 86 | 72 / 77 | 67 / 67 | 47 / 55 | 34 / 39 | 27 / 27 | 16 / 20 | 13 / 27 | 5 / 9 | 2 / 9 |
 
-With 64 runs one value is good to about 6 points either way. Two things stand out: the first
-room is the hardest one at the normal step and at step 3 (nearly all its losses are the ant
-queen in wave 20), and `focus` falls early in the bathroom from step 6 on, because it always
-opens with marbles and a top, and both miss the fast silverfish.
+With 64 runs one value is good to about 6 points either way (12 in the middle of the scale).
+The bedroom, the first room, used to be the hardest at the normal step (83 / 72) and step 10
+was won by 0 to 2%. What holds now: the attic is the hardest room on nearly every step, every
+room falls with the steps, and the better bot wins 6 to 9% of step 10. What does not: from
+step 5 on the kitchen is easier than the bedroom, mostly because `focus` is good at it.
 
-New player, starting toys, 64 runs in the bedroom without any parcel: `novice` wins 14%
-(15 waves on average), `mazer` 52%.
+A new player with the starting toys and no parcel (`free novice`, 64 runs): bedroom 39%,
+bathroom 22%, attic 27%, kitchen 16%. `mazer` with the starting toys wins 73% in the bedroom.
 
-Endless, 32 runs of `mazer` per room: 10 waves on average in the bedroom (best 15), 10 in the
-kitchen (best 18), 13 in the bathroom (best 17), 11 in the attic (best 15), in 9 to 15 minutes
-of fighting. No run lasts forever: an earlier version without the loss of grip let one `focus`
-run reach wave 126.
+Endless was last measured before these changes, 32 runs of `mazer` per room: 10 to 13 waves on
+average, best 18. No run lasts forever: an earlier version without the loss of grip let one
+`focus` run reach wave 126.
 
 Is the surprise box worth its place? Won runs on step 3 with everything unlocked, with the box
 and `without-jack`, 128 runs per cell on seeds 5000 to 5127 (2026-12-14):
 
 | | Bedroom, mazer | Bedroom, focus | Kitchen, mazer | Kitchen, focus |
 | --- | --- | --- | --- | --- |
-| with | 79% | 57% | 71% | 65% |
-| without | 75% | 61% | 67% | 62% |
+| with | 77% | 72% | 70% | 75% |
+| without | 66% | 65% | 70% | 64% |
 
-Together 348 against 339 wins of 512: no difference that this many runs could show. The numbers
-of the box were tuned in four rounds on seeds 1000 to 1063, where the last round looked 5 to 8
-points better for `mazer`; the fresh seeds above did not confirm it, so do not quote the old
-ones. The box earns its place by what it does (a beetle or a snail gone in one bite, four times
-its coins), not by a higher win rate for the bots.
+Together 375 against 340 wins of 512, 7 points more. The old box, which swallowed one bug,
+made no difference (348 against 339). The kitchen was made a little easier after this
+measurement, for both rows alike. Without the rule that a bug flies less far every time, one
+box held a slow bug for good: the snails of a puzzle box needed five times their health.
 
 A person builds better mazes than a bot, but no person has played a whole run yet: see
 `docs/plan.md`.
@@ -179,10 +178,18 @@ tools\career.cmd 64 alone           without the gifts of the parcel
 ```
 
 `tools/career.gd` gives `novice` a fresh profile, lets it play, spends the stars on the shelf
-like a player would and repeats until the first win. Measured on 2026-12-14, bedroom, 64
-careers: 19% win the first run, 44% have won by run 3, 55% by run 4 (the median), 73% by
-run 5, 83% by run 6, 97% by run 10. The first run lasts 14.6 waves on average, the worst
-tenth falls in wave 7 or earlier. Before the gentle start and the parcel the median was run 10.
+like a player would and repeats until the first win. Measured on 2026-12-14, 64 careers per
+room, every career starts in that room with nothing unlocked:
+
+| | Won the first run | By run 3 | Median | 80% by |
+| --- | --- | --- | --- | --- |
+| Bedroom | 36% | 86% | run 2 | run 3 |
+| Kitchen | 25% | 66% | run 3 | run 4 |
+| Bathroom | 33% | 92% | run 2 | run 3 |
+| Attic | 42% | 73% | run 2 | run 4 |
+
+The kitchen is the steepest one for a new player: snails and fruit flies ask for the right
+toys early. Before this round the median in the bedroom was run 4.
 
 ## Puzzle boxes
 
@@ -232,6 +239,10 @@ per box at the stored health: random ones win 0 to 1.1%, clever ones 0.9 to 20%.
 | The long tail | 0.9% | 7% |
 | Night in the attic | 0% | 11% |
 
+Three boxes with the surprise box and the long tail were measured again after its new rule
+(500 layouts each, random / clever): Hard shell 2.4 / 15.6%, Two guests 1.2 / 10.4%, Queen's
+tea 1.6 / 15.2%, The long tail 2.4 / 17.2%. The tables above show the older numbers.
+
 What this does not prove: that the intended idea is the only way that is left. It says that a
 long way and a good view for the toys are not enough.
 
@@ -242,6 +253,8 @@ tools\autoplay.cmd                 1920x1080, the whole game, screenshots in out
 tools\autoplay.cmd 1280x800        Steam Deck size
 tools\autoplay.cmd 540x960         phone in portrait
 tools\autoplay.cmd 1280x800 smoke  the short walk that CI runs
+tools\autoplay.cmd 540x960 first   the first 15 minutes of a new player, from an empty save
+tools\autoplay.cmd 1920x1080 late  wave 20 of every room: is a full rug still readable?
 tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
 

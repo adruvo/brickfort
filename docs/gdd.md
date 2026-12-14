@@ -74,7 +74,12 @@ build phase                               wave
 - The last brick can be taken back (Undo) until the next one is placed, a toy stands on it or
   the wave starts. The same three pieces come back, so undo is not a reroll.
 - The tray shows which bugs come next and how many. A bug met for the first time is
-  introduced in the bubble with one sentence about how to fight it.
+  introduced with one sentence about how to fight it.
+- News, tips, refusals and the health of a boss share one lane on top of the tray, so nothing
+  ever covers the rug (`TrayBoard`). The length of the bugs' way stands in the top bar next
+  to three arrows, and shows the change while a brick is held: it is what a maze is about.
+- The shop shows only toys the player has. Few toys get big tiles, up to 14 still fit. A toy
+  the coins do not reach has a pale tile and a red price, its picture stays readable.
 - Bricks are placed only between waves, so the path never shifts under walking bugs.
 - 170 coins and 20 lives at the start. Win by clearing wave 20, lose at 0 lives.
 - The run is saved after every build action. Killing the app in the middle of a wave
@@ -102,7 +107,7 @@ About a third of the offered pieces carry one special stud:
 | Boss | the ant queen: lays ants | the roach king: his stomp knocks toys over for 3 seconds |
 
 The kitchen has three belt layouts; the seed of the run picks one. The path preview counts
-belts, so the number after "->" is always the walk in steps of open floor. The good maze
+belts, so the number next to the arrows is always the walk in steps of open floor. The good maze
 leads the bugs against a belt, and turns into a bad one when the belts turn: the player has
 to build for both directions.
 
@@ -114,12 +119,13 @@ to build for both directions.
 | Own bugs | silverfish, woodlouse | firefly, long-legs |
 | Boss | the centipede: six tail pieces follow it, and while one is left the head feels only 30% of the damage | the stag beetle: lowers its horns and charges; whoever holds it ends the charge |
 
-The way into the pipe counts as one step, so the number after "->" always tells whether the
+The way into the pipe counts as one step, so the number next to the arrows always tells whether the
 pipe is a shortcut or not. The good maze makes its ends lie badly: one of them behind a
 wall, or at the far end of a lane the bugs have to walk anyway.
 
 The room select screen shows all rooms with a live picture, the best wave or the wins and
-the difficulty steps. The very first run skips it.
+the difficulty steps. The very first run skips it. Before the first win in a room there is
+only the rooms and the button: the ladder and the endless run appear when they open.
 
 ## The first hour
 
@@ -127,7 +133,7 @@ The first runs have to teach, be lost late or won narrowly, and every lost one h
 the next one closer. Nothing of this is hidden:
 
 - **A gentle start.** On the steps 0 to 2 the bugs of the first nine waves have less health
-  (55% of it in wave 1, all of it from wave 10 on). The ladder names where that ends.
+  (55% of it in wave 1, all of it from wave 10 on), on the steps above 65%.
 - **Why it was lost.** The results of a lost run name the bugs that got through and the one
   thing worth trying next: shooters for flyers, robots for armor, a longer way, spare coins,
   upgrades (`RunReview`).
@@ -137,8 +143,8 @@ the next one closer. Nothing of this is hidden:
 - **What is next.** The results show how many stars are missing to the next unlock.
 
 Over 64 simulated careers of a new player (starting toys, stars spent between runs) the first
-run clears 14 waves on average and the first win comes in run 4; four of five have won by
-run 6. `tools\career.cmd` measures it.
+run clears 15 waves on average and the first win comes in run 2; four of five have won by
+run 3. `tools\career.cmd` measures it.
 
 ## Difficulty ladder
 
@@ -149,17 +155,23 @@ opens the next one in that room, a win pays 2 extra stars per step.
 | --- | --- | --- |
 | 1 | bugs have more health | +8% |
 | 2 | 12 lives instead of 20 | +8% |
-| 3 | both holes are open from wave 3 | +14% |
-| 4 | cleared waves pay 30% fewer coins | +14% |
-| 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +18% |
-| 6 | bugs walk 8% faster | +18% |
-| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +25% |
-| 8 | the boss already visits in wave 10, with 30 to 45% of its health | +30% |
-| 9 | toys and upgrades cost 10% more | +30% |
-| 10 | two bosses come in wave 20, the second with 90% of the health | +36% |
+| 3 | both holes are open from wave 3 | +12% |
+| 4 | cleared waves pay 30% fewer coins | +12% |
+| 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +15% |
+| 6 | bugs walk 8% faster | +15% |
+| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +18% |
+| 8 | the boss already visits in wave 10, with 15 to 50% of its health | +18% |
+| 9 | toys and upgrades cost 10% more | +18% |
+| 10 | two bosses come in wave 20, the second with 55 to 90% of the health | +18% |
 
-The rules alone do not bite equally hard. The health column evens the steps out, and the
-room select screen names it, so nothing is hidden.
+The rules alone do not bite equally hard. The health column evens the steps out. The bedroom
+takes 1.6 times the number in the table, the bathroom a fifth of it, because the rules hurt
+more where a pipe shortens every maze. The room select screen names the number of the chosen
+room, so nothing is hidden.
+
+The rooms are ordered for a good player: the bedroom and the kitchen are the easiest, then
+comes the bathroom, then the attic. The last step is for experts in every room: the better of
+the two careful bots wins 5 to 10 of 100 runs there (`docs/testing.md`).
 
 ## Endless run
 
@@ -192,7 +204,7 @@ hint pays two. Hints come in steps: first the idea, then one spot after the othe
 | 5 | Carpet | slow them where the toys can see them |
 | 6 | Light beam | lead the bugs along the beam |
 | 7 | Air mail | flyers ignore the maze |
-| 8 | Snail shell | the surprise box needs time between two meals |
+| 8 | Snail shell | the surprise box throws the snails past the other toys once more |
 | 9 | Treadmill | against the belt is twice as long |
 | 10 | Drum circle | support in the middle |
 | 11 | Two holes | join two ways before the toys |
@@ -247,7 +259,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Marble cannon | 100 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, ground only | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
-| Surprise box | 110 | swallows the biggest bug close by whole, however much health, armor or shell it has. Leaves small fry alone, bites a piece out of a boss, then chews for a while. A swallowed bug pays four times its coins, so the box also earns its keep. Ground only | Boxing glove: each meal throws the bugs around it back 3 to 5 cells | Confetti: each meal bursts and hurts the group |
+| Surprise box | 100 | boing! The lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
 | Modelling clay | 70 | lays up to 3 sticky lumps on the way in reach; whoever steps into one is held for a moment. Ground only | Sticky clay: 4, later 5 lumps that hold longer | Cracker clay: the lumps go off and hurt the group |
 | Magnifier | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
 | Toy train | 130 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
@@ -270,7 +282,7 @@ The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, 
 | Roach king (boss) | 1750 | 0.45 | armor 4, stamps every 6 s: toys within 2.3 cells fall over for 3 s, costs 8 lives |
 | Silverfish | 24 | 1.45 | slippery: nothing slows, holds or pushes it |
 | Woodlouse | 72 | 0.75 | armor 2; below 60% health it rolls up for 2.4 s, takes a fifth of the damage and rolls faster, once. Costs 2 lives |
-| Centipede (boss) | 1000 and 6 tail pieces with 130 | 0.5 | armor 3; with tail pieces left the head takes 30% of the damage, without the head they run. Costs 8 lives |
+| Centipede (boss) | 1250 and 6 tail pieces with 130 | 0.5 | armor 3; with tail pieces left the head takes 30% of the damage, without the head they run. Costs 8 lives |
 | Firefly | 34 | 1.0 | flies and heals everybody around it by 6% of the full health per second |
 | Long-legs | 48 | 0.6 | steps over every brick straight to the box, but every toy can hit it |
 | Stag beetle (boss) | 1900 | 0.42 | armor 5, charges every 7 s at three times the pace until something holds it. Costs 8 lives |
@@ -345,7 +357,7 @@ the next room, the next step, the endless run, the next box (`NextStep`). With a
 card continues it. The results screen offers the same next goal as its main button.
 
 The player is building within two inputs: the card, then drag the first brick. Tips appear in
-a bubble over the rug only when they fit and never again once done: drag a brick, turn and
+the lane of the tray only when they fit and never again once done: drag a brick, turn and
 place it, pick a toy, tap a brick, start the wave, build a longer path (wave 2), upgrade a
 toy (wave 3), the door opens (wave 8). The tray always says what the next step is and why
 a placement is refused.
@@ -357,7 +369,10 @@ a placement is refused.
   red toy box. Kitchen: a picnic cloth on blue tiles, cupboards, a picnic basket, fruit,
   cereal and a spoon. Bathroom: a bath mat on pink and white tiles, the tub, rubber ducks,
   a brass pipe. Attic: a patchwork quilt in low evening light, boxes, a trunk, an open hatch.
-- Bugs have a dark outline, champions a golden one, so a crowd stays readable on a phone.
+- **Bugs first while a wave runs.** Bricks, toys and the floor lose color and light for the
+  time of the wave and get them back after it (the global shader value `calm`). Bugs keep their
+  colors and are cut out like stickers: a dark line and a cream rim, champions with a golden
+  line, bosses with a red rim and their health in the tray.
   Bugs on one cell share one health bar, and effects get smaller and fainter the more bugs
   are on the rug.
 - Palette: cream paper UI, ink plum text, brick red for the main action, toy primaries on
