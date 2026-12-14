@@ -217,11 +217,12 @@ static func _ground() -> ArrayMesh:
 
 static func _stars() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	for star: int in 46:
-		var x: float = -26.0 + fmod(float(star) * 17.3, 52.0)
-		var y: float = 5.0 + fmod(float(star) * 7.7, 17.0)
+	for star: int in 70:
+		# Steps of the plastic number spread evenly and never fall into columns.
+		var x: float = -26.0 + fposmod(float(star) * 0.7549, 1.0) * 52.0
+		var y: float = 2.0 + fposmod(float(star) * 0.5698, 1.0) * 12.0
 		kit.ball(
 			Vector3(x, y, -24.0), Vector3.ONE * (0.05 + 0.04 * float(star % 3)), Color.WHITE, 6, 3
 		)
-	kit.ball(Vector3(-11.0, 14.0, -23.0), Vector3(1.3, 1.3, 0.2), Color.WHITE, 24, 12)
+	kit.ball(Vector3(-7.6, 9.6, -23.0), Vector3(1.3, 1.3, 0.2), Color.WHITE, 24, 12)
 	return kit.commit()
