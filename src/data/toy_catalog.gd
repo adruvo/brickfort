@@ -4,10 +4,10 @@ extends RefCounted
 ## one makes the branch stronger. Every table row has five columns, one per variant:
 ## [bought, A one, A two, B one, B two]. Ranges are in cells, cooldowns in seconds.
 
-enum Toy { SOLDIER, ROBOT, WATER, PLANE, MARBLE, TOP, DRUM, JACK }
+enum Toy { SOLDIER, ROBOT, WATER, PLANE, MARBLE, TOP, DRUM, JACK, CLAY, LENS, TRAIN }
 enum Branch { NONE, A, B }
 
-const COUNT: int = 8
+const COUNT: int = 11
 const VARIANTS: int = 5
 const MAX_LEVEL: int = 2
 const SELL_FACTOR: float = 0.6
@@ -34,9 +34,9 @@ const FRENZY_MAX: float = 1.5
 ## Drum A: how long the beat holds the bugs.
 const BEAT_STUN_SECONDS: float = 0.5
 
-## The surprise box swallows a bug whole, however much health is left. It only opens for
-## kinds with at least this much health in the table and for champions. A boss is too big:
-## the box bites off its damage value instead.
+## The surprise box swallows a bug whole, however much health is left. Small fry is below
+## its dignity: it only opens for kinds with at least this health in the table, and for
+## champions. A boss is too big, the box bites off its damage value instead.
 const GULP_HP: float = 30.0
 ## A swallowed bug pays this many times its coins.
 const MEAL_COINS: int = 4
@@ -44,13 +44,39 @@ const MEAL_COINS: int = 4
 const FLING_RADIUS: float = 1.9
 ## Jack B: share of the full health of the swallowed bug that the confetti deals around it.
 const CONFETTI_SHARE: PackedFloat32Array = [0.0, 0.0, 0.0, 0.5, 0.8]
+## Clay: how long a lump lies, how close a bug steps into it, and how far it splashes.
+const LUMP_STEP: float = 0.36
+const LUMP_SPLASH: float = 0.75
+## Lens: the light gets hotter on the same bug, up to this much, over this many seconds.
+const HEAT_MAX: float = 7.0
+const HEAT_SECONDS: float = 3.5
+## Lens A: side rays keep this share of the light. Lens B: how long a bug burns, the share of
+## the ray that burns per half second, and how far a popped one passes the fire on.
+const RAY_SHARE: float = 0.6
+const BURN_SECONDS: float = 3.0
+const BURN_SHARE: float = 1.5
+const BURN_JUMP: float = 1.3
+## Train: cells per second and how close it has to pass.
+const TRAIN_SPEED: float = 5.5
+const TRAIN_WIDTH: float = 0.62
 
 const IDS: PackedStringArray = [
-	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack"
+	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack", "clay", "lens", "train"
 ]
-const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 110]
+const _GROUND: Array[int] = [Toy.MARBLE, Toy.TOP, Toy.JACK, Toy.CLAY, Toy.TRAIN]
+const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 110, 70, 90, 130]
 const _UPGRADE: Array[Array] = [
-	[45, 95], [95, 180], [50, 95], [80, 150], [85, 155], [70, 130], [80, 140], [95, 170]
+	[45, 95],
+	[95, 180],
+	[50, 95],
+	[80, 150],
+	[85, 155],
+	[70, 130],
+	[80, 140],
+	[95, 170],
+	[60, 110],
+	[80, 160],
+	[110, 190]
 ]
 const _DAMAGE: Array[Array] = [
 	[8.0, 16.0, 30.0, 10.0, 17.0],
@@ -61,6 +87,9 @@ const _DAMAGE: Array[Array] = [
 	[9.0, 12.0, 20.0, 12.0, 19.0],
 	[0.0, 14.0, 30.0, 0.0, 0.0],
 	[240.0, 330.0, 520.0, 300.0, 440.0],
+	[34.0, 40.0, 66.0, 62.0, 110.0],
+	[2.6, 3.0, 4.8, 3.2, 5.2],
+	[46.0, 62.0, 105.0, 60.0, 84.0],
 ]
 const _COOLDOWN: Array[Array] = [
 	[0.6, 0.85, 0.75, 0.55, 0.45],
@@ -71,6 +100,9 @@ const _COOLDOWN: Array[Array] = [
 	[0.5, 0.5, 0.45, 0.5, 0.42],
 	[0.0, 3.2, 2.5, 0.0, 0.0],
 	[4.5, 3.8, 2.6, 4.0, 3.0],
+	[2.6, 2.4, 2.0, 2.4, 1.9],
+	[0.2, 0.2, 0.2, 0.2, 0.2],
+	[7.0, 6.5, 5.6, 4.8, 3.8],
 ]
 const _RANGE: Array[Array] = [
 	[2.6, 4.2, 5.0, 2.8, 3.1],
@@ -81,10 +113,14 @@ const _RANGE: Array[Array] = [
 	[1.6, 2.2, 2.7, 1.6, 1.8],
 	[1.6, 2.2, 2.6, 2.2, 2.8],
 	[1.7, 1.8, 2.0, 1.9, 2.2],
+	[2.2, 2.4, 2.7, 2.4, 2.7],
+	[2.8, 3.0, 3.4, 3.2, 3.7],
+	[1.6, 1.6, 1.8, 1.6, 1.8],
 ]
 ## What the number means depends on the toy: soldier targets per shot (B), robot seconds of
 ## shock (B), water share of speed removed, plane and marble splash radius, drum share of
-## extra fire rate, jack cells of push (A) or confetti radius (B).
+## extra fire rate, jack cells of push (A) or confetti radius (B), clay seconds it holds (bought,
+## A) or blast radius (B), train cells it pushes a bug back.
 const _SPECIAL: Array[Array] = [
 	[1.0, 1.0, 1.0, 3.0, 4.0],
 	[0.0, 0.0, 0.0, 0.8, 1.2],
@@ -94,9 +130,12 @@ const _SPECIAL: Array[Array] = [
 	[0.0, 0.0, 0.0, 0.0, 0.0],
 	[0.25, 0.3, 0.4, 0.3, 0.4],
 	[0.0, 3.0, 5.0, 1.5, 1.9],
+	[0.9, 1.5, 2.1, 1.3, 1.6],
+	[0.0, 0.0, 0.0, 0.0, 0.0],
+	[1.0, 2.0, 3.0, 1.0, 1.0],
 ]
 ## Second number: planes per launch (plane A), hops of the marble (marble A), coins per pop
-## nearby (drum B).
+## nearby (drum B), lumps that lie ready (clay), rays (lens), cells the train goes.
 const _EXTRA: Array[Array] = [
 	[0, 0, 0, 0, 0],
 	[0, 0, 0, 0, 0],
@@ -106,6 +145,9 @@ const _EXTRA: Array[Array] = [
 	[0, 0, 0, 0, 0],
 	[0, 0, 0, 1, 2],
 	[0, 0, 0, 0, 0],
+	[3, 4, 5, 3, 4],
+	[1, 2, 3, 1, 1],
+	[9, 11, 14, 14, 20],
 ]
 
 
@@ -167,9 +209,9 @@ static func extra(toy: int, column: int) -> int:
 	return value
 
 
-## Marbles, the top and the jack-in-the-box stay near the floor.
+## Marbles, the top, the surprise box, clay and the train stay near the floor.
 static func hits_flying(toy: int) -> bool:
-	return toy != Toy.MARBLE and toy != Toy.TOP and toy != Toy.JACK
+	return not _GROUND.has(toy)
 
 
 ## Toys that help other toys instead of shooting by themselves.

@@ -144,6 +144,18 @@ static func register() -> void:
 	Audio.register(
 		&"shot_jack", chain([t.call(260.0, 900.0, 0.09, 0.3), t.call(900.0, 520.0, 0.14, 0.28)])
 	)
+	Audio.register(
+		&"shot_clay",
+		mix([t.call(340.0, 130.0, 0.1, 0.34), t.call(700.0, 220.0, 0.06, 0.2, 0.7, 27)])
+	)
+	Audio.register(&"shot_lens", SfxSynth.tone(1900.0, 2300.0, 0.12, 0.07, 0.04))
+	Audio.register(
+		&"shot_train",
+		chain([t.call(740.0, 740.0, 0.1, 0.2, 0.25), t.call(740.0, 720.0, 0.22, 0.2, 0.25)])
+	)
+	Audio.register(&"splat", SfxSynth.tone(280.0, 80.0, 0.13, 0.34, 0.5, 29))
+	Audio.register(&"ram", SfxSynth.tone(230.0, 90.0, 0.09, 0.3, 0.35, 31))
+	Audio.register(&"pipe", SfxSynth.tone(260.0, 620.0, 0.12, 0.12, 0.1))
 	Audio.register(&"bang", SfxSynth.tone(520.0, 70.0, 0.2, 0.42, 0.7, 19))
 	Audio.register(&"shell", SfxSynth.tone(1700.0, 300.0, 0.12, 0.34, 0.6, 21))
 	Audio.register(

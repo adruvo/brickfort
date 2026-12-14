@@ -10,11 +10,12 @@ sound is made in code: the repository holds no textures and no audio files.
 
 ## State
 
-Third milestone (2026-12-13): two rooms with their own rule, bugs and boss (the bedroom and
-the kitchen with its conveyor belts), 8 toys with 2 exclusive upgrade branches each, 10 kinds
-of bugs, 26 stickers, 11 brick shapes with 3 special studs, a ten step difficulty ladder per
-room, statistics after a run, the toy shelf (meta unlocks for stars), an endless run per room, a daily
-and a weekly run with leaderboards, 15 puzzle boxes, 25 achievements, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
+Fourth milestone (2026-12-14): four rooms with their own rule, bugs and boss (the bedroom,
+the kitchen with conveyor belts, the bathroom with a pipe, the attic with the toy box in the
+middle), 11 toys with 2 exclusive upgrade branches each, 16 kinds of bugs, 36 stickers, 11
+brick shapes with 3 special studs, a ten step difficulty ladder per room, statistics after a
+run, the toy shelf (meta unlocks for stars), an endless run per room, a daily and a weekly run
+with leaderboards, 25 puzzle boxes, 31 achievements, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
 [docs/plan.md](docs/plan.md).
 
 ## Play
@@ -48,7 +49,7 @@ tools\coverage_report.cmd         every non-view class has a test
 tools\autoplay.cmd                scripted playtest of the whole game, screenshots in out\autoplay
 tools\autoplay.cmd 540x960        the same on a phone sized portrait window
 tools\bench.cmd 300               frame time with 300 bugs on the rug
-tools\balance.cmd 10              bot runs: wins and lives per wave (kitchen, step-N, ladder)
+tools\balance.cmd 10              bot runs: wins and lives per wave (a room id or rooms, step-N, ladder)
 tools\export.cmd                  Windows + Linux builds in build\
 tools\android.cmd debug           Android debug APK in build\android, then: tools\android.cmd run
 tools\export.cmd demo             demo builds (feature tag "demo")

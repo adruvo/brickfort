@@ -2,9 +2,11 @@ class_name PuzzleTile
 extends Button
 ## The lid of one puzzle box: number, floor plan, name and the stars it earned.
 
-const RUG: Color = Color("7fc4d4")
-const TILES: Color = Color("e9eef2")
+## Floor of each room.
+const GROUND: Array[Color] = [Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4")]
 const BELT: Color = Color("5d6470")
+const PIPE: Color = Color("8fa6b8")
+const BOX: Color = Color("b5742f")
 
 var mark: int = 0
 var open: bool = true
@@ -15,6 +17,8 @@ var _index: int = 0
 var _def: PuzzleDef
 var _belts: Dictionary[Vector2i, int] = {}
 var _name: Label = Label.new()
+## Height of the name below the floor plan.
+var _foot: float = 66.0
 
 
 static func create(puzzle_index: int) -> PuzzleTile:
@@ -32,24 +36,43 @@ static func create(puzzle_index: int) -> PuzzleTile:
 	tile._name.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	tile._name.offset_left = 10.0
 	tile._name.offset_right = -10.0
-	tile._name.offset_top = -46.0
 	tile._name.offset_bottom = -10.0
+	tile.set_narrow(false)
 	return tile
+
+
+## A narrow tile writes the name on two lines.
+func set_narrow(narrow: bool) -> void:
+	_foot = 98.0 if narrow else 66.0
+	_name.autowrap_mode = (TextServer.AUTOWRAP_WORD_SMART if narrow else TextServer.AUTOWRAP_OFF)
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.add_theme_constant_override("line_spacing", -5)
+	_name.offset_top = 20.0 - _foot
+	queue_redraw()
 
 
 func _draw() -> void:
 	var fade: float = 1.0 if open else 0.3
 	_name.modulate.a = 1.0 if open else 0.5
-	var area: Rect2 = Rect2(16.0, 14.0, size.x - 32.0, size.y - 66.0)
+	var area: Rect2 = Rect2(16.0, 14.0, size.x - 32.0, size.y - _foot)
 	var cell: float = minf(area.size.x / float(TdGrid.WIDTH), area.size.y / float(TdGrid.HEIGHT))
 	var one: Vector2 = Vector2(cell, cell)
 	var rug: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * cell
 	var at: Vector2 = area.position + (area.size - rug) * 0.5
-	var ground: Color = RUG if _def.room == RoomCatalog.Room.BEDROOM else TILES
+	var ground: Color = GROUND[_def.room]
 	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5 * fade))
 	draw_rect(Rect2(at, rug), Color(ground, fade))
 	for belt: Vector2i in _belts:
 		draw_rect(Rect2(at + Vector2(belt) * cell, one), Color(BELT, fade))
+	var ends: Array[Vector2i] = RoomCatalog.pipe(_def.room, _def.floor_seed)
+	if ends.size() == 2:
+		var half: Vector2 = one * 0.5
+		var from: Vector2 = at + Vector2(ends[0]) * cell + half
+		draw_line(from, at + Vector2(ends[1]) * cell + half, Color(PIPE, fade), cell * 0.5)
+		for end: Vector2i in ends:
+			draw_circle(at + Vector2(end) * cell + half, cell * 0.6, Color(BELT, fade))
+	if _def.room == RoomCatalog.Room.ATTIC:
+		draw_rect(Rect2(at + Vector2(RoomCatalog.goal(_def.room)) * cell, one), Color(BOX, fade))
 	for y: int in _def.map.size():
 		for x: int in TdGrid.WIDTH:
 			var color: int = PuzzleDef.color_of(_def.map[y][x])

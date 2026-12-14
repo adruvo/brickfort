@@ -14,7 +14,11 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "toy_drum", "cost": 12, "full": true},
 	{"id": "toy_jack", "cost": 14, "full": true},
 	{"id": "stickers_b", "cost": 15, "full": true},
+	{"id": "toy_clay", "cost": 14, "full": true},
+	{"id": "toy_lens", "cost": 16, "full": true},
 	{"id": "stickers_c", "cost": 18, "full": true},
+	{"id": "toy_train", "cost": 18, "full": true},
+	{"id": "stickers_d", "cost": 20, "full": true},
 ]
 const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.ROBOT: "toy_robot",
@@ -22,6 +26,9 @@ const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.TOP: "toy_top",
 	ToyCatalog.Toy.DRUM: "toy_drum",
 	ToyCatalog.Toy.JACK: "toy_jack",
+	ToyCatalog.Toy.CLAY: "toy_clay",
+	ToyCatalog.Toy.LENS: "toy_lens",
+	ToyCatalog.Toy.TRAIN: "toy_train",
 }
 
 
@@ -72,6 +79,8 @@ static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 		setup.stickers.append_array(StickerCatalog.SHEET_B)
 	if _has(unlocked, "stickers_c", full_game):
 		setup.stickers.append_array(StickerCatalog.SHEET_C)
+	if _has(unlocked, "stickers_d", full_game):
+		setup.stickers.append_array(StickerCatalog.SHEET_D)
 	return setup
 
 

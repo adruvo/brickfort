@@ -81,6 +81,14 @@ func total_damage() -> int:
 	return roundi(total)
 
 
+## Bugs popped by every toy of one kind.
+func pops_of(toy_id: int) -> int:
+	var total: int = 0
+	for row: int in toy.size():
+		total += pops[row] if toy[row] == toy_id else 0
+	return total
+
+
 func to_dict() -> Dictionary:
 	var rounded: Array[int] = []
 	for value: float in damage:

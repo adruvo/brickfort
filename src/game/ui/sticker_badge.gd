@@ -29,6 +29,16 @@ const COLORS: Array[Color] = [
 	Color("e5383b"),
 	Color("2f7fe6"),
 	Color("e0a400"),
+	Color("5b7fd6"),
+	Color("3a9d6a"),
+	Color("d98a3d"),
+	Color("a8743a"),
+	Color("c2478f"),
+	Color("4aa8d8"),
+	Color("ff5a1f"),
+	Color("b0426a"),
+	Color("7a56d8"),
+	Color("2f9e4d"),
 ]
 
 var sticker: int = 0
@@ -208,16 +218,22 @@ func _new_glyph(c: Vector2, u: float, white: Color, back: Color) -> void:
 			for way: Vector2 in [Vector2(0.25, 0.25), Vector2(0.25, -0.25)]:
 				var mark: Vector2 = c + Vector2(0.5, -0.3) * u
 				draw_line(mark - way * u, mark + way * u, back, u * 0.17, true)
+		StickerCatalog.Sticker.RED_CRAYON, StickerCatalog.Sticker.BLUE_CRAYON:
+			_crayon(c, u, white, back)
+		StickerCatalog.Sticker.YELLOW_CRAYON, StickerCatalog.Sticker.GREEN_CRAYON:
+			_crayon(c, u, white, back)
 		_:
-			# Crayons: a stick with a tip and a paper band.
-			var way: Vector2 = Vector2(0.7071, -0.7071) * u
-			var side: Vector2 = Vector2(0.7071, 0.7071) * u * 0.3
-			draw_line(c - way * 1.1, c + way * 0.45, white, u * 0.6, true)
-			draw_colored_polygon(
-				[c + way * 0.45 + side, c + way * 0.45 - side, c + way * 1.2], white
-			)
-			draw_line(c - way * 0.7 + side, c - way * 0.7 - side, back, u * 0.12, true)
-			draw_line(c + way * 0.1 + side, c + way * 0.1 - side, back, u * 0.12, true)
+			StickerGlyphs.draw(self, sticker, c, u, back)
+
+
+## A stick with a tip and a paper band.
+func _crayon(c: Vector2, u: float, white: Color, back: Color) -> void:
+	var way: Vector2 = Vector2(0.7071, -0.7071) * u
+	var side: Vector2 = Vector2(0.7071, 0.7071) * u * 0.3
+	draw_line(c - way * 1.1, c + way * 0.45, white, u * 0.6, true)
+	draw_colored_polygon([c + way * 0.45 + side, c + way * 0.45 - side, c + way * 1.2], white)
+	draw_line(c - way * 0.7 + side, c - way * 0.7 - side, back, u * 0.12, true)
+	draw_line(c + way * 0.1 + side, c + way * 0.1 - side, back, u * 0.12, true)
 
 
 func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:

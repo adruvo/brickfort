@@ -35,7 +35,7 @@ const SHORT_OFFER_LAST_STICKER: int = 14
 const EARLY_BOSS_WAVE: int = 10
 ## Share of the normal boss health for the guest in wave 10, per room: the roach king also
 ## knocks toys over. Below it the share for the twin in wave 20.
-const GUEST_BOSS_HP: PackedFloat32Array = [0.45, 0.3]
+const GUEST_BOSS_HP: PackedFloat32Array = [0.45, 0.3, 0.35, 0.3]
 const TWIN_BOSS_HP: float = 0.9
 const PRICES_MULT: float = 1.1
 ## Extra stars for a win per step.

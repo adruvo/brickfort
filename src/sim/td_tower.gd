@@ -22,6 +22,11 @@ var shots: int = 0
 var stunned: int = 0
 ## Frenzy of the spinning top, 0 to ToyCatalog.FRENZY_MAX. Ends with the wave.
 var frenzy: float = 0.0
+## Magnifying glass: the bugs in its light, the strongest ray first, and how hot it is, from 0
+## to 1.
+var lit: PackedInt32Array = PackedInt32Array()
+var lit_born: int = -1
+var heat: float = 0.0
 ## Row in RunStats.
 var row: int = -1
 ## From stickers, studs, drums and neighbours; set by TdCombat.refresh().

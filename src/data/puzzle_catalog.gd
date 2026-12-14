@@ -1,7 +1,8 @@
 class_name PuzzleCatalog
 extends RefCounted
-## The fifteen puzzle boxes, easy ones first. Every box has a stored solution that wins and
-## a naive layout that loses; puzzle_test.gd plays both and tries hundreds of random ones.
+## The puzzle boxes: fifteen here, easy ones first, then the ones of LatePuzzles. Every
+## box has a stored solution that wins and a naive layout that loses; puzzle_test.gd plays
+## both and tries hundreds of random ones.
 ##
 ## map: 15 rows of 11 cells. a to f are glued bricks, B carries a boost pad, S a carpet.
 ## pieces: [shape, color, stud, stud cell]. toys and glued: [toy, column] and
@@ -506,18 +507,22 @@ const _ROWS: Array[Dictionary] = [
 
 
 static func count() -> int:
-	return _ROWS.size()
+	return _ROWS.size() + LatePuzzles.ROWS.size()
 
 
 static func ids() -> PackedStringArray:
 	var result: PackedStringArray = PackedStringArray()
-	for row: Dictionary in _ROWS:
-		result.append(str(row["id"]))
+	for index: int in count():
+		result.append(id_of(index))
 	return result
 
 
+static func id_of(index: int) -> String:
+	return str(_row(index)["id"])
+
+
 static func puzzle(index: int) -> PuzzleDef:
-	var row: Dictionary = _ROWS[clampi(index, 0, _ROWS.size() - 1)]
+	var row: Dictionary = _row(clampi(index, 0, count() - 1))
 	var def: PuzzleDef = PuzzleDef.new()
 	def.id = str(row["id"])
 	def.room = row["room"]
@@ -543,19 +548,24 @@ static func puzzle(index: int) -> PuzzleDef:
 ## Which box is open: the free version has the first few, and a box opens when one of the
 ## two before it is solved, so a hard one never blocks the way.
 static func is_open(index: int, solved: Array, full_game: bool) -> bool:
-	if index < 0 or index >= _ROWS.size() or (index >= FREE and not full_game):
+	if index < 0 or index >= count() or (index >= FREE and not full_game):
 		return false
 	if index < 2:
 		return true
-	return solved.has(_ROWS[index - 1]["id"]) or solved.has(_ROWS[index - 2]["id"])
+	return solved.has(id_of(index - 1)) or solved.has(id_of(index - 2))
 
 
 ## The first open box that is not solved yet, -1 when there is none.
 static func next_open(solved: Array, full_game: bool) -> int:
-	for index: int in _ROWS.size():
-		if is_open(index, solved, full_game) and not solved.has(_ROWS[index]["id"]):
+	for index: int in count():
+		if is_open(index, solved, full_game) and not solved.has(id_of(index)):
 			return index
 	return -1
+
+
+static func _row(index: int) -> Dictionary:
+	var here: int = _ROWS.size()
+	return _ROWS[index] if index < here else LatePuzzles.ROWS[index - here]
 
 
 static func _list(row: Dictionary, key: String) -> Array:

@@ -152,18 +152,18 @@ UNLOCK_TOY_ROBOT_TEXT,A new toy: its beam burns through a whole line of bugs.,No
 UNLOCK_STUD_SLOW_NAME,Fluffy carpet bricks,Kocky s chlpatým kobercom
 UNLOCK_STUD_SLOW_TEXT,Some bricks slow the bugs that walk next to them.,"Niektoré kocky spomalia chrobáky, ktoré idú okolo."
 UNLOCK_STICKERS_A_NAME,Sticker sheet A,Hárok nálepiek A
-UNLOCK_STICKERS_A_TEXT,"Five new stickers: sticky tape, piggy bank, big marbles, domino and lone knight.","Päť nových nálepiek: lepiaca páska, prasiatko, veľké guľôčky, domino a osamelý rytier."
+UNLOCK_STICKERS_A_TEXT,"Seven new stickers: sticky tape, piggy bank, big marbles, domino, lone knight, blanket and coupon.","Sedem nových nálepiek: lepiaca páska, prasiatko, veľké guľôčky, domino, osamelý rytier, deka a kupón."
 UNLOCK_TOY_PLANE_NAME,Planes,Lietadielka
 UNLOCK_TOY_PLANE_TEXT,A new toy with a very long reach that goes for flying bugs.,"Nová hračka s veľmi dlhým doletom, ktorá ide po lietajúcich chrobákoch."
 UNLOCK_BRICKS_FANCY_NAME,Fancy bricks,Zvláštne kocky
 UNLOCK_BRICKS_FANCY_TEXT,Two big brick shapes for trickier mazes: the cross and the cup.,Dva veľké tvary kociek pre zložitejšie bludiská: kríž a miska.
 UNLOCK_STICKERS_B_NAME,Sticker sheet B,Hárok nálepiek B
-UNLOCK_STICKERS_B_TEXT,"Six new stickers: bubble gum, glitter, price tag, wet paint, jam jar and guard dog.","Šesť nových nálepiek: žuvačka, trblietky, cenovka, čerstvá farba, pohár lekváru a strážny pes."
-UPSELL_TITLE,The kitchen is waiting!,Kuchyňa čaká!
+UNLOCK_STICKERS_B_TEXT,"Seven new stickers: bubble gum, glitter, price tag, wet paint, jam jar, guard dog and twins.","Sedem nových nálepiek: žuvačka, trblietky, cenovka, čerstvá farba, pohár lekváru, strážny pes a dvojičky."
+UPSELL_TITLE,Three more rooms are waiting!,Čakajú ďalšie tri miestnosti!
 UPSELL_TEXT,Thank you for playing the free bedroom. The full game puts more on the shelf:,Ďakujeme za hru v detskej izbe. Plná hra má na polici viac:
-UPSELL_POINT_TOYS,"The kitchen: conveyor belts, three new bugs and the roach king","Kuchyňa: bežiace pásy, tri nové chrobáky a kráľ švábov"
-UPSELL_POINT_BRICKS,"Four more toys, two more sticker sheets and fancy bricks","Ďalšie štyri hračky, dva hárky nálepiek a zvláštne kocky"
-UPSELL_POINT_STICKERS,"The whole ladder, endless runs, the weekly run and twelve more puzzles","Celý rebrík, hra bez konca, týždenná výzva a dvanásť ďalších hlavolamov"
+UPSELL_POINT_TOYS,"Kitchen, bathroom and attic: each with its own rule, new bugs and a boss","Kuchyňa, kúpeľňa a povala: každá s vlastným pravidlom, novými chrobákmi a bossom"
+UPSELL_POINT_BRICKS,"Seven more toys, three more sticker sheets and fancy bricks","Ďalších sedem hračiek, tri hárky nálepiek a zvláštne kocky"
+UPSELL_POINT_STICKERS,"The whole ladder, endless runs, the weekly run and 22 more puzzles","Celý rebrík, hra bez konca, týždenná výzva a 22 ďalších hlavolamov"
 UPSELL_NOTE,"One purchase. No ads, no timers, nothing random to buy.","Jeden nákup. Žiadne reklamy, žiadne časovače, žiadne náhodné balíčky."
 UPSELL_BUY,Unlock the full game,Odomknúť plnú hru
 UPSELL_WISHLIST,Add to wishlist,Pridať do zoznamu želaní
@@ -207,7 +207,7 @@ HUD_STATS_DRUM,"Toys nearby shoot {tempo}% faster, range {range}","Hračky v oko
 HUD_DEALT,Dealt so far: {damage},Škody doteraz: {damage}
 HUD_BRANCH_MORE,"The same trick, much stronger.","Ten istý trik, ale oveľa silnejší."
 TIP_BELT,Belts carry bugs. Make them walk against the arrows!,Pásy nesú chrobáky. Donúť ich ísť proti šípkam!
-TIP_HOLE,Careful: bugs now also come out of the hole under the cupboard.,Pozor: chrobáky už lezú aj z diery pod skrinkou.
+TIP_HOLE,Careful: bugs now also come out of the second hole.,Pozor: chrobáky už lezú aj z druhej diery.
 TOAST_BELTS,The belts turned around! Check your maze.,Pásy sa otočili! Pozri si bludisko.
 TOY_TOP,Spinning top,Vĺčik
 TOY_DRUM,Drum,Bubon
@@ -276,7 +276,7 @@ STICKER_BLUE_CRAYON_TEXT,Toys on blue bricks reach one cell farther.,Hračky na 
 STICKER_YELLOW_CRAYON_NAME,Yellow crayon,Žltá pastelka
 STICKER_YELLOW_CRAYON_TEXT,Toys on yellow bricks shoot 40% faster.,Hračky na žltých kockách strieľajú o 40 % rýchlejšie.
 UNLOCK_STICKERS_C_NAME,Sticker sheet C,Hárok nálepiek C
-UNLOCK_STICKERS_C_TEXT,"Six new stickers: firecracker, night light, fly paper, can opener, moving box and treasure map.","Šesť nových nálepiek: petarda, nočné svetielko, mucholapka, otvárač, sťahovacia krabica a mapa pokladu."
+UNLOCK_STICKERS_C_TEXT,"Seven new stickers: firecracker, night light, fly paper, can opener, moving box, treasure map and party hat.","Sedem nových nálepiek: petarda, nočné svetielko, mucholapka, otvárač, sťahovacia krabica, mapa pokladu a párty klobúk."
 UNLOCK_TOY_TOP_NAME,Spinning top,Vĺčik
 UNLOCK_TOY_TOP_TEXT,A new toy for tight corners: hits everything next to it.,Nová hračka do úzkych zákrut: zasahuje všetko vedľa seba.
 UNLOCK_TOY_DRUM_NAME,Drum,Bubon
@@ -407,7 +407,7 @@ PUZZLE_SOLVED,Solved!,Vyriešené!
 PUZZLE_NO_HINT,Without a hint. Perfect!,Bez nápovedy. Perfektné!
 PUZZLE_WITH_HINT,Solve it without a hint for the second star.,Bez nápovedy dostaneš aj druhú hviezdu.
 PUZZLE_NEXT,Next box,Ďalšia škatuľa
-PUZZLE_MORE_FULL,Twelve more boxes are in the full game.,Ďalších dvanásť škatúľ je v plnej hre.
+PUZZLE_MORE_FULL,22 more boxes are in the full game.,V plnej hre je ďalších 22 škatúľ.
 PUZZLE_ALL_DONE,You solved every box!,Všetky škatule sú vyriešené!
 ACH_TITLE,Achievements,Úspechy
 ACH_FIRST_WAVE_NAME,First line,Prvá obrana
@@ -424,8 +424,8 @@ ACH_LADDER_5_NAME,Half way up,V polovici rebríka
 ACH_LADDER_5_TEXT,Win step 5 of the ladder.,Vyhraj stupeň 5 na rebríku.
 ACH_LADDER_10_NAME,Top of the ladder,Vrch rebríka
 ACH_LADDER_10_TEXT,Win step 10 of the ladder.,Vyhraj stupeň 10 na rebríku.
-ACH_LADDER_ALL_NAME,Two ladders,Dva rebríky
-ACH_LADDER_ALL_TEXT,Win step 10 in both rooms.,Vyhraj stupeň 10 vo všetkých miestnostiach.
+ACH_LADDER_ALL_NAME,All ladders,Všetky rebríky
+ACH_LADDER_ALL_TEXT,Win step 10 in every room.,Vyhraj stupeň 10 v každej miestnosti.
 ACH_CLEAN_WIN_NAME,Not one,Ani jeden
 ACH_CLEAN_WIN_TEXT,Win without losing a single life.,Vyhraj bez straty jediného života.
 ACH_FEW_TOYS_NAME,Small army,Malá armáda
@@ -453,7 +453,7 @@ ACH_PUZZLE_1_TEXT,Solve a puzzle box.,Vyrieš hlavolam.
 ACH_PUZZLE_8_NAME,Puzzled no more,Už to mám
 ACH_PUZZLE_8_TEXT,Solve 8 puzzle boxes.,Vyrieš 8 hlavolamov.
 ACH_PUZZLE_15_NAME,Box champion,Majster škatúľ
-ACH_PUZZLE_15_TEXT,Solve all 15 puzzle boxes.,Vyrieš všetkých 15 hlavolamov.
+ACH_PUZZLE_15_TEXT,Solve 15 puzzle boxes.,Vyrieš 15 hlavolamov.
 ACH_PUZZLE_CLEAN_NAME,No help needed,Bez pomoci
 ACH_PUZZLE_CLEAN_TEXT,Solve 10 puzzle boxes without a hint.,Vyrieš 10 hlavolamov bez nápovedy.
 ACH_DAILY_5_NAME,Every day,Deň čo deň
@@ -469,7 +469,7 @@ PUZZLE_THREE_DOORS_HINT,Put all toys at one wall and make the bugs walk along it
 PUZZLE_HAIRPIN_NAME,Hairpin,Vlásenka
 PUZZLE_HAIRPIN_TEXT,A top hits everything right next to it. Wrap the path around it.,Vĺčik zasahuje všetko hneď vedľa seba. Omotaj okolo neho cestu.
 PUZZLE_HAIRPIN_HINT,A top between two lanes hits both of them.,Vĺčik medzi dvoma chodbami zasiahne obe.
-PUZZLE_BOOST_PAD_NAME,The red pad,Červená podložka
+PUZZLE_BOOST_PAD_NAME,The red pad,Červený bod
 PUZZLE_BOOST_PAD_TEXT,One soldier and one red pad that makes him shoot faster.,"Jeden vojačik a červená podložka, na ktorej strieľa rýchlejšie."
 PUZZLE_BOOST_PAD_HINT,Only a toy that stands on the pad shoots faster. The pad decides where he stands.,"Rýchlejšie strieľa len hračka na podložke. Podložka určí, kde bude stáť."
 PUZZLE_CARPET_NAME,Soft carpet,Mäkký koberec
@@ -525,3 +525,113 @@ REVIEW_FAST,The fast ones slipped through. Slow them with a water pistol where t
 REVIEW_SWARM,"There were too many at once. Toys that hit a whole group help, next to a bend of the way.","Bolo ich priveľa naraz. Pomôžu hračky, ktoré zasiahnu celú skupinu, pri zákrute cesty."
 TIP_FLYERS,"The next wave can fly straight to the toy box! Soldiers and water pistols reach them, marbles do not.","Ďalšia vlna poletí rovno k debni! Vojačik a vodná pištoľ ich trafia, guľôčky nie."
 GULP_SHOUT,GULP!,HAM!
+ROOM_BATHROOM_NAME,Bathroom,Kúpeľňa
+ROOM_BATHROOM_TEXT,A pipe with two ends: bugs take it as a shortcut. Boss: the centipede.,Potrubie s dvoma koncami: chrobáky si ním skracujú cestu. Boss: stonožka.
+ROOM_ATTIC_NAME,Attic,Povala
+ROOM_ATTIC_TEXT,The toy box stands in the middle and bugs come from both sides. Boss: the stag beetle.,Debna stojí uprostred a chrobáky idú z oboch strán. Boss: roháč.
+BUG_SILVERFISH,Silverfish,Švehla
+BUG_WOODLOUSE,Woodlouse,Žižavka
+BUG_CENTIPEDE,Centipede,Stonožka
+BUG_CENTI_PART,Tail,Článok
+BUG_FIREFLY,Firefly,Svetluška
+BUG_LONGLEGS,Long-legs,Kosec
+BUG_STAG,Stag beetle,Roháč
+BUG_SILVERFISH_TEXT,"Silverfish are slippery: nothing slows, holds or pushes them.","Švehly sú klzké: nič ich nespomalí, nezdrží ani neodhodí."
+BUG_WOODLOUSE_TEXT,A hurt woodlouse rolls up for a moment and hardly feels a hit. Finish it fast!,Zranená žižavka sa na chvíľu zbalí do guľôčky a skoro nič necíti. Rýchlo ju dokonči!
+BUG_CENTIPEDE_TEXT,"The centipede! Pop its tail first, until then the head is well protected.","Stonožka! Najprv praskni články, dovtedy je hlava dobre chránená."
+BUG_CENTI_PART_TEXT,The tail of the centipede.,Články stonožky.
+BUG_FIREFLY_TEXT,Fireflies fly over the bricks and heal everybody around them. Pop them first!,Svetlušky letia ponad kocky a liečia všetkých naokolo. Praskni ich ako prvé!
+BUG_LONGLEGS_TEXT,"Long-legs step straight over your bricks, but every toy can hit them.","Kosce prekračujú kocky a idú rovno k debni, ale trafí ich každá hračka."
+BUG_STAG_TEXT,The stag beetle! It lowers its horns and charges. Hold it and the charge is over.,Roháč! Skloní parohy a rozbehne sa. Zdrž ho a rozbeh sa skončí.
+TIP_PIPE,Bugs crawl through the pipe. Make its two ends lie badly for them!,"Chrobáky lezú aj potrubím. Postav bludisko tak, aby im skratka nepomohla!"
+TIP_MIDDLE,Here the toy box is in the middle. Wind the way around it like a snail shell.,Debna je tu uprostred. Obtoč cestu okolo nej ako ulitu.
+HUD_ON_PIPE,The end of the pipe has to stay free.,Koniec potrubia musí ostať voľný.
+TOY_CLAY,Modelling clay,Plastelína
+TOY_CLAY_TEXT,Modelling clay: lays sticky lumps on the way. Whoever steps into one is held for a moment.,"Plastelína: kladie na cestu lepkavé hrudky. Kto na ňu stúpi, na chvíľu uviazne."
+TOY_LENS,Magnifying glass,Lupa
+TOY_LENS_TEXT,Magnifying glass: its light gets hotter the longer it stays on one bug. Good against big ones.,"Lupa: čím dlhšie svieti na jedného chrobáka, tým viac páli. Dobrá na veľkých."
+TOY_TRAIN,Toy train,Vláčik
+TOY_TRAIN_TEXT,Toy train: rides along the way against the bugs and rams everybody on it.,Vláčik: ide po ceste proti chrobákom a narazí do každého.
+BRANCH_CLAY_A,Sticky clay,Lepkavá plastelína
+BRANCH_CLAY_A_TEXT,Four lumps that hold longer.,"Štyri hrudky, ktoré držia dlhšie."
+BRANCH_CLAY_B,Cracker clay,Búchacia plastelína
+BRANCH_CLAY_B_TEXT,The lumps go off with a bang and hurt the whole group.,Hrudky vybuchnú a zasiahnu celú skupinu.
+BRANCH_LENS_A,Prism,Hranol
+BRANCH_LENS_A_TEXT,Splits the light: burns two bugs at once.,Rozdelí svetlo: páli dvoch chrobákov naraz.
+BRANCH_LENS_B,Burning glass,Zápalná lupa
+BRANCH_LENS_B_TEXT,Sets bugs on fire. The fire jumps to others when one pops.,"Zapáli chrobáka. Keď praskne, oheň preskočí na ďalších."
+BRANCH_TRAIN_A,Freight train,Nákladný vlak
+BRANCH_TRAIN_A_TEXT,Heavy: hits harder and pushes bugs two cells back.,Ťažký: naráža silnejšie a odtlačí chrobáky o dve políčka.
+BRANCH_TRAIN_B,Express,Rýchlik
+BRANCH_TRAIN_B_TEXT,Leaves more often and rides farther.,Vyráža častejšie a ide ďalej.
+UNLOCK_TOY_CLAY_NAME,Modelling clay,Plastelína
+UNLOCK_TOY_CLAY_TEXT,A new toy: lays lumps on the way that hold the bugs.,"Nová hračka: kladie na cestu hrudky, v ktorých chrobáky uviaznu."
+UNLOCK_TOY_LENS_NAME,Magnifying glass,Lupa
+UNLOCK_TOY_LENS_TEXT,A new toy: a ray of light that gets hotter and hotter.,"Nová hračka: lúč svetla, ktorý páli čoraz viac."
+UNLOCK_TOY_TRAIN_NAME,Toy train,Vláčik
+UNLOCK_TOY_TRAIN_TEXT,A new toy: rides through your maze against the bugs.,Nová hračka: jazdí tvojím bludiskom proti chrobákom.
+UNLOCK_STICKERS_D_NAME,Sticker sheet D,Hárok nálepiek D
+UNLOCK_STICKERS_D_TEXT,"Six new stickers: ruler, hourglass, snowball, shiny stud, ball of wool and green crayon.","Šesť nových nálepiek: pravítko, presýpacie hodiny, snehová guľa, lesklý výstupok, klbko vlny a zelená pastelka."
+STICKER_BLANKET_NAME,Blanket,Deka
+STICKER_BLANKET_TEXT,"Once in this run: when all lives are gone, you get 5 back.","Raz za hru: keď prídeš o všetky životy, 5 sa ti vráti."
+STICKER_COUPON_NAME,Coupon,Kupón
+STICKER_COUPON_TEXT,Upgrades cost 20% less.,Vylepšenia stoja o 20 % menej.
+STICKER_RULER_NAME,Ruler,Pravítko
+STICKER_RULER_TEXT,"Every step of the bug path over 25 makes all toys 1% stronger, up to 40%.","Každý krok cesty chrobákov nad 25 posilní všetky hračky o 1 %, najviac o 40 %."
+STICKER_HOURGLASS_NAME,Hourglass,Presýpacie hodiny
+STICKER_HOURGLASS_TEXT,Every 15 seconds all bugs stop for a moment.,Každých 15 sekúnd všetky chrobáky na chvíľu zastanú.
+STICKER_TWINS_NAME,Twins,Dvojičky
+STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 25% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 25 % rýchlejšie.
+STICKER_SNOWBALL_NAME,Snowball,Snehová guľa
+STICKER_SNOWBALL_TEXT,"Every popped bug makes all toys stronger until the wave ends, up to 40%.","Každý prasknutý chrobák posilní všetky hračky do konca vlny, najviac o 40 %."
+STICKER_SHINY_STUD_NAME,Shiny stud,Lesklý výstupok
+STICKER_SHINY_STUD_TEXT,Boost pads give 80% more damage instead of 35%.,Červené podložky pridajú 80 % sily namiesto 35 %.
+STICKER_YARN_NAME,Ball of wool,Klbko vlny
+STICKER_YARN_TEXT,Bugs that are held take 75% more damage.,Zdržané chrobáky utrpia o 75 % väčšiu škodu.
+STICKER_PARTY_HAT_NAME,Party hat,Párty klobúk
+STICKER_PARTY_HAT_TEXT,Fully upgraded toys shoot 25% faster.,Naplno vylepšené hračky strieľajú o 25 % rýchlejšie.
+STICKER_GREEN_CRAYON_NAME,Green crayon,Zelená pastelka
+STICKER_GREEN_CRAYON_TEXT,Toys on green bricks slow whatever they hit.,"Hračky na zelených kockách spomaľujú každého, koho trafia."
+RESCUE_SHOUT,The blanket saved the toy box! Lives: {lives},Deka zachránila debnu! Životy: {lives}
+ACH_BATHROOM_WIN_NAME,Squeaky clean,Vydrhnuté
+ACH_BATHROOM_WIN_TEXT,Win the bathroom.,Vyhraj kúpeľňu.
+ACH_ATTIC_WIN_NAME,Top of the house,Až pod strechou
+ACH_ATTIC_WIN_TEXT,Win the attic.,Vyhraj povalu.
+ACH_BOSSES_ALL_NAME,Whole house,Celý dom
+ACH_BOSSES_ALL_TEXT,Win in all four rooms.,Vyhraj vo všetkých štyroch miestnostiach.
+ACH_JACK_100_NAME,Big appetite,Veľký apetít
+ACH_JACK_100_TEXT,Surprise boxes popped 100 bugs.,Čertíky zlikvidovali 100 chrobákov.
+ACH_TRAIN_200_NAME,Right on time,Presne podľa poriadku
+ACH_TRAIN_200_TEXT,Toy trains popped 200 bugs.,Vláčiky zlikvidovali 200 chrobákov.
+ACH_PUZZLE_25_NAME,Every last box,Do poslednej škatule
+ACH_PUZZLE_25_TEXT,Solve all 25 puzzle boxes.,Vyrieš všetkých 25 hlavolamov.
+PUZZLE_PIPE_DREAM_NAME,Pipe dream,Rúrou domov
+PUZZLE_PIPE_DREAM_TEXT,The pipe brings the bugs almost to the toy box. Only its mouth can be walled in.,Potrubie privedie chrobáky skoro až k debni. Obstavať sa dá len okolie jeho konca.
+PUZZLE_PIPE_DREAM_HINT,A pipe nobody can reach is no shortcut. The bent brick fits around its mouth.,"Potrubie, ku ktorému sa nedá dostať, nie je skratka. Zahnutá kocka sedí okolo jeho konca."
+PUZZLE_SLIPPERY_NAME,Slippery guests,Klzkí hostia
+PUZZLE_SLIPPERY_TEXT,Silverfish: no water and no carpet slows them down.,Švehly: nespomalí ich voda ani koberec.
+PUZZLE_SLIPPERY_HINT,What does not slow them can still hit them. Let the way pass the top twice.,"Čo ich nespomalí, môže ich aspoň trafiť. Veď cestu okolo vĺčika dvakrát."
+PUZZLE_ROLY_POLY_NAME,Roly-poly,Do klbka
+PUZZLE_ROLY_POLY_TEXT,"A hurt woodlouse rolls up and hardly feels anything. Hit hard, or hit again later.","Zranená žižavka sa zbalí a skoro nič necíti. Udri silno, alebo znova neskôr."
+PUZZLE_ROLY_POLY_HINT,The marksman on the red pad hits hardest. Give him a long view.,Najsilnejšie trafí ostrostrelec na červenej podložke. Nech vidí ďaleko.
+PUZZLE_STICKY_FLOOR_NAME,Sticky floor,Lepkavá podlaha
+PUZZLE_STICKY_FLOOR_TEXT,Clay holds whoever steps in. Marbles like a crowd.,"Plastelína zdrží toho, kto na ňu stúpi. Guľôčky majú rady dav."
+PUZZLE_STICKY_FLOOR_HINT,Let the lumps lie where the marbles land.,"Hrudky majú ležať tam, kam dopadajú guľôčky."
+PUZZLE_ROUND_THE_BOX_NAME,Round the box,Okolo debny
+PUZZLE_ROUND_THE_BOX_TEXT,The toy box stands in the middle. How often can they walk around it?,Debna stojí uprostred. Koľkokrát ju vedia obísť?
+PUZZLE_ROUND_THE_BOX_HINT,Wind the way like a snail shell and put the toys on the wall between two lanes.,Stoč cestu ako ulitu a hračky daj na stenu medzi dve chodby.
+PUZZLE_STILTS_NAME,On stilts,Na chodúľoch
+PUZZLE_STILTS_TEXT,"Long-legs step over every wall, the ants from below do not.","Kosce prekročia každú stenu, mravce zdola nie."
+PUZZLE_STILTS_HINT,Long-legs walk a straight line from the hole to the box. Stand next to it.,Kosce idú rovnou čiarou od diery k debni. Postav sa vedľa nej.
+PUZZLE_HOT_LIGHT_NAME,Hot light,Horúce svetlo
+PUZZLE_HOT_LIGHT_TEXT,"Two magnifying glasses, six beetles. The light needs time.","Dve lupy, šesť fúzačov. Svetlo potrebuje čas."
+PUZZLE_HOT_LIGHT_HINT,"The longer a glass sees the same beetle, the hotter it gets. A carpet helps.","Čím dlhšie lupa vidí toho istého fúzača, tým viac páli. Koberec pomôže."
+PUZZLE_LAST_STOP_NAME,Last stop,Konečná stanica
+PUZZLE_LAST_STOP_TEXT,"Bunnies from below, ants from above, and only one train.","Chuchvalce zdola, mravce zhora a len jeden vláčik."
+PUZZLE_LAST_STOP_HINT,"The train rides toward the bugs along one way. Put it where both ways meet, then it meets everybody.","Vláčik ide chrobákom oproti po jednej ceste. Postav ho tam, kde sa obe cesty stretnú."
+PUZZLE_LONG_TAIL_NAME,The long tail,Dlhý chvost
+PUZZLE_LONG_TAIL_TEXT,The centipede. Its head hardly feels a thing while the tail is there.,"Stonožka. Kým má chvost, hlava skoro nič necíti."
+PUZZLE_LONG_TAIL_HINT,"The top and the clay take care of the tail, the marksman waits for the head.","Vĺčik a plastelína sa postarajú o chvost, ostrostrelec čaká na hlavu."
+PUZZLE_STAG_NIGHT_NAME,Night in the attic,Noc na povale
+PUZZLE_STAG_NIGHT_TEXT,"The stag beetle comes from above, spiders from below.","Roháč príde zhora, pavúky zdola."
+PUZZLE_STAG_NIGHT_HINT,Hold the stag when it charges. Clay on its way does just that.,"Zdrž roháča, keď sa rozbehne. Plastelína na ceste to urobí za teba."

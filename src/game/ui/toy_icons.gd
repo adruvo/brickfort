@@ -4,6 +4,11 @@ extends Node
 ## the real 3D models.
 
 const SIZE: int = 200
+const LONG_FEELERS: Array[int] = [
+	EnemyCatalog.Kind.ROACH,
+	EnemyCatalog.Kind.ROACH_KING,
+	EnemyCatalog.Kind.SILVERFISH,
+]
 
 var _viewports: Array[SubViewport] = []
 var _bugs: Array[SubViewport] = []
@@ -19,9 +24,12 @@ func _ready() -> void:
 		bug.material_override = GameMaterials.matte()
 		var box: AABB = bug.mesh.get_aabb()
 		# The long feelers of the roaches may reach to the edge: the body is what counts.
-		var feelers: bool = kind == EnemyCatalog.Kind.ROACH or kind == EnemyCatalog.Kind.ROACH_KING
+		var feelers: bool = LONG_FEELERS.has(kind)
 		var frame: float = box.get_longest_axis_size() * (0.72 if feelers else 0.98)
-		_bugs.append(_render(bug, frame, box.get_center().y))
+		var middle: Vector3 = box.get_center()
+		_bugs.append(_render(bug, frame, middle.y))
+		if not feelers:
+			bug.position = -Vector3(middle.x, 0.0, middle.z).rotated(Vector3.UP, bug.rotation.y)
 
 
 func texture(toy: int) -> Texture2D:

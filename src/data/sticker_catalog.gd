@@ -31,9 +31,19 @@ enum Sticker {
 	RED_CRAYON,
 	BLUE_CRAYON,
 	YELLOW_CRAYON,
+	BLANKET,
+	COUPON,
+	RULER,
+	HOURGLASS,
+	TWINS,
+	SNOWBALL,
+	SHINY_STUD,
+	YARN,
+	PARTY_HAT,
+	GREEN_CRAYON,
 }
 
-const COUNT: int = 26
+const COUNT: int = 36
 const IDS: PackedStringArray = [
 	"gold_star",
 	"sharp_pencil",
@@ -61,8 +71,18 @@ const IDS: PackedStringArray = [
 	"red_crayon",
 	"blue_crayon",
 	"yellow_crayon",
+	"blanket",
+	"coupon",
+	"ruler",
+	"hourglass",
+	"twins",
+	"snowball",
+	"shiny_stud",
+	"yarn",
+	"party_hat",
+	"green_crayon",
 ]
-## Stickers every profile starts with. The rest come from the three sticker sheets.
+## Stickers every profile starts with. The rest come from the four sticker sheets.
 const BASE: Array[int] = [
 	Sticker.GOLD_STAR,
 	Sticker.SHARP_PENCIL,
@@ -80,6 +100,8 @@ const SHEET_A: Array[int] = [
 	Sticker.BIG_MARBLES,
 	Sticker.DOMINO,
 	Sticker.LONE_KNIGHT,
+	Sticker.BLANKET,
+	Sticker.COUPON,
 ]
 const SHEET_B: Array[int] = [
 	Sticker.BUBBLE_GUM,
@@ -88,6 +110,7 @@ const SHEET_B: Array[int] = [
 	Sticker.WET_PAINT,
 	Sticker.JAM_JAR,
 	Sticker.GUARD_DOG,
+	Sticker.TWINS,
 ]
 const SHEET_C: Array[int] = [
 	Sticker.FIRECRACKER,
@@ -96,6 +119,15 @@ const SHEET_C: Array[int] = [
 	Sticker.CAN_OPENER,
 	Sticker.MOVING_BOX,
 	Sticker.TREASURE_MAP,
+	Sticker.PARTY_HAT,
+]
+const SHEET_D: Array[int] = [
+	Sticker.RULER,
+	Sticker.HOURGLASS,
+	Sticker.SNOWBALL,
+	Sticker.SHINY_STUD,
+	Sticker.YARN,
+	Sticker.GREEN_CRAYON,
 ]
 
 # The numbers of the rules.
@@ -131,10 +163,27 @@ const TREASURE_MAP_COINS: int = 1
 const RED_CRAYON_MULT: float = 1.5
 const BLUE_CRAYON_CELLS: float = 1.0
 const YELLOW_CRAYON_RATE: float = 1.4
+const GREEN_CRAYON_KEEP: float = 0.75
+const GREEN_CRAYON_TICKS: int = 30
+const BLANKET_LIVES: int = 5
+const COUPON_MULT: float = 0.8
+## Every step of the shortest way beyond RULER_FROM adds this much damage.
+const RULER_FROM: int = 25
+const RULER_STEP: float = 0.01
+const RULER_MAX: float = 0.4
+const HOURGLASS_EVERY: float = 15.0
+const HOURGLASS_SECONDS: float = 1.5
+const TWINS_RATE: float = 1.25
+const SNOWBALL_STEP: float = 0.004
+const SNOWBALL_MAX: float = 0.4
+const SHINY_STUD_DAMAGE: float = 1.8
+const YARN_MULT: float = 1.75
+const PARTY_HAT_RATE: float = 1.25
 ## Brick color of each crayon, an index into GameColors.BRICKS.
 const RED_BRICK: int = 0
 const YELLOW_BRICK: int = 1
 const BLUE_BRICK: int = 2
+const GREEN_BRICK: int = 3
 
 
 static func is_valid(sticker: int) -> bool:

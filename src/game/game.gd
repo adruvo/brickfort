@@ -147,12 +147,17 @@ func _mark_seen() -> void:
 		MetaProgress.mark_hint(Save.data, "door")
 	if sim.grid.has_belts:
 		MetaProgress.mark_hint(Save.data, "belt")
+	if sim.grid.has_pipe:
+		MetaProgress.mark_hint(Save.data, "pipe")
+	if sim.room == RoomCatalog.Room.ATTIC:
+		MetaProgress.mark_hint(Save.data, "middle")
 
 
 ## Introduces a bug the first time a run meets it.
 func _announce_bug(kind: int) -> void:
-	var known: bool = kind <= EnemyCatalog.Kind.ANT
-	if known or (sim.room == RoomCatalog.Room.KITCHEN and kind < EnemyCatalog.Kind.ROACH):
+	# The bugs of the bedroom are old friends in the rooms behind it.
+	var later: bool = sim.room != RoomCatalog.Room.BEDROOM
+	if kind <= EnemyCatalog.Kind.ANT or (later and kind < EnemyCatalog.Kind.ROACH):
 		return
 	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
 	if EnemyCatalog.is_boss(kind):
@@ -237,6 +242,20 @@ func _play_events() -> void:
 				_shake.add_trauma(0.6)
 			TdEvents.Kind.BANG:
 				GameSfx.play(&"bang", 0.1)
+			TdEvents.Kind.LUMP:
+				var cracker: bool = int(events.value(index, 0)) == ToyCatalog.Branch.B
+				GameSfx.play(&"bang" if cracker else &"splat", 0.1)
+			TdEvents.Kind.RAM:
+				GameSfx.play(&"ram", 0.1)
+			TdEvents.Kind.PIPE:
+				GameSfx.play(&"pipe", 0.15)
+			TdEvents.Kind.CHARGE:
+				GameSfx.play(&"stomp", 0.0)
+				_shake.add_trauma(0.4)
+			TdEvents.Kind.RESCUE:
+				GameSfx.play(&"win", 0.0)
+				var left: int = int(events.value(index, 0))
+				hud.banner(tr("RESCUE_SHOUT").format({"lives": left}), 3.5)
 			TdEvents.Kind.GUARDED:
 				GameSfx.play(&"bark")
 			TdEvents.Kind.WON, TdEvents.Kind.LOST:

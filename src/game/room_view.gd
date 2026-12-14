@@ -9,10 +9,16 @@ const PITCH: float = deg_to_rad(57.0)
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 6.0
+## Color and strength of the sun and the color of the shade, per room.
+const SUN: Array[Color] = [Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8")]
+const SUN_ENERGY: PackedFloat32Array = [0.95, 0.9, 0.9, 0.95]
+const SHADE: Array[Color] = [Color("aab4d8"), Color("c3cfd8"), Color("c6d6e0"), Color("a59cc8")]
 
 ## RoomCatalog.Room to build; set it before the view enters the tree.
 var room: int = RoomCatalog.Room.BEDROOM
 var belts: BeltLayer = BeltLayer.new()
+var pipes: PipeLayer = PipeLayer.new()
+var ground: GroundLayer = GroundLayer.new()
 var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
 var enemies: EnemyLayer = EnemyLayer.new()
@@ -31,7 +37,7 @@ var _sun: DirectionalLight3D = DirectionalLight3D.new()
 
 func _ready() -> void:
 	RoomDecor.build(self, room)
-	for layer: Node3D in [belts, path, preview, bricks, toys, enemies, fx]:
+	for layer: Node3D in [belts, pipes, path, preview, ground, bricks, toys, enemies, fx]:
 		add_child(layer)
 	preview.position.y = 0.01
 	camera.fov = FOV
@@ -40,9 +46,8 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	_sun.rotation = Vector3(deg_to_rad(-40.0), deg_to_rad(-128.0), 0.0)
-	var kitchen: bool = room == RoomCatalog.Room.KITCHEN
-	_sun.light_color = Color("fff8ee") if kitchen else Color("fff0d6")
-	_sun.light_energy = 0.9 if kitchen else 0.95
+	_sun.light_color = SUN[room]
+	_sun.light_energy = SUN_ENERGY[room]
 	_sun.shadow_enabled = true
 	_sun.shadow_blur = 1.6
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -53,7 +58,7 @@ func _ready() -> void:
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("2a2238")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("c3cfd8") if kitchen else Color("aab4d8")
+	environment.ambient_light_color = SHADE[room]
 	environment.ambient_light_energy = 0.5
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 2.2
@@ -66,6 +71,7 @@ func _ready() -> void:
 func bind(sim: TdSim) -> void:
 	_sim = sim
 	belts.sync(sim.grid)
+	pipes.sync(sim.grid)
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
 	show_current_path()
@@ -157,6 +163,10 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.GULP:
 			fx.number(RoomSpace.world(x, y, 1.5), tr("GULP_SHOUT"), Color("ffb13c"), true)
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), 14, 3.2)
+		TdEvents.Kind.PIPE, TdEvents.Kind.LUMP, TdEvents.Kind.GLOW:
+			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
+		TdEvents.Kind.CHARGE, TdEvents.Kind.CURL, TdEvents.Kind.RAM:
+			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.GUARDED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("53d3ff"), 0.45)
 			fx.burst(RoomSpace.world(x, y, 0.8), Color("53d3ff"), 10, 3.0)
@@ -166,6 +176,7 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	toys.update(_sim.combat, delta)
 	enemies.update(_sim.enemies, alpha, delta)
 	fx.update(_sim.combat, alpha, delta)
+	ground.update(_sim.combat, alpha)
 	camera.h_offset = shake.x * SHAKE_SCALE
 	camera.v_offset = shake.y * SHAKE_SCALE
 
@@ -306,6 +317,12 @@ func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
 		ToyCatalog.Toy.DRUM:
 			fx.ring(floor_at, reach, Color(Color("ffd23e"), full), 0.5)
 			fx.ring(floor_at, reach * 0.6, Color(Color("ff8a1f"), full), 0.4)
+		ToyCatalog.Toy.CLAY:
+			fx.streak(from, to, GameColors.TOYS[ToyCatalog.Toy.CLAY], 0.14, 0.16)
+		ToyCatalog.Toy.TRAIN:
+			fx.burst(Vector3(to.x, 0.5, to.z), Color("f2f2f2"), roundi(8.0 * calm()), 1.8)
+		ToyCatalog.Toy.LENS:
+			pass
 		ToyCatalog.Toy.JACK:
 			fx.streak(from + Vector3(0.0, 0.3, 0.0), to, Color("c9d2de"), 0.16, 0.2)
 			fx.burst(to + Vector3(0.0, 0.2, 0.0), Color("ffe27a"), 8, 3.0)
@@ -371,3 +388,28 @@ func _dust_motes() -> CPUParticles3D:
 	motes.mesh = quad
 	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return motes
+
+
+## What happens on the way of the bugs: the pipe, clay, fireflies, the stag and trains.
+func _play_ground(kind: int, look: int, at: Vector2, radius: float) -> void:
+	var full: float = calm()
+	var low: Vector3 = RoomSpace.world(at.x, at.y, 0.25)
+	match kind:
+		TdEvents.Kind.PIPE:
+			fx.burst(low, Color("9fdcf0"), roundi(6.0 * full), 2.0)
+		TdEvents.Kind.LUMP:
+			var clay: Color = GameColors.TOYS[ToyCatalog.Toy.CLAY]
+			if look == ToyCatalog.Branch.B:
+				clay = Color("ff8a3c")
+			fx.ring(RoomSpace.world(at.x, at.y, 0.07), radius, Color(clay, full), 0.35)
+			fx.burst(low, clay, roundi(9.0 * full), 2.8)
+		TdEvents.Kind.GLOW:
+			var glow: Color = Color(Color("b8f05a"), 0.7 * full)
+			fx.ring(RoomSpace.world(at.x, at.y, 0.4), radius, glow, 0.5)
+		TdEvents.Kind.CHARGE:
+			fx.number(RoomSpace.world(at.x, at.y, 2.2), "!", Color("ff5a3c"), true)
+			fx.burst(low, Color("d8c9a8"), 14, 3.0)
+		TdEvents.Kind.CURL:
+			fx.burst(low, Color("c9d6e6"), roundi(5.0 * full), 1.8)
+		TdEvents.Kind.RAM:
+			fx.burst(low, Color("ffe27a"), roundi(6.0 * full), 3.0)

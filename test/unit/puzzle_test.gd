@@ -20,8 +20,8 @@ func _fight(sim: TdPuzzleSim) -> TdSim.Phase:
 	return sim.phase
 
 
-func test_there_are_fifteen_boxes_with_texts() -> void:
-	assert_int(PuzzleCatalog.count()).is_equal(15)
+func test_there_are_twenty_five_boxes_with_texts() -> void:
+	assert_int(PuzzleCatalog.count()).is_equal(25)
 	for index: int in PuzzleCatalog.count():
 		var def: PuzzleDef = PuzzleCatalog.puzzle(index)
 		for key: String in [def.name_key(), def.text_key(), def.hint_key()]:
@@ -60,7 +60,7 @@ func test_a_solution_wins_every_time() -> void:
 
 
 func test_bricks_anywhere_do_not_solve_a_box() -> void:
-	for index: int in [0, 4, 9, 14]:
+	for index: int in [0, 4, 9, 14, 15, 19]:
 		var def: PuzzleDef = PuzzleCatalog.puzzle(index)
 		var rng: SimRng = SimRng.new(99 + index)
 		var wins: int = 0

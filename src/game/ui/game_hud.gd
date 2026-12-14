@@ -21,7 +21,7 @@ signal hint_pressed
 signal clear_pressed
 
 const TRAY_WIDTH: float = 580.0
-const TRAY_HEIGHT: float = 648.0
+const TRAY_HEIGHT: float = 736.0
 const MARGIN: float = 16.0
 ## A puzzle box gives up to four bricks, a run offers three.
 const CARDS: int = 4
@@ -113,6 +113,12 @@ func _ready() -> void:
 func layout(portrait: bool) -> void:
 	_portrait = portrait
 	_toy_grid.columns = 4 if portrait else 2
+	_toy_grid.add_theme_constant_override("v_separation", 8 if portrait else 6)
+	# 16:10 screens have 120 pixels more to share than 16:9.
+	var spare: float = get_viewport_rect().size.y - 1080.0
+	var high: float = ToyButton.HEIGHT if portrait else ToyButton.SLIM_HEIGHT + spare / 8.0
+	for button: ToyButton in toy_buttons:
+		button.set_height(high)
 	_branches.vertical = not portrait
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE)
 	_top.offset_left = MARGIN
@@ -208,7 +214,8 @@ func refresh(sim: TdSim) -> void:
 	start_button.visible = not placing
 	undo_button.visible = not placing and sim.can_undo_brick()
 	var full: bool = _pieces_row.visible or _place_row.visible or _tower_row.visible
-	strip.refresh(sim, not _portrait or not full)
+	var roomy: bool = not full if _portrait else not _tower_row.visible
+	strip.refresh(sim, roomy, not _portrait)
 	start_button.disabled = not building or sim.needs_sticker()
 	if boxed:
 		start_button.disabled = sim.phase == TdSim.Phase.WON
@@ -383,6 +390,7 @@ func _build_top() -> void:
 
 
 func _build_tray() -> void:
+	_tray.name = "Tray"
 	_tray.theme_type_variation = &"HudPanel"
 	add_child(_tray)
 	var column: VBoxContainer = VBoxContainer.new()

@@ -33,14 +33,15 @@ func setup(icons: ToyIcons) -> void:
 	add_child(_stickers)
 
 
-## roomy: the tray has space for the large cards.
-func refresh(sim: TdSim, roomy: bool) -> void:
+## roomy: the tray has space for the large cards. stacked: the stickers get their own row.
+func refresh(sim: TdSim, roomy: bool, stacked: bool = false) -> void:
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	var large: bool = roomy
-	var key: String = "%d %s %s %d" % [sim.wave, large, fighting, sim.stickers.size()]
+	var shape: int = int(large) + 2 * int(stacked)
+	var key: String = "%d %d %s %d" % [sim.wave, shape, fighting, sim.stickers.size()]
 	if key != _shown_key:
 		_shown_key = key
-		_rebuild(sim, large)
+		_rebuild(sim, large, stacked)
 		_skipped = COUNT_EVERY
 	if not fighting:
 		return
@@ -64,8 +65,9 @@ func sticker_count() -> int:
 	return _stickers.get_child_count()
 
 
-func _rebuild(sim: TdSim, large: bool) -> void:
-	vertical = large
+func _rebuild(sim: TdSim, large: bool, stacked: bool) -> void:
+	vertical = large or stacked
+	_title.visible = large or not stacked
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	for holder: Control in [_bugs, _stickers]:
 		for child: Node in holder.get_children():
@@ -73,8 +75,8 @@ func _rebuild(sim: TdSim, large: bool) -> void:
 			child.queue_free()
 	_labels.clear()
 	_cards.clear()
-	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if large else BoxContainer.ALIGNMENT_BEGIN
-	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if large else BoxContainer.ALIGNMENT_END
+	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
+	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_END
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
 	for entry: Vector2i in sim.plan.summary(sim.wave):
 		_bugs.add_child(_bug_card(entry.x, entry.y, large))

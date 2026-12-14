@@ -29,7 +29,10 @@ const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.ROBOT,
 	ToyCatalog.Toy.PLANE,
+	ToyCatalog.Toy.CLAY,
+	ToyCatalog.Toy.TRAIN,
 	ToyCatalog.Toy.DRUM,
+	ToyCatalog.Toy.LENS,
 	ToyCatalog.Toy.MARBLE,
 	ToyCatalog.Toy.JACK,
 	ToyCatalog.Toy.WATER,
@@ -37,6 +40,9 @@ const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.ROBOT,
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.TOP,
+	ToyCatalog.Toy.TRAIN,
+	ToyCatalog.Toy.LENS,
+	ToyCatalog.Toy.CLAY,
 ]
 const STICKER_ORDER: Array[int] = [
 	StickerCatalog.Sticker.WIND_UP_KEY,
@@ -52,6 +58,11 @@ const STICKER_ORDER: Array[int] = [
 	StickerCatalog.Sticker.RED_CRAYON,
 	StickerCatalog.Sticker.TREASURE_MAP,
 	StickerCatalog.Sticker.JAM_JAR,
+	StickerCatalog.Sticker.RULER,
+	StickerCatalog.Sticker.COUPON,
+	StickerCatalog.Sticker.SNOWBALL,
+	StickerCatalog.Sticker.HOURGLASS,
+	StickerCatalog.Sticker.PARTY_HAT,
 ]
 ## The focused bot looks at money and at rules that help a tight group of toys.
 const FOCUS_STICKERS: Array[int] = [
@@ -66,6 +77,10 @@ const FOCUS_STICKERS: Array[int] = [
 	StickerCatalog.Sticker.RUBBER_BAND,
 	StickerCatalog.Sticker.GLITTER,
 	StickerCatalog.Sticker.WIND_UP_KEY,
+	StickerCatalog.Sticker.PARTY_HAT,
+	StickerCatalog.Sticker.COUPON,
+	StickerCatalog.Sticker.TWINS,
+	StickerCatalog.Sticker.SNOWBALL,
 ]
 
 var style: Style = Style.MAZER
@@ -298,6 +313,9 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
 		ToyCatalog.Toy.TOP: 0.4 + 0.8 * small / total,
 		ToyCatalog.Toy.JACK: 0.3 + 1.0 * big / total,
+		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
+		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,
+		ToyCatalog.Toy.TRAIN: 0.6 + 0.4 * big / total,
 		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
 	}
 	for tower: TdTower in sim.combat.towers:
@@ -325,6 +343,9 @@ func _unfinished(sim: TdSim) -> int:
 func _path_points(sim: TdSim) -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	for entry: int in TdGrid.ENTRY_COUNT:
+		# A hole counts when somebody comes out of it in this wave or the next two.
+		if sim.wave <= 3 and not sim.plan.uses_entry(sim.wave + 2, entry):
+			continue
 		for index: int in sim.grid.path_cells(entry):
 			points.append(Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5))
 		# Wasps fly straight from the entry to the toy box: watch that lane too.

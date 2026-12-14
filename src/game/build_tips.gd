@@ -16,6 +16,10 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_START"
 	if not seen("belt") and sim.grid.has_belts:
 		return "TIP_BELT"
+	if not seen("pipe") and sim.grid.has_pipe:
+		return "TIP_PIPE"
+	if not seen("middle") and sim.room == RoomCatalog.Room.ATTIC:
+		return "TIP_MIDDLE"
 	if not seen("maze") and sim.wave == 2:
 		return "TIP_MAZE"
 	if not seen("flyers") and _flyers_come(sim):
@@ -51,4 +55,6 @@ static func check_key(check: TdGrid.Check) -> String:
 			return "HUD_RESERVED"
 		TdGrid.Check.BELT:
 			return "HUD_ON_BELT"
+		TdGrid.Check.PIPE:
+			return "HUD_ON_PIPE"
 	return "HUD_OUTSIDE"

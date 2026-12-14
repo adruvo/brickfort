@@ -1,6 +1,6 @@
 class_name PuzzleScreen
 extends MenuPage
-## The shelf of puzzle boxes: fifteen lids with the floor plan on them. A solved box wears
+## The shelf of puzzle boxes: twenty-five lids with the floor plan on them. A solved box wears
 ## a star, one solved without a hint two.
 
 signal chosen(index: int)
@@ -32,11 +32,12 @@ func _ready() -> void:
 
 
 func layout(portrait: bool, full: Vector2) -> void:
-	_grid.columns = 3 if portrait else 5
-	var rows: float = 5.0 if portrait else 3.0
+	_grid.columns = 4 if portrait else 9
+	var rows: float = 7.0 if portrait else 3.0
 	var high: float = (full.y - 400.0) / rows - 12.0
 	for lid: PuzzleTile in _tiles:
-		lid.custom_minimum_size = Vector2(300.0, clampf(high, 190.0, 270.0))
+		lid.set_narrow(not portrait)
+		lid.custom_minimum_size = Vector2(228.0 if portrait else 188.0, clampf(high, 190.0, 260.0))
 
 
 func tile(index: int) -> PuzzleTile:

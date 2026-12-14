@@ -16,7 +16,7 @@ var endless: bool = false
 var _content: MarginContainer = MarginContainer.new()
 var _cards: Array[Button] = []
 var _pips: Array[Control] = []
-var _card_box: BoxContainer = BoxContainer.new()
+var _card_box: GridContainer = GridContainer.new()
 var _step_name: Label = Label.new()
 var _step_text: Label = Label.new()
 var _easier: Button = Button.new()
@@ -59,7 +59,8 @@ func _ready() -> void:
 	title.text = "ROOMS_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	_card_box.add_theme_constant_override("separation", 16)
+	_card_box.add_theme_constant_override("h_separation", 14)
+	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)
 	for id: int in RoomCatalog.COUNT:
 		_card_box.add_child(_card(id))
@@ -161,18 +162,17 @@ func _card(id: int) -> Button:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(picture)
 	_pictures.append(picture)
-	var head: HBoxContainer = HBoxContainer.new()
+	var head: VBoxContainer = VBoxContainer.new()
+	head.add_theme_constant_override("separation", 0)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(head)
 	var title: Label = Label.new()
 	title.theme_type_variation = &"StatLabel"
 	title.text = RoomCatalog.name_key(id)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var progress: Label = Label.new()
 	progress.theme_type_variation = &"SmallBoldLabel"
 	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	progress.text = _progress(id)
 	head.add_child(progress)
 	var text: Label = Label.new()
@@ -180,7 +180,7 @@ func _card(id: int) -> Button:
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.text = tr(RoomCatalog.text_key(id)) if _is_open(id) else _lock_text(id)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size = Vector2(0.0, 68.0)
+	text.custom_minimum_size = Vector2(0.0, 136.0)
 	column.add_child(text)
 	return button
 
@@ -279,12 +279,12 @@ func _step_button(button: Button, node_name: String, text: String, step: int) ->
 func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
-	_card_box.vertical = portrait
-	var wide: float = 900.0 if portrait else minf(full.x * 0.4, 700.0)
+	_card_box.columns = 2 if portrait else 4
+	var wide: float = 460.0 if portrait else minf((full.x - 190.0) * 0.25, 440.0)
 	var free_height: float = full.y - (760.0 if portrait else 670.0)
 	var high: float = free_height * 0.5 if portrait else free_height
 	for button: Button in _cards:
-		button.custom_minimum_size = Vector2(wide, clampf(high, 270.0, 520.0))
+		button.custom_minimum_size = Vector2(wide, clampf(high, 270.0, 480.0))
 
 
 func _refresh() -> void:

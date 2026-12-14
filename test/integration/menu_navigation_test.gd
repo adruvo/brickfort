@@ -210,7 +210,7 @@ func test_tiles_show_the_progress_from_the_save() -> void:
 	var rooms: MenuTile = runner.find_child("Rooms")
 	assert_str(rooms.detail()).is_equal("Best wave: 9")
 	var puzzles: MenuTile = runner.find_child("Puzzles")
-	assert_str(puzzles.detail()).is_equal("2/15")
+	assert_str(puzzles.detail()).is_equal("2/25")
 	var shelf: MenuTile = runner.find_child("Shelf")
 	assert_bool(shelf.alert).is_true()
 

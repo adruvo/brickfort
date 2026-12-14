@@ -3,7 +3,7 @@ extends RefCounted
 ## What a run may use: decided by the meta unlocks and the demo limits, then handed to the
 ## sim so the rules never look at save data or the store.
 
-var toys: Array[bool] = [true, false, true, false, true, false, false, false]
+var toys: Array[bool] = [true, false, true, false, true, false, false, false, false, false, false]
 var shapes: Array[int] = BrickCatalog.BASE_SHAPES.duplicate()
 var studs: Array[int] = [BrickCatalog.Stud.BOOST]
 var stickers: Array[int] = StickerCatalog.BASE.duplicate()
@@ -18,6 +18,7 @@ static func everything() -> RunSetup:
 	setup.stickers.append_array(StickerCatalog.SHEET_A)
 	setup.stickers.append_array(StickerCatalog.SHEET_B)
 	setup.stickers.append_array(StickerCatalog.SHEET_C)
+	setup.stickers.append_array(StickerCatalog.SHEET_D)
 	return setup
 
 

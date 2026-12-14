@@ -9,6 +9,7 @@ enum Source {
 	RECORD,
 	ROOM_BEST,
 	ROOM_WIN,
+	ROOMS_WON,
 	RUNG,
 	RUNG_ALL_ROOMS,
 	SHELF,
@@ -23,6 +24,8 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "kitchen_open", "from": Source.ROOM_BEST, "arg": "bedroom", "goal": 10},
 	{"id": "first_win", "from": Source.ROOM_WIN, "arg": "bedroom", "goal": 1},
 	{"id": "kitchen_win", "from": Source.ROOM_WIN, "arg": "kitchen", "goal": 1},
+	{"id": "bathroom_win", "from": Source.ROOM_WIN, "arg": "bathroom", "goal": 1},
+	{"id": "attic_win", "from": Source.ROOM_WIN, "arg": "attic", "goal": 1},
 	{"id": "ladder_2", "from": Source.RUNG, "arg": "", "goal": 2},
 	{"id": "ladder_5", "from": Source.RUNG, "arg": "", "goal": 5},
 	{"id": "ladder_10", "from": Source.RUNG, "arg": "", "goal": 10},
@@ -32,15 +35,19 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "maze_50", "from": Source.RECORD, "arg": "longest_walk", "goal": 50},
 	{"id": "maze_70", "from": Source.RECORD, "arg": "longest_walk", "goal": 70},
 	{"id": "pops_1000", "from": Source.RECORD, "arg": "pops", "goal": 1000},
+	{"id": "jack_100", "from": Source.RECORD, "arg": "jack_pops", "goal": 100},
+	{"id": "train_200", "from": Source.RECORD, "arg": "train_pops", "goal": 200},
 	{"id": "pops_10000", "from": Source.RECORD, "arg": "pops", "goal": 10000},
 	{"id": "bosses_10", "from": Source.RECORD, "arg": "bosses", "goal": 10},
+	{"id": "bosses_all", "from": Source.ROOMS_WON, "arg": "", "goal": 4},
 	{"id": "shelf_5", "from": Source.SHELF, "arg": "", "goal": 5},
-	{"id": "shelf_all", "from": Source.SHELF, "arg": "", "goal": 11},
+	{"id": "shelf_all", "from": Source.SHELF, "arg": "", "goal": 15},
 	{"id": "endless_8", "from": Source.ENDLESS, "arg": "", "goal": 8},
 	{"id": "endless_14", "from": Source.ENDLESS, "arg": "", "goal": 14},
 	{"id": "puzzle_1", "from": Source.PUZZLES, "arg": "", "goal": 1},
 	{"id": "puzzle_8", "from": Source.PUZZLES, "arg": "", "goal": 8},
 	{"id": "puzzle_15", "from": Source.PUZZLES, "arg": "", "goal": 15},
+	{"id": "puzzle_25", "from": Source.PUZZLES, "arg": "", "goal": 25},
 	{"id": "puzzle_clean", "from": Source.PUZZLES_CLEAN, "arg": "", "goal": 10},
 	{"id": "daily_5", "from": Source.RECORD, "arg": "dailies", "goal": 5},
 	{"id": "weekly_1", "from": Source.RECORD, "arg": "weeklies", "goal": 1},
@@ -96,6 +103,11 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.room_best_wave(data, RoomCatalog.room_of(argument))
 		Source.ROOM_WIN:
 			return MetaProgress.room_wins(data, RoomCatalog.room_of(argument))
+		Source.ROOMS_WON:
+			var won: int = 0
+			for room: int in RoomCatalog.COUNT:
+				won += 1 if MetaProgress.room_wins(data, room) > 0 else 0
+			return won
 		Source.RUNG, Source.RUNG_ALL_ROOMS:
 			var rungs: Array[int] = []
 			for room: int in RoomCatalog.COUNT:

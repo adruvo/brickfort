@@ -4,11 +4,17 @@ extends RefCounted
 ## floor. Legs carry the animation weight 1 / -1 and wings 2 for the enemy shader.
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
-const DRAW_SCALE: PackedFloat32Array = [1.45, 1.4, 1.3, 1.35, 1.4, 1.75, 0.8, 1.4, 1.15, 1.35, 1.6]
+const DRAW_SCALE: PackedFloat32Array = [
+	1.45, 1.4, 1.3, 1.35, 1.4, 1.75, 0.8, 1.4, 1.15, 1.35, 1.6, 1.5, 1.4, 1.5, 1.5, 1.45, 1.1, 1.5
+]
 ## Height the kind is drawn at above the floor.
-const DRAW_HEIGHT: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0, 0.0, 1.1, 0.0, 0.0]
+const DRAW_HEIGHT: PackedFloat32Array = [
+	0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0, 0.0, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2, 0.0, 0.0
+]
 ## Height of the health bar above the floor.
-const BAR_HEIGHT: PackedFloat32Array = [0.62, 0.7, 1.0, 0.8, 1.95, 2.1, 0.65, 0.65, 1.6, 1.05, 2.0]
+const BAR_HEIGHT: PackedFloat32Array = [
+	0.62, 0.7, 1.0, 0.8, 1.95, 2.1, 0.65, 0.65, 1.6, 1.05, 2.0, 0.6, 0.75, 1.8, 0.95, 1.85, 1.3, 1.8
+]
 
 
 static func mesh(kind: int) -> ArrayMesh:
@@ -32,8 +38,28 @@ static func mesh(kind: int) -> ArrayMesh:
 			_snail(kit, true)
 		EnemyCatalog.Kind.ROACH_KING:
 			_roach(kit, 2.5, true)
+		EnemyCatalog.Kind.SILVERFISH:
+			LateEnemyModels.silverfish(kit)
+		EnemyCatalog.Kind.WOODLOUSE:
+			LateEnemyModels.woodlouse(kit)
+		EnemyCatalog.Kind.CENTIPEDE:
+			LateEnemyModels.centipede(kit, true)
+		EnemyCatalog.Kind.CENTI_PART:
+			LateEnemyModels.centipede(kit, false)
+		EnemyCatalog.Kind.FIREFLY:
+			LateEnemyModels.firefly(kit)
+		EnemyCatalog.Kind.LONGLEGS:
+			LateEnemyModels.longlegs(kit)
+		EnemyCatalog.Kind.STAG:
+			LateEnemyModels.stag(kit)
 		_:
 			_bunny(kit)
+	return kit.commit()
+
+
+static func rolled_woodlouse() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	LateEnemyModels.rolled(kit)
 	return kit.commit()
 
 
@@ -44,7 +70,7 @@ static func bare_snail() -> ArrayMesh:
 	return kit.commit()
 
 
-static func _legs(kit: MeshKit, pairs: int, reach: float, y: float, span: float) -> void:
+static func legs(kit: MeshKit, pairs: int, reach: float, y: float, span: float) -> void:
 	for pair: int in pairs:
 		var z: float = (float(pair) - float(pairs - 1) * 0.5) * span
 		for side: float in [-1.0, 1.0]:
@@ -74,7 +100,7 @@ static func _ant(kit: MeshKit, scale: float, crowned: bool) -> void:
 	for side: float in [-1.0, 1.0]:
 		var lean: Basis = Basis(Vector3.RIGHT, 0.9) * Basis(Vector3.BACK, side * 0.3)
 		kit.box(Vector3(side * 0.05, 0.25, 0.27) * s, Vector3(0.015, 0.14, 0.015) * s, body, lean)
-	_scaled_legs(kit, 3, 0.2 * s, 0.07 * s, 0.11 * s)
+	legs(kit, 3, 0.2 * s, 0.07 * s, 0.11 * s)
 	if crowned:
 		kit.ball(
 			Vector3(0.0, 0.2, -0.17) * s, Vector3(0.125, 0.07, 0.12) * s, Color("f3d9a4"), 10, 5
@@ -86,10 +112,6 @@ static func _ant(kit: MeshKit, scale: float, crowned: bool) -> void:
 			kit.cylinder(at, 0.02 * s, 0.06 * s, GameColors.GOLD, 5, 0.0)
 
 
-static func _scaled_legs(kit: MeshKit, pairs: int, reach: float, y: float, span: float) -> void:
-	_legs(kit, pairs, reach, y, span)
-
-
 static func _spider(kit: MeshKit) -> void:
 	var body: Color = GameColors.SPIDER
 	kit.ball(Vector3(0.0, 0.2, -0.1), Vector3(0.17, 0.15, 0.19), body, 10, 6)
@@ -98,7 +120,7 @@ static func _spider(kit: MeshKit) -> void:
 	for side: float in [-1.0, 1.0]:
 		kit.ball(Vector3(side * 0.045, 0.21, 0.2), Vector3.ONE * 0.03, Color("ff4d4d"), 6, 4)
 		kit.ball(Vector3(side * 0.09, 0.19, 0.17), Vector3.ONE * 0.018, Color("ff4d4d"), 5, 3)
-	_legs(kit, 4, 0.27, 0.11, 0.085)
+	legs(kit, 4, 0.27, 0.11, 0.085)
 
 
 static func _bunny(kit: MeshKit) -> void:
@@ -138,7 +160,7 @@ static func _beetle(kit: MeshKit) -> void:
 	kit.cylinder(
 		Vector3(0.0, 0.2, 0.33), 0.022, 0.12, GameColors.INK, 6, 0.0, Basis(Vector3.RIGHT, 1.1)
 	)
-	_legs(kit, 3, 0.2, 0.06, 0.15)
+	legs(kit, 3, 0.2, 0.06, 0.15)
 
 
 static func _wasp(kit: MeshKit) -> void:
@@ -189,7 +211,7 @@ static func _roach(kit: MeshKit, s: float, king: bool) -> void:
 			Vector3(0.03, 0.012, 0.22) * s,
 			body.lightened(0.3)
 		)
-	_legs(kit, 3, 0.24 * s, 0.06 * s, 0.13 * s)
+	legs(kit, 3, 0.24 * s, 0.06 * s, 0.13 * s)
 	if not king:
 		return
 	# The king: a crown, a red cape and a golden belly band.

@@ -18,6 +18,13 @@ enum Kind {
 	BANG,  ## b c = position, d = radius of a firecracker
 	GUARDED,  ## a = enemy kind, b c = position of a bug the guard dog threw out
 	GULP,  ## a = tower index, b c = position of the bug the surprise box swallowed, d = kind
+	PIPE,  ## b c = the end of the pipe where a bug came out
+	LUMP,  ## a = branch, b c = position, d = radius of the clay that went off
+	GLOW,  ## b c = position of the firefly, d = radius
+	CHARGE,  ## b c = position of the stag beetle that starts to run
+	CURL,  ## b c = position of a woodlouse that rolled up
+	RAM,  ## b c = position of a bug the train hit
+	RESCUE,  ## a = lives the blanket gave back
 }
 
 const STRIDE: int = 5

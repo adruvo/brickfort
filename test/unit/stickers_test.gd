@@ -36,7 +36,11 @@ func _pop(times: int, at: Vector2 = Vector2(5.5, 5.5)) -> void:
 func test_every_sticker_is_in_one_sheet_and_has_texts() -> void:
 	var seen: Dictionary[int, bool] = {}
 	for list: Array[int] in [
-		StickerCatalog.BASE, StickerCatalog.SHEET_A, StickerCatalog.SHEET_B, StickerCatalog.SHEET_C
+		StickerCatalog.BASE,
+		StickerCatalog.SHEET_A,
+		StickerCatalog.SHEET_B,
+		StickerCatalog.SHEET_C,
+		StickerCatalog.SHEET_D
 	]:
 		for sticker: int in list:
 			assert_bool(seen.has(sticker)).is_false()

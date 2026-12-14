@@ -68,7 +68,7 @@ func test_puzzle_marks_pay_stars_once() -> void:
 
 func test_every_achievement_has_a_source_texts_and_a_reachable_goal() -> void:
 	var ids: PackedStringArray = AchievementCatalog.ids()
-	assert_int(ids.size()).is_equal(25)
+	assert_int(ids.size()).is_equal(AchievementCatalog.ITEMS.size())
 	var seen: Dictionary[String, bool] = {}
 	var empty: Dictionary = SaveMigrations.defaults()
 	for id: String in ids:
@@ -77,25 +77,28 @@ func test_every_achievement_has_a_source_texts_and_a_reachable_goal() -> void:
 		assert_int(AchievementCatalog.progress(empty, id)).is_equal(0)
 		for key: String in [AchievementCatalog.name_key(id), AchievementCatalog.text_key(id)]:
 			assert_str(TranslationServer.translate(key)).is_not_equal(key)
-	assert_int(seen.size()).is_equal(25)
+	assert_int(seen.size()).is_equal(AchievementCatalog.ITEMS.size())
 	assert_int(AchievementCatalog.goal("shelf_all")).is_equal(MetaCatalog.ids().size())
-	assert_int(AchievementCatalog.goal("puzzle_15")).is_equal(PuzzleCatalog.count())
+	assert_int(AchievementCatalog.goal("puzzle_25")).is_equal(PuzzleCatalog.count())
 	assert_int(AchievementCatalog.progress(empty, "nothing")).is_equal(0)
 
 
 func test_a_finished_profile_has_all_achievements() -> void:
 	var data: Dictionary = _data(20, 9, 10)
-	data["rooms"]["kitchen"] = {"best_wave": 20, "wins": 3, "rung": 10}
+	for room: String in RoomCatalog.IDS:
+		data["rooms"][room] = {"best_wave": 20, "wins": 9, "rung": 10}
 	data["unlocked"] = Array(MetaCatalog.ids())
 	for id: String in PuzzleCatalog.ids():
 		MetaProgress.record_puzzle(data, id, false)
 	MetaProgress.record_endless(data, BEDROOM, 14, 2000, "x")
-	for id: String in ["waves", "pops", "bosses", "dailies", "weeklies", "clean_wins"]:
+	for id: String in [
+		"waves", "pops", "bosses", "dailies", "weeklies", "clean_wins", "jack_pops", "train_pops"
+	]:
 		MetaProgress.add_record(data, id, 10000)
 	MetaProgress.add_record(data, "few_toys_wins", 1)
 	MetaProgress.raise_record(data, "longest_walk", 70)
-	assert_int(AchievementBook.collect(data).size()).is_equal(25)
-	assert_int(AchievementBook.count(data)).is_equal(25)
+	assert_int(AchievementBook.collect(data).size()).is_equal(AchievementCatalog.ITEMS.size())
+	assert_int(AchievementBook.count(data)).is_equal(AchievementCatalog.ITEMS.size())
 	# They are new only once.
 	assert_int(AchievementBook.collect(data).size()).is_equal(0)
 
@@ -129,20 +132,23 @@ func test_next_step_leads_from_the_first_start_to_the_end() -> void:
 	step = NextStep.of(data, true)
 	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
 	assert_int(step.room).is_equal(KITCHEN)
-	data["rooms"]["kitchen"] = {"best_wave": 20, "wins": 1, "rung": 0}
 	MetaProgress.record_puzzle(data, "long_way", false)
+	for room: String in ["kitchen", "bathroom", "attic"]:
+		assert_str(RoomCatalog.IDS[NextStep.of(data, true).room]).is_equal(room)
+		data["rooms"][room] = {"best_wave": 20, "wins": 1, "rung": 0}
 	data["profile"]["stars"] = 0
 	step = NextStep.of(data, true)
 	assert_int(step.kind).is_equal(NextStep.Kind.CLIMB)
 	assert_int(step.rung).is_equal(1)
-	data["rooms"]["bedroom"]["rung"] = 1
-	data["rooms"]["kitchen"]["rung"] = 1
+	for room: String in RoomCatalog.IDS:
+		data["rooms"][room]["rung"] = 1
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.TRY_ENDLESS)
 
 
 func test_next_step_at_the_end_of_everything() -> void:
 	var data: Dictionary = _data(20, 5, 10)
-	data["rooms"]["kitchen"] = {"best_wave": 20, "wins": 5, "rung": 10}
+	for room: String in RoomCatalog.IDS:
+		data["rooms"][room] = {"best_wave": 20, "wins": 5, "rung": 10}
 	data["unlocked"] = Array(MetaCatalog.ids())
 	MetaProgress.record_puzzle(data, "long_way", false)
 	MetaProgress.record_endless(data, BEDROOM, 11, 1200, "x")

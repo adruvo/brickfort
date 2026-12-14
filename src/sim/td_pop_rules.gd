@@ -23,7 +23,7 @@ func popped(enemies: TdEnemies, slot: int) -> int:
 	var mods: RunMods = enemies.mods
 	var kills: int = enemies.kills
 	if mods.has(StickerCatalog.Sticker.JAM_JAR) and kills % StickerCatalog.JAM_JAR_EVERY == 0:
-		if enemies.target_cell[slot] >= 0:
+		if enemies.air[slot] == 0:
 			enemies.puddles.add(x, y, JAM_RADIUS, ToyCatalog.JAM_SECONDS, 0.0, -1)
 	if mods.has(StickerCatalog.Sticker.FIRECRACKER):
 		if kills % StickerCatalog.FIRECRACKER_EVERY == 0:

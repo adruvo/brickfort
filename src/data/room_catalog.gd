@@ -3,12 +3,12 @@ extends RefCounted
 ## The rooms a run can take place in: where the bugs come in, where the toy box stands,
 ## the mazing rule of the room and what a profile needs to play it.
 
-enum Room { BEDROOM, KITCHEN }
+enum Room { BEDROOM, KITCHEN, BATHROOM, ATTIC }
 ## Direction a belt tile moves what stands on it.
 enum Belt { NONE, RIGHT, LEFT, UP, DOWN }
 
-const COUNT: int = 2
-const IDS: PackedStringArray = ["bedroom", "kitchen"]
+const COUNT: int = 4
+const IDS: PackedStringArray = ["bedroom", "kitchen", "bathroom", "attic"]
 ## A room opens after this many cleared waves in the room before it.
 const NEXT_ROOM_WAVE: int = 10
 ## The belts of the kitchen turn around after these waves.
@@ -19,12 +19,20 @@ const BELT_AGAINST: float = 0.5
 const BELT_LAYOUTS: int = 3
 
 ## How long a good walk is here, against the bedroom (RunReview).
-const WALK: PackedFloat32Array = [1.0, 1.1]
+const WALK: PackedFloat32Array = [1.0, 1.1, 0.9, 0.75]
 
-const _GOALS: Array[Vector2i] = [Vector2i(5, 14), Vector2i(7, 14)]
+const _GOALS: Array[Vector2i] = [Vector2i(5, 14), Vector2i(7, 14), Vector2i(2, 14), Vector2i(5, 7)]
 const _ENTRIES: Array[Array] = [
 	[Vector2i(5, 0), Vector2i(0, 4)],
 	[Vector2i(2, 0), Vector2i(0, 8)],
+	[Vector2i(8, 0), Vector2i(10, 5)],
+	[Vector2i(5, 0), Vector2i(5, 14)],
+]
+## The two ends of the pipe in the bathroom, one line per floor.
+const _PIPES: Array[Array] = [
+	[Vector2i(8, 4), Vector2i(2, 10)],
+	[Vector2i(3, 3), Vector2i(8, 11)],
+	[Vector2i(5, 3), Vector2i(5, 11)],
 ]
 ## Straight belts per kitchen layout: [first cell, last cell]. The direction runs from the
 ## first cell to the last one until the belts turn around.
@@ -52,11 +60,29 @@ static func goal(room: int) -> Vector2i:
 	return _GOALS[room]
 
 
-## Entry 0 is at the top edge, entry 1 at the left edge of the play area.
+## Entry 0 is at the top edge, entry 1 at another edge of the play area.
 static func entries(room: int) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for cell: Vector2i in _ENTRIES[room]:
 		result.append(cell)
+	return result
+
+
+## The step from an entry to the place just outside the rug where its bugs start.
+static func outside(entry: Vector2i) -> Vector2i:
+	if entry.y == 0:
+		return Vector2i.UP
+	if entry.y == TdGrid.HEIGHT - 1:
+		return Vector2i.DOWN
+	return Vector2i.LEFT if entry.x == 0 else Vector2i.RIGHT
+
+
+## The two ends of the pipe of a room, empty without one. The seed picks the floor.
+static func pipe(room: int, run_seed: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if room == Room.BATHROOM:
+		for cell: Vector2i in _PIPES[posmod(run_seed, _PIPES.size())]:
+			result.append(cell)
 	return result
 
 

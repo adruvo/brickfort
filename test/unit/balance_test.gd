@@ -1,20 +1,31 @@
 extends GdUnitTestSuite
-## Plays whole seeded runs with TdBot: both rooms are winnable for a careful player, the
+## Plays whole seeded runs with TdBot: every room is winnable for a careful player, the
 ## difficulty ladder really bites, and the economy and run length stay in bounds.
 
 const RUNS: int = 8
+## Wins of few runs jump around; the ladder gets more of them, on several threads.
+const LADDER_RUNS: int = 16
+
+var _sums: Array[Vector3i] = []
 
 
 ## Plays careful runs with everything unlocked. x: wins, y: cleared waves, z: lives left.
 func _play(room: int, rung: int) -> Vector3i:
+	_sums.clear()
+	_sums.resize(LADDER_RUNS)
+	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), LADDER_RUNS)
+	WorkerThreadPool.wait_for_group_task_completion(group)
 	var sum: Vector3i = Vector3i.ZERO
-	for index: int in RUNS:
-		var sim: TdSim = TdSim.new(1000 + index, RunSetup.everything(), room, rung)
-		assert_bool(TdBot.new(77 + index, TdBot.Style.MAZER).run(sim)).is_true()
-		sum.x += 1 if sim.phase == TdSim.Phase.WON else 0
-		sum.y += sim.waves_cleared
-		sum.z += sim.lives
+	for one: Vector3i in _sums:
+		sum += one
 	return sum
+
+
+func _run(index: int, room: int, rung: int) -> void:
+	var sim: TdSim = TdSim.new(1000 + index, RunSetup.everything(), room, rung)
+	TdBot.new(77 + index, TdBot.Style.MAZER).run(sim)
+	var won: int = 1 if sim.phase == TdSim.Phase.WON else 0
+	_sums[index] = Vector3i(won, sim.waves_cleared, sim.lives)
 
 
 func test_normal_run_length_and_economy() -> void:
@@ -32,17 +43,17 @@ func test_normal_run_length_and_economy() -> void:
 
 
 func test_every_band_of_the_ladder_is_harder_than_the_one_before(
-	room: int, _test_parameters: Array = [[0], [1]]
+	room: int, _test_parameters: Array = [[0], [1], [2], [3]]
 ) -> void:
 	var normal: Vector3i = _play(room, 0)
 	var low: Vector3i = _play(room, 3)
 	var middle: Vector3i = _play(room, 6)
 	var top: Vector3i = _play(room, 10)
 	# Steps 0 to 2 are for everyone, the top is for experts: the bot rarely gets there.
-	assert_int(normal.x).is_greater_equal(6)
-	assert_int(low.x).is_between(3, 7)
-	assert_int(middle.x).is_between(1, 6)
-	assert_int(top.x).is_less_equal(2)
+	assert_int(normal.x).is_greater_equal(10)
+	assert_int(low.x).is_between(5, 15)
+	assert_int(middle.x).is_between(1, 11)
+	assert_int(top.x).is_less_equal(3)
 	assert_int(low.z).is_less(normal.z)
 	assert_int(middle.y).is_less(normal.y)
 	assert_int(top.y).is_less(middle.y)

@@ -363,3 +363,40 @@ func test_clear_puts_every_brick_and_toy_back_into_the_box() -> void:
 	game.hud.clear_button.pressed.emit()
 	assert_int(box.brick_offer.size()).is_equal(box.puzzle.pieces.size())
 	assert_int(box.combat.towers.size()).is_equal(0)
+
+
+func test_a_wave_without_a_new_bug_introduces_nobody() -> void:
+	var game: Game = _game(await _start())
+	game.sim.wave = 13
+	assert_int(game.sim.plan.new_kind(13)).is_equal(-1)
+	game.start_wave()
+	assert_str(game.hud.tip_key()).is_not_equal(tr("BUG_STAG_TEXT"))
+	game.sim.wave = 20
+	game.sim.phase = TdSim.Phase.BUILD
+	game.start_wave()
+	assert_str(game.hud.tip_key()).is_equal(tr("BUG_QUEEN_TEXT"))
+
+
+func test_the_side_tray_holds_every_toy_and_the_start_button() -> void:
+	Settings.set_language("sk")
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	for sticker: int in 6:
+		game.sim.stickers.append(sticker)
+	game.hud.layout(false)
+	for button: ToyButton in game.hud.toy_buttons:
+		button.set_height(ToyButton.SLIM_HEIGHT)
+	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
+	var limit: float = 1080.0 - 2.0 * GameHud.MARGIN
+	game.hud.refresh(game.sim)
+	await runner.simulate_frames(2)
+	assert_float(tray.get_combined_minimum_size().y).is_less_equal(limit)
+	var cell: Vector2i = Vector2i(2, 5)
+	game.sim.grid.place([cell], 0, -1, 0)
+	assert_bool(game.sim.buy_toy(ToyCatalog.Toy.SOLDIER, cell)).is_true()
+	game.build.tap_cell(cell)
+	assert_object(game.build.selected).is_not_null()
+	game.hud.refresh(game.sim)
+	await runner.simulate_frames(2)
+	assert_float(tray.get_combined_minimum_size().y).is_less_equal(limit)

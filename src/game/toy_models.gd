@@ -46,6 +46,12 @@ static func head(toy: int, variant: int) -> ArrayMesh:
 			_spinning_top(kit, level, branch)
 		ToyCatalog.Toy.DRUM:
 			_drum(kit, level, branch)
+		ToyCatalog.Toy.CLAY:
+			LateToyModels.clay(kit, level, branch)
+		ToyCatalog.Toy.LENS:
+			LateToyModels.lens(kit, level, branch)
+		ToyCatalog.Toy.TRAIN:
+			LateToyModels.depot(kit, level, branch)
 		_:
 			_jack(kit, level, branch)
 	return kit.commit()

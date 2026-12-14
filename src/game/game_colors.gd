@@ -21,7 +21,10 @@ const TOYS: Array[Color] = [
 	Color("7a56d8"),
 	Color("ff5fa2"),
 	Color("2f5fd6"),
-	Color("ff9d2e")
+	Color("ff9d2e"),
+	Color("5cc46a"),
+	Color("e0b23c"),
+	Color("d63d4f"),
 ]
 const SKIN: Color = Color("f2c79b")
 const INK: Color = Color("2d2545")
@@ -39,6 +42,21 @@ const FRUIT_FLY: Color = Color("d8452f")
 const SNAIL: Color = Color("f0c08a")
 const SNAIL_SHELL: Color = Color("e0567a")
 const ROACH_KING: Color = Color("7c3414")
+const SILVERFISH: Color = Color("aebfd0")
+const WOODLOUSE: Color = Color("6f7f96")
+const CENTIPEDE: Color = Color("c4502a")
+const FIREFLY: Color = Color("d8f05a")
+const LONGLEGS: Color = Color("9a6a44")
+const STAG: Color = Color("4a2a3c")
+const LATE_BUGS: Dictionary[int, Color] = {
+	EnemyCatalog.Kind.SILVERFISH: SILVERFISH,
+	EnemyCatalog.Kind.WOODLOUSE: WOODLOUSE,
+	EnemyCatalog.Kind.CENTIPEDE: CENTIPEDE,
+	EnemyCatalog.Kind.CENTI_PART: CENTIPEDE,
+	EnemyCatalog.Kind.FIREFLY: FIREFLY,
+	EnemyCatalog.Kind.LONGLEGS: LONGLEGS,
+	EnemyCatalog.Kind.STAG: Color("7d4a63"),
+}
 
 
 static func stud(kind: int) -> Color:
@@ -73,4 +91,4 @@ static func bug(kind: int) -> Color:
 			return FRUIT_FLY
 		EnemyCatalog.Kind.SNAIL:
 			return SNAIL_SHELL
-	return ANT_HEAD
+	return LATE_BUGS.get(kind, ANT_HEAD)

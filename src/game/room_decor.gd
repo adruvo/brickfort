@@ -13,9 +13,16 @@ const CHEST: Color = Color("d9342b")
 
 
 static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
-	if room == RoomCatalog.Room.KITCHEN:
-		KitchenDecor.build(parent)
-		return
+	match room:
+		RoomCatalog.Room.KITCHEN:
+			KitchenDecor.build(parent)
+			return
+		RoomCatalog.Room.BATHROOM:
+			BathroomDecor.build(parent)
+			return
+		RoomCatalog.Room.ATTIC:
+			AtticDecor.build(parent)
+			return
 	add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
 	add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
 	add(parent, _fringe(), GameMaterials.matte())

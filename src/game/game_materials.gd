@@ -14,6 +14,8 @@ const OUTLINE: Shader = preload("res://src/game/shaders/outline.gdshader")
 const BELT: Shader = preload("res://src/game/shaders/belt.gdshader")
 const TILES: Shader = preload("res://src/game/shaders/tiles.gdshader")
 const PICNIC: Shader = preload("res://src/game/shaders/picnic.gdshader")
+const MAT: Shader = preload("res://src/game/shaders/mat.gdshader")
+const QUILT: Shader = preload("res://src/game/shaders/quilt.gdshader")
 const GLOW: Shader = preload("res://src/game/shaders/glow.gdshader")
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
@@ -47,6 +49,28 @@ static func tiles() -> ShaderMaterial:
 
 static func picnic() -> ShaderMaterial:
 	return _shared("picnic", PICNIC, {})
+
+
+static func bath_tiles() -> ShaderMaterial:
+	var colors: Dictionary = {
+		"light_tile": Color("a9c4c0"),
+		"dark_tile": Color("d98f86"),
+		"grout": Color("8a8580"),
+		"size": 1.1,
+	}
+	return _shared("bath_tiles", TILES, colors)
+
+
+static func bath_mat() -> ShaderMaterial:
+	return _shared("bath_mat", MAT, {})
+
+
+static func attic_boards() -> ShaderMaterial:
+	return _shared("attic_boards", WOOD, {"wood_color": Color("5c4740")})
+
+
+static func quilt() -> ShaderMaterial:
+	return _shared("quilt", QUILT, {})
 
 
 static func rug() -> ShaderMaterial:

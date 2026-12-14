@@ -4,7 +4,10 @@ extends GdUnitTestSuite
 
 func test_default_setup_is_the_free_toy_set() -> void:
 	var setup: RunSetup = MetaCatalog.setup_for([], false)
-	assert_array(setup.toys).is_equal([true, false, true, false, true, false, false, false])
+	for toy: int in ToyCatalog.COUNT:
+		var free: bool = MetaCatalog.unlock_of_toy(toy).is_empty()
+		assert_bool(setup.allows_toy(toy)).is_equal(free)
+	assert_int(setup.toys.count(true)).is_equal(3)
 	assert_array(setup.studs).is_equal([BrickCatalog.Stud.BOOST])
 	assert_int(setup.stickers.size()).is_equal(StickerCatalog.BASE.size())
 

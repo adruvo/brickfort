@@ -8,7 +8,7 @@ const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
 const BAR_CAPACITY: int = 190
 ## Model used by each enemy kind (dustlings are small dust bunnies).
-const MESH_OF_KIND: PackedInt32Array = [0, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9]
+const MESH_OF_KIND: PackedInt32Array = [0, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.ANT,
 	EnemyCatalog.Kind.SPIDER,
@@ -20,16 +20,46 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.FRUIT_FLY,
 	EnemyCatalog.Kind.SNAIL,
 	EnemyCatalog.Kind.ROACH_KING,
+	EnemyCatalog.Kind.SILVERFISH,
+	EnemyCatalog.Kind.WOODLOUSE,
+	EnemyCatalog.Kind.CENTIPEDE,
+	EnemyCatalog.Kind.CENTI_PART,
+	EnemyCatalog.Kind.FIREFLY,
+	EnemyCatalog.Kind.LONGLEGS,
+	EnemyCatalog.Kind.STAG,
 ]
-## The model after the last of MESH_KINDS: a snail whose shell broke.
-const BARE_SNAIL: int = 10
+## The models after the last of MESH_KINDS: a snail whose shell broke, a rolled woodlouse.
+const BARE_SNAIL: int = 17
+const ROLLED: int = 18
+const ROLL_SPEED: float = 0.35
 const FLASH_TICKS: float = 3.0
 ## Bugs that are hit all the time would stay white with a full flash.
-const FLASH_OF_KIND: PackedFloat32Array = [1.0, 1.0, 0.35, 0.45, 1.0, 0.2, 0.8, 0.8, 1.0, 0.45, 0.2]
+const FLASH_OF_KIND: PackedFloat32Array = [
+	1.0, 1.0, 0.35, 0.45, 1.0, 0.2, 0.8, 0.8, 1.0, 0.45, 0.2, 0.8, 0.45, 0.2, 0.4, 0.6, 0.6, 0.2
+]
 ## Small bugs show their health only this long after a hit, so a crowd stays readable.
 const BAR_TICKS: float = 18.0
 ## Kinds that take many hits and keep their health bar.
-const TOUGH: Array[bool] = [false, false, true, true, false, true, false, false, false, true, true]
+const TOUGH: Array[bool] = [
+	false,
+	false,
+	true,
+	true,
+	false,
+	true,
+	false,
+	false,
+	false,
+	true,
+	true,
+	false,
+	true,
+	true,
+	true,
+	true,
+	false,
+	true,
+]
 const CHAMPION_SIZE: float = 1.35
 ## Sideways distance of a wide bug from the middle of the path, in cells.
 const LANE_OFFSET: float = 0.22
@@ -59,6 +89,7 @@ func _ready() -> void:
 			EnemyModels.mesh(kind), BOSS_CAPACITY if EnemyCatalog.is_boss(kind) else CAPACITY
 		)
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
+	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
 	_used.resize(_multis.size())
 	_cell_hp.resize(TdGrid.SIZE)
 	_cell_max.resize(TdGrid.SIZE)
@@ -98,6 +129,9 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var mesh_slot: int = MESH_OF_KIND[kind]
 		if kind == EnemyCatalog.Kind.SNAIL and enemies.shell[slot] <= 0:
 			mesh_slot = BARE_SNAIL
+		var rolled: bool = kind == EnemyCatalog.Kind.WOODLOUSE and enemies.guard[slot] < 1.0
+		if rolled:
+			mesh_slot = ROLLED
 		var used: int = _used[mesh_slot]
 		var multi: MultiMesh = _multis[mesh_slot]
 		if used >= multi.instance_count:
@@ -124,12 +158,19 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		if height > 0.0:
 			height += sin(float(enemies.tick + slot * 7) * 0.2) * 0.08
 		var aside: Vector2 = Vector2(wiggle, wiggle2) * 0.36
+		if kind == EnemyCatalog.Kind.CENTI_PART:
+			aside = Vector2.ZERO
 		if EnemyCatalog.WIDE[kind]:
 			# Two lanes: the sim keeps the bugs of one lane apart, the other one fills the gaps.
 			var side: float = LANE_OFFSET if enemies.lane[slot] == 0 else -LANE_OFFSET
 			aside = Vector2(cos(yaw), -sin(yaw)) * side
 		var origin: Vector3 = RoomSpace.world(x + aside.x, y + aside.y, height)
-		var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size)
+		var basis: Basis = Basis(Vector3.UP, yaw)
+		if rolled:
+			# About the middle of the ball, not about the floor.
+			basis *= Basis(Vector3.RIGHT, float(enemies.tick + slot) * ROLL_SPEED)
+			origin += (Vector3.UP - basis * Vector3.UP) * 0.24 * size
+		basis = basis.scaled(Vector3.ONE * size)
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
 		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)

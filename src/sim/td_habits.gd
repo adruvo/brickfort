@@ -1,17 +1,24 @@
 class_name TdHabits
 extends RefCounted
-## What some bugs do by themselves while they walk: bosses lay ants or stamp.
+## What some bugs do by themselves: bosses lay ants, stamp or charge, fireflies heal, roaches
+## run when they are hit, woodlice roll up, and a centipede pulls a tail.
 
 const DT: float = 1.0 / 30.0
+## dash_ticks of a bug that dashes only once.
+const NEVER_AGAIN: int = -(1 << 24)
 
 
-## Seconds until a bug of this kind does its thing for the first time, 0 for never.
+## Seconds between two turns of a habit of this kind, 0 for none.
 static func pause(kind: int) -> float:
 	match kind:
 		EnemyCatalog.Kind.QUEEN:
 			return EnemyCatalog.QUEEN_BROOD_SECONDS
 		EnemyCatalog.Kind.ROACH_KING:
 			return EnemyCatalog.STOMP_SECONDS
+		EnemyCatalog.Kind.FIREFLY:
+			return EnemyCatalog.GLOW_SECONDS
+		EnemyCatalog.Kind.STAG:
+			return EnemyCatalog.CHARGE_PAUSE
 	return 0.0
 
 
@@ -34,3 +41,100 @@ static func turn(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 			enemies.stomps.append(x)
 			enemies.stomps.append(y)
 			events.push(TdEvents.Kind.STOMP, 0.0, x, y, EnemyCatalog.STOMP_RADIUS)
+		EnemyCatalog.Kind.FIREFLY:
+			if _heal_around(enemies, slot):
+				events.push(TdEvents.Kind.GLOW, 0.0, x, y, EnemyCatalog.GLOW_RADIUS)
+		EnemyCatalog.Kind.STAG:
+			enemies.dash_ticks[slot] = int(EnemyCatalog.CHARGE_SECONDS / DT)
+			events.push(TdEvents.Kind.CHARGE, 0.0, x, y)
+
+
+## The pace of a bug that runs, rests or rolls, as a factor. Counts its dash_ticks.
+static func dash(enemies: TdEnemies, slot: int) -> float:
+	if enemies.dash_ticks[slot] < 0:
+		enemies.dash_ticks[slot] += 1
+		return 1.0
+	enemies.dash_ticks[slot] -= 1
+	var done: bool = enemies.dash_ticks[slot] == 0
+	match enemies.kind[slot]:
+		EnemyCatalog.Kind.WOODLOUSE:
+			if done:
+				enemies.dash_ticks[slot] = NEVER_AGAIN
+				enemies.guard[slot] = 1.0
+			return EnemyCatalog.CURL_SPEED
+		EnemyCatalog.Kind.STAG:
+			return EnemyCatalog.CHARGE_SPEED
+	if done:
+		enemies.dash_ticks[slot] = -int(EnemyCatalog.ROACH_REST_SECONDS / DT)
+	return EnemyCatalog.ROACH_DASH_SPEED
+
+
+## A hit that did not pop a rested bug: a roach runs, a woodlouse may roll up.
+static func hurt(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
+	match enemies.kind[slot]:
+		EnemyCatalog.Kind.ROACH:
+			enemies.dash_ticks[slot] = int(EnemyCatalog.ROACH_DASH_SECONDS / DT)
+		EnemyCatalog.Kind.WOODLOUSE:
+			if enemies.hp[slot] > enemies.max_hp[slot] * EnemyCatalog.CURL_BELOW:
+				return
+			enemies.dash_ticks[slot] = int(EnemyCatalog.CURL_SECONDS / DT)
+			enemies.guard[slot] = EnemyCatalog.CURL_DAMAGE
+			events.push(TdEvents.Kind.CURL, 0.0, enemies.x[slot], enemies.y[slot])
+
+
+## The parts of a centipede wait in the hole behind its head and follow it out.
+static func grow_tail(enemies: TdEnemies, head: int) -> void:
+	for index: int in EnemyCatalog.TAIL_PARTS:
+		var part: int = enemies.spawn(
+			EnemyCatalog.Kind.CENTI_PART,
+			enemies.x[head],
+			enemies.y[head],
+			enemies.target_cell[head]
+		)
+		enemies.leader[part] = head
+		enemies.moved[part] = -EnemyCatalog.TAIL_GAP * float(index + 1)
+	enemies.guard[head] = EnemyCatalog.HEAD_SHARE
+
+
+## The head or a part is gone. Without parts the head is bare, without the head they run.
+static func tail_broke(enemies: TdEnemies, slot: int) -> void:
+	var head: int = enemies.leader[slot]
+	if head < 0:
+		for part: int in enemies.count:
+			if enemies.alive[part] != 0 and enemies.leader[part] == slot:
+				enemies.leader[part] = -1
+				enemies.pace[part] *= EnemyCatalog.LOST_TAIL_SPEED
+		return
+	enemies.leader[slot] = -1
+	if tail_parts(enemies, head) == 0:
+		enemies.guard[head] = 1.0
+
+
+static func tail_parts(enemies: TdEnemies, head: int) -> int:
+	var left: int = 0
+	for part: int in enemies.count:
+		if enemies.alive[part] != 0 and enemies.leader[part] == head:
+			left += 1
+	return left
+
+
+## A firefly mends everybody around it, but no other firefly.
+static func _heal_around(enemies: TdEnemies, slot: int) -> bool:
+	var healed: bool = false
+	var reach: float = EnemyCatalog.GLOW_RADIUS * EnemyCatalog.GLOW_RADIUS
+	for other: int in enemies.count:
+		if enemies.alive[other] == 0 or enemies.hp[other] >= enemies.max_hp[other]:
+			continue
+		if enemies.kind[other] == EnemyCatalog.Kind.FIREFLY:
+			continue
+		var dx: float = enemies.x[other] - enemies.x[slot]
+		var dy: float = enemies.y[other] - enemies.y[slot]
+		if dx * dx + dy * dy > reach:
+			continue
+		var share: float = EnemyCatalog.GLOW_SHARE
+		if EnemyCatalog.is_boss(enemies.kind[other]):
+			share *= EnemyCatalog.GLOW_BOSS
+		var full: float = enemies.max_hp[other]
+		enemies.hp[other] = minf(enemies.hp[other] + full * share, full)
+		healed = true
+	return healed

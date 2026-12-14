@@ -32,6 +32,9 @@ var towers: Array[TdTower] = []
 var mods: RunMods = RunMods.new()
 var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
+var lumps: TdLumps = TdLumps.new()
+var tracks: TdTracks = TdTracks.new()
+var fire: TdFire = TdFire.new()
 ## Ticks since the wave began (the wind-up key looks at it).
 var wave_ticks: int = 0
 
@@ -42,6 +45,8 @@ var shot_data: PackedFloat32Array = PackedFloat32Array()
 var shot_target: PackedInt32Array = PackedInt32Array()
 var shot_target_born: PackedInt32Array = PackedInt32Array()
 
+## enemies.kills when the wave began, for the snowball.
+var _kills_before: int = 0
 var _enemies: TdEnemies
 var _events: TdEvents
 var _grid: TdGrid
@@ -88,6 +93,8 @@ func remove(tower: TdTower) -> void:
 ## toy was added, removed or upgraded and after a sticker was taken.
 func refresh() -> void:
 	_enemies.pops.coin_spots.clear()
+	_enemies.chilly.resize(stats.toy.size())
+	_enemies.chilly.fill(0)
 	for tower: TdTower in towers:
 		_refresh_tower(tower)
 	for drum: TdTower in towers:
@@ -114,7 +121,11 @@ func reach_of(tower: TdTower) -> float:
 
 
 func damage_of(tower: TdTower) -> float:
-	return ToyCatalog.damage(tower.toy, tower.variant()) * tower.damage_mult
+	var amount: float = ToyCatalog.damage(tower.toy, tower.variant()) * tower.damage_mult
+	if mods.has(StickerCatalog.Sticker.SNOWBALL):
+		var grown: float = float(_enemies.kills - _kills_before) * StickerCatalog.SNOWBALL_STEP
+		amount *= 1.0 + minf(grown, StickerCatalog.SNOWBALL_MAX)
+	return amount
 
 
 func rate_of(tower: TdTower) -> float:
@@ -137,26 +148,52 @@ func hits_flying(toy: int) -> bool:
 	return ToyCatalog.hits_flying(toy) or mods.has(StickerCatalog.Sticker.FLY_PAPER)
 
 
-## A new wave: every toy stands, is loaded and calm.
-func start_wave() -> void:
+## Does this ray of a magnifying glass still rest on a bug? For the view.
+func is_lit(tower: TdTower, ray: int) -> bool:
+	return _enemies.is_alive(tower.lit[ray])
+
+
+## Where a bug is, for the view: x, y in cells and the height it flies at.
+func bug_at(bug: int) -> Vector3:
+	var high: bool = EnemyCatalog.FLYING[_enemies.kind[bug]]
+	return Vector3(_enemies.x[bug], _enemies.y[bug], 1.1 if high else 0.0)
+
+
+## A new wave through these holes: every toy stands, is loaded and calm.
+func start_wave(entries: Array[int] = [0]) -> void:
 	wave_ticks = 0
+	_kills_before = _enemies.kills
+	tracks.start_wave(_grid, entries)
+	lumps.clear()
+	fire.clear()
+	refresh()
 	for tower: TdTower in towers:
 		tower.cooldown = RETRY_TICKS
 		tower.shots = 0
 		tower.stunned = 0
 		tower.frenzy = 0.0
+		tower.heat = 0.0
+		tower.lit.clear()
 
 
 func clear_shots() -> void:
 	shot_count = 0
 	puddles.clear()
+	lumps.clear()
+	tracks.clear()
+	fire.clear()
 	for tower: TdTower in towers:
 		tower.stunned = 0
 		tower.frenzy = 0.0
+		tower.heat = 0.0
+		tower.lit.clear()
 
 
 func step() -> void:
 	wave_ticks += 1
+	if mods.has(StickerCatalog.Sticker.HOURGLASS):
+		if wave_ticks % int(StickerCatalog.HOURGLASS_EVERY / DT) == 0:
+			_freeze_all()
 	_take_stomps()
 	for index: int in towers.size():
 		var tower: TdTower = towers[index]
@@ -180,11 +217,23 @@ func step() -> void:
 			tower.cooldown = clampi(int(far), RETRY_TICKS, NAP_TICKS)
 	_step_shots()
 	puddles.step(_enemies)
+	lumps.step(_enemies, _events)
+	tracks.step(_enemies, _events)
+	fire.step(_enemies)
 	stats.source = -1
+
+
+## The hourglass sticker: everybody stops for a moment.
+func _freeze_all() -> void:
+	stats.source = -1
+	for slot: int in _enemies.count:
+		_enemies.stun(slot, StickerCatalog.HOURGLASS_SECONDS)
 
 
 func _refresh_tower(tower: TdTower) -> void:
 	tower.damage_mult = ToyCatalog.BOOST_DAMAGE if tower.boosted else 1.0
+	if tower.boosted and mods.has(StickerCatalog.Sticker.SHINY_STUD):
+		tower.damage_mult = StickerCatalog.SHINY_STUD_DAMAGE
 	tower.rate_mult = 1.0
 	tower.reach_bonus = mods.extra_reach
 	tower.hurry = 0.0
@@ -198,14 +247,26 @@ func _refresh_tower(tower: TdTower) -> void:
 		tower.reach_bonus += StickerCatalog.BLUE_CRAYON_CELLS
 	if color == StickerCatalog.YELLOW_BRICK and mods.has(StickerCatalog.Sticker.YELLOW_CRAYON):
 		tower.rate_mult *= StickerCatalog.YELLOW_CRAYON_RATE
+	if color == StickerCatalog.GREEN_BRICK and mods.has(StickerCatalog.Sticker.GREEN_CRAYON):
+		_enemies.chilly[tower.row] = 1
+	if mods.has(StickerCatalog.Sticker.RULER):
+		var longer: int = _grid.shortest_path() - StickerCatalog.RULER_FROM
+		var more: float = float(maxi(longer, 0)) * StickerCatalog.RULER_STEP
+		tower.damage_mult *= 1.0 + minf(more, StickerCatalog.RULER_MAX)
+	if tower.level >= ToyCatalog.MAX_LEVEL and mods.has(StickerCatalog.Sticker.PARTY_HAT):
+		tower.rate_mult *= StickerCatalog.PARTY_HAT_RATE
 	if mods.has(StickerCatalog.Sticker.NIGHT_LIGHT):
 		if Vector2(tower.cell).distance_to(Vector2(_grid.goal)) <= StickerCatalog.NIGHT_LIGHT_CELLS:
 			tower.rate_mult *= StickerCatalog.NIGHT_LIGHT_RATE
 	var neighbours: int = 0
+	var twin: bool = false
 	for way: Vector2i in TdGrid.NEIGHBOURS:
 		var cell: Vector2i = tower.cell + way
 		if TdGrid.in_bounds(cell) and tower_at(cell) != null:
 			neighbours += 1
+			twin = twin or tower_at(cell).toy == tower.toy
+	if twin and mods.has(StickerCatalog.Sticker.TWINS):
+		tower.rate_mult *= StickerCatalog.TWINS_RATE
 	if neighbours >= StickerCatalog.DOMINO_NEIGHBOURS and mods.has(StickerCatalog.Sticker.DOMINO):
 		tower.damage_mult *= StickerCatalog.DOMINO_MULT
 	if neighbours == 0 and mods.has(StickerCatalog.Sticker.LONE_KNIGHT):
@@ -226,8 +287,15 @@ func _take_stomps() -> void:
 
 
 func _fire(index: int, tower: TdTower) -> bool:
-	if tower.toy == ToyCatalog.Toy.JACK:
-		return TdTricks.spring_box(self, _enemies, _events, index)
+	match tower.toy:
+		ToyCatalog.Toy.JACK:
+			return TdTricks.spring_box(self, _enemies, _events, index)
+		ToyCatalog.Toy.CLAY:
+			return TdTricks.lay_clay(self, _events, index)
+		ToyCatalog.Toy.LENS:
+			return TdTricks.shine(self, _enemies, _events, index)
+		ToyCatalog.Toy.TRAIN:
+			return TdTricks.send_train(self, _enemies, _events, index)
 	var from: Vector2 = tower.center()
 	var reach: float = reach_of(tower)
 	var column: int = tower.variant()

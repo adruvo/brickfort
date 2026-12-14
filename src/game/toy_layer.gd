@@ -167,6 +167,9 @@ func _pose_head(
 			head.rotation = Vector3(0.0, 0.0, wobble)
 			head.position = Vector3(0.0, hop * 0.05 + recoil * 0.14, 0.0)
 			head.scale = Vector3(1.0 + recoil * 0.14, 1.0 - recoil * 0.14, 1.0 + recoil * 0.14)
+		ToyCatalog.Toy.TRAIN:
+			head.rotation = Vector3(0.0, yaw, 0.0)
+			head.position = -back * recoil * 0.06
 		ToyCatalog.Toy.JACK:
 			# After a meal it sits low in its box and chews until it can spring again.
 			var full: float = clampf(float(tower.cooldown) / 25.0, 0.0, 1.0) * (1.0 - recoil)

@@ -3,14 +3,12 @@ extends RefCounted
 ## The rug: a grid of floor cells where bricks become walls. Enemies walk the shortest
 ## floor path from an entry to the toy box; the distance field is rebuilt on placement.
 
-enum Check { OK, OUT_OF_BOUNDS, OCCUPIED, RESERVED, BLOCKS_PATH, BELT }
+enum Check { OK, OUT_OF_BOUNDS, OCCUPIED, RESERVED, BLOCKS_PATH, BELT, PIPE }
 
 const WIDTH: int = 11
 const HEIGHT: int = 15
 const SIZE: int = WIDTH * HEIGHT
 const ENTRY_COUNT: int = 2
-## Direction the enemies come from, used to start them just outside the rug.
-const ENTRY_OUTSIDE: Array[Vector2i] = [Vector2i(0, -1), Vector2i(-1, 0)]
 ## Neighbour order decides ties, so it is part of the rules: down, left, right, up.
 const NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)
@@ -38,6 +36,10 @@ var slow_zone: PackedByteArray = PackedByteArray()
 ## RoomCatalog.Belt of the floor cells with a conveyor belt. No brick can stand there.
 var belt: PackedByteArray = PackedByteArray()
 var has_belts: bool = false
+## Cell index of the other end for the two ends of a pipe, -1 everywhere else. The step
+## through a pipe is as long as a step to the next cell.
+var pipe: PackedInt32Array = PackedInt32Array()
+var has_pipe: bool = false
 
 var _queue: PackedInt32Array = PackedInt32Array()
 
@@ -50,6 +52,8 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
 	flow.resize(SIZE)
+	pipe.resize(SIZE)
+	pipe.fill(-1)
 	_queue.resize(SIZE)
 	rebuild()
 
@@ -77,6 +81,26 @@ func set_belts(tiles: Dictionary[Vector2i, int]) -> void:
 	for cell: Vector2i in tiles:
 		belt[index_of(cell)] = tiles[cell]
 	has_belts = not tiles.is_empty()
+
+
+## Cells a bug still has to walk when it heads for this cell. -1 goes straight to the box.
+func way_left(target: int, x: float, y: float) -> float:
+	if target < 0:
+		return Vector2(goal).distance_to(Vector2(x - 0.5, y - 0.5))
+	var target_x: float = float(target % WIDTH) + 0.5
+	@warning_ignore("integer_division")
+	var target_y: float = float(target / WIDTH) + 0.5
+	return float(maxi(dist[target], 0)) + absf(target_x - x) + absf(target_y - y)
+
+
+## Lays the pipe of the room between two cells.
+func set_pipe(ends: Array[Vector2i]) -> void:
+	pipe.fill(-1)
+	has_pipe = ends.size() == 2
+	if has_pipe:
+		pipe[index_of(ends[0])] = index_of(ends[1])
+		pipe[index_of(ends[1])] = index_of(ends[0])
+	rebuild()
 
 
 ## How much faster or slower a walker gets on this cell when it moves by (dx, dy).
@@ -130,6 +154,8 @@ func check(cells: Array[Vector2i]) -> Check:
 			return Check.RESERVED
 		if belt[index_of(cell)] != 0:
 			return Check.BELT
+		if pipe[index_of(cell)] >= 0:
+			return Check.PIPE
 	var field: PackedInt32Array = field_with(cells)
 	for entry: int in open_entries:
 		if field[index_of(entries[entry])] < 0:
@@ -223,6 +249,8 @@ func next_cell(index: int, field: PackedInt32Array = dist) -> int:
 		var near_index: int = index_of(near)
 		if field[near_index] == here - 1:
 			return near_index
+	if pipe[index] >= 0 and field[pipe[index]] == here - 1:
+		return pipe[index]
 	return -1
 
 
@@ -270,6 +298,10 @@ func _flood(blocked: PackedByteArray) -> PackedInt32Array:
 			field[at - WIDTH] = next_dist
 			_queue[tail] = at - WIDTH
 			tail += 1
+		if has_pipe and pipe[at] >= 0 and field[pipe[at]] < 0 and blocked[pipe[at]] == 0:
+			field[pipe[at]] = next_dist
+			_queue[tail] = pipe[at]
+			tail += 1
 	return field
 
 
@@ -288,6 +320,9 @@ func load_dict(data: Dictionary) -> bool:
 		stud[index] = clampi(studs[index], 0, 3) if brick[index] != 0 else 0
 	for reserved: Vector2i in [goal, entries[0], entries[1]]:
 		if brick[index_of(reserved)] != 0:
+			return false
+	for index: int in SIZE:
+		if pipe[index] >= 0 and brick[index] != 0:
 			return false
 	rebuild()
 	return path_length(0) >= 0 and path_length(1) >= 0
@@ -310,4 +345,6 @@ func cell_behind(cell: int, x: float, y: float) -> int:
 		if gap < best_gap:
 			best_gap = gap
 			best = index
+	if best == cell and pipe[cell] >= 0 and dist[pipe[cell]] == dist[cell] + 1:
+		return pipe[cell]
 	return best
