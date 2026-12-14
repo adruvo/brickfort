@@ -10,6 +10,9 @@ signal closed
 const LIST_ROWS: int = 3
 ## The margin of the screen and the padding of the panel, above and below.
 const PANEL_EDGES: float = 160.0
+## The same left and right, with the gap between two cards.
+const PANEL_SIDES: float = 170.0
+const CARD_GAP: float = 14.0
 
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
@@ -235,10 +238,12 @@ func _step_button(button: Button, node_name: String, text: String, step: int) ->
 func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
-	var wide: float = 460.0 if portrait else minf((full.x - 190.0) / float(_cards.size()), 400.0)
 	# The flow breaks the row where the cards no longer fit.
 	var columns: float = 2.0 if portrait else float(_cards.size())
-	_card_box.custom_minimum_size.x = wide * columns + 14.0 * (columns - 1.0)
+	var gaps: float = CARD_GAP * (columns - 1.0)
+	var room_left: float = full.x - _side_insets() - PANEL_SIDES - gaps
+	var wide: float = 460.0 if portrait else minf(floorf(room_left / columns), 400.0)
+	_card_box.custom_minimum_size.x = wide * columns + gaps
 	# The cards get the height that everything else leaves.
 	var edge: Vector4 = SafeArea.insets(self)
 	var rows: float = ceilf(float(_cards.size()) / columns)
@@ -250,6 +255,11 @@ func _layout() -> void:
 	var high: float = (full.y - edge.y - edge.w - others) / rows
 	for button: RoomCard in _cards:
 		button.custom_minimum_size = Vector2(wide, clampf(high, 250.0, 480.0))
+
+
+func _side_insets() -> float:
+	var edge: Vector4 = SafeArea.insets(self)
+	return edge.x + edge.z
 
 
 func _refresh() -> void:

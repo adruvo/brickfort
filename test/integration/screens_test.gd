@@ -222,6 +222,23 @@ func test_room_select_offers_the_endless_run_after_a_win() -> void:
 	rooms.close()
 
 
+func test_room_cards_stand_in_the_middle_with_the_same_margin_on_both_sides() -> void:
+	var window: Window = get_tree().root
+	var before: Vector2i = window.content_scale_size
+	for base: Vector2i in [ScreenFit.LANDSCAPE, ScreenFit.PORTRAIT]:
+		window.content_scale_size = base
+		var rooms: RoomSelectScreen = RoomSelectScreen.new()
+		window.add_child(rooms)
+		for frame: int in 3:
+			await await_idle_frame()
+		var panel: Control = rooms.content().get_child(0)
+		var right: float = rooms.get_viewport_rect().size.x - panel.get_global_rect().end.x
+		assert_float(panel.global_position.x).is_greater_equal(27.0)
+		assert_float(right).is_equal_approx(panel.global_position.x, 2.0)
+		rooms.free()
+	window.content_scale_size = before
+
+
 func test_full_game_screen_closes_and_never_charges_by_itself() -> void:
 	var upsell: UpsellScreen = UpsellScreen.new()
 	_open(upsell)
