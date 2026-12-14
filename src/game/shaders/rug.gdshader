@@ -2,6 +2,8 @@
 // of window light. Everything is computed from the world position.
 shader_type spatial;
 
+#include "calm.gdshaderinc"
+
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
 uniform vec3 base_color : source_color = vec3(0.74, 0.63, 0.47);
@@ -52,6 +54,7 @@ void fragment() {
 	color = mix(color, band_color, band);
 	color = mix(color, accent_color, band * zig);
 	color = mix(color, accent_color, thin);
+	color = mix(hushed(color, 0.8), quiet_floor(color, base_color), in_grid.x * in_grid.y);
 	// Woven fibers.
 	float weave = sin(p.x * 60.0) * sin(p.y * 60.0);
 	float fuzz = hash(floor(p * 90.0));

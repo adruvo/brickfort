@@ -2,6 +2,8 @@
 // along the seams and a wide border. Everything is computed from the world position.
 shader_type spatial;
 
+#include "calm.gdshaderinc"
+
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
 uniform vec3 border_color : source_color = vec3(0.42, 0.2, 0.28);
@@ -62,7 +64,7 @@ void fragment() {
 	float square = step(0.5, fract((p.x + p.y) * 0.5));
 	edge_color = mix(edge_color, vec3(0.75, 0.55, 0.25), square * smoothstep(0.3, 0.33, border) * (1.0 - smoothstep(0.62, 0.65, border)));
 	edge_color = mix(edge_color, thread, 0.6 * (1.0 - smoothstep(0.08, 0.1, border)));
-	color = mix(edge_color, color, inside);
+	color = mix(hushed(edge_color, 0.8), quiet_floor(color, vec3(0.62, 0.54, 0.43)), inside);
 	// Soft padding: patches are puffed up in the middle.
 	color *= 0.94 + 0.09 * (1.0 - seam * 2.0) + 0.05 * hash(floor(p * 80.0));
 	ALBEDO = color;

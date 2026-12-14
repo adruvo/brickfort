@@ -41,10 +41,6 @@ func update(combat: TdCombat, alpha: float) -> void:
 	_draw_flames(combat.fire)
 
 
-func lump_count() -> int:
-	return _lumps[0].visible_instance_count + _lumps[1].visible_instance_count
-
-
 func _draw_lumps(lumps: TdLumps) -> void:
 	var used: Array[int] = [0, 0]
 	for cell: int in lumps.cells:

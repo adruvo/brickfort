@@ -5,6 +5,8 @@ render_mode unshaded, cull_front, shadows_disabled;
 
 uniform float width = 0.028;
 uniform vec3 ink : source_color = vec3(0.09, 0.06, 0.14);
+// The outer rim is wider and light, like the paper edge of a sticker.
+uniform float spread = 0.0;
 uniform vec3 gold : source_color = vec3(1.0, 0.78, 0.12);
 
 varying float champion;
@@ -15,7 +17,7 @@ void vertex() {
 	champion = step(1.5, INSTANCE_CUSTOM.w);
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
-	float grow = width * (1.0 + champion * 1.1);
+	float grow = width * (1.0 + champion * 1.1) + spread;
 	if (abs(weight) > 1.5) {
 		VERTEX.y += sin(TIME * 70.0 + phase) * 0.07 * abs(VERTEX.x) * 4.0;
 		grow *= 0.5;
@@ -32,5 +34,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(ink, gold, champion);
+	ALBEDO = mix(ink, gold, champion * step(spread, 0.0));
 }

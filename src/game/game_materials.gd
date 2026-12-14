@@ -25,17 +25,34 @@ static func plastic() -> ShaderMaterial:
 	return _shared("plastic", PLASTIC, {})
 
 
+## Bricks and toys on the rug: plastic that steps back while a wave runs.
+static func brick() -> ShaderMaterial:
+	return _shared("brick", PLASTIC, {"hush": 1.0})
+
+
+static func toy() -> ShaderMaterial:
+	return _shared("toy", PLASTIC, {"hush": 0.8})
+
+
 ## Fabric, wood and paper: the same vertex colors without the gloss.
 static func matte() -> ShaderMaterial:
 	return _shared("matte", PLASTIC, {"roughness": 0.85, "coat": 0.0, "rim_power": 0.08})
 
 
-## The bugs with their dark rim. Bosses are built big, so their rim is thinner.
+## The bugs with their dark rim and a light one around it, cut out like stickers: they stand
+## out from dark and from bright ground. Bosses are built big, so their rim is thinner.
 static func enemy(boss: bool = false) -> ShaderMaterial:
 	var material: ShaderMaterial = _shared("boss" if boss else "enemy", ENEMY, {})
 	if material.next_pass == null:
 		var key: String = "boss_outline" if boss else "outline"
-		material.next_pass = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
+		var rim: ShaderMaterial = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
+		material.next_pass = rim
+		var paper: Dictionary = {
+			"width": 0.014 if boss else 0.026,
+			"spread": 0.03 if boss else 0.034,
+			"ink": Color("ff5a3c") if boss else Color("fff6df"),
+		}
+		rim.next_pass = _shared(key + "_paper", OUTLINE, paper)
 	return material
 
 

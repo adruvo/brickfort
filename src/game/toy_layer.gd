@@ -83,7 +83,7 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			continue
 		if _nodes.has(key):
 			_nodes[key].queue_free()
-		var node: Node3D = build(tower.toy, tower.variant(), GameMaterials.plastic())
+		var node: Node3D = build(tower.toy, tower.variant(), GameMaterials.toy())
 		node.position = RoomSpace.cell_center(tower.cell, TOP)
 		add_child(node)
 		_nodes[key] = node
@@ -133,7 +133,7 @@ func update(combat: TdCombat, delta: float) -> void:
 		var lying: float = move_toward(tilt, 1.0 if tower.stunned > 0 else 0.0, delta * 5.0)
 		_lying[key] = lying
 		node.rotation.z = lying * 1.35
-		var scale_now: float = 1.0 + float(tower.level) * 0.1
+		var scale_now: float = 0.94 + float(tower.level) * 0.06
 		if _pop.has(key):
 			var t: float = _pop[key] + delta * 3.4
 			if t >= 1.0 or still:
@@ -171,7 +171,7 @@ func _pose_head(
 			head.rotation = Vector3(0.0, yaw, 0.0)
 			head.position = -back * recoil * 0.06
 		ToyCatalog.Toy.JACK:
-			# After a meal it sits low in its box and chews until it can spring again.
+			# After a jump it sits low in its box and winds up until it can spring again.
 			var full: float = clampf(float(tower.cooldown) / 25.0, 0.0, 1.0) * (1.0 - recoil)
 			if tower.shots == 0:
 				full = 0.0

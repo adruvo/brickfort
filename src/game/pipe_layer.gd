@@ -31,10 +31,6 @@ func sync(grid: TdGrid) -> bool:
 	return true
 
 
-func end_count() -> int:
-	return 0 if _shown.is_empty() else TdGrid.SIZE - _shown.count(-1)
-
-
 static func _rings(ends: Array[Vector3]) -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	for at: Vector3 in ends:

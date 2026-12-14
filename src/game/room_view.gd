@@ -6,9 +6,10 @@ extends Node3D
 
 const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
+const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
-const NUMBER_FROM_COINS: float = 6.0
+const NUMBER_FROM_COINS: float = 10.0
 ## Color and strength of the sun and the color of the shade, per room.
 const SUN: Array[Color] = [Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8")]
 const SUN_ENERGY: PackedFloat32Array = [0.95, 0.9, 0.9, 0.95]
@@ -32,10 +33,13 @@ var _yaw: float = 0.0
 var _target: Vector3 = Vector3.ZERO
 var _distance: float = 30.0
 var _aspect: float = 1.0
+## 0 while building, 1 while a wave runs.
+var _calm: float = 0.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 
 
 func _ready() -> void:
+	hush(1.0, false)
 	RoomDecor.build(self, room)
 	for layer: Node3D in [belts, pipes, path, preview, ground, bricks, toys, enemies, fx]:
 		add_child(layer)
@@ -146,7 +150,6 @@ func play_event(events: TdEvents, index: int) -> void:
 			fx.number(RoomSpace.world(x, y, 1.5), "-%d" % int(d), Color("ff6b6b"), true)
 		TdEvents.Kind.STUD_COINS:
 			fx.burst(RoomSpace.world(x, y, RoomSpace.BRICK_HEIGHT + 0.4), GameColors.GOLD, 5, 2.2)
-			fx.number(RoomSpace.world(x, y, 1.3), "+%d" % int(d), GameColors.GOLD)
 		TdEvents.Kind.SHELL_BROKE:
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.SNAIL_SHELL, 8, 2.8)
 		TdEvents.Kind.STOMP:
@@ -160,9 +163,9 @@ func play_event(events: TdEvents, index: int) -> void:
 					fx.burst(RoomSpace.world(x, y, 0.7), color, roundi(8.0 * full), 3.2)
 			else:
 				fx.burst(RoomSpace.world(x, y, 0.4), Color("ff8a1f"), roundi(12.0 * full), 3.4)
-		TdEvents.Kind.GULP:
-			fx.number(RoomSpace.world(x, y, 1.5), tr("GULP_SHOUT"), Color("ffb13c"), true)
-			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), 14, 3.2)
+		TdEvents.Kind.BOING:
+			fx.ring(RoomSpace.world(x, y, 0.08), d, Color("ff6b6b"), 0.45)
+			fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("ffb13c"))
 		TdEvents.Kind.PIPE, TdEvents.Kind.LUMP, TdEvents.Kind.GLOW:
 			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.CHARGE, TdEvents.Kind.CURL, TdEvents.Kind.RAM:
@@ -179,6 +182,12 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	ground.update(_sim.combat, alpha)
 	camera.h_offset = shake.x * SHAKE_SCALE
 	camera.v_offset = shake.y * SHAKE_SCALE
+
+
+## Bricks, toys and the floor step back while a wave runs, and come back after it.
+func hush(delta: float, fighting: bool) -> void:
+	_calm = move_toward(_calm, 1.0 if fighting else 0.0, delta * HUSH_SPEED)
+	RenderingServer.global_shader_parameter_set(&"calm", _calm)
 
 
 ## Frames the rug inside free (fractions of the screen, 0 to 1). In landscape the room
@@ -266,7 +275,7 @@ func _projected_bounds() -> Rect2:
 ## stay the loudest thing on the rug. 1 is everything.
 func calm() -> float:
 	var crowd: float = clampf(1.15 - float(_sim.enemies.alive_count) / 110.0, 0.4, 1.0)
-	return crowd * (0.8 if _aspect < 1.0 else 1.0)
+	return crowd * (0.6 if _aspect < 1.0 else 0.75)
 
 
 func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
@@ -324,11 +333,10 @@ func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
 		ToyCatalog.Toy.LENS:
 			pass
 		ToyCatalog.Toy.JACK:
-			fx.streak(from + Vector3(0.0, 0.3, 0.0), to, Color("c9d2de"), 0.16, 0.2)
-			fx.burst(to + Vector3(0.0, 0.2, 0.0), Color("ffe27a"), 8, 3.0)
-			if first:
-				var wind: Vector3 = Vector3(from.x, 0.06, from.z)
-				fx.ring(wind, ToyCatalog.FLING_RADIUS, Color("ff6b6b"), 0.4)
+			fx.burst(from + Vector3(0.0, 0.4, 0.0), Color("ffe27a"), 8, 3.0)
+			if second:
+				for tint: Color in [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a")]:
+					fx.burst(from + Vector3(0.0, 0.6, 0.0), tint, roundi(8.0 * full), 3.4)
 
 
 ## A jagged blue beam for the shock robot.

@@ -32,7 +32,7 @@ func _ready() -> void:
 	_multi.visible_instance_count = 0
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = _multi
-	instance.material_override = GameMaterials.plastic()
+	instance.material_override = GameMaterials.brick()
 	add_child(instance)
 	add_child(_extras)
 	for index: int in GHOST_CELLS:
@@ -168,7 +168,7 @@ func _transform_of(index: int) -> Transform3D:
 func _add_stud(cell: Vector2i, kind: int) -> void:
 	var marker: MeshInstance3D = MeshInstance3D.new()
 	marker.mesh = stud_mesh(kind)
-	marker.material_override = GameMaterials.plastic()
+	marker.material_override = GameMaterials.brick()
 	marker.position = RoomSpace.cell_center(cell)
 	_extras.add_child(marker)
 

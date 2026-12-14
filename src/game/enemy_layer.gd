@@ -60,6 +60,7 @@ const TOUGH: Array[bool] = [
 	false,
 	true,
 ]
+const MAX_BOW: float = 1.5
 const CHAMPION_SIZE: float = 1.35
 ## Sideways distance of a wide bug from the middle of the path, in cells.
 const LANE_OFFSET: float = 0.22
@@ -72,6 +73,8 @@ var _bars: MultiMesh = MultiMesh.new()
 var _used: PackedInt32Array = PackedInt32Array()
 var _yaw: PackedFloat32Array = PackedFloat32Array()
 var _yaw_born: PackedInt32Array = PackedInt32Array()
+## How many cells a thrown bug had to fly when it took off, 0 for who walks.
+var _flight: PackedFloat32Array = PackedFloat32Array()
 var _bar_count: int = 0
 ## Health of the bugs per cell, for the shared bars.
 var _cell_hp: PackedFloat32Array = PackedFloat32Array()
@@ -121,6 +124,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 	if _yaw.size() < enemies.count:
 		_yaw.resize(enemies.count)
 		_yaw_born.resize(enemies.count)
+		_flight.resize(enemies.count)
 	var turn: float = minf(delta * 10.0, 1.0)
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0:
@@ -157,6 +161,11 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var height: float = EnemyModels.DRAW_HEIGHT[kind]
 		if height > 0.0:
 			height += sin(float(enemies.tick + slot * 7) * 0.2) * 0.08
+		var left: float = enemies.push_left[slot]
+		_flight[slot] = maxf(_flight[slot], left) if left > 0.0 else 0.0
+		if left > 0.0:
+			# Thrown back: in a bow through the air, the farther the higher.
+			height += sin(PI * left / _flight[slot]) * minf(_flight[slot] * 0.28, MAX_BOW)
 		var aside: Vector2 = Vector2(wiggle, wiggle2) * 0.36
 		if kind == EnemyCatalog.Kind.CENTI_PART:
 			aside = Vector2.ZERO
@@ -203,17 +212,6 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_multis[index].visible_instance_count = _used[index]
 	_draw_cell_bars()
 	_bars.visible_instance_count = _bar_count
-
-
-func drawn_count() -> int:
-	var total: int = 0
-	for value: int in _used:
-		total += value
-	return total
-
-
-func bar_count() -> int:
-	return _bar_count
 
 
 func _add_model(mesh: ArrayMesh, capacity: int) -> void:
