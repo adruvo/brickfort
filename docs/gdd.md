@@ -249,7 +249,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
 | Surprise box | 110 | swallows the biggest bug close by whole, however much health, armor or shell it has. Leaves small fry alone, bites a piece out of a boss, then chews for a while. A swallowed bug pays four times its coins, so the box also earns its keep. Ground only | Boxing glove: each meal throws the bugs around it back 3 to 5 cells | Confetti: each meal bursts and hurts the group |
 | Modelling clay | 70 | lays up to 3 sticky lumps on the way in reach; whoever steps into one is held for a moment. Ground only | Sticky clay: 4, later 5 lumps that hold longer | Cracker clay: the lumps go off and hurt the group |
-| Magnifying glass | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
+| Magnifier | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
 | Toy train | 130 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
 
 The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, A2, B1, B2).
@@ -318,7 +318,7 @@ almost all change a rule, so a choice shows on the rug.
 Every run earns stars: one per two cleared waves, five for a win, up to four for lives kept
 and two per difficulty step of a won run. Stars buy permanent unlocks: coin studs 3, robot 6,
 carpet studs 8, sticker sheet A 10; in the full game also spinning top 9, paper planes 12,
-fancy bricks 12, drum 12, surprise box 14, modelling clay 14, sticker sheet B 15, magnifying glass 16, toy train
+fancy bricks 12, drum 12, surprise box 14, modelling clay 14, sticker sheet B 15, magnifier 16, toy train
 18, sticker sheet C 18 and sheet D 20. A first lost
 run usually pays for the first unlock, so the first reward comes within minutes; inside a
 run the first sticker comes after wave 2, about two minutes in.

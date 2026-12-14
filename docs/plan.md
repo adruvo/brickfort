@@ -40,8 +40,8 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
 2. The bedroom is harder than the rooms behind it for the careful bots (83 and 72% at the
-   normal step, the others 88 to 100%). The ant queen decides it.
-3. Step 10 of the ladder is practically unwinnable for the bots (0 to 3%).
+   normal step, the others 84 to 100%). The ant queen decides it.
+3. Step 10 of the ladder is practically unwinnable for the bots (0 to 2%).
 4. The surprise box makes no measurable difference for the win rate of the bots.
 5. No real phone was measured, only an emulator (debug build).
 6. Sounds are simple synthesized tones. They cover every input but have little character.

@@ -110,14 +110,14 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 
 ## Balance test
 
-`test/unit/balance_test.gd` plays whole runs headless with `TdBot` in both rooms at steps 0,
-3, 6 and 10 of the ladder and asserts that the normal game is winnable, that every band is
+`test/unit/balance_test.gd` plays whole runs headless with `TdBot` in every room at steps 0,
+3, 6 and 10 (16 runs each, on all cores) of the ladder and asserts that the normal game is winnable, that every band is
 harder than the one before and that the top is rarely won. It also checks run length, income,
 the free toy set (gets far, but with fewer lives) and the careless bot (random bricks,
 soldiers only), which never survives. `plan_test.gd` checks that endless runs end.
 
 ```
-tools\balance.cmd 64 ladder rooms        a table of all steps in both rooms, both bots
+tools\balance.cmd 64 ladder rooms        a table of all steps in all rooms, both bots
 tools\balance.cmd 48 endless rooms       how many waves the endless run lasts
 tools\balance.cmd 32 twists              every rule of the weekly run on its own
 tools\balance.cmd 96 novice free rooms   a new player with the starting toys
@@ -127,26 +127,30 @@ tools\balance.cmd 64 without-jack        is a toy worth its place?
 
 Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
 around a few upgraded toys, `novice` looks one step ahead, saves badly and takes the first
-sticker, `careless` drops bricks anywhere. Runs use 8 threads; every run has its own seed.
+sticker, `careless` drops bricks anywhere. Runs use 12 threads; every run has its own seed.
 
-Won runs of 64 per bot on 2026-12-13, everything unlocked, seeds 1000 to 1063, in percent:
+Won runs of 64 per bot on 2026-12-14, everything unlocked, seeds 1000 to 1063, in percent.
+Only these four steps were measured with the content of the fourth milestone:
 
-| Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bedroom, mazer | 83 | 75 | 63 | 59 | 44 | 34 | 27 | 14 | 11 | 6 | 2 |
-| Bedroom, focus | 83 | 80 | 58 | 56 | 56 | 47 | 42 | 27 | 13 | 6 | 3 |
-| Kitchen, mazer | 84 | 81 | 73 | 67 | 56 | 33 | 27 | 13 | 5 | 2 | 0 |
-| Kitchen, focus | 89 | 89 | 73 | 72 | 53 | 28 | 20 | 16 | 13 | 3 | 0 |
+| Step | 0 | 3 | 6 | 10 |
+| --- | --- | --- | --- | --- |
+| Bedroom, mazer / focus / novice | 83 / 72 / 22 | 58 / 41 | 25 / 9 | 0 / 2 |
+| Kitchen, mazer / focus / novice | 97 / 100 / 33 | 72 / 64 | 22 / 14 | 0 / 0 |
+| Bathroom, mazer / focus / novice | 98 / 100 / 31 | 75 / 66 | 34 / 5 | 2 / 0 |
+| Attic, mazer / focus / novice | 92 / 84 / 42 | 72 / 50 | 30 / 25 | 0 / 2 |
 
-With 64 runs one value is good to about 6 points either way, so neighbours may swap in a
-new sample; both bots together fall at every step. New player, starting toys, 96 runs:
-`novice` wins 10% in the bedroom (12 waves on average, enough for the kitchen) and 8% in the
-kitchen, `mazer` 59% and 36%.
+With 64 runs one value is good to about 6 points either way. Two things stand out: the first
+room is the hardest one at the normal step and at step 3 (nearly all its losses are the ant
+queen in wave 20), and `focus` falls early in the bathroom from step 6 on, because it always
+opens with marbles and a top, and both miss the fast silverfish.
 
-Endless, 48 runs per bot: the careful bots clear 9 to 18 waves in the bedroom (12 on average, best
-27) and 6 to 22 in the kitchen (12 for `mazer`, 16 for `focus`), in 10 to 14 minutes of
-fighting. `novice` clears 8 and 6. No run lasts forever: an earlier version without the loss
-of grip let one `focus` run reach wave 126.
+New player, starting toys, 64 runs in the bedroom without any parcel: `novice` wins 14%
+(15 waves on average), `mazer` 52%.
+
+Endless, 32 runs of `mazer` per room: 10 waves on average in the bedroom (best 15), 10 in the
+kitchen (best 18), 13 in the bathroom (best 17), 11 in the attic (best 15), in 9 to 15 minutes
+of fighting. No run lasts forever: an earlier version without the loss of grip let one `focus`
+run reach wave 126.
 
 Is the surprise box worth its place? Won runs on step 3 with everything unlocked, with the box
 and `without-jack`, 128 runs per cell on seeds 5000 to 5127 (2026-12-14):
@@ -176,9 +180,9 @@ tools\career.cmd 64 alone           without the gifts of the parcel
 
 `tools/career.gd` gives `novice` a fresh profile, lets it play, spends the stars on the shelf
 like a player would and repeats until the first win. Measured on 2026-12-14, bedroom, 64
-careers: 17% win the first run, 53% have won by run 4 (the median), 73% by run 5, 81% by
-run 6, 95% by run 10. The first run lasts 12.7 waves on average, the worst tenth falls in
-wave 4 or 5. Before the gentle start and the parcel the median was run 10.
+careers: 19% win the first run, 44% have won by run 3, 55% by run 4 (the median), 73% by
+run 5, 83% by run 6, 97% by run 10. The first run lasts 14.6 waves on average, the worst
+tenth falls in wave 7 or earlier. Before the gentle start and the parcel the median was run 10.
 
 ## Puzzle boxes
 
@@ -212,6 +216,22 @@ them won in Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea wit
 | Dust storm | over 50% | 27% |
 | Tea with the queen | over 50% | 30% |
 
+The ten boxes of the bathroom and the attic were found with 350 random and 350 clever layouts
+per box at the stored health: random ones win 0 to 1.1%, clever ones 0.9 to 20%.
+
+| Box | random | clever |
+| --- | --- | --- |
+| Pipe dream | 0% | 11% |
+| Slippery guests | 1.1% | 17% |
+| Roly-poly | 0.9% | 11% |
+| Sticky floor | 0% | 13% |
+| Round the box | 0% | 17% |
+| On stilts | 0.3% | 7% |
+| Hot light | 0% | 20% |
+| Last stop | 0% | 1% |
+| The long tail | 0.9% | 7% |
+| Night in the attic | 0% | 11% |
+
 What this does not prove: that the intended idea is the only way that is left. It says that a
 long way and a good view for the toys are not enough.
 
@@ -240,13 +260,13 @@ Add `-sk` to a scenario (`play-sk`) to walk it in Slovak.
 - `play`: smoke, then Continue from the save (bricks, toys and wave are compared), an
   unattended run that is lost, the results, stars spent on the toy shelf, the full game
   screen, a whole run won by `TdBot` at 8x speed with screenshots of the busiest moments,
-  the menu after the win, the room select screen, a whole run in the kitchen, the statistics,
+  the menu after the win, the room select screen, a whole run in every other room, the statistics,
   a daily run and its results with the leaderboard, an endless and a weekly run, a puzzle
-  box lost, hinted and solved, four more boxes solved, the achievements. About 10 minutes.
+  box lost, hinted and solved, six more boxes solved, the achievements. About 15 minutes.
 - `demo`: the free version from the first start to its end: what is locked, every screen that
   asks for the full game, a win with the demo toys, and what the menu offers after it.
-- `looks`: both rooms, all 40 toy variants side by side and every bug (normal, champion,
-  hurt) in six pictures. For a quick look while working on the art.
+- `looks`: every room, all 55 toy variants side by side and every bug (normal, champion,
+  hurt). For a quick look while working on the art.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
 dialogs are driven by input events like a player's.
@@ -261,22 +281,23 @@ bugs and toys readable against the rug. `out/` is ignored by git and by Godot.
 tools\bench.cmd 300
 ```
 
-`tools/bench.gd` builds a late game maze with `TdBot` in the kitchen (65 bricks, 21 toys), keeps N bugs
+`tools/bench.gd` builds a late game maze with `TdBot` in the bathroom (42 bricks, 21 toys), keeps N bugs
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
 script cost per frame and `Performance` monitors. Vsync is off for the run.
 
-Measured on 2026-12-13, Windows desktop PC with a mid-range discrete GPU, Compatibility
+Measured on 2026-12-14 with the bugs of all four rooms mixed, Windows desktop PC with a mid-range discrete GPU, Compatibility
 renderer, MSAA 4x:
 
 | Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| 331 | 1920x1080 | 3.88 | 6.80 | 7.90 | 2.32 | 201 |
+| 306 | 1920x1080 | 3.89 | 5.66 | 9.77 | 2.04 | 200 |
+| 308 | 1920x1080 | 4.07 | 5.79 | 7.88 | 2.09 | 203 |
 
 Other Godot processes ran on the same machine during this measurement, so a quiet PC
 should be a little faster.
 
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
-the script cost (2.3 ms here) is the part that scales with a slower CPU, and the draw
+the script cost (2.1 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI

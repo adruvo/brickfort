@@ -548,8 +548,8 @@ TIP_MIDDLE,Here the toy box is in the middle. Wind the way around it like a snai
 HUD_ON_PIPE,The end of the pipe has to stay free.,Koniec potrubia musí ostať voľný.
 TOY_CLAY,Modelling clay,Plastelína
 TOY_CLAY_TEXT,Modelling clay: lays sticky lumps on the way. Whoever steps into one is held for a moment.,"Plastelína: kladie na cestu lepkavé hrudky. Kto na ňu stúpi, na chvíľu uviazne."
-TOY_LENS,Magnifying glass,Lupa
-TOY_LENS_TEXT,Magnifying glass: its light gets hotter the longer it stays on one bug. Good against big ones.,"Lupa: čím dlhšie svieti na jedného chrobáka, tým viac páli. Dobrá na veľkých."
+TOY_LENS,Magnifier,Lupa
+TOY_LENS_TEXT,Magnifier: its light gets hotter the longer it stays on one bug. Good against big ones.,"Lupa: čím dlhšie svieti na jedného chrobáka, tým viac páli. Dobrá na veľkých."
 TOY_TRAIN,Toy train,Vláčik
 TOY_TRAIN_TEXT,Toy train: rides along the way against the bugs and rams everybody on it.,Vláčik: ide po ceste proti chrobákom a narazí do každého.
 BRANCH_CLAY_A,Sticky clay,Lepkavá plastelína
@@ -566,7 +566,7 @@ BRANCH_TRAIN_B,Express,Rýchlik
 BRANCH_TRAIN_B_TEXT,Leaves more often and rides farther.,Vyráža častejšie a ide ďalej.
 UNLOCK_TOY_CLAY_NAME,Modelling clay,Plastelína
 UNLOCK_TOY_CLAY_TEXT,A new toy: lays lumps on the way that hold the bugs.,"Nová hračka: kladie na cestu hrudky, v ktorých chrobáky uviaznu."
-UNLOCK_TOY_LENS_NAME,Magnifying glass,Lupa
+UNLOCK_TOY_LENS_NAME,Magnifier,Lupa
 UNLOCK_TOY_LENS_TEXT,A new toy: a ray of light that gets hotter and hotter.,"Nová hračka: lúč svetla, ktorý páli čoraz viac."
 UNLOCK_TOY_TRAIN_NAME,Toy train,Vláčik
 UNLOCK_TOY_TRAIN_TEXT,A new toy: rides through your maze against the bugs.,Nová hračka: jazdí tvojím bludiskom proti chrobákom.
@@ -624,7 +624,7 @@ PUZZLE_STILTS_NAME,On stilts,Na chodúľoch
 PUZZLE_STILTS_TEXT,"Long-legs step over every wall, the ants from below do not.","Kosce prekročia každú stenu, mravce zdola nie."
 PUZZLE_STILTS_HINT,Long-legs walk a straight line from the hole to the box. Stand next to it.,Kosce idú rovnou čiarou od diery k debni. Postav sa vedľa nej.
 PUZZLE_HOT_LIGHT_NAME,Hot light,Horúce svetlo
-PUZZLE_HOT_LIGHT_TEXT,"Two magnifying glasses, six beetles. The light needs time.","Dve lupy, šesť fúzačov. Svetlo potrebuje čas."
+PUZZLE_HOT_LIGHT_TEXT,"Two magnifiers, six beetles. The light needs time.","Dve lupy, šesť fúzačov. Svetlo potrebuje čas."
 PUZZLE_HOT_LIGHT_HINT,"The longer a glass sees the same beetle, the hotter it gets. A carpet helps.","Čím dlhšie lupa vidí toho istého fúzača, tým viac páli. Koberec pomôže."
 PUZZLE_LAST_STOP_NAME,Last stop,Konečná stanica
 PUZZLE_LAST_STOP_TEXT,"Bunnies from below, ants from above, and only one train.","Chuchvalce zdola, mravce zhora a len jeden vláčik."
