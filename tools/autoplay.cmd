@@ -4,6 +4,8 @@ rem   tools\autoplay.cmd                    1920x1080, the whole game (play)
 rem   tools\autoplay.cmd 1280x800           Steam Deck size
 rem   tools\autoplay.cmd 540x960            phone, portrait
 rem   tools\autoplay.cmd 1280x800 smoke     the short walk CI runs
+rem   tools\autoplay.cmd 540x960 first      a new player: first runs, shelf, first puzzle
+rem   tools\autoplay.cmd 1920x1080 late     wave 20 of every room
 rem   tools\autoplay.cmd 540x960 play-sk    any scenario in Slovak
 rem Steam is never used here: the playtest must not write stats or scores.
 setlocal

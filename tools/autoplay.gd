@@ -3,7 +3,7 @@ extends PlaytestTours
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
 ##
-##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks]
+##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks|first|late]
 ##   godot --path . --resolution 540x960 -- --autoplay=play
 ##
 ## Every scenario with "-sk" at the end walks in Slovak.
@@ -12,13 +12,15 @@ extends PlaytestTours
 ##        win a whole run with the bot building at 8x speed, then the other rooms, the daily,
 ##        the endless and the weekly run, the puzzle boxes and the achievements.
 ## demo:  the free version from the first start to the point where only the full game is left.
+## first: the first quarter of an hour on a fresh save, played like a beginner.
+## late:  the last wave of every room, to judge how readable a full rug is.
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
-const WIN_SEED: int = 1002
-const WIN_BOT_SEED: int = 79
+const WIN_SEED: int = 1007
+const WIN_BOT_SEED: int = 84
 const ROOM_BOT_SEED: int = 79
 
 ## Scenario name from --autoplay=NAME, with "-sk" at the end the same in Slovak.
@@ -45,6 +47,10 @@ func _ready() -> void:
 		await _looks()
 	elif argument == "demo":
 		await _demo()
+	elif argument == "first":
+		await _first()
+	elif argument == "late":
+		await _late()
 	else:
 		await _smoke()
 	if argument == "play" and not _failed:
@@ -155,8 +161,8 @@ func _smoke() -> void:
 	await _click(_cell_point(game, game.sim.combat.towers[0].cell, true))
 	_expect(game.build.selected != null, "toy selected")
 	await _shot("toy_selected")
-	await _click(_center(game.hud.branch_a))
-	await _click(_center(game.hud.close_button))
+	await _click(_center(game.hud.tower.branch_a))
+	await _click(_center(game.hud.tower.close_button))
 	# Gamepad: cursor on the rug.
 	await _pad(JOY_BUTTON_X)
 	await _pad(JOY_BUTTON_DPAD_LEFT)
@@ -237,7 +243,7 @@ func _play() -> void:
 	# Play again and win: everything unlocked, the bot builds, 8x speed.
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	RunRequest.forced_seed = WIN_SEED
-	await _click(_center(game.results().again_button()))
+	await _play_again(game.results())
 	await _wait(1.5)
 	_expect_scene("Game")
 	game = _game()

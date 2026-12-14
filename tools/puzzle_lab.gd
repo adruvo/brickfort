@@ -105,7 +105,7 @@ func _find(index: int) -> void:
 		var clever: float = 100.0 * float(kept.size() - dumb) / half
 		steps.append("%.2f:%.1f/%.1f" % [_hp, share, clever])
 		winners.append(kept)
-		# Who swallows bugs whole does not care about their health.
+		# Who throws the bugs back again and again hardly cares about their health.
 		flat = flat + 1 if kept.size() == _seeds.size() and _hp > 4.0 else 0
 		var rare: bool = share <= (EASY_SHARE if easy else SHARE)
 		if chosen < 0 and rare and clever <= (EASY_CLEVER if easy else CLEVER):

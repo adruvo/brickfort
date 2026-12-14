@@ -6,8 +6,154 @@ extends PlaytestHand
 const DEMO_SEED: int = 1018
 const DEMO_BOT_SEED: int = 95
 const ROOM_SEED: int = 1002
+const LATE_BOT_SEED: int = 79
+const LATE_TICKS: PackedInt32Array = [90, 180, 240, 240]
+const FIRST_SEED: int = 1010
+const FIRST_BOT_SEED: int = 5
 
 var _language: String = "en"
+
+
+## The first quarter of an hour of a new player on a fresh save: the first run until it is
+## over, the shelf, the second run, the rooms and the first puzzle box. The bot builds like a
+## beginner, and there is a picture of every moment before and after it.
+func _first() -> void:
+	await _wait(1.5)
+	await _shot("menu")
+	RunRequest.forced_seed = FIRST_SEED
+	await _press("Next")
+	await _wait(1.4)
+	await _shot("first_screen")
+	await _wait(5.0)
+	await _shot("first_screen_later")
+	await _beginner_run("run1", 99)
+	await _wait(3.0)
+	await _shot("run1_results")
+	var results: ResultsScreen = _game().results()
+	var small: Control = _find("Shelf")
+	await _press("Shelf" if small.visible else "Next")
+	await _wait(0.7)
+	await _shot("shelf")
+	await _key(KEY_ENTER)
+	await _wait(0.5)
+	await _shot("shelf_after_buying")
+	await _key(KEY_ESCAPE)
+	await _wait(1.0)
+	await _shot("results_after_the_shelf")
+	await _play_again(results)
+	await _wait(1.6)
+	await _shot("run2_start")
+	await _beginner_run("run2", 3)
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+	await _shot("pause")
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	await _key(KEY_ENTER)
+	await _wait(0.5)
+	await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	await _wait(1.6)
+	await _shot("menu_again")
+	await _press("Rooms")
+	await _wait(1.2)
+	await _shot("rooms")
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _press("Puzzles")
+	await _wait(0.6)
+	await _shot("puzzles")
+	await _press("Puzzle0")
+	await _wait(1.6)
+	await _shot("puzzle_start")
+	var game: Game = _game()
+	await _click(_center(game.hud.start_button))
+	await _wait(2.0)
+	await _shot("puzzle_running")
+	game.time_boost = 4
+	await _until(func() -> bool: return game.sim.phase == TdSim.Phase.LOST, 30.0)
+	await _wait(0.3)
+	await _shot("puzzle_lost")
+
+
+## "Play again" hides when the big button says the same.
+func _play_again(results: ResultsScreen) -> void:
+	var again: Button = results.again_button()
+	await _click(_center(again if again.visible else results.next_button()))
+
+
+## Plays waves like a beginner until the run is over or the last wave is cleared.
+func _beginner_run(label: String, last_wave: int) -> void:
+	var game: Game = _game()
+	var bot: TdBot = TdBot.new(FIRST_BOT_SEED, TdBot.Style.NOVICE)
+	while game.results() == null and game.sim.wave <= last_wave and not _failed:
+		var wave: int = game.sim.wave
+		await _wait(0.5)
+		if game.sticker_picker() != null:
+			await _shot("%s_w%02d_sticker" % [label, wave])
+			await _key(KEY_ENTER)
+			await _wait(0.4)
+		if wave > 1:
+			await _shot("%s_w%02d_before" % [label, wave])
+		bot.play_build(game.sim)
+		game.room.refresh()
+		game.build.changed.emit()
+		game.build.update_view()
+		await _wait(0.4)
+		if wave <= 4:
+			await _shot("%s_w%02d_built" % [label, wave])
+		game.start_wave()
+		await _wait(1.2)
+		await _shot("%s_w%02d_starts" % [label, wave])
+		await _wait(3.5)
+		await _shot("%s_w%02d_running" % [label, wave])
+		game.time_boost = 6
+		await _until(func() -> bool: return game.sim.phase != TdSim.Phase.WAVE, 90.0)
+		game.time_boost = 1
+		await _wait(0.4)
+
+
+## The last wave of every room: the boss on the rug and the crowd half a minute later. The
+## bot plays the nineteen waves before it without drawing them.
+func _late() -> void:
+	await _wait(1.0)
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	for hint: String in ["brick", "toy", "start", "belt", "pipe", "middle", "upgrade", "door"]:
+		MetaProgress.mark_hint(Save.data, hint)
+	for id: String in RoomCatalog.IDS:
+		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
+	for room: int in RoomCatalog.COUNT:
+		RunRequest.room = room
+		RunRequest.forced_seed = ROOM_SEED
+		SceneRouter.go_to_game()
+		await _wait(1.6)
+		var game: Game = _game()
+		if game == null:
+			return
+		var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+		while game.sim.wave < WaveTable.COUNT and not game.sim.is_over():
+			if game.sim.phase == TdSim.Phase.BUILD:
+				bot.play_build(game.sim)
+				game.sim.start_wave()
+			game.sim.step()
+			game.sim.events.clear()
+		if game.sim.is_over():
+			_fail("the bot lost %s before the last wave" % RoomCatalog.IDS[room])
+			return
+		bot.play_build(game.sim)
+		game.build.reset()
+		game.build.changed.emit()
+		await _wait(0.5)
+		var id: String = RoomCatalog.IDS[room]
+		await _shot("late_%s_built" % id)
+		game.start_wave()
+		for picture: int in LATE_TICKS.size():
+			game.fast_forward(LATE_TICKS[picture])
+			await _wait(0.8)
+			if picture > 1:
+				game.hud.end_banner()
+				await _wait(0.2)
+			await _shot("late_%s_%d" % [id, picture + 1])
 
 
 ## The free version as a new player meets it: what is open, what asks for the full game,
@@ -55,7 +201,7 @@ func _demo() -> void:
 	await _press("Rooms")
 	await _wait(1.0)
 	await _shot("demo_rooms")
-	await _press("Endless")
+	await _press("Room1")
 	await _wait(0.4)
 	_expect_node("UpsellScreen")
 	await _key(KEY_ESCAPE)
