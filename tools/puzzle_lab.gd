@@ -3,18 +3,26 @@ extends SceneTree
 ## of the bugs until only a few layouts still win and prints the strongest one as a picture
 ## and as rows for PuzzleCatalog.
 ##   godot --headless --path . -s res://tools/puzzle_lab.gd -- [layouts] [find|check] [id...]
+## hp-2.5 (any number of them) checks the box with that health instead of the stored one.
 ## Every second layout is a clever one: each brick and toy is the best of several tries.
 ## find: search the health and a solution. check: how many of both kinds win as stored.
 
-const THREADS: int = 8
-const GROWTH: float = 1.22
+const THREADS: int = 12
+const GROWTH: float = 1.15
+## The search ends when this many steps of health took no layout away.
+const FLAT_STEPS: int = 5
 ## How many of a hundred random layouts may win, in the first boxes and in the others.
 const EASY_SHARE: float = 8.0
 const SHARE: float = 3.0
+## The same for the clever layouts, which build the longest way they find and put the toys
+## where they see most of it: a box has to need more than that.
+const EASY_CLEVER: float = 30.0
+const CLEVER: float = 18.0
 
 var _layouts: int = 1500
 var _def: PuzzleDef
 var _hp: float = 1.0
+var _try_hp: PackedFloat32Array = PackedFloat32Array()
 var _seeds: PackedInt32Array = PackedInt32Array()
 ## The layouts by seed, made once: [bricks, toys] rows of a PuzzleDef solution.
 var _rows: Array[Array] = []
@@ -29,6 +37,8 @@ func _init() -> void:
 			_layouts = argument.to_int()
 		elif argument == "find":
 			find = true
+		elif argument.begins_with("hp-"):
+			_try_hp.append(argument.trim_prefix("hp-").to_float())
 		elif argument != "check":
 			ids.append(argument)
 	for index: int in PuzzleCatalog.count():
@@ -37,13 +47,17 @@ func _init() -> void:
 			continue
 		if find:
 			_find(index)
+		elif _try_hp.is_empty():
+			_check(_def.hp)
 		else:
-			_check()
+			for health: float in _try_hp:
+				_check(health)
 	quit(0)
 
 
-func _check() -> void:
-	_hp = _def.hp
+func _check(health: float) -> void:
+	_hp = health
+	_def.hp = health
 	_make_layouts()
 	_seeds = PackedInt32Array(range(_layouts))
 	var wins: int = _play_all()
@@ -78,7 +92,9 @@ func _find(index: int) -> void:
 	var winners: Array[PackedInt32Array] = []
 	var chosen: int = -1
 	var half: float = float(_layouts) * 0.5
-	while _hp < 900.0 and _play_all() > 0:
+	var easy: bool = index < PuzzleCatalog.FREE
+	var flat: int = 0
+	while flat < FLAT_STEPS and _play_all() > 0:
 		var kept: PackedInt32Array = PackedInt32Array()
 		var dumb: int = 0
 		for slot: int in _seeds.size():
@@ -86,9 +102,13 @@ func _find(index: int) -> void:
 				kept.append(_seeds[slot])
 				dumb += 1 - _seeds[slot] % 2
 		var share: float = 100.0 * float(dumb) / half
-		steps.append("%.2f:%.1f/%.1f" % [_hp, share, 100.0 * float(kept.size() - dumb) / half])
+		var clever: float = 100.0 * float(kept.size() - dumb) / half
+		steps.append("%.2f:%.1f/%.1f" % [_hp, share, clever])
 		winners.append(kept)
-		if chosen < 0 and share <= (EASY_SHARE if index < PuzzleCatalog.FREE else SHARE):
+		# Who swallows bugs whole does not care about their health.
+		flat = flat + 1 if kept.size() == _seeds.size() and _hp > 4.0 else 0
+		var rare: bool = share <= (EASY_SHARE if easy else SHARE)
+		if chosen < 0 and rare and clever <= (EASY_CLEVER if easy else CLEVER):
 			chosen = winners.size() - 1
 		_seeds = kept
 		_hp *= GROWTH

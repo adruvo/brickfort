@@ -148,12 +148,37 @@ Endless, 48 runs per bot: the careful bots clear 9 to 18 waves in the bedroom (1
 fighting. `novice` clears 8 and 6. No run lasts forever: an earlier version without the loss
 of grip let one `focus` run reach wave 126.
 
-The surprise box against runs without it (step 3, 64 runs per bot): bedroom 59 / 56 with and
-61 / 58 without, kitchen 67 / 72 with and 64 / 69 without. It is a real choice, not a must.
-One box deals 15,000 to 45,000 damage in a run, more than most toys of its price.
+Is the surprise box worth its place? Won runs on step 3 with everything unlocked, with the box
+and `without-jack`, 128 runs per cell on seeds 5000 to 5127 (2026-12-14):
+
+| | Bedroom, mazer | Bedroom, focus | Kitchen, mazer | Kitchen, focus |
+| --- | --- | --- | --- | --- |
+| with | 79% | 57% | 71% | 65% |
+| without | 75% | 61% | 67% | 62% |
+
+Together 348 against 339 wins of 512: no difference that this many runs could show. The numbers
+of the box were tuned in four rounds on seeds 1000 to 1063, where the last round looked 5 to 8
+points better for `mazer`; the fresh seeds above did not confirm it, so do not quote the old
+ones. The box earns its place by what it does (a beetle or a snail gone in one bite, four times
+its coins), not by a higher win rate for the bots.
 
 A person builds better mazes than a bot, but no person has played a whole run yet: see
 `docs/plan.md`.
+
+### Careers of new players
+
+```
+tools\career.cmd 64                 new players in the bedroom until their first win
+tools\career.cmd 64 max-10 kitchen  the same in another room
+tools\career.cmd 64 free            with the limits of the free version
+tools\career.cmd 64 alone           without the gifts of the parcel
+```
+
+`tools/career.gd` gives `novice` a fresh profile, lets it play, spends the stars on the shelf
+like a player would and repeats until the first win. Measured on 2026-12-14, bedroom, 64
+careers: 17% win the first run, 53% have won by run 4 (the median), 73% by run 5, 81% by
+run 6, 95% by run 10. The first run lasts 12.7 waves on average, the worst tenth falls in
+wave 4 or 5. Before the gentle start and the parcel the median was run 10.
 
 ## Puzzle boxes
 
@@ -171,10 +196,24 @@ the strongest layout as a picture and as rows for the catalog. `check` plays the
 they are stored and counts two kinds of layouts: random ones, and clever ones that look for
 the longest way and the best view for the toys.
 
-Measured on 2026-12-14 with 1000 layouts per box: random ones win at most 7.6% in the first
-three boxes and 3.0% in the others. Clever ones win 0.2 to 89%. Over half of them win in
-Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea with the queen: there "make
-the way as long as you can" is mostly enough, so their own twist could ask for more.
+`check hp-2.5` tries another health without storing it.
+
+Measured on 2026-12-14 with 400 to 1000 layouts per box: random ones win 6.4% in the first box
+and at most 2.2% in the others. Clever ones, which only "make the way as long as you can", win
+40% in the first box, which teaches just that, and 0 to 30% in the others. Before, over half of
+them won in Three doors, Hairpin, Drum circle, Two holes, Dust storm and Tea with the queen.
+
+| Box | clever before | clever now |
+| --- | --- | --- |
+| Three doors | over 50% | 19% |
+| Hairpin | 89% | 23% |
+| Drum circle | over 50% | 12% |
+| Two holes | over 50% | 10% |
+| Dust storm | over 50% | 27% |
+| Tea with the queen | over 50% | 30% |
+
+What this does not prove: that the intended idea is the only way that is left. It says that a
+long way and a good view for the toys are not enough.
 
 ## Visual playtest
 
@@ -192,6 +231,8 @@ after each step and saves a PNG with `get_viewport().get_texture().get_image()` 
 `RenderingServer.frame_post_draw`. It needs a real window (not `--headless`). It uses its
 own settings and save files and always runs with `NO_STEAM=1`. Exit code 0 and the line
 `AUTOPLAY OK` mean every step saw what it expected.
+
+Add `-sk` to a scenario (`play-sk`) to walk it in Slovak.
 
 - `smoke`: menu, toy shelf, settings (also in Slovak), a brick dragged with the mouse and
   turned by a tap, a brick placed with the keyboard, toys bought with the mouse, a wave,
