@@ -19,6 +19,11 @@ const KINDS: Array[int] = [
 	EnemyCatalog.Kind.ROACH,
 	EnemyCatalog.Kind.FRUIT_FLY,
 	EnemyCatalog.Kind.SNAIL,
+	EnemyCatalog.Kind.SILVERFISH,
+	EnemyCatalog.Kind.WOODLOUSE,
+	EnemyCatalog.Kind.FIREFLY,
+	EnemyCatalog.Kind.LONGLEGS,
+	EnemyCatalog.Kind.CENTIPEDE,
 ]
 
 ## Bug count from --bench=N.
@@ -43,8 +48,8 @@ func _ready() -> void:
 		scene.queue_free()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.KITCHEN)
-	_room.room = RoomCatalog.Room.KITCHEN
+	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.BATHROOM)
+	_room.room = RoomCatalog.Room.BATHROOM
 	var bot: TdBot = TdBot.new(80, TdBot.Style.MAZER)
 	for wave: int in 16:
 		bot.play_build(_sim)
