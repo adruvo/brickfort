@@ -39,6 +39,20 @@ static func room_wins(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("wins"))
 
 
+## Lost normal runs in a room since its last win, see HelpParcel.
+static func room_losses(data: Dictionary, room: int) -> int:
+	return SimJson.int_of(_room(data, room).get("losses"))
+
+
+## The player wants no gifts from Teddy's parcel.
+static func help_off(data: Dictionary) -> bool:
+	return data.get("help_off") == true
+
+
+static func set_help_off(data: Dictionary, off: bool) -> void:
+	data["help_off"] = off
+
+
 ## The highest ladder step won in a room, -1 when the room was never won.
 static func room_rung(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("rung"), -1)
@@ -75,6 +89,17 @@ static func can_buy(data: Dictionary, id: String, full_game: bool) -> bool:
 	return stars(data) >= MetaCatalog.cost(id)
 
 
+## The cheapest thing on the shelf this profile could still get, "" when it has them all.
+static func next_unlock(data: Dictionary, full_game: bool) -> String:
+	var best: String = ""
+	for id: String in MetaCatalog.ids():
+		if is_unlocked(data, id) or (MetaCatalog.needs_full_game(id) and not full_game):
+			continue
+		if best.is_empty() or MetaCatalog.cost(id) < MetaCatalog.cost(best):
+			best = id
+	return best
+
+
 static func buy(data: Dictionary, id: String, full_game: bool) -> bool:
 	if not can_buy(data, id, full_game):
 		return false
@@ -96,12 +121,18 @@ static func record_run(
 	rung: int = 0
 ) -> int:
 	var earned: int = stars_for_run(waves_cleared, won, lives, maxi(rung, 0))
+	var losses: int = room_losses(data, room)
+	if won:
+		losses = 0
+	elif rung == 0:
+		losses += 1
 	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
 	rooms[RoomCatalog.IDS[room]] = {
 		"best_wave": maxi(room_best_wave(data, room), waves_cleared),
 		"wins": room_wins(data, room) + (1 if won else 0),
 		# A daily run has no step (-1): it opens nothing on the ladder.
 		"rung": maxi(room_rung(data, room), rung if won else -1),
+		"losses": losses,
 	}
 	data["rooms"] = rooms
 	SaveProfile.record_run(data, score, 0)

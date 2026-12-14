@@ -7,7 +7,7 @@ extends RefCounted
 enum Kind {
 	FIRST_RUN,
 	SHELF,
-	REACH_KITCHEN,
+	REACH_ROOM,
 	WIN_ROOM,
 	FIRST_PUZZLE,
 	CLIMB,
@@ -31,7 +31,6 @@ var need: int = 0
 
 static func of(data: Dictionary, full_game: bool) -> NextStep:
 	var bedroom: int = RoomCatalog.Room.BEDROOM
-	var kitchen: int = RoomCatalog.Room.KITCHEN
 	var best: int = MetaProgress.room_best_wave(data, bedroom)
 	var solved: Array = MetaProgress.puzzles_solved(data)
 	var open_puzzle: int = PuzzleCatalog.next_open(solved, full_game)
@@ -39,18 +38,19 @@ static func of(data: Dictionary, full_game: bool) -> NextStep:
 		return _make(Kind.FIRST_RUN)
 	if not affordable(data, full_game).is_empty():
 		return _make(Kind.SHELF)
-	if full_game and best < RoomCatalog.KITCHEN_FROM_WAVE:
-		return _make(Kind.REACH_KITCHEN, bedroom, 0, best, RoomCatalog.KITCHEN_FROM_WAVE)
+	if full_game and best < RoomCatalog.NEXT_ROOM_WAVE:
+		return _make(Kind.REACH_ROOM, bedroom, 0, best, RoomCatalog.NEXT_ROOM_WAVE)
 	if MetaProgress.room_wins(data, bedroom) == 0:
 		# Between two tries a small win: the first puzzle box.
 		if solved.is_empty() and open_puzzle >= 0 and MetaProgress.record(data, "runs") >= 3:
 			return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
 		return _make(Kind.WIN_ROOM, bedroom, 0, best, WaveTable.COUNT)
-	if full_game and MetaProgress.room_wins(data, kitchen) == 0:
-		var reached: int = MetaProgress.room_best_wave(data, kitchen)
-		return _make(Kind.WIN_ROOM, kitchen, 0, reached, WaveTable.COUNT)
-	if solved.is_empty() and open_puzzle >= 0:
+	var next_room: NextStep = _next_room(data, full_game)
+	var second: bool = next_room != null and next_room.room == RoomCatalog.Room.KITCHEN
+	if solved.is_empty() and open_puzzle >= 0 and not second:
 		return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
+	if next_room != null:
+		return next_room
 	var climb: NextStep = _climb(data, full_game)
 	var tried: bool = MetaProgress.endless_best_wave(data) > 0
 	if full_game and not tried and (climb == null or climb.rung > ENDLESS_AFTER_RUNG):
@@ -76,7 +76,7 @@ static func affordable(data: Dictionary, full_game: bool) -> PackedStringArray:
 
 ## Is this step a normal run in the given room and on the given step of the ladder?
 func is_run_in(a_room: int, a_rung: int) -> bool:
-	var runs: Array[Kind] = [Kind.FIRST_RUN, Kind.REACH_KITCHEN, Kind.WIN_ROOM, Kind.CLIMB]
+	var runs: Array[Kind] = [Kind.FIRST_RUN, Kind.REACH_ROOM, Kind.WIN_ROOM, Kind.CLIMB]
 	return runs.has(kind) and room == a_room and rung == a_rung
 
 
@@ -126,6 +126,16 @@ func sentence(translate: Callable) -> String:
 	return line.format(
 		{"room": room_name, "step": rung, "have": have, "need": need, "puzzle": puzzle_name}
 	)
+
+
+## The first open room without a win.
+static func _next_room(data: Dictionary, full_game: bool) -> NextStep:
+	for id: int in RoomCatalog.COUNT:
+		if not MetaCatalog.room_open(data, id, full_game) or MetaProgress.room_wins(data, id) > 0:
+			continue
+		var reached: int = MetaProgress.room_best_wave(data, id)
+		return _make(Kind.WIN_ROOM, id, 0, reached, WaveTable.COUNT)
+	return null
 
 
 ## The lowest open ladder step that was not won yet.

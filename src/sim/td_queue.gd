@@ -21,7 +21,7 @@ func line_up(enemies: TdEnemies) -> void:
 	if _next.size() < enemies.count:
 		_next.resize(enemies.count)
 	for slot: int in enemies.count:
-		if enemies.alive[slot] == 0 or not EnemyCatalog.WIDE[enemies.kind[slot]]:
+		if enemies.alive[slot] == 0 or enemies.wide[slot] == 0:
 			continue
 		var target: int = enemies.target_cell[slot]
 		if target >= 0:

@@ -140,3 +140,17 @@ func test_v5_gets_empty_lists_and_keeps_the_rest() -> void:
 		assert_dict(data[key]).is_empty()
 	data = SaveMigrations.migrate({"version": 5, "profile": "nope", "daily": 3})
 	assert_int(MetaProgress.record(data, "runs")).is_equal(0)
+
+
+func test_v6_finds_the_parcel_for_runs_already_lost() -> void:
+	var source: Dictionary = {
+		"version": 6, "records": {"runs": 3}, "rooms": {"bedroom": {"best_wave": 9, "rung": -1}}
+	}
+	var data: Dictionary = SaveMigrations.migrate(source)
+	assert_int(MetaProgress.room_losses(data, RoomCatalog.Room.BEDROOM)).is_equal(3)
+	assert_bool(MetaProgress.help_off(data)).is_false()
+	source["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	data = SaveMigrations.migrate(source)
+	assert_int(MetaProgress.room_losses(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+	data = SaveMigrations.migrate({"version": 6, "records": 4, "rooms": {"bedroom": "nope"}})
+	assert_int(MetaProgress.room_losses(data, RoomCatalog.Room.BEDROOM)).is_equal(0)

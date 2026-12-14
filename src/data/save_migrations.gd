@@ -12,8 +12,9 @@ extends RefCounted
 ## v5: rooms: {id: {best_wave, wins, rung}}, last: {room, rung}
 ## v6: records: {name: number}, endless: {room: [best runs]}, weekly: {week: score},
 ##     puzzles: {id: 1 solved with a hint, 2 without}, achievements: [ids]; a run has "weekly"
+## v7: a room has "losses" (normal runs lost since its last win), help_off: no gifts for them
 
-const CURRENT_VERSION: int = 6
+const CURRENT_VERSION: int = 7
 
 
 static func defaults() -> Dictionary:
@@ -32,6 +33,7 @@ static func defaults() -> Dictionary:
 		"weekly": {},
 		"puzzles": {},
 		"achievements": [],
+		"help_off": false,
 	}
 
 
@@ -72,6 +74,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				result = _v4_to_v5(result)
 			5:
 				result = _v5_to_v6(result)
+			6:
+				result = _v6_to_v7(result)
 		version += 1
 		result["version"] = version
 	return _fill_missing(result, defaults())
@@ -147,6 +151,27 @@ static func _v5_to_v6(data: Dictionary) -> Dictionary:
 	data["puzzles"] = {}
 	data["achievements"] = []
 	data["version"] = 6
+	return data
+
+
+## Who plays the bedroom without a win so far finds the parcel for the runs already lost.
+static func _v6_to_v7(data: Dictionary) -> Dictionary:
+	var runs: int = 0
+	var raw_records: Variant = data.get("records")
+	if raw_records is Dictionary:
+		var records: Dictionary = raw_records
+		runs = _int_of(records.get("runs", 0))
+	var raw_rooms: Variant = data.get("rooms")
+	if raw_rooms is Dictionary:
+		var rooms: Dictionary = raw_rooms
+		for id: Variant in rooms:
+			var raw_room: Variant = rooms[id]
+			if raw_room is Dictionary:
+				var room: Dictionary = raw_room
+				var won: bool = _int_of(room.get("wins", 0)) > 0
+				room["losses"] = runs if not won and rooms.size() == 1 else 0
+	data["help_off"] = false
+	data["version"] = 7
 	return data
 
 

@@ -39,6 +39,7 @@ tools\autoplay.cmd [WxH] [smoke|play|demo|looks]  scripted playtest, screenshots
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default
 tools\balance.cmd 48 [rooms] [ladder|step-N|endless|twists] [free] [novice]  bot runs, see the file
+tools\career.cmd 64 [room] [free]     careers of new players until the first win
 tools\build_theme.cmd                regenerate src\ui\theme\main_theme.tres
 tools\export.cmd [demo]              release builds in build\
 tools\android.cmd debug|run|log       Android debug APK, install and start, see docs\mobile.md

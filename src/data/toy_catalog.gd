@@ -34,10 +34,16 @@ const FRENZY_MAX: float = 1.5
 ## Drum A: how long the beat holds the bugs.
 const BEAT_STUN_SECONDS: float = 0.5
 
-## The surprise box also takes this share of the full health of a bug, however big it is,
-## and cracks a snail shell in one go. Bosses feel a tenth of the share.
-const PUNCH_SHARE: PackedFloat32Array = [0.25, 0.3, 0.4, 0.22, 0.3]
-const PUNCH_BOSS: float = 0.1
+## The surprise box swallows a bug whole, however much health is left. It only opens for
+## kinds with at least this much health in the table and for champions. A boss is too big:
+## the box bites off its damage value instead.
+const GULP_HP: float = 30.0
+## A swallowed bug pays this many times its coins.
+const MEAL_COINS: int = 4
+## Jack A: how far around the box the lid throws everybody back.
+const FLING_RADIUS: float = 1.9
+## Jack B: share of the full health of the swallowed bug that the confetti deals around it.
+const CONFETTI_SHARE: PackedFloat32Array = [0.0, 0.0, 0.0, 0.5, 0.8]
 
 const IDS: PackedStringArray = [
 	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack"
@@ -54,7 +60,7 @@ const _DAMAGE: Array[Array] = [
 	[23.0, 30.0, 47.0, 27.0, 44.0],
 	[9.0, 12.0, 20.0, 12.0, 19.0],
 	[0.0, 14.0, 30.0, 0.0, 0.0],
-	[110.0, 145.0, 250.0, 115.0, 200.0],
+	[240.0, 330.0, 520.0, 300.0, 440.0],
 ]
 const _COOLDOWN: Array[Array] = [
 	[0.6, 0.85, 0.75, 0.55, 0.45],
@@ -64,7 +70,7 @@ const _COOLDOWN: Array[Array] = [
 	[1.9, 1.8, 1.55, 1.9, 1.6],
 	[0.5, 0.5, 0.45, 0.5, 0.42],
 	[0.0, 3.2, 2.5, 0.0, 0.0],
-	[4.0, 3.6, 3.0, 4.0, 3.4],
+	[4.5, 3.8, 2.6, 4.0, 3.0],
 ]
 const _RANGE: Array[Array] = [
 	[2.6, 4.2, 5.0, 2.8, 3.1],
@@ -87,7 +93,7 @@ const _SPECIAL: Array[Array] = [
 	[1.1, 1.15, 1.3, 1.2, 1.45],
 	[0.0, 0.0, 0.0, 0.0, 0.0],
 	[0.25, 0.3, 0.4, 0.3, 0.4],
-	[0.0, 3.0, 5.0, 1.3, 1.7],
+	[0.0, 3.0, 5.0, 1.5, 1.9],
 ]
 ## Second number: planes per launch (plane A), hops of the marble (marble A), coins per pop
 ## nearby (drum B).

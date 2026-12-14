@@ -27,15 +27,25 @@ func test_steps_stack() -> void:
 func test_tough_fragile_and_hurry() -> void:
 	var normal: TdSim = _sim(0)
 	normal.start_wave()
-	assert_float(normal.enemies.hp_mult).is_equal(1.0)
+	assert_float(normal.enemies.hp_mult).is_equal(WaveTable.WARM_UP_HP)
 	assert_int(normal.lives).is_equal(TdSim.START_LIVES)
 	var tough: TdSim = _sim(LadderCatalog.Step.TOUGH)
 	tough.start_wave()
-	assert_float(tough.enemies.hp_mult).is_equal(LadderCatalog.hp_mult(1))
+	assert_float(tough.enemies.hp_mult / normal.enemies.hp_mult).is_equal_approx(
+		LadderCatalog.hp_mult(1), 0.0001
+	)
 	assert_int(_sim(LadderCatalog.Step.FRAGILE).lives).is_equal(LadderCatalog.FRAGILE_LIVES)
 	var hurry: TdSim = _sim(LadderCatalog.Step.HURRY)
 	hurry.start_wave()
 	assert_float(hurry.enemies.speed_mult).is_equal(LadderCatalog.HURRY_SPEED)
+
+
+func test_the_first_waves_are_gentle_only_on_the_low_steps() -> void:
+	assert_float(WaveTable.warm_up(1)).is_equal(WaveTable.WARM_UP_HP)
+	assert_float(WaveTable.warm_up(5)).is_between(WaveTable.WARM_UP_HP, 1.0)
+	assert_float(WaveTable.warm_up(int(WaveTable.WARM_UP_WAVES))).is_equal(1.0)
+	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.FRAGILE)).is_less(1.0)
+	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.OPEN_DOORS)).is_equal(1.0)
 
 
 func test_open_doors_uses_both_entries_from_wave_three() -> void:

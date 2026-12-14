@@ -20,6 +20,12 @@ const N: int = EnemyCatalog.Kind.SNAIL
 const K: int = EnemyCatalog.Kind.ROACH_KING
 const BEDROOM: int = RoomCatalog.Room.BEDROOM
 
+## The first waves are for learning: their bugs have less health, all of it from this wave on.
+## From step 3 of the ladder the bugs are grown up from the start.
+const WARM_UP_MAX_RUNG: int = 2
+const WARM_UP_WAVES: float = 9.0
+const WARM_UP_HP: float = 0.55
+
 ## Health factor of a room over the bedroom.
 const ROOM_HP: PackedFloat32Array = [1.0, 1.05]
 
@@ -107,8 +113,15 @@ static func _through_both_doors(base: Array) -> Array:
 
 
 ## Enemy health grows with the wave number.
-static func hp_scale(wave: int, room: int = BEDROOM) -> float:
-	return hp_at(float(maxi(wave, 1)), room)
+static func hp_scale(wave: int, room: int = BEDROOM, rung: int = 0) -> float:
+	return hp_at(float(maxi(wave, 1)), room) * warm_up(wave, rung)
+
+
+static func warm_up(wave: int, rung: int = 0) -> float:
+	if rung > WARM_UP_MAX_RUNG:
+		return 1.0
+	var grown: float = float(wave - 1) / (WARM_UP_WAVES - 1.0)
+	return lerpf(WARM_UP_HP, 1.0, clampf(grown, 0.0, 1.0))
 
 
 static func hp_at(wave: float, room: int) -> float:

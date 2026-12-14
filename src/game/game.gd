@@ -62,6 +62,9 @@ func _ready() -> void:
 	_check_sticker.call_deferred()
 	if not sim.plan.twists.is_empty() and sim.wave == 1:
 		hud.banner(_twist_line(), 8.0)
+	elif sim.plan.gifts > 0 and sim.wave == 1:
+		var gifts: String = HelpParcel.line(sim.plan.gifts, tr)
+		hud.banner(tr("PARCEL_HERE").format({"gifts": gifts}), 5.0)
 
 
 func _process(delta: float) -> void:
@@ -137,6 +140,9 @@ func _mark_seen() -> void:
 	MetaProgress.mark_hint(Save.data, "start")
 	if sim.wave >= 2:
 		MetaProgress.mark_hint(Save.data, "maze")
+	for kind: Vector2i in sim.plan.summary(sim.wave):
+		if EnemyCatalog.FLYING[kind.x]:
+			MetaProgress.mark_hint(Save.data, "flyers")
 	if sim.entry_active(1):
 		MetaProgress.mark_hint(Save.data, "door")
 	if sim.grid.has_belts:

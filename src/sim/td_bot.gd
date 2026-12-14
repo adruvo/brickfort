@@ -5,7 +5,8 @@ extends RefCounted
 ## MAZER   the longest maze it finds, many different toys, upgrades what sees most.
 ## FOCUS   winds the path around the middle and puts a few fully upgraded toys there,
 ##         chosen against the bugs of the next waves.
-## NOVICE  a new player: looks at a handful of spots, buys what it can afford.
+## NOVICE  a new player: follows the first tips (two tin soldiers), then looks at a handful
+##         of spots and buys what it can afford.
 ## CARELESS drops bricks anywhere and only ever buys tin soldiers.
 
 enum Style { CARELESS, MAZER, FOCUS, NOVICE }
@@ -17,6 +18,8 @@ const FOCUS_RADIUS: float = 3.2
 const FOCUS_BASE: int = 4
 const FOCUS_OPEN: int = 4
 const NOVICE_UPGRADE_CHANCE: float = 0.4
+## The tips of the first run ask for this many tin soldiers.
+const NOVICE_TIP_TOYS: int = 2
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.SOLDIER,
@@ -228,6 +231,8 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 			if choice.is_empty():
 				break
 			var wanted: int = choice[_rng.pick_index(choice.size())]
+			if sim.combat.towers.size() < NOVICE_TIP_TOYS:
+				wanted = choice[0]
 			var spots: Array[Vector2i] = []
 			for cell: Vector2i in _free_bricks(sim):
 				if _coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3:
@@ -292,7 +297,7 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
 		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
 		ToyCatalog.Toy.TOP: 0.4 + 0.8 * small / total,
-		ToyCatalog.Toy.JACK: 0.25 + 0.8 * big / total,
+		ToyCatalog.Toy.JACK: 0.3 + 1.0 * big / total,
 		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
 	}
 	for tower: TdTower in sim.combat.towers:

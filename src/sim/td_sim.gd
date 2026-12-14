@@ -82,7 +82,7 @@ func _init(
 	coins = plan.start_coins()
 	brick_picks = plan.start_bricks()
 	_roll_bricks()
-	if plan.endless:
+	if plan.starts_with_sticker():
 		_roll_stickers()
 
 
@@ -368,6 +368,7 @@ func to_dict() -> Dictionary:
 		"kills": enemies.kills,
 		"boss_kills": enemies.boss_kills,
 		"coins_earned": coins_earned,
+		"leaked": Array(enemies.leaked),
 		"brick_picks": brick_picks,
 		"brick_offer": offer_list,
 		"sticker_offer": sticker_offer.duplicate(),
@@ -406,6 +407,9 @@ static func from_dict(data: Dictionary) -> TdSim:
 	sim.ticks = maxi(SimJson.int_of(data.get("ticks")), 0)
 	sim.enemies.kills = maxi(SimJson.int_of(data.get("kills")), 0)
 	sim.enemies.boss_kills = maxi(SimJson.int_of(data.get("boss_kills")), 0)
+	var leaks: PackedInt32Array = SimJson.packed_ints(data.get("leaked"))
+	for kind: int in mini(leaks.size(), EnemyCatalog.COUNT):
+		sim.enemies.leaked[kind] = maxi(leaks[kind], 0)
 	sim.coins_earned = maxi(SimJson.int_of(data.get("coins_earned")), 0)
 	sim.brick_picks = clampi(SimJson.int_of(data.get("brick_picks")), 0, 9)
 	sim.brick_offer.clear()

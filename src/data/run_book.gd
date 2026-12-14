@@ -15,6 +15,10 @@ var week: String = ""
 ## Place on the local best list of the endless run, 0 when it is not on it.
 var place: int = 0
 var new_best: bool = false
+## Why a normal run was lost, null when it was won or never had an end.
+var review: RunReview
+## Gifts of Teddy's parcel that wait for the next try in this room.
+var gifts: int = 0
 ## What the run opened: translation key and its values.
 var news: Array[Dictionary] = []
 ## Ids of achievements earned with this run.
@@ -57,6 +61,10 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	for opened: String in _open_things(data, full_game):
 		if not open_before.has(opened):
 			book.news.append(_news(opened, sim))
+	if not book.won and not book.endless:
+		book.review = RunReview.of(sim)
+		if not event and sim.rung == 0:
+			book.gifts = HelpParcel.size(data, sim.room)
 	book.achievements = AchievementBook.collect(data)
 	return book
 
@@ -98,7 +106,8 @@ static func _open_things(data: Dictionary, full_game: bool) -> PackedStringArray
 
 static func _news(opened: String, sim: TdSim) -> Dictionary:
 	if opened.begins_with("room:"):
-		return {"key": "RESULT_KITCHEN", "values": {}}
+		var room: int = RoomCatalog.room_of(opened.trim_prefix("room:"))
+		return {"key": "RESULT_ROOM", "values": {"room": RoomCatalog.name_key(room)}}
 	if opened.begins_with("endless:"):
 		return {"key": "RESULT_ENDLESS", "values": {}}
 	return {"key": "RESULT_NEXT_STEP", "values": {"step": sim.rung + 1}}

@@ -168,9 +168,15 @@ func _pose_head(
 			head.position = Vector3(0.0, hop * 0.05 + recoil * 0.14, 0.0)
 			head.scale = Vector3(1.0 + recoil * 0.14, 1.0 - recoil * 0.14, 1.0 + recoil * 0.14)
 		ToyCatalog.Toy.JACK:
+			# After a meal it sits low in its box and chews until it can spring again.
+			var full: float = clampf(float(tower.cooldown) / 25.0, 0.0, 1.0) * (1.0 - recoil)
+			if tower.shots == 0:
+				full = 0.0
+			var chew: float = 0.0 if Juice.reduced_motion else sin(_time * 9.0 + float(key))
+			var wide: float = 1.0 + full * (0.16 + chew * 0.08)
 			head.rotation = Vector3(recoil * 0.5, yaw, wobble)
-			head.position = back * recoil * 0.12
-			head.scale = Vector3(1.0, 1.0 + recoil * 0.55, 1.0)
+			head.position = back * recoil * 0.12 + Vector3.DOWN * full * 0.1
+			head.scale = Vector3(wide, 1.0 + recoil * 0.7 - full * (0.34 + chew * 0.07), wide)
 		_:
 			head.rotation = Vector3(-recoil * 0.22, yaw, wobble)
 			head.position = -back * recoil * 0.09

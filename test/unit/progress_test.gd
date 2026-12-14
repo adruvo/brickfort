@@ -116,7 +116,7 @@ func test_next_step_leads_from_the_first_start_to_the_end() -> void:
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_RUN)
 	data = _data(6, 0, -1)
 	var step: NextStep = NextStep.of(data, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.REACH_KITCHEN)
+	assert_int(step.kind).is_equal(NextStep.Kind.REACH_ROOM)
 	assert_bool(step.is_run_in(BEDROOM, 0)).is_true()
 	assert_str(step.sentence(tr)).contains("10")
 	data["profile"]["stars"] = 99
@@ -225,7 +225,7 @@ func test_book_of_a_first_win_opens_the_ladder_and_the_endless_run() -> void:
 	var keys: Array[String] = []
 	for news: Dictionary in book.news:
 		keys.append(str(news["key"]))
-	assert_array(keys).contains(["RESULT_KITCHEN", "RESULT_NEXT_STEP", "RESULT_ENDLESS"])
+	assert_array(keys).contains(["RESULT_ROOM", "RESULT_NEXT_STEP", "RESULT_ENDLESS"])
 	assert_array(Array(book.achievements)).contains(["first_win", "kitchen_open", "clean_win"])
 	assert_int(MetaProgress.record(data, "runs")).is_equal(1)
 	assert_str(book.board).is_empty()

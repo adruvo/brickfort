@@ -31,6 +31,8 @@ var brick: PackedByteArray = PackedByteArray()
 var stud: PackedByteArray = PackedByteArray()
 ## Steps to the toy box for every floor cell, -1 when walled in or a brick.
 var dist: PackedInt32Array = PackedInt32Array()
+## The next cell on the way for every floor cell (next_cell of the current field).
+var flow: PackedInt32Array = PackedInt32Array()
 ## 1 on floor cells next to a slow carpet stud.
 var slow_zone: PackedByteArray = PackedByteArray()
 ## RoomCatalog.Belt of the floor cells with a conveyor belt. No brick can stand there.
@@ -47,6 +49,7 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	brick.resize(SIZE)
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
+	flow.resize(SIZE)
 	_queue.resize(SIZE)
 	rebuild()
 
@@ -153,6 +156,8 @@ func clear_cells(cells: Array[Vector2i]) -> void:
 
 func rebuild() -> void:
 	dist = _flood(brick)
+	for index: int in SIZE:
+		flow[index] = next_cell(index)
 	slow_zone.fill(0)
 	for index: int in SIZE:
 		if stud[index] != BrickCatalog.Stud.SLOW or brick[index] == 0:

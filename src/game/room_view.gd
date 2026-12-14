@@ -154,6 +154,9 @@ func play_event(events: TdEvents, index: int) -> void:
 					fx.burst(RoomSpace.world(x, y, 0.7), color, roundi(8.0 * full), 3.2)
 			else:
 				fx.burst(RoomSpace.world(x, y, 0.4), Color("ff8a1f"), roundi(12.0 * full), 3.4)
+		TdEvents.Kind.GULP:
+			fx.number(RoomSpace.world(x, y, 1.5), tr("GULP_SHOUT"), Color("ffb13c"), true)
+			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), 14, 3.2)
 		TdEvents.Kind.GUARDED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("53d3ff"), 0.45)
 			fx.burst(RoomSpace.world(x, y, 0.8), Color("53d3ff"), 10, 3.0)
@@ -304,9 +307,11 @@ func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
 			fx.ring(floor_at, reach, Color(Color("ffd23e"), full), 0.5)
 			fx.ring(floor_at, reach * 0.6, Color(Color("ff8a1f"), full), 0.4)
 		ToyCatalog.Toy.JACK:
-			if not second:
-				fx.streak(from + Vector3(0.0, 0.3, 0.0), to, Color("c9d2de"), 0.12, 0.12)
-				fx.burst(to + Vector3(0.0, 0.2, 0.0), Color("ffe27a"), 8, 3.0)
+			fx.streak(from + Vector3(0.0, 0.3, 0.0), to, Color("c9d2de"), 0.16, 0.2)
+			fx.burst(to + Vector3(0.0, 0.2, 0.0), Color("ffe27a"), 8, 3.0)
+			if first:
+				var wind: Vector3 = Vector3(from.x, 0.06, from.z)
+				fx.ring(wind, ToyCatalog.FLING_RADIUS, Color("ff6b6b"), 0.4)
 
 
 ## A jagged blue beam for the shock robot.

@@ -45,8 +45,8 @@ func test_fixture_v2_loads_and_migrates() -> void:
 	assert_int(SaveProfile.runs(data)).is_equal(5)
 
 
-func test_fixture_v6_loads_unchanged() -> void:
-	var store: SaveStore = _store_with("v6.json")
+func test_fixture_v7_loads_unchanged() -> void:
+	var store: SaveStore = _store_with("v7.json")
 	var data: Dictionary = store.load_data()
 	assert_int(store.last_status).is_equal(SaveStore.Status.OK)
 	assert_int(MetaProgress.endless_best_wave(data)).is_equal(11)
@@ -54,6 +54,17 @@ func test_fixture_v6_loads_unchanged() -> void:
 	assert_int(MetaProgress.puzzle_mark(data, "long_way")).is_equal(2)
 	assert_int(MetaProgress.record(data, "pops")).is_equal(812)
 	assert_bool(AchievementBook.has(data, "first_wave")).is_true()
+
+
+func test_fixture_v6_loads_and_migrates() -> void:
+	var store: SaveStore = _store_with("v6.json")
+	var data: Dictionary = store.load_data()
+	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
+	assert_int(MetaProgress.puzzle_mark(data, "long_way")).is_equal(2)
+	# Nobody knows in which of two rooms the old runs were lost: no parcel.
+	assert_int(HelpParcel.waiting(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+	assert_int(HelpParcel.waiting(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
+	assert_bool(MetaProgress.help_off(data)).is_false()
 
 
 func test_fixture_v5_loads_and_migrates() -> void:

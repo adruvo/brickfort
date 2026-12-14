@@ -18,11 +18,19 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_BELT"
 	if not seen("maze") and sim.wave == 2:
 		return "TIP_MAZE"
+	if not seen("flyers") and _flyers_come(sim):
+		return "TIP_FLYERS"
 	if not seen("upgrade") and sim.wave >= 3 and not sim.combat.towers.is_empty():
 		return "TIP_UPGRADE"
 	if not seen("door") and sim.entry_active(1):
 		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
 	return ""
+
+
+## Is this the first wave of the run that can fly?
+static func _flyers_come(sim: TdSim) -> bool:
+	var kind: int = sim.plan.new_kind(sim.wave)
+	return kind >= 0 and EnemyCatalog.FLYING[kind]
 
 
 static func seen(id: String) -> bool:

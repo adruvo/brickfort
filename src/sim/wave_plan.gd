@@ -11,6 +11,8 @@ var rung: int = 0
 var endless: bool = false
 ## TwistCatalog.Twist of a weekly run.
 var twists: Array[int] = []
+## Gifts of Teddy's parcel in this run (HelpParcel).
+var gifts: int = 0
 ## The wave of a puzzle box, empty for every other run.
 var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
@@ -25,6 +27,10 @@ static func create(plan_room: int, plan_rung: int) -> WavePlan:
 
 func has(twist: TwistCatalog.Twist) -> bool:
 	return twists.has(twist)
+
+
+func has_gift(gift: HelpParcel.Gift) -> bool:
+	return HelpParcel.has(gifts, gift)
 
 
 func is_puzzle() -> bool:
@@ -87,7 +93,7 @@ func hp_scale(wave: int) -> float:
 		return puzzle_hp
 	if endless:
 		return EndlessTable.hp_scale(wave, room)
-	var scale: float = WaveTable.hp_scale(wave, room) * LadderCatalog.hp_mult(rung)
+	var scale: float = WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung)
 	if has(TwistCatalog.Twist.SWARM):
 		scale *= TwistCatalog.SWARM_HP
 	if has(TwistCatalog.Twist.GIANTS):
@@ -158,7 +164,9 @@ func bricks_after(wave: int) -> int:
 func start_coins() -> int:
 	if endless:
 		return EndlessTable.START_COINS
-	return TwistCatalog.RICH_COINS if has(TwistCatalog.Twist.RICH) else TdSim.START_COINS
+	if has(TwistCatalog.Twist.RICH):
+		return TwistCatalog.RICH_COINS
+	return TdSim.START_COINS + (HelpParcel.COINS if has_gift(HelpParcel.Gift.COINS) else 0)
 
 
 func start_lives() -> int:
@@ -166,11 +174,18 @@ func start_lives() -> int:
 		return TwistCatalog.GLASS_LIVES
 	if not endless and rung >= LadderCatalog.Step.FRAGILE:
 		return LadderCatalog.FRAGILE_LIVES
-	return TdSim.START_LIVES
+	return TdSim.START_LIVES + (HelpParcel.LIVES if has_gift(HelpParcel.Gift.LIVES) else 0)
 
 
 func start_bricks() -> int:
-	return EndlessTable.START_BRICK_PICKS if endless else TdSim.START_BRICK_PICKS
+	if endless:
+		return EndlessTable.START_BRICK_PICKS
+	return TdSim.START_BRICK_PICKS + (HelpParcel.BRICKS if has_gift(HelpParcel.Gift.BRICK) else 0)
+
+
+## Does the run begin with a sticker?
+func starts_with_sticker() -> bool:
+	return endless or has_gift(HelpParcel.Gift.STICKER)
 
 
 func belts_turned(wave: int) -> bool:
@@ -178,9 +193,10 @@ func belts_turned(wave: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"endless": endless, "twists": twists.duplicate()}
+	return {"endless": endless, "twists": twists.duplicate(), "gifts": gifts}
 
 
 func load_dict(data: Dictionary) -> void:
 	endless = data.get("endless") == true
+	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)

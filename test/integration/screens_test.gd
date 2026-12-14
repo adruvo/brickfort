@@ -383,7 +383,7 @@ func test_results_of_the_best_run_fit_a_landscape_screen() -> void:
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
 	var book: RunBook = _book(20)
 	book.won = true
-	for key: String in ["RESULT_KITCHEN", "RESULT_ENDLESS", "RESULT_KITCHEN"]:
+	for key: String in ["RESULT_ROOM", "RESULT_ENDLESS", "RESULT_ROOM"]:
 		book.news.append({"key": key, "values": {}})
 	book.achievements = AchievementCatalog.ids().slice(0, 9)
 	var results: ResultsScreen = ResultsScreen.create(book, TdSim.new(1))

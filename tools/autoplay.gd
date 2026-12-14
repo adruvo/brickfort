@@ -6,6 +6,7 @@ extends PlaytestHand
 ##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks]
 ##   godot --path . --resolution 540x960 -- --autoplay=play
 ##
+## Every scenario with "-sk" at the end walks in Slovak.
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the toy shelf and
 ##        win a whole run with the bot building at 8x speed, then the kitchen, the daily,
@@ -23,8 +24,9 @@ const DEMO_BOT_SEED: int = 85
 const KITCHEN_SEED: int = 1002
 const KITCHEN_BOT_SEED: int = 79
 
-## Scenario name from --autoplay=NAME.
+## Scenario name from --autoplay=NAME, with "-sk" at the end the same in Slovak.
 var argument: String = "smoke"
+var _language: String = "en"
 
 
 func _ready() -> void:
@@ -37,7 +39,9 @@ func _ready() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Settings.use_path(SETTINGS_PATH)
-	Settings.set_language("en")
+	_language = "sk" if argument.ends_with("-sk") else "en"
+	argument = argument.trim_suffix("-sk")
+	Settings.set_language(_language)
 	Save.use_path(SAVE_PATH)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
@@ -243,6 +247,7 @@ func _play() -> void:
 	game = _game()
 	if game == null:
 		return
+	await _shot("parcel_at_the_start")
 	await _bot_run(game, WIN_BOT_SEED, "bedroom")
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the unlocked run")
 	await _wait(3.0)
@@ -493,7 +498,7 @@ func _demo() -> void:
 			shelf.append(id)
 	Save.data["unlocked"] = shelf
 	Save.data["profile"]["best_wave"] = 12
-	Save.data["rooms"] = {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1}}
+	Save.data["rooms"] = {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1, "losses": 2}}
 	get_tree().reload_current_scene()
 	await _wait(1.5)
 	await _shot("demo_menu_second")
@@ -585,4 +590,4 @@ func _slovak_cards(game: Game) -> void:
 		await _wait(0.2)
 		await _shot("looks_cards_%s" % ToyCatalog.IDS[toy])
 		game.build.cancel()
-	Settings.set_language("en")
+	Settings.set_language(_language)

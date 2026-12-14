@@ -115,7 +115,7 @@ func test_rooms_and_ladder_steps_open_by_playing_and_by_the_full_game() -> void:
 	assert_bool(MetaCatalog.room_open(data, kitchen, true)).is_false()
 	assert_bool(MetaCatalog.room_open(data, 7, true)).is_false()
 	assert_int(MetaCatalog.open_rung(data, bedroom, true)).is_equal(0)
-	MetaProgress.record_run(data, RoomCatalog.KITCHEN_FROM_WAVE, false, 0, 10)
+	MetaProgress.record_run(data, RoomCatalog.NEXT_ROOM_WAVE, false, 0, 10)
 	assert_bool(MetaCatalog.room_open(data, kitchen, true)).is_true()
 	# The free version never opens the kitchen.
 	assert_bool(MetaCatalog.room_open(data, kitchen, false)).is_false()

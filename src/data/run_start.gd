@@ -45,7 +45,9 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		return start
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))
 	MetaProgress.set_last_choice(data, room, rung)
-	start.sim = TdSim.new(run_seed, setup, room, rung)
+	var normal: WavePlan = WavePlan.create(room, rung)
+	normal.gifts = HelpParcel.size(data, room) if rung == 0 else 0
+	start.sim = TdSim.new(run_seed, setup, 0, 0, normal)
 	return start
 
 

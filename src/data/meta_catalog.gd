@@ -81,7 +81,7 @@ static func unlock_of_toy(toy: int) -> String:
 
 
 ## May this profile start a run in the room? Every room but the first belongs to the full
-## game, and the kitchen opens once the bedroom was played far enough.
+## game and opens once the room before it was played far enough (or was won before).
 static func room_open(data: Dictionary, room: int, full_game: bool) -> bool:
 	if not RoomCatalog.is_valid(room):
 		return false
@@ -89,8 +89,10 @@ static func room_open(data: Dictionary, room: int, full_game: bool) -> bool:
 		return true
 	if RoomCatalog.needs_full_game(room) and not full_game:
 		return false
-	var reached: int = MetaProgress.room_best_wave(data, RoomCatalog.Room.BEDROOM)
-	return reached >= RoomCatalog.KITCHEN_FROM_WAVE
+	var first: int = RoomCatalog.before(room)
+	if not room_open(data, first, full_game):
+		return false
+	return MetaProgress.room_best_wave(data, first) >= RoomCatalog.NEXT_ROOM_WAVE
 
 
 ## The endless run of a room opens with the first win there. Part of the full game.

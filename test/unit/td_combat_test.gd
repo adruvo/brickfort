@@ -167,8 +167,13 @@ func test_soldier_shoots_the_first_enemy_and_reloads() -> void:
 	assert_object(_combat.tower_at(Vector2i(4, 3))).is_null()
 
 
-func test_tower_without_target_retries_soon() -> void:
+func test_tower_without_target_naps_until_a_bug_could_be_there() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.SOLDIER, Vector2i(4, 3))
+	_combat.step()
+	assert_int(tower.cooldown).is_equal(TdCombat.NAP_TICKS)
+	var reach: float = _combat.reach_of(tower)
+	_enemies.spawn(EnemyCatalog.Kind.ANT, 4.5, 3.5 + reach + 0.3, TdGrid.index_of(Vector2i(4, 13)))
+	tower.cooldown = 0
 	_combat.step()
 	assert_int(tower.cooldown).is_equal(TdCombat.RETRY_TICKS)
 	assert_int(tower.shots).is_equal(0)

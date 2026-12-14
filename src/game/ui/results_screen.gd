@@ -85,14 +85,14 @@ func _ready() -> void:
 	_star_row.add_theme_constant_override("separation", 6)
 	_star_row.custom_minimum_size = Vector2(0.0, 64.0)
 	column.add_child(_star_row)
-	_line(
-		column,
-		tr(stars_key()).format({"stars": book.stars, "total": MetaProgress.stars(Save.data)}),
-		&"SmallBoldLabel"
-	)
+	_line(column, _stars_line(), &"SmallBoldLabel")
+	if book.review != null:
+		column.add_child(_review_box())
 	for opened: Dictionary in book.news:
 		var opened_key: String = opened["key"]
 		var opened_values: Dictionary = opened["values"]
+		if opened_values.has("room"):
+			opened_values = {"room": tr(str(opened_values["room"]))}
 		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
 	# Side by side: a good run earns many at once, and the screen is low in landscape.
 	var earned: HFlowContainer = HFlowContainer.new()
@@ -156,6 +156,37 @@ func open_stats() -> void:
 
 func open_upsell() -> void:
 	UiOverlay.open(_content, UpsellScreen.new(), self)
+
+
+## The stars of the run and how far the next thing on the shelf is.
+func _stars_line() -> String:
+	var total: int = MetaProgress.stars(Save.data)
+	var line: String = tr(stars_key()).format({"stars": book.stars, "total": total})
+	var wish: String = MetaProgress.next_unlock(Save.data, Platform.entitlements.is_full_game())
+	if wish.is_empty() or MetaCatalog.cost(wish) <= total:
+		return line
+	var missing: int = MetaCatalog.cost(wish) - total
+	var item: String = tr(MetaCatalog.name_key(wish))
+	line = tr("RESULT_STARS_ONLY").format({"stars": book.stars, "total": total})
+	return line + " " + tr("RESULT_STARS_WISH").format({"missing": missing, "item": item})
+
+
+## Why the run was lost, what to try, and the gifts for the next one.
+func _review_box() -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Review"
+	panel.theme_type_variation = &"RowPanel"
+	var lines: VBoxContainer = VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 4)
+	panel.add_child(lines)
+	var leaks: String = book.review.leak_line(tr)
+	if not leaks.is_empty():
+		_line(lines, leaks, &"DimLabel")
+	_line(lines, book.review.advice(tr), &"SmallBoldLabel").name = "Advice"
+	if book.gifts > 0:
+		var gifts: String = HelpParcel.line(book.gifts, tr)
+		_line(lines, tr("PARCEL_NEXT").format({"gifts": gifts}), &"AccentLabel").name = "Parcel"
+	return panel
 
 
 func _line(column: Control, text: String, style: StringName) -> Label:

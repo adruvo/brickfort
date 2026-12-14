@@ -32,6 +32,8 @@ var bounty_mult: int = 1
 var boss_bounty: int = EnemyCatalog.BOUNTY[EnemyCatalog.Kind.QUEEN]
 var kills: int = 0
 var boss_kills: int = 0
+## Bugs that reached the toy box in this run, by EnemyCatalog.Kind.
+var leaked: PackedInt32Array = PackedInt32Array()
 ## Coins and lost lives since the sim last collected them.
 var pending_bounty: int = 0
 var pending_lives: int = 0
@@ -65,6 +67,13 @@ var dash_ticks: PackedInt32Array = PackedInt32Array()
 var push_left: PackedFloat32Array = PackedFloat32Array()
 ## Side of the path a wide bug walks on, 0 or 1 (see EnemyCatalog.WIDE).
 var lane: PackedByteArray = PackedByteArray()
+## Cells per second of the kind, and 1 for a wide one: copied here once, the tables are slow.
+var pace: PackedFloat32Array = PackedFloat32Array()
+var wide: PackedByteArray = PackedByteArray()
+## 1 for a bug with a habit, see TdHabits.
+var busy: PackedByteArray = PackedByteArray()
+## Gap between the last search of first_in_range and the closest bug of all, in cells.
+var nearest: float = 0.0
 
 var _grid: TdGrid
 var _events: TdEvents
@@ -77,6 +86,7 @@ var _queue: TdQueue = TdQueue.new()
 func _init(grid: TdGrid, events: TdEvents) -> void:
 	_grid = grid
 	_events = events
+	leaked.resize(EnemyCatalog.COUNT)
 
 
 func clear() -> void:
@@ -107,6 +117,9 @@ func clear() -> void:
 	dash_ticks.clear()
 	push_left.clear()
 	lane.clear()
+	pace.clear()
+	wide.clear()
+	busy.clear()
 	stomps.clear()
 	pops.clear()
 
@@ -136,17 +149,17 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	slow_factor[slot] = 1.0
 	hit_tick[slot] = -1000
 	born_tick[slot] = tick
-	var pause: float = EnemyCatalog.QUEEN_BROOD_SECONDS
-	if enemy_kind == EnemyCatalog.Kind.ROACH_KING:
-		pause = EnemyCatalog.STOMP_SECONDS
-	brood_ticks[slot] = int(pause / DT)
+	brood_ticks[slot] = int(TdHabits.pause(enemy_kind) / DT)
+	busy[slot] = 1 if brood_ticks[slot] > 0 else 0
 	shell[slot] = EnemyCatalog.SHELL[enemy_kind]
 	elite[slot] = 0
 	stun_ticks[slot] = 0
 	stun_rest[slot] = 0
 	dash_ticks[slot] = 0
 	push_left[slot] = 0.0
-	if EnemyCatalog.WIDE[enemy_kind]:
+	pace[slot] = EnemyCatalog.SPEED[enemy_kind]
+	wide[slot] = 1 if EnemyCatalog.WIDE[enemy_kind] else 0
+	if wide[slot] != 0:
 		_wide_spawned += 1
 		lane[slot] = _wide_spawned % 2
 	_spawned += 1
@@ -192,7 +205,7 @@ func step() -> void:
 		if stun_rest[slot] > 0:
 			stun_rest[slot] -= 1
 		var enemy_kind: int = kind[slot]
-		var speed: float = EnemyCatalog.SPEED[enemy_kind] * speed_mult
+		var speed: float = pace[slot] * speed_mult
 		if slow_ticks[slot] > 0:
 			slow_ticks[slot] -= 1
 			speed *= slow_factor[slot]
@@ -218,11 +231,11 @@ func step() -> void:
 			var to_y: float = float(target / TdGrid.WIDTH) + 0.5 - y[slot]
 			speed *= _grid.belt_factor(here, to_x, to_y)
 		var stride: float = speed * DT
-		if EnemyCatalog.WIDE[enemy_kind]:
-			stride = _queue.stride(self, slot, _grid.next_cell(target), stride)
+		if wide[slot] != 0:
+			stride = _queue.stride(self, slot, _grid.flow[target], stride)
 		_walk(slot, stride, goal)
-		if alive[slot] != 0 and EnemyCatalog.is_boss(enemy_kind):
-			_boss_turn(slot)
+		if busy[slot] != 0 and alive[slot] != 0:
+			TdHabits.turn(self, _events, slot)
 
 
 ## Returns true when the hit killed the enemy. pierce ignores armor.
@@ -255,11 +268,13 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	return true
 
 
-## Breaks a snail shell in one go.
-func crack(slot: int) -> void:
-	if is_alive(slot) and shell[slot] > 0:
-		shell[slot] = 0
-		_events.push(TdEvents.Kind.SHELL_BROKE, float(kind[slot]), x[slot], y[slot])
+## Gone in one bite, with shell and armor. Nothing is left that could split.
+func swallow(slot: int) -> void:
+	if not is_alive(slot):
+		return
+	stats.count_damage(hp[slot])
+	stats.count_pop()
+	_die(slot, true)
 
 
 ## factor is the share of speed kept. A stronger slow replaces a weaker one.
@@ -327,7 +342,7 @@ func push_back(slot: int, cells: float) -> bool:
 
 
 ## The enemy inside the range that is closest to the toy box, -1 when none.
-## prefer: 0 nothing, 1 enemies that are not slowed, 2 flyers, 3 the most health left.
+## prefer: 0 nothing, 1 enemies that are not slowed, 2 flyers.
 ## Slots in skip and bugs closer than beyond are passed over.
 func first_in_range(
 	from_x: float,
@@ -343,13 +358,18 @@ func first_in_range(
 	var best_score: float = 1.0e9
 	var reach_sq: float = reach * reach
 	var beyond_sq: float = beyond * beyond
+	var closest: float = 1.0e9
 	for slot: int in count:
 		if alive[slot] == 0:
 			continue
 		var dx: float = x[slot] - from_x
 		var dy: float = y[slot] - from_y
 		var gap_sq: float = dx * dx + dy * dy
-		if gap_sq > reach_sq or gap_sq < beyond_sq:
+		if gap_sq > reach_sq:
+			if gap_sq < closest:
+				closest = gap_sq
+			continue
+		if gap_sq < beyond_sq:
 			continue
 		var flies: bool = target_cell[slot] < 0
 		if (flies and not flying) or (not flies and not ground):
@@ -359,11 +379,10 @@ func first_in_range(
 			score -= 1000.0
 		elif prefer == 2 and flies:
 			score -= 1000.0
-		elif prefer == 3:
-			score = -hp[slot]
 		if score < best_score and not skip.has(slot):
 			best_score = score
 			best = slot
+	nearest = sqrt(closest)
 	return best
 
 
@@ -444,6 +463,9 @@ func _take_slot() -> int:
 	dash_ticks.append(0)
 	push_left.append(0.0)
 	lane.append(0)
+	pace.append(1.0)
+	wide.append(0)
+	busy.append(0)
 	return count - 1
 
 
@@ -467,7 +489,7 @@ func _walk(slot: int, distance: float, goal: int) -> void:
 		if target == goal:
 			_leak(slot)
 			return
-		var next: int = _grid.next_cell(target)
+		var next: int = _grid.flow[target]
 		if next < 0:
 			break
 		target = next
@@ -535,22 +557,6 @@ func _slide_back(slot: int) -> void:
 	progress[slot] = _progress_of(slot)
 
 
-func _boss_turn(slot: int) -> void:
-	brood_ticks[slot] -= 1
-	if brood_ticks[slot] > 0:
-		return
-	if kind[slot] == EnemyCatalog.Kind.ROACH_KING:
-		brood_ticks[slot] = int(EnemyCatalog.STOMP_SECONDS / DT)
-		stomps.append(x[slot])
-		stomps.append(y[slot])
-		_events.push(TdEvents.Kind.STOMP, 0.0, x[slot], y[slot], EnemyCatalog.STOMP_RADIUS)
-		return
-	brood_ticks[slot] = int(EnemyCatalog.QUEEN_BROOD_SECONDS / DT)
-	for index: int in EnemyCatalog.QUEEN_BROOD_SIZE:
-		var side: float = 0.22 if index % 2 == 0 else -0.22
-		spawn(EnemyCatalog.Kind.ANT, x[slot] + side, y[slot] - side, target_cell[slot])
-
-
 func _remove(slot: int) -> void:
 	alive[slot] = 0
 	alive_count -= 1
@@ -565,17 +571,20 @@ func _leak(slot: int) -> void:
 		_remove(slot)
 		return
 	pending_lives += lives
+	leaked[kind[slot]] += 1
 	_events.push(TdEvents.Kind.LEAKED, float(kind[slot]), x[slot], y[slot], float(lives))
 	_remove(slot)
 
 
-func _die(slot: int) -> void:
+func _die(slot: int, whole: bool = false) -> void:
 	var enemy_kind: int = kind[slot]
 	var bounty: int = EnemyCatalog.BOUNTY[enemy_kind] * bounty_mult
 	if EnemyCatalog.is_boss(enemy_kind):
 		bounty = boss_bounty
 		boss_kills += 1
 	kills += 1
+	if whole:
+		bounty *= ToyCatalog.MEAL_COINS
 	bounty += pops.popped(self, slot)
 	pending_bounty += bounty
 	_events.push(TdEvents.Kind.DIED, float(enemy_kind), x[slot], y[slot], float(bounty))
@@ -583,7 +592,7 @@ func _die(slot: int) -> void:
 	var at_y: float = y[slot]
 	var target: int = target_cell[slot]
 	_remove(slot)
-	if enemy_kind == EnemyCatalog.Kind.BUNNY:
+	if enemy_kind == EnemyCatalog.Kind.BUNNY and not whole:
 		for index: int in EnemyCatalog.SPLIT_COUNT:
 			var side: float = 0.18 if index % 2 == 0 else -0.18
 			spawn(EnemyCatalog.Kind.DUSTLING, at_x + side, at_y + side * 0.5, target)

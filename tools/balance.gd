@@ -2,13 +2,14 @@ extends SceneTree
 ## Plays seeded runs with the bots on several threads and prints what happened: the tuning
 ## view of the balance test.
 ##   godot --headless --path . -s res://tools/balance.gd -- [runs] [options]
-## Options: free | demo (toy set), kitchen | rooms (both), step-N | ladder (every step),
+## Options: free | demo (toy set), a room or rooms (all), seed-N (first seed),
+## step-N | ladder (every step),
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule).
 
-const THREADS: int = 8
+const THREADS: int = 12
 const BOTS: Dictionary[String, int] = {
 	"mazer": TdBot.Style.MAZER,
 	"focus": TdBot.Style.FOCUS,
@@ -33,10 +34,12 @@ func _init() -> void:
 		else:
 			_options.append(argument)
 	var rooms: Array[int] = [RoomCatalog.Room.BEDROOM]
-	if _options.has("kitchen"):
-		rooms = [RoomCatalog.Room.KITCHEN]
-	elif _options.has("rooms"):
-		rooms = [RoomCatalog.Room.BEDROOM, RoomCatalog.Room.KITCHEN]
+	if _options.has("rooms"):
+		rooms.assign(range(RoomCatalog.COUNT))
+	else:
+		for room: int in RoomCatalog.COUNT:
+			if _options.has(RoomCatalog.IDS[room]):
+				rooms = [room]
 	var styles: Array[String] = []
 	for bot: String in BOTS:
 		if _options.has(bot):
@@ -130,7 +133,7 @@ func _run(index: int) -> void:
 	var plan: WavePlan = WavePlan.create(_room, _rung)
 	plan.endless = _options.has("endless")
 	plan.twists = _twists
-	var sim: TdSim = TdSim.new(1000 + index, _setup(), _room, _rung, plan)
+	var sim: TdSim = TdSim.new(_number("seed-", 1000) + index, _setup(), _room, _rung, plan)
 	var bot: TdBot = TdBot.new(77 + index, _style)
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}

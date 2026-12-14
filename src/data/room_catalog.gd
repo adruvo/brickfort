@@ -9,14 +9,17 @@ enum Belt { NONE, RIGHT, LEFT, UP, DOWN }
 
 const COUNT: int = 2
 const IDS: PackedStringArray = ["bedroom", "kitchen"]
-## The kitchen opens after this many cleared waves in the bedroom.
-const KITCHEN_FROM_WAVE: int = 10
+## A room opens after this many cleared waves in the room before it.
+const NEXT_ROOM_WAVE: int = 10
 ## The belts of the kitchen turn around after these waves.
 const BELT_TURN_WAVES: PackedInt32Array = [4, 8, 12, 16]
 ## Speed on a belt: carried along, or walking against it.
 const BELT_WITH: float = 1.8
 const BELT_AGAINST: float = 0.5
 const BELT_LAYOUTS: int = 3
+
+## How long a good walk is here, against the bedroom (RunReview).
+const WALK: PackedFloat32Array = [1.0, 1.1]
 
 const _GOALS: Array[Vector2i] = [Vector2i(5, 14), Vector2i(7, 14)]
 const _ENTRIES: Array[Array] = [
@@ -109,6 +112,11 @@ static func belts_turned(wave: int) -> bool:
 		if wave > after:
 			turns += 1
 	return turns % 2 == 1
+
+
+## The room that has to be played first, -1 for the first one.
+static func before(room: int) -> int:
+	return room - 1
 
 
 static func needs_full_game(room: int) -> bool:

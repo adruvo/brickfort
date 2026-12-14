@@ -109,6 +109,25 @@ to build for both directions.
 The room select screen shows both rooms with a live picture, the best wave or the wins and
 the difficulty steps. The very first run skips it.
 
+## The first hour
+
+The first runs have to teach, be lost late or won narrowly, and every lost one has to bring
+the next one closer. Nothing of this is hidden:
+
+- **A gentle start.** On the steps 0 to 2 the bugs of the first nine waves have less health
+  (55% of it in wave 1, all of it from wave 10 on). The ladder names where that ends.
+- **Why it was lost.** The results of a lost run name the bugs that got through and the one
+  thing worth trying next: shooters for flyers, robots for armor, a longer way, spare coins,
+  upgrades (`RunReview`).
+- **Teddy's parcel.** Every lost run puts one gift into the parcel for the next run in that
+  room: 2 bricks, 60 coins, a sticker, 5 lives. The results and the room select screen list
+  them, a button leaves the parcel closed, the first win ends it (`HelpParcel`). Step 0 only.
+- **What is next.** The results show how many stars are missing to the next unlock.
+
+Over 64 simulated careers of a new player (starting toys, stars spent between runs) the first
+run reaches wave 13 on average and the first win comes in run 4; four of five have won by
+run 6. `tools\career.cmd` measures it.
+
 ## Difficulty ladder
 
 Ten steps per room. Every step adds one rule and keeps the rules below it. Winning a step
@@ -161,7 +180,7 @@ hint pays two. Hints come in steps: first the idea, then one spot after the othe
 | 5 | Carpet | slow them where the toys can see them |
 | 6 | Light beam | lead the bugs along the beam |
 | 7 | Air mail | flyers ignore the maze |
-| 8 | Snail shell | the surprise box breaks shells |
+| 8 | Snail shell | the surprise box needs time between two meals |
 | 9 | Treadmill | against the belt is twice as long |
 | 10 | Drum circle | support in the middle |
 | 11 | Two holes | join two ways before the toys |
@@ -172,7 +191,8 @@ hint pays two. Hints come in steps: first the idea, then one spot after the othe
 
 Every box has a stored solution that wins and a naive layout that loses; a test plays both,
 and an empty floor loses too. `tools\puzzle_lab.gd` found the solutions and the health of the
-bugs: at most 3 of 100 random layouts win (8 in the first three boxes).
+bugs: at most 3 of 100 random layouts win (8 in the first three boxes), and at most a third of
+the layouts that only look for the longest way (40% in the first box, which teaches it).
 
 ## Weekly run
 
@@ -205,7 +225,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Marble cannon | 100 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, ground only | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
-| Surprise box | 110 | one huge punch at the toughest bug close by: breaks shells, ignores armor and takes a quarter of its full health (a tenth of that from bosses). Ground only | Boxing glove: throws it back 3 to 5 cells | Confetti: the punch hits the whole group |
+| Surprise box | 110 | swallows the biggest bug close by whole, however much health, armor or shell it has. Leaves small fry alone, bites a piece out of a boss, then chews for a while. A swallowed bug pays four times its coins, so the box also earns its keep. Ground only | Boxing glove: each meal throws the bugs around it back 3 to 5 cells | Confetti: each meal bursts and hurts the group |
 
 The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, A2, B1, B2).
 

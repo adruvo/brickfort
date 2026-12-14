@@ -29,6 +29,7 @@ var _endless_panel: PanelContainer = PanelContainer.new()
 var _endless_text: Label = Label.new()
 var _endless_list: Label = Label.new()
 var _pictures: Array[TextureRect] = []
+var _parcel: Button = Button.new()
 
 
 func _ready() -> void:
@@ -121,6 +122,10 @@ func easier_button() -> Button:
 	return _easier
 
 
+func parcel_button() -> Button:
+	return _parcel
+
+
 func endless_button() -> Button:
 	return _endless_tab
 
@@ -172,7 +177,8 @@ func _card(id: int) -> Button:
 	head.add_child(progress)
 	var text: Label = Label.new()
 	text.theme_type_variation = &"DimLabel"
-	text.text = RoomCatalog.text_key(id) if _is_open(id) else _lock_key(id)
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.text = tr(RoomCatalog.text_key(id)) if _is_open(id) else _lock_text(id)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(0.0, 68.0)
 	column.add_child(text)
@@ -248,6 +254,13 @@ func _ladder() -> Control:
 	_step_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_step_text.custom_minimum_size = Vector2(0.0, 72.0)
 	middle.add_child(_step_text)
+	_parcel.name = "Parcel"
+	_parcel.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_parcel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_parcel.add_theme_font_size_override("font_size", 24)
+	_parcel.custom_minimum_size = Vector2(0.0, 84.0)
+	_parcel.pressed.connect(_on_parcel)
+	middle.add_child(_parcel)
 	_step_button(_harder, "Harder", "+", 1)
 	row.add_child(_harder)
 	return panel
@@ -291,9 +304,18 @@ func _refresh() -> void:
 		if not _full_game() and rung >= LadderCatalog.FREE_MAX:
 			next = "LADDER_FULL"
 		_step_text.text += "\n" + tr(next)
+	_refresh_parcel()
 	_refresh_endless()
 	_easier.disabled = rung <= 0
 	_harder.disabled = rung >= _open_rung()
+
+
+## Teddy's parcel lies here while the room was lost and never won.
+func _refresh_parcel() -> void:
+	var gifts: int = HelpParcel.waiting(Save.data, room)
+	_parcel.visible = gifts > 0 and rung == 0
+	var key: String = "PARCEL_CLOSED" if MetaProgress.help_off(Save.data) else "PARCEL_OPEN"
+	_parcel.text = tr(key).format({"gifts": HelpParcel.line(gifts, tr)})
 
 
 func _refresh_endless() -> void:
@@ -351,10 +373,11 @@ func _progress(id: int) -> String:
 	return tr("ROOMS_BEST").format({"wave": best, "count": WaveTable.COUNT})
 
 
-func _lock_key(id: int) -> String:
+func _lock_text(id: int) -> String:
 	if RoomCatalog.needs_full_game(id) and not _full_game():
-		return "ROOMS_LOCK_FULL"
-	return "ROOMS_LOCK_WAVES"
+		return tr("ROOMS_LOCK_FULL")
+	var first: String = tr(RoomCatalog.name_key(RoomCatalog.before(id)))
+	return tr("ROOMS_LOCK_WAVES").format({"room": first})
 
 
 func _is_open(id: int) -> bool:
@@ -391,6 +414,12 @@ func _on_tab(is_endless: bool) -> void:
 			Events.toast_requested.emit("ROOMS_ENDLESS_LOCK")
 		return
 	endless = is_endless
+	_refresh()
+
+
+func _on_parcel() -> void:
+	MetaProgress.set_help_off(Save.data, not MetaProgress.help_off(Save.data))
+	Save.save_game()
 	_refresh()
 
 

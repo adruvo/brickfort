@@ -170,6 +170,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdSim` | One run: phases BUILD / WAVE / WON / LOST, coins, lives, brick offers, sticker offers, buying toys, undo of the last brick, `step()` at 30 ticks per second, `to_dict` / `from_dict` |
 | `TdGrid` | 11 x 15 floor of one room (holes, toy box, conveyor belts from `RoomCatalog`), bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BELT`, `BLOCKS_PATH`), path of every entry |
 | `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, stuns and pushes, shells, roach sprints, champions, the two bosses |
+| `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps); toys that do not simply shoot (the surprise box) |
 | `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
 | `TdCombat`, `TdTower` | Toys: targeting, cooldowns, what each variant (bought, A1, A2, B1, B2) does, marbles and planes in one flat buffer. `refresh()` works out studs, stickers, drums and neighbours once, not per shot |
 | `RunStats` | Damage, pops and help per bought toy, for the statistics screen |
@@ -197,7 +198,8 @@ seen hints inside the save dictionary), `EndlessTable`, `TwistCatalog` (weekly r
 
 How a run starts and ends is plain data too: `RunRequest` says what the next game scene
 plays, `RunStart` turns it and the profile into a sim (and refuses what is not open),
-`RunBook` books a finished run into the save (stars, lists, boards, news, achievements), and
+`RunBook` books a finished run into the save (stars, lists, boards, news, achievements),
+`RunReview` says why a run was lost, `HelpParcel` what the next try gets for it, and
 `NextStep` works out the one goal the menu and the results offer next.
 
 ### View (`src/game/`)
@@ -248,7 +250,8 @@ directional light with a shadow, unshaded and simple lit shaders, no post effect
 
 ### Save
 
-Save version 6 adds `records` (counters of the achievements), `endless` (ten best runs per
+Save version 7 counts the lost runs per room (`rooms.<id>.losses`) and whether the player wants
+the parcel (`help_off`). Version 6 added `records` (counters of the achievements), `endless` (ten best runs per
 room), `weekly`, `puzzles` (1 solved, 2 solved without a hint) and `achievements`. Version 5 added `rooms` (best wave, wins and highest won step per room) and `last` (the
 room and step chosen last). Version 4 added `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,
 `daily`, `run` (the sim of a run in progress) and `hints`. The run is written after every

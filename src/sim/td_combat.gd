@@ -7,6 +7,10 @@ enum Shot { PLANE, MARBLE, BOMBER, JAM }
 
 const DT: float = 1.0 / 30.0
 const RETRY_TICKS: int = 3
+## With no bug near, a toy looks again when the closest one could have come: ticks per cell
+## and the longest nap.
+const TICKS_PER_CELL: float = 5.0
+const NAP_TICKS: int = 12
 ## How often a toy that never fires is looked at again.
 const TICKS_IDLE: int = 30
 const STRIDE: int = 13
@@ -123,6 +127,9 @@ func rate_of(tower: TdTower) -> float:
 
 func cooldown_ticks(tower: TdTower) -> int:
 	var seconds: float = ToyCatalog.cooldown(tower.toy, tower.variant()) / rate_of(tower)
+	if tower.toy == ToyCatalog.Toy.JACK:
+		# In a long endless run the box chews longer and longer.
+		seconds /= _enemies.grip
 	return maxi(roundi(seconds / DT), 1)
 
 
@@ -169,7 +176,8 @@ func step() -> void:
 			if tower.hurry > 0.0:
 				stats.count_help(tower.drum_row)
 		else:
-			tower.cooldown = RETRY_TICKS
+			var far: float = (_enemies.nearest - reach_of(tower)) * TICKS_PER_CELL
+			tower.cooldown = clampi(int(far), RETRY_TICKS, NAP_TICKS)
 	_step_shots()
 	puddles.step(_enemies)
 	stats.source = -1
@@ -218,6 +226,8 @@ func _take_stomps() -> void:
 
 
 func _fire(index: int, tower: TdTower) -> bool:
+	if tower.toy == ToyCatalog.Toy.JACK:
+		return TdTricks.spring_box(self, _enemies, _events, index)
 	var from: Vector2 = tower.center()
 	var reach: float = reach_of(tower)
 	var column: int = tower.variant()
@@ -227,8 +237,6 @@ func _fire(index: int, tower: TdTower) -> bool:
 		prefer = 1
 	elif tower.toy == ToyCatalog.Toy.PLANE:
 		prefer = 2
-	elif tower.toy == ToyCatalog.Toy.JACK:
-		prefer = 3
 	var flying: bool = hits_flying(tower.toy)
 	var target: int = _enemies.first_in_range(from.x, from.y, reach, true, flying, prefer)
 	if target < 0:
@@ -264,34 +272,7 @@ func _fire(index: int, tower: TdTower) -> bool:
 		ToyCatalog.Toy.DRUM:
 			_enemies.damage_area(from.x, from.y, reach, amount, true, true)
 			_enemies.stun_area(from.x, from.y, reach, ToyCatalog.BEAT_STUN_SECONDS)
-		ToyCatalog.Toy.JACK:
-			var size: float = ToyCatalog.special(tower.toy, column)
-			if branch == ToyCatalog.Branch.B:
-				var wide: float = size * mods.splash_mult()
-				_punch_area(at, wide, amount, ToyCatalog.PUNCH_SHARE[column], flying)
-				_events.push(TdEvents.Kind.BANG, 1.0, at.x, at.y, wide)
-			elif not _punch(target, amount, ToyCatalog.PUNCH_SHARE[column]) and size > 0.0:
-				_enemies.push_back(target, size)
 	return true
-
-
-## The fist of the surprise box: breaks a shell, then takes amount and a share of the full
-## health, through any armor.
-func _punch(target: int, amount: float, share: float) -> bool:
-	_enemies.crack(target)
-	var part: float = share * _enemies.grip
-	if EnemyCatalog.is_boss(_enemies.kind[target]):
-		part *= ToyCatalog.PUNCH_BOSS
-	return _enemies.damage(target, amount + _enemies.max_hp[target] * part, true)
-
-
-func _punch_area(at: Vector2, radius: float, amount: float, share: float, flying: bool) -> void:
-	var limit: int = _enemies.count
-	for slot: int in limit:
-		if _enemies.alive[slot] == 0 or (_enemies.target_cell[slot] < 0 and not flying):
-			continue
-		if at.distance_squared_to(Vector2(_enemies.x[slot], _enemies.y[slot])) <= radius * radius:
-			_punch(slot, amount, share)
 
 
 ## Branch A shoots through everything in a line, branch B at several bugs at once.
