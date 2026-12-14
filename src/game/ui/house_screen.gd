@@ -1,0 +1,131 @@
+class_name HouseScreen
+extends Control
+## The closing scene after the garden, and the short one when a window turns golden: the
+## house in the evening with a line of text after the other. The button, a tap or any
+## confirm key ends it at once.
+
+signal closed
+
+const LINE_SECONDS: float = 3.2
+
+var lines: PackedStringArray = PackedStringArray()
+
+var _house: HouseView = HouseView.new()
+var _viewport: SubViewport = SubViewport.new()
+var _text: Label = Label.new()
+var _go: Button = Button.new()
+var _time: float = 0.0
+var _shown: int = -1
+
+
+## The scene for a finished run, null when nothing happened to the house.
+static func for_book(book: RunBook, data: Dictionary, translate: Callable) -> HouseScreen:
+	if not book.ending and book.golden < 0:
+		return null
+	var screen: HouseScreen = HouseScreen.new()
+	screen._house.with_wagon = book.ending
+	for room: int in RoomCatalog.COUNT:
+		screen._house.golden[room] = MetaProgress.room_rung(data, room) >= LadderCatalog.GOLD
+	if book.ending:
+		for part: int in [1, 2, 3]:
+			screen.lines.append(str(translate.call("HOUSE_END_%d" % part)))
+	if book.golden >= 0:
+		var first: String = translate.call("HOUSE_GOLD_1")
+		var room_name: String = translate.call(RoomCatalog.name_key(book.golden))
+		screen.lines.append(first.format({"room": room_name, "step": LadderCatalog.GOLD}))
+		var count: String = translate.call(
+			"HOUSE_GOLD_ALL" if MetaProgress.house_is_golden(data) else "HOUSE_GOLD_2"
+		)
+		screen.lines.append(
+			count.format({"have": MetaProgress.golden_rooms(data), "need": RoomCatalog.COUNT})
+		)
+	return screen
+
+
+func _ready() -> void:
+	name = "HouseScreen"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var holder: SubViewportContainer = SubViewportContainer.new()
+	holder.stretch = true
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	_viewport.own_world_3d = true
+	_viewport.msaa_3d = Viewport.MSAA_4X
+	holder.add_child(_viewport)
+	_viewport.add_child(_house)
+	var safe: MarginContainer = MarginContainer.new()
+	SafeArea.keep(safe)
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		safe.add_theme_constant_override(side, 36)
+	add_child(safe)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.size_flags_vertical = Control.SIZE_SHRINK_END
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.custom_minimum_size = Vector2(minf(get_viewport_rect().size.x - 72.0, 1180.0), 0.0)
+	safe.add_child(panel)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 16)
+	panel.add_child(column)
+	_text.name = "Text"
+	_text.theme_type_variation = &"AccentLabel"
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_text.custom_minimum_size = Vector2(0.0, 132.0)
+	column.add_child(_text)
+	_go.name = "Continue"
+	_go.text = "HOUSE_CONTINUE"
+	_go.theme_type_variation = &"PrimaryButton"
+	_go.custom_minimum_size = Vector2(0.0, 104.0)
+	_go.pressed.connect(close)
+	column.add_child(_go)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+	_show_line(0)
+	UiOverlay.focus(_go)
+	Juice.fade_in(self, 0.5)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_house.update(delta)
+	_show_line(int(_time / LINE_SECONDS))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func close() -> void:
+	if is_queued_for_deletion():
+		return
+	UiOverlay.close(self)
+	closed.emit()
+
+
+func continue_button() -> Button:
+	return _go
+
+
+## The line on the screen now.
+func text() -> String:
+	return _text.text
+
+
+func _fit() -> void:
+	var full: Vector2 = get_viewport_rect().size
+	_house.fit(full.x / full.y)
+
+
+func _show_line(index: int) -> void:
+	var at: int = mini(index, lines.size() - 1)
+	if at == _shown or at < 0:
+		return
+	_shown = at
+	_text.text = lines[at]
+	Juice.fade_in(_text, 0.4)
