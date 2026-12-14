@@ -176,7 +176,32 @@ func _bot_run(game: Game, bot_seed: int, label: String) -> void:
 			if wave >= 13 and alive > busiest + 12:
 				busiest = alive
 				await _shot("%s_busy_%d_bugs" % [label, alive])
+		await _watch_the_house(label)
 		await _wait(0.1)
+
+
+## A seed with which the bot reaches the end of this run: it is played on the side first, so
+## the walk does not depend on yesterday's balance.
+func _winning_seed(room: int, run_seed: int, first: int) -> int:
+	for bot_seed: int in range(first, first + 12):
+		var sim: TdSim = TdSim.new(run_seed, RunSetup.everything(), room)
+		TdBot.new(bot_seed, TdBot.Style.MAZER).run(sim)
+		if sim.phase == TdSim.Phase.WON:
+			return bot_seed
+	return first
+
+
+## The ending after a win in the garden: a picture of the first and of the last line, then on.
+func _watch_the_house(label: String) -> void:
+	var house: HouseScreen = get_tree().root.find_child("HouseScreen", true, false)
+	if house == null:
+		return
+	await _wait(2.5)
+	await _shot("%s_ending_first" % label)
+	await _wait(8.0)
+	await _shot("%s_ending_last" % label)
+	await _click(_center(house.continue_button()))
+	await _wait(0.5)
 
 
 ## The control with this name on screen, a failure when it is missing.

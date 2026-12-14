@@ -23,6 +23,8 @@ const KINDS: Array[int] = [
 	EnemyCatalog.Kind.WOODLOUSE,
 	EnemyCatalog.Kind.FIREFLY,
 	EnemyCatalog.Kind.LONGLEGS,
+	EnemyCatalog.Kind.EARWIG,
+	EnemyCatalog.Kind.CATERPILLAR,
 	EnemyCatalog.Kind.CENTIPEDE,
 ]
 

@@ -118,7 +118,9 @@ func _beginner_run(label: String, last_wave: int) -> void:
 func _late() -> void:
 	await _wait(1.0)
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
-	for hint: String in ["brick", "toy", "start", "belt", "pipe", "middle", "upgrade", "door"]:
+	for hint: String in [
+		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door"
+	]:
 		MetaProgress.mark_hint(Save.data, hint)
 	for id: String in RoomCatalog.IDS:
 		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
@@ -130,7 +132,8 @@ func _late() -> void:
 		var game: Game = _game()
 		if game == null:
 			return
-		var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+		var bot_seed: int = _winning_seed(room, ROOM_SEED, LATE_BOT_SEED)
+		var bot: TdBot = TdBot.new(bot_seed, TdBot.Style.MAZER)
 		while game.sim.wave < WaveTable.COUNT and not game.sim.is_over():
 			if game.sim.phase == TdSim.Phase.BUILD:
 				bot.play_build(game.sim)
@@ -264,7 +267,7 @@ func _looks() -> void:
 func _place_all_toys(game: Game) -> void:
 	for toy: int in ToyCatalog.COUNT:
 		for column: int in ToyCatalog.VARIANTS:
-			var cell: Vector2i = Vector2i(column * 2, 2 + toy)
+			var cell: Vector2i = Vector2i(column * 2, 1 + toy)
 			game.sim.grid.place([cell], (toy + column) % 6, -1, 0)
 			var tower: TdTower = TdTower.new()
 			tower.toy = toy
@@ -279,10 +282,10 @@ func _place_all_toys(game: Game) -> void:
 ## A healthy bug, a champion and a hurt one (a snail without shell, a rolled woodlouse).
 func _show_bug(game: Game, kind: int) -> void:
 	var enemies: TdEnemies = game.sim.enemies
-	var left: float = 0.8 if kind < 9 else 6.4
+	var left: float = 0.8 if kind < 11 else 6.4
 	for copy: int in 3:
 		var slot: int = enemies.spawn(
-			kind, left + float(copy) * 1.7, 0.8 + float(kind % 9) * 1.6, 0
+			kind, left + float(copy) * 1.7, 0.8 + float(kind % 11) * 1.32, 0
 		)
 		if copy == 1:
 			enemies.make_champion(slot)

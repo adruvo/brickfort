@@ -250,7 +250,7 @@ func _play() -> void:
 	if game == null:
 		return
 	await _shot("parcel_at_the_start")
-	await _bot_run(game, WIN_BOT_SEED, "bedroom")
+	await _bot_run(game, _winning_seed(0, WIN_SEED, WIN_BOT_SEED), "bedroom")
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the unlocked run")
 	await _wait(3.0)
 	await _shot("results_won")
@@ -326,7 +326,9 @@ func _room_run(room: int) -> void:
 		return
 	_expect(game.sim.room == room, "the %s run started" % id)
 	await _shot("%s_start" % id)
-	await _bot_run(game, ROOM_BOT_SEED, id)
+	await _bot_run(game, _winning_seed(room, ROOM_SEED, ROOM_BOT_SEED), id)
+	if room == RoomCatalog.Room.GARDEN:
+		_expect(game.sim.phase == TdSim.Phase.WON, "the bot sees the ending")
 	await _wait(3.0)
 	await _shot("results_%s" % id)
 	if room == RoomCatalog.Room.KITCHEN:
@@ -402,7 +404,7 @@ func _modes() -> void:
 	await _wait(0.5)
 	_expect_node("AchievementsScreen")
 	await _shot("achievements")
-	for step: int in 8:
+	for step: int in 16:
 		await _key(KEY_DOWN)
 	await _shot("achievements_scrolled")
 	await _key(KEY_ESCAPE)
@@ -457,7 +459,7 @@ func _puzzles() -> void:
 	await _wait(0.8)
 	_expect_node("PuzzleDoneScreen")
 	await _shot("puzzle_solved")
-	for index: int in [4, 8, 14, 15, 19, 24]:
+	for index: int in [8, 14, 19, 24, 26, 30, 33, 38, 39]:
 		Save.data["puzzles"][PuzzleCatalog.ids()[index - 1]] = 2
 		RunRequest.mode = RunRequest.Mode.PUZZLE
 		RunRequest.puzzle = index
