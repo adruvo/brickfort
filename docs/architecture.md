@@ -168,9 +168,11 @@ each other (`game_flow_test.gd` checks it).
 | Class | Job |
 | --- | --- |
 | `TdSim` | One run: phases BUILD / WAVE / WON / LOST, coins, lives, brick offers, sticker offers, buying toys, undo of the last brick, `step()` at 30 ticks per second, `to_dict` / `from_dict` |
-| `TdGrid` | 11 x 15 floor of one room (holes, toy box, conveyor belts and the pipe from `RoomCatalog`), bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BELT`, `PIPE`, `BLOCKS_PATH`), path of every entry |
+| `TdGrid` | 11 x 15 floor of one room (holes, toy box, conveyor belts, the pipe and the stops of the wagon from `RoomCatalog`), bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BELT`, `PIPE`, `BLOCKS_PATH`), path of every entry |
 | `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, stuns and pushes, shells, roach sprints, champions, guards and tails of the bosses |
-| `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train) |
+| `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train, paint, dolls, frog) |
+| `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot |
+| `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
 | `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
@@ -183,7 +185,12 @@ each other (`game_flow_test.gd` checks it).
 | `TdPuzzleSim` | A puzzle box: glued bricks, a fixed stock of pieces and toys, `retry()` and `clear_all()`, `apply_layout()` for solutions |
 | `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest |
 
-Bricks can only be placed between waves, so the path never changes while bugs walk. A piece
+In the garden the grid has `stops`: the toy box stands on one of them, `TdGrid.ahead_dist` and
+`ahead_flow` are a second field to the next one, and bugs with `TdEnemies.ahead` follow it. The
+stop follows from the wave number (`WavePlan.box_moves`), so a saved run needs no extra field; a
+kick of the dung beetle moves it only until the end of the wave.
+
+Bricks can only be placed between waves, so only a kicked wagon changes the way while bugs walk. A piece
 that would cut any active entry off from the toy box is refused by `TdGrid.check` and the
 view shows why.
 
@@ -191,12 +198,12 @@ view shows why.
 
 `ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves per room, sticker waves, hp scaling,
 the ladder rules that change who comes),
-`StickerCatalog` (36, with the numbers of their rules), `RoomCatalog` (holes, toy box,
-belts, pipes), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
+`StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
+belts, pipes, stops of the wagon), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
 unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
 per room, records, the endless lists, weekly bests, puzzle marks, the saved run, daily bests,
 seen hints inside the save dictionary), `EndlessTable`, `TwistCatalog` (weekly rules),
-`PuzzleCatalog` / `LatePuzzles` / `PuzzleDef`, `AchievementCatalog` / `AchievementBook`.
+`PuzzleCatalog` / `LatePuzzles` / `GardenPuzzles` / `PuzzleDef`, `AchievementCatalog` / `AchievementBook`.
 
 How a run starts and ends is plain data too: `RunRequest` says what the next game scene
 plays, `RunStart` turns it and the profile into a sim (and refuses what is not open),
@@ -209,7 +216,8 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 ```
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking
-    RoomDecor, KitchenDecor, BathroomDecor, AtticDecor   what stands around the play area
+    RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
+    WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
     BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
@@ -235,7 +243,9 @@ All meshes are generated by `MeshKit` (vertex colors, no textures); shaders are 
 `src/game/shaders/` (glossy opaque plastic with a fresnel rim, its see-through twin for ghosts, woven rug, bath mat, quilt, wood boards, animated
 bug legs and wings driven by per instance data). `calm.gdshaderinc` holds the global value
 `calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds and the music box loop are
-synthesized by `GameSfx`.
+synthesized: `SfxVoice` builds one sound from layers with a fixed peak, `ToyRoomSounds` holds the
+voices of toys, bugs and bosses, `GameSfx` registers and plays them, keeps the gaps and turns the
+crowd down when many play at once. The master bus has a limiter.
 
 ### Orientation
 

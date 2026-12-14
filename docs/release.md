@@ -105,7 +105,7 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 ### Achievements and stats
 
 - Define them in Steamworks > Stats & Achievements with the API names of
-  `AchievementCatalog` (`ACH_FIRST_WIN`, 31 in all; names and texts are the `ACH_*` rows of
+  `AchievementCatalog` (`ACH_FIRST_WIN`, 35 in all; names and texts are the `ACH_*` rows of
   `locale/strings.csv`), then publish the Steamworks changes (they are not live before that).
 - Code: `Platform.backend.unlock_achievement(id)`, `set_stat_int`, `add_stat_int`,
   `set_stat_float`, then `store_stats()` at checkpoints (end of run), not every frame.
@@ -119,7 +119,8 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
   The first submit of the day creates it with `findOrCreateLeaderboard` (descending,
   numeric). Tested with `FakeSteam` only; a real run needs an own app id.
 - The weekly run works the same way: `GameConfig.weekly_board("2026-W50")` is `weekly_2026-W50`.
-- `endless_bedroom`, `endless_kitchen`, `endless_bathroom` and `endless_attic` have to be created in Steamworks.
+- `endless_bedroom`, `endless_kitchen`, `endless_bathroom`, `endless_attic` and
+  `endless_garden` have to be created in Steamworks.
 - Any other board is created in Steamworks > Stats & Achievements > Leaderboards and only
   looked up. Set "Writes: Trusted" to off for a client-written board.
 - While the app id is 480 the adapter writes nothing: no stats, achievements or scores

@@ -134,23 +134,25 @@ Won runs of 64 per cell on 2026-12-14, everything unlocked, seeds 1000 to 1063, 
 
 | Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bedroom | 97 / 94 | 89 / 91 | 84 / 77 | 83 / 73 | 69 / 55 | 47 / 41 | 34 / 36 | 25 / 23 | 19 / 22 | 6 / 9 | 5 / 8 |
-| Kitchen | 95 / 100 | 95 / 100 | 89 / 98 | 83 / 91 | 64 / 73 | 41 / 56 | 33 / 45 | 28 / 42 | 23 / 48 | 13 / 22 | 3 / 8 |
-| Bathroom | 94 / 94 | 94 / 94 | 89 / 81 | 81 / 84 | 78 / 56 | 58 / 30 | 45 / 25 | 36 / 17 | 27 / 16 | 14 / 9 | 6 / 5 |
-| Attic | 88 / 91 | 88 / 86 | 72 / 77 | 67 / 67 | 47 / 55 | 34 / 39 | 27 / 27 | 16 / 20 | 13 / 27 | 5 / 9 | 2 / 9 |
+| Bedroom | 98 / 77 | 92 / 75 | 72 / 58 | 72 / 47 | 52 / 34 | 36 / 28 | 33 / 22 | 44 / 17 | 20 / 14 | 6 / 13 | 6 / 6 |
+| Kitchen | 89 / 97 | 83 / 94 | 72 / 84 | 72 / 70 | 55 / 55 | 30 / 33 | 17 / 27 | 16 / 30 | 16 / 19 | 9 / 8 | 3 / 6 |
+| Bathroom | 95 / 81 | 95 / 81 | 83 / 63 | 75 / 64 | 70 / 36 | 47 / 19 | 34 / 11 | 25 / 11 | 20 / 13 | 13 / 3 | 8 / 0 |
+| Attic | 83 / 81 | 70 / 75 | 59 / 53 | 55 / 44 | 44 / 28 | 36 / 23 | 28 / 20 | 31 / 11 | 20 / 20 | 9 / 3 | 8 / 0 |
+| Garden | 88 / 77 | 88 / 72 | 77 / 55 | 66 / 45 | 47 / 28 | 34 / 28 | 23 / 28 | 27 / 16 | 30 / 14 | 11 / 3 | 8 / 3 |
 
-With 64 runs one value is good to about 6 points either way (12 in the middle of the scale).
-The bedroom, the first room, used to be the hardest at the normal step (83 / 72) and step 10
-was won by 0 to 2%. What holds now: the attic is the hardest room on nearly every step, every
-room falls with the steps, and the better bot wins 6 to 9% of step 10. What does not: from
-step 5 on the kitchen is easier than the bedroom, mostly because `focus` is good at it.
+With 64 runs one value is good to about 6 points either way (12 in the middle of the scale), so
+a step that looks easier than the one before it is mostly noise. What holds: the better bot wins
+83 to 98% of the normal step and 6 to 8% of step 10 in every room, and from step 5 on the
+kitchen is never easier than the bedroom (it used to be). The attic and the garden are the
+hardest rooms on the normal step.
 
-A new player with the starting toys and no parcel (`free novice`, 64 runs): bedroom 39%,
-bathroom 22%, attic 27%, kitchen 16%. `mazer` with the starting toys wins 73% in the bedroom.
+Endless, 48 runs of `mazer` / `focus` per room, cleared waves on average: bedroom 13 / 12,
+kitchen 11 / 14, bathroom 12 / 13, attic 11 / 12, garden 15 / 10. The best run reached wave 26.
+With the new toys one run had come to wave 29, so health after wave 10 now grows by 8% per
+wave on top of the curve instead of 5%.
 
-Endless was last measured before these changes, 32 runs of `mazer` per room: 10 to 13 waves on
-average, best 18. No run lasts forever: an earlier version without the loss of grip let one
-`focus` run reach wave 126.
+`tools\balance.cmd` gains little from its threads. Many runs are several times faster as several
+processes with `threads-1` and different seeds (`seed-N`).
 
 Is the surprise box worth its place? Won runs on step 3 with everything unlocked, with the box
 and `without-jack`, 128 runs per cell on seeds 5000 to 5127 (2026-12-14):
@@ -183,13 +185,14 @@ room, every career starts in that room with nothing unlocked:
 
 | | Won the first run | By run 3 | Median | 80% by |
 | --- | --- | --- | --- | --- |
-| Bedroom | 36% | 86% | run 2 | run 3 |
-| Kitchen | 25% | 66% | run 3 | run 4 |
-| Bathroom | 33% | 92% | run 2 | run 3 |
-| Attic | 42% | 73% | run 2 | run 4 |
+| Bedroom | 28% | 70% | run 2 | run 5 |
+| Kitchen | 19% | 52% | run 3 | run 5 |
+| Bathroom | 25% | 83% | run 2 | run 3 |
+| Attic | 45% | 77% | run 2 | run 4 |
+| Garden | 30% | 81% | run 2 | run 3 |
 
 The kitchen is the steepest one for a new player: snails and fruit flies ask for the right
-toys early. Before this round the median in the bedroom was run 4.
+toys early.
 
 ## Puzzle boxes
 
@@ -243,6 +246,30 @@ Three boxes with the surprise box and the long tail were measured again after it
 (500 layouts each, random / clever): Hard shell 2.4 / 15.6%, Two guests 1.2 / 10.4%, Queen's
 tea 1.6 / 15.2%, The long tail 2.4 / 17.2%. The tables above show the older numbers.
 
+The fifteen boxes of the last round, 200 random and 200 clever layouts at the
+stored health:
+
+| Box | random | clever |
+| --- | --- | --- |
+| Sisters | 0.0% | 5.0% |
+| Dinner time | 0.0% | 0.0% |
+| Undercoat | 0.5% | 10.5% |
+| Thinner | 0.0% | 9.5% |
+| Half a portion | 0.5% | 13.5% |
+| Two addresses | 3.0% | 14.5% |
+| The fork | 1.0% | 14.5% |
+| Cocoon | 0.5% | 5.0% |
+| Butterfly net | 1.0% | 11.0% |
+| Once more, please | 0.0% | 3.0% |
+| Wet rails | 1.5% | 14.0% |
+| Short lunch break | 3.0% | 7.0% |
+| Slow delivery | 0.0% | 3.5% |
+| The kick | 2.5% | 17.5% |
+| Good night, garden | 0.0% | 17.5% |
+
+In all of them the longest random way that uses every brick and toy is stored as the naive
+layout, and it loses.
+
 What this does not prove: that the intended idea is the only way that is left. It says that a
 long way and a good view for the toys are not enough.
 
@@ -275,10 +302,11 @@ Add `-sk` to a scenario (`play-sk`) to walk it in Slovak.
   screen, a whole run won by `TdBot` at 8x speed with screenshots of the busiest moments,
   the menu after the win, the room select screen, a whole run in every other room, the statistics,
   a daily run and its results with the leaderboard, an endless and a weekly run, a puzzle
-  box lost, hinted and solved, six more boxes solved, the achievements. About 15 minutes.
+  box lost, hinted and solved, nine more boxes solved, the achievements. In the garden the bot
+  has to win, so that the ending is seen. About 15 minutes.
 - `demo`: the free version from the first start to its end: what is locked, every screen that
   asks for the full game, a win with the demo toys, and what the menu offers after it.
-- `looks`: every room, all 55 toy variants side by side and every bug (normal, champion,
+- `looks`: every room, all 70 toy variants side by side and every bug (normal, champion,
   hurt). For a quick look while working on the art.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
@@ -298,19 +326,18 @@ tools\bench.cmd 300
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the
 script cost per frame and `Performance` monitors. Vsync is off for the run.
 
-Measured on 2026-12-14 with the bugs of all four rooms mixed, Windows desktop PC with a mid-range discrete GPU, Compatibility
-renderer, MSAA 4x:
+Measured on 2026-12-14 with the bugs of all rooms mixed and the new toys on the bricks, Windows
+desktop PC with a mid-range discrete GPU, Compatibility renderer, MSAA 4x:
 
 | Bugs | View | avg ms | p95 ms | worst ms | script ms per frame | draw calls |
 | --- | --- | --- | --- | --- | --- | --- |
-| 306 | 1920x1080 | 3.89 | 5.66 | 9.77 | 2.04 | 200 |
-| 308 | 1920x1080 | 4.07 | 5.79 | 7.88 | 2.09 | 203 |
+| 304 | 1920x1080 | 2.57 | 3.57 | 6.97 | 1.55 | 230 |
 
-Other Godot processes ran on the same machine during this measurement, so a quiet PC
-should be a little faster.
+Nothing else ran on the machine. The run before, with other Godot processes at work, showed
+3.89 ms.
 
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
-the script cost (2.1 ms here) is the part that scales with a slower CPU, and the draw
+the script cost (1.6 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
 ## CI

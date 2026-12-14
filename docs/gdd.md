@@ -30,10 +30,11 @@ for clarity, Toy Story for the room. Names, art, toys and numbers are our own.
 Both come from one build and one layout system. Free and demo players get the whole
 bedroom with difficulty steps 0 to 2, the daily run, the first 3 puzzle boxes, the tin soldier, the water pistol, the marble cannon
 with both branches each and, through the toy shelf, the robot, coin studs, carpet studs and
-sticker sheet A. The full game adds the kitchen, the bathroom and the attic, steps 3 to 10, the
+sticker sheet A. The full game adds the kitchen, the bathroom, the attic and the garden, steps 3 to 10, the
 endless and the weekly run, the other puzzle boxes, the
 paper planes, the spinning top, the drum, the surprise box, the modelling clay, the magnifying
-glass, the toy train, fancy brick shapes and sticker sheets B, C and D. A run of the full game that was saved cannot be continued without it.
+glass, the toy train, the paint pot, the nesting doll, the hungry frog, fancy brick shapes and
+sticker sheets B to E. A run of the full game that was saved cannot be continued without it.
 
 ## Scope of 1.0
 
@@ -41,14 +42,14 @@ The target for the first paid release. All designs, names and art are our own.
 
 | | 1.0 | now |
 | --- | --- | --- |
-| Rooms with an own rule and an own boss | 5 | 4 |
-| Toys with two exclusive branches | 14 | 11 |
-| Kinds of bugs (without dustlings) | 19 | 16 |
-| Stickers | 45 | 36 |
+| Rooms with an own rule and an own boss | 5 | 5 |
+| Toys with two exclusive branches | 14 | 14 |
+| Kinds of bugs (without dustlings and butterflies) | 19 | 19 |
+| Stickers | 45 | 45 |
 | Difficulty steps per room | 10 | 10 |
-| Puzzle boxes (fixed bricks and toys) | 40 | 25 |
+| Puzzle boxes (fixed bricks and toys) | 40 | 40 |
 | Modes | run, endless, daily, weekly, puzzles | all five |
-| Achievements | about 40 | 31 |
+| Achievements | about 40 | 35 |
 
 Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
@@ -68,7 +69,8 @@ build phase                               wave
 ```
 
 - The rug is 11 x 15 cells. Bugs enter at the top and, later in the run, also through a
-  second hole. The toy box is at the bottom, in the attic in the middle.
+  second hole. The toy box is at the bottom, in the attic in the middle, in the garden on a
+  wagon that rolls on.
 - The first build phase gives 2 bricks, every later one gives 1. A piece that would wall
   the toy box off is refused: the ghost turns red and the tray says why.
 - The last brick can be taken back (Undo) until the next one is placed, a toy stands on it or
@@ -123,6 +125,31 @@ The way into the pipe counts as one step, so the number next to the arrows alway
 pipe is a shortcut or not. The good maze makes its ends lie badly: one of them behind a
 wall, or at the far end of a lane the bugs have to walk anyway.
 
+### The garden, the finale
+
+| | Garden |
+| --- | --- |
+| Opens | full game, after 10 cleared waves in the attic |
+| Floor | a sandpit on the lawn, a fence, a flower bed, a watering can |
+| Mazing rule | the toy box stands on a wagon. After waves 3, 6, 9, 12, 15 and 18 it rolls on to the next of three known places and later comes back to the first one. The bricks stay. One of three floors per run |
+| Own bugs | earwig: it knows where the wagon goes next, walks there and lies in wait, so two ways are in use at once. Caterpillar: where it pops a butterfly comes out and flies straight to the toy box |
+| Boss | the dung beetle: at 70% and at 40% of its health it kicks the wagon, which rolls to its next place in the middle of the wave. Whoever stands where it arrives is sent back three cells |
+
+In the other rooms the player makes one way longer and longer. Here a maze that is perfect for
+one place of the box is a short cut three waves later. What works is a long trunk near the
+holes, which every way has to use, with the toys along it, and short branches to the three
+places. Nothing about it is a surprise: a ghost of the wagon and orange arrows show the next
+place and the way there all the time, the top bar shows both lengths ("38 (31)"), and the
+number of the second one changes while a brick is held. A brick that would cut off any of the
+three places is refused.
+
+**The ending.** The first win in the garden is the end of the story: evening, the house from
+outside, the five windows of the rooms light up one after the other, the wagon with the toys
+rolls home, three short lines (`HouseScreen`, skippable at any moment). The last line is the
+reason to go on: winning step 5 of the ladder turns the window of that room golden. Every new
+golden window shows the house again, with five of them a golden star stands at the toy box in
+every room from then on, and the menu card names the next window (`NextStep`).
+
 The room select screen shows all rooms with a live picture, the best wave or the wins and
 the difficulty steps. The very first run skips it. Before the first win in a room there is
 only the rooms and the button: the ladder and the endless run appear when they open.
@@ -143,8 +170,8 @@ the next one closer. Nothing of this is hidden:
 - **What is next.** The results show how many stars are missing to the next unlock.
 
 Over 64 simulated careers of a new player (starting toys, stars spent between runs) the first
-run clears 15 waves on average and the first win comes in run 2; four of five have won by
-run 3. `tools\career.cmd` measures it.
+run clears 14 to 15 waves on average and the median first win comes in run 2; seven of ten
+have won by run 3. `tools\career.cmd` measures it.
 
 ## Difficulty ladder
 
@@ -162,16 +189,17 @@ opens the next one in that room, a win pays 2 extra stars per step.
 | 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +18% |
 | 8 | the boss already visits in wave 10, with 15 to 50% of its health | +18% |
 | 9 | toys and upgrades cost 10% more | +18% |
-| 10 | two bosses come in wave 20, the second with 55 to 90% of the health | +18% |
+| 10 | two bosses come in wave 20, the second with 30 to 90% of the health | +18% |
 
-The rules alone do not bite equally hard. The health column evens the steps out. The bedroom
-takes 1.6 times the number in the table, the bathroom a fifth of it, because the rules hurt
-more where a pipe shortens every maze. The room select screen names the number of the chosen
-room, so nothing is hidden.
+The rules alone do not bite equally hard. The health column evens the steps out. The bedroom,
+the kitchen and the garden take about the number in the table, the attic 1.3 times as much and
+the bathroom almost nothing (`LadderCatalog.ROOM_SHARE`), because the rules hurt more where a
+pipe shortens every maze. The room select screen names the number of the chosen room, so
+nothing is hidden.
 
 The rooms are ordered for a good player: the bedroom and the kitchen are the easiest, then
-comes the bathroom, then the attic. The last step is for experts in every room: the better of
-the two careful bots wins 5 to 10 of 100 runs there (`docs/testing.md`).
+comes the bathroom, then the attic and the garden. The last step is for experts in every
+room: the better of the two careful bots wins 6 to 8 of 100 runs there (`docs/testing.md`).
 
 ## Endless run
 
@@ -181,7 +209,7 @@ comes after every second wave, the boss in wave 10 and then every 5 waves, with 
 from wave 20. From wave 10 on the late waves return in a new order with 9% more bugs and 2% more
 pace per wave. Health follows the curve of the normal run without an end, and after wave 10 the bugs
 get used to being slowed, held, pushed and punched (4% per wave), so no trick holds forever.
-The careful bots fall between waves 9 and 20, after about 12 minutes.
+The careful bots clear 10 to 15 waves on average, in 10 to 20 minutes; the best run got to wave 26.
 
 The ten best runs per room are kept in the save and shown in the room select screen and in
 the results; the score also goes to the board `endless_<room>`. An endless run pays a star
@@ -189,7 +217,7 @@ per wave and opens nothing on the ladder.
 
 ## Puzzle boxes
 
-Twenty-five handmade boxes: a floor with glued bricks, a few loose bricks, a few toys and one
+Forty handmade boxes: a floor with glued bricks, a few loose bricks, a few toys and one
 wave. Everything has to be placed well, nothing can be bought, one bug in the toy box loses.
 A failed try puts everything back as it was built, at once. Boxes open in order, two at a
 time, so one hard box never blocks the way. A solved box pays a star, one solved without a
@@ -222,6 +250,21 @@ hint pays two. Hints come in steps: first the idea, then one spot after the othe
 | 23 | Last stop | one train, two ways: put it where they meet |
 | 24 | The long tail | first the tail, then the head |
 | 25 | Night in the attic | hold the stag beetle when it charges |
+| 26 | Sisters | the little sisters hit two bugs at once: put them between two lanes |
+| 27 | Dinner time | the frog under the flight line, the marksman along a lane |
+| 28 | Undercoat | paint first, the robot where the paint is still wet |
+| 29 | Thinner | the popgun is useless until the thinner ate the shells |
+| 30 | Half a portion | the top bites, the glutton right behind it swallows |
+| 31 | Two addresses | earwigs and ants part behind the wall: fight in front of it |
+| 32 | The fork | make the ways part as late as possible |
+| 33 | Cocoon | pop the caterpillars at the top, the butterflies need a long flight |
+| 34 | Butterfly net | clay holds the caterpillars under the line of the frog |
+| 35 | Once more, please | throw them back through the paint into the light |
+| 36 | Wet rails | paint at the box end, where the train leaves |
+| 37 | Short lunch break | the drum makes the frog chew faster |
+| 38 | Slow delivery | against the belt, frozen in front of the doll |
+| 39 | The kick | the beetle turns around twice: stand where it has to pass each time |
+| 40 | Good night, garden | everything once more |
 
 Every box has a stored solution that wins and a naive layout that loses; a test plays both,
 and an empty floor loses too. `tools\puzzle_lab.gd` found the solutions and the health of the
@@ -238,7 +281,7 @@ go to the board `weekly_<week>`.
 
 ## Achievements
 
-31, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
+35, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
 what it already earned. They are shown on their own page with progress and handed to the
 platform through `Platform.backend`. None of them needs luck or a certain date.
 
@@ -264,6 +307,14 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Magnifier | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
 | Toy train | 130 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
 
+| Paint pot | 85 | hardly hurts: whoever it splashes takes 25% more from every toy for 4 seconds. It looks for dry bugs | Thinner: 35, later 55% more, and armor and shells do not count | Gold paint: painted bugs pay 1, later 2 coins more |
+| Nesting doll | 70 | weak when bought, 8% stronger for every wave it stands, up to 5 waves. Ground only | Big sister: 10, later 12% per wave, for 14 waves | Little sisters: two at once, a sister more after every second wave, up to five |
+| Hungry frog | 90 | swallows small flyers whole and everybody who has less than 30% of its health left, then it chews for 2.2 s. No bosses, no closed shells | Glutton: half, later 65% of the health is enough | Long tongue: reaches 3.2, later 4.2 cells and takes 2, later 3 at once |
+
+Each of the last three plays a part none of the others has: the paint pot makes other toys
+better against a target (the drum makes them faster), the doll is worth most when it is bought
+early, and the frog finishes what the others started.
+
 The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, A2, B1, B2).
 
 ## Bugs
@@ -286,18 +337,22 @@ The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, 
 | Firefly | 34 | 1.0 | flies and heals everybody around it by 6% of the full health per second |
 | Long-legs | 48 | 0.6 | steps over every brick straight to the box, but every toy can hit it |
 | Stag beetle (boss) | 1900 | 0.42 | armor 5, charges every 7 s at three times the pace until something holds it. Costs 8 lives |
+| Earwig | 46 | 1.05 | garden. Armor 1. Walks to the next place of the toy box and gets through there |
+| Caterpillar | 105 | 0.6 | garden. Costs 2 lives. A butterfly comes out where it pops |
+| Butterfly | 30 | 0.9 | flies straight to the toy box |
+| Dung beetle (boss) | 1800 | 0.45 | armor 4, kicks the wagon at 70% and 40% health, costs 8 lives |
 
 Wide bugs (dust bunnies, beetles, snails, woodlice) walk in two lanes and keep their distance in each,
 so a slowed crowd forms a queue instead of one lump.
 
 Hit points grow with the wave: `1 + 0.05 s + 0.006 s^2 + 0.0022 s^3 + 0.00012 s^4` with
-`s = wave - 1`, in the kitchen 5% more, in the bathroom 10% more and in the attic 10% less.
+`s = wave - 1`, times a number per room (`WaveTable.ROOM_HP`, 0.89 to 1.19).
 Stuns do not stack: after one a bug cannot be held for twice its length, and bosses only
 feel a third of it.
 
 ## Stickers
 
-One of three after waves 2, 5, 8, 11, 14 and 17. They last for the run. 36 of them, and
+One of three after waves 2, 5, 8, 11, 14 and 17. They last for the run. 45 of them, and
 almost all change a rule, so a choice shows on the rug.
 
 - Base (9): gold star (10 coins for every 10th pop), sharp pencil (the first hit on an
@@ -324,6 +379,12 @@ almost all change a rule, so a choice shows on the rug.
   makes all toys stronger until the wave ends, 40% at most), shiny stud (boost pads give 80%
   instead of 35%), ball of wool (held bugs take 75% more), green crayon (toys on green
   bricks slow whatever they hit).
+- Sheet E (9, full game): skirting board (toys at the edge of the rug hit 45% harder), rainbow
+  (a toy with bricks of four colors around it hits 40% harder), broom (the last six bugs of a
+  wave walk at half speed), scraped knee (3% stronger per lost life, 45% at most), slingshot
+  (bosses and champions take 50% more), album (4% faster per kind of toy on the rug), favourite
+  toy (the oldest toy shoots twice as fast), sore feet (bugs on their way for 20 seconds take
+  40% more), swap box (a skipped brick pays 45 coins instead of 12).
 
 ## Meta: the toy shelf
 
@@ -331,7 +392,7 @@ Every run earns stars: one per two cleared waves, five for a win, up to four for
 and two per difficulty step of a won run. Stars buy permanent unlocks: coin studs 3, robot 6,
 carpet studs 8, sticker sheet A 10; in the full game also spinning top 9, paper planes 12,
 fancy bricks 12, drum 12, surprise box 14, modelling clay 14, sticker sheet B 15, magnifier 16, toy train
-18, sticker sheet C 18 and sheet D 20. A first lost
+18, sticker sheet C 18, hungry frog 18, sheet D 20, nesting doll 20, paint pot 22 and sheet E 24. A first lost
 run usually pays for the first unlock, so the first reward comes within minutes; inside a
 run the first sticker comes after wave 2, about two minutes in.
 
@@ -367,7 +428,8 @@ a placement is refused.
 - Low-poly 3D, a fixed tilted camera, all meshes generated in code. Glossy plastic bricks
   with studs. Bedroom: a woven rug with a window light patch, wooden boards, the bed, the
   red toy box. Kitchen: a picnic cloth on blue tiles, cupboards, a picnic basket, fruit,
-  cereal and a spoon. Bathroom: a bath mat on pink and white tiles, the tub, rubber ducks,
+  cereal and a spoon.
+  Garden: a sandpit with a wooden frame on a sunny lawn. Bathroom: a bath mat on pink and white tiles, the tub, rubber ducks,
   a brass pipe. Attic: a patchwork quilt in low evening light, boxes, a trunk, an open hatch.
 - **Bugs first while a wave runs.** Bricks, toys and the floor lose color and light for the
   time of the wave and get them back after it (the global shader value `calm`). Bugs keep their
@@ -379,10 +441,17 @@ a placement is refused.
   the rug. Font: Fredoka.
 - A brick drops, squashes, puffs dust and clicks. Toys turn, recoil and wobble. Bugs move
   their legs and wings, flash when hit and pop into bits.
-- Sound is synthesized: brick click, a shot per toy, pop, leak, coins, wave jingles and a
-  music box loop. Reduced motion turns off shake, hit-stop, drops and wobble; the screen
+- Toys that stand in front of a bug, seen from the camera, duck to half their height until it
+  has passed, so a dense block of toys in the attic hides nobody (`ToyLayer`). Nothing becomes
+  see-through: the plastic stays opaque.
+- Sound is synthesized (`SfxVoice`: tones, struck tin, glass and wood, filtered noise). Every toy
+  has its own material: a cork, tin beeps, a paper flutter, a glass marble on wood, a spring, a
+  whistle, a croak. Bugs pop by family (pip, tick, puff, crack, buzz, squish, zip), every boss
+  has a call when its wave starts (`ToyRoomSounds`). Every sound has a fixed peak, the same sound
+  cannot repeat faster than its gap, and the more plays at once the quieter each one gets, so
+  a late wave at 2x speed does not become noise. The music is still the music box loop. Reduced motion turns off shake, hit-stop, drops and wobble; the screen
   shake setting scales the shake.
 
 ## Next
 
-A fifth room with an own rule and the last three toys. See `docs/plan.md`.
+The content of 1.0 is complete. What is left is people playing it: see `docs/plan.md`.

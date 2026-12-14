@@ -18,8 +18,8 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 3. Reasons to return | endless mode after a win, 15 puzzle boxes, weekly run with a fixed set of rules, achievements, a ladder that falls steadily | done |
 | 4. Third and fourth room | the bathroom and the attic, 4 bugs, 2 bosses, 3 toys, 10 stickers, 10 puzzle boxes; a first hour that teaches | done |
 | 4b. Quality round | no new content: readable late waves, a shop and a shelf that can be scanned, one lane for messages, rooms in order, a surprise box worth buying | done |
-| 5. Fifth room | a room, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character, a person plays every room | next |
-| 6. Release | balance from real players, store pages, real phones and Steam Deck, demo festival build | |
+| 5. Fifth room | the garden with an ending, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character | done |
+| 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
 
@@ -48,24 +48,38 @@ fixed in the order of what hurt most:
 - The surprise box throws bugs back the way they came, even a boss stumbles.
 - The bedroom is the first room in difficulty too, and step 10 can be won.
 
+## Done in milestone 5
+
+- The garden: the toy box on a wagon that rolls on after every third wave, so a maze has to
+  work for three places. Earwigs walk ahead of it, caterpillars turn into butterflies, the dung
+  beetle kicks the wagon in the middle of the wave.
+- An ending (the house in the evening) and what comes after it: golden windows for step 5 of
+  every room, a golden star at the toy box for all five.
+- The paint pot, the nesting doll and the hungry frog, nine stickers, fifteen puzzle boxes, four
+  achievements.
+- Every toy, bug family and boss has its own sound, made in code, with a fixed peak. No new music.
+- Toys in front of a bug duck until it has passed, so dense toys no longer hide the bugs.
+- The results and the achievements page say what an achievement was for.
+- The kitchen is no longer easier than the bedroom on the upper steps.
+
 ## Known weak points (most important first)
 
 1. **Nobody has played a whole run by hand.** The scripted playtest drives the first bricks
    and toys with real input events and then lets the bot build. The feel of dragging on a
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
-2. Where twenty toys stand close together in the attic they still hide the bugs behind them.
-3. The kitchen is the hardest room for a new player, though it is the second one and easy for
-   the careful bots (`docs/testing.md`, careers).
-4. The results of the first run name an achievement without saying what it was for.
-5. No real phone was measured, only an emulator (debug build).
-6. Sounds are simple synthesized tones. They cover every input but have little character.
-7. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
+2. Nobody has judged the sounds by ear on a phone speaker. Tests check peak, silence at the end
+   and that all of them differ.
+3. The garden asks for planning that the bots do only roughly: a person may find it much easier
+   or much harder than the numbers say.
+4. No real phone was measured, only an emulator (debug build).
+5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
 
 ## Also open
 
+- Music beyond the music box loop waits for the owner.
 - Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
-- The 31 achievements and the four endless boards have to be created in Steamworks once the
+- The 35 achievements and the five endless boards have to be created in Steamworks once the
   app exists (`docs/release.md`); run `tools\steam_check.cmd` then.
 
 ## Needs the owner
