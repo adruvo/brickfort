@@ -196,7 +196,12 @@ func refresh(sim: TdSim) -> void:
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too.
 	var roomy: bool = not full or (not _portrait and _toy_rows < 4)
 	strip.refresh(sim, roomy and not tower.visible, not _portrait)
-	strip.visible = _portrait or not tower.visible
+	strip.visible = _portrait or not tower.visible or _toy_rows < 3
+	# The start button stays at the bottom, also without the strip that fills the tray.
+	var last: int = (
+		Control.SIZE_FILL if strip.visible else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	)
+	start_button.get_parent_control().size_flags_vertical = last
 	start_button.disabled = not building or sim.needs_sticker()
 	if boxed:
 		start_button.disabled = sim.phase == TdSim.Phase.WON
