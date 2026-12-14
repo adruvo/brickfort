@@ -5,15 +5,78 @@ extends RefCounted
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
 const DRAW_SCALE: PackedFloat32Array = [
-	1.45, 1.4, 1.3, 1.35, 1.4, 1.75, 0.8, 1.4, 1.15, 1.35, 1.6, 1.5, 1.4, 1.5, 1.5, 1.45, 1.1, 1.5
+	1.45,
+	1.4,
+	1.3,
+	1.35,
+	1.4,
+	1.75,
+	0.8,
+	1.4,
+	1.15,
+	1.35,
+	1.6,
+	1.5,
+	1.4,
+	1.5,
+	1.5,
+	1.45,
+	1.1,
+	1.5,
+	1.45,
+	1.35,
+	1.5,
+	1.45
 ]
 ## Height the kind is drawn at above the floor.
 const DRAW_HEIGHT: PackedFloat32Array = [
-	0.0, 0.0, 0.0, 0.0, 1.25, 0.0, 0.0, 0.0, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.2, 0.0, 0.0
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	1.25,
+	0.0,
+	0.0,
+	0.0,
+	1.1,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	1.2,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	1.15,
+	0.0
 ]
 ## Height of the health bar above the floor.
 const BAR_HEIGHT: PackedFloat32Array = [
-	0.62, 0.7, 1.0, 0.8, 1.95, 2.1, 0.65, 0.65, 1.6, 1.05, 2.0, 0.6, 0.75, 1.8, 0.95, 1.85, 1.3, 1.8
+	0.62,
+	0.7,
+	1.0,
+	0.8,
+	1.95,
+	2.1,
+	0.65,
+	0.65,
+	1.6,
+	1.05,
+	2.0,
+	0.6,
+	0.75,
+	1.8,
+	0.95,
+	1.85,
+	1.3,
+	1.8,
+	0.65,
+	0.85,
+	1.8,
+	2.1
 ]
 
 
@@ -52,6 +115,14 @@ static func mesh(kind: int) -> ArrayMesh:
 			LateEnemyModels.longlegs(kit)
 		EnemyCatalog.Kind.STAG:
 			LateEnemyModels.stag(kit)
+		EnemyCatalog.Kind.EARWIG:
+			GardenEnemyModels.earwig(kit)
+		EnemyCatalog.Kind.CATERPILLAR:
+			GardenEnemyModels.caterpillar(kit)
+		EnemyCatalog.Kind.BUTTERFLY:
+			GardenEnemyModels.butterfly(kit)
+		EnemyCatalog.Kind.DUNG_BEETLE:
+			GardenEnemyModels.dung_beetle(kit)
 		_:
 			_bunny(kit)
 	return kit.commit()

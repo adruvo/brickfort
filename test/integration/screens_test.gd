@@ -442,3 +442,23 @@ func test_the_small_result_buttons_show_their_whole_text() -> void:
 	assert_int(most).is_equal(5)
 	TranslationServer.set_locale(old_locale)
 	Platform.entitlements = old_rights
+
+
+func test_forty_lids_scroll_and_the_back_button_stays_on_the_screen() -> void:
+	var window: Window = get_tree().root
+	var before: Vector2i = window.content_scale_size
+	for id: String in PuzzleCatalog.ids().slice(0, 37):
+		MetaProgress.record_puzzle(Save.data, id, false)
+	for base: Vector2i in [ScreenFit.LANDSCAPE, ScreenFit.PORTRAIT]:
+		window.content_scale_size = base
+		var page: PuzzleScreen = PuzzleScreen.new()
+		window.add_child(page)
+		for frame: int in 4:
+			await await_idle_frame()
+		var screen: Rect2 = page.get_viewport_rect()
+		assert_bool(screen.encloses(page.back_button.get_global_rect())).is_true()
+		# The next box is far down: the list is already there.
+		assert_bool(screen.encloses(page.tile(37).get_global_rect())).is_true()
+		assert_bool(page.tile(37).has_focus()).is_true()
+		page.free()
+	window.content_scale_size = before

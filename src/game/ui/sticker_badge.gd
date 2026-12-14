@@ -39,6 +39,15 @@ const COLORS: Array[Color] = [
 	Color("b0426a"),
 	Color("7a56d8"),
 	Color("2f9e4d"),
+	Color("8a6a4a"),
+	Color("3f7fd6"),
+	Color("b5832e"),
+	Color("d9534f"),
+	Color("7a4a2c"),
+	Color("2f8f8a"),
+	Color("e0567a"),
+	Color("5a8f3c"),
+	Color("d98a00"),
 ]
 
 var sticker: int = 0

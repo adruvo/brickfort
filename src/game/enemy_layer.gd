@@ -8,7 +8,9 @@ const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
 const BAR_CAPACITY: int = 190
 ## Model used by each enemy kind (dustlings are small dust bunnies).
-const MESH_OF_KIND: PackedInt32Array = [0, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+const MESH_OF_KIND: PackedInt32Array = [
+	0, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+]
 const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.ANT,
 	EnemyCatalog.Kind.SPIDER,
@@ -27,15 +29,40 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.FIREFLY,
 	EnemyCatalog.Kind.LONGLEGS,
 	EnemyCatalog.Kind.STAG,
+	EnemyCatalog.Kind.EARWIG,
+	EnemyCatalog.Kind.CATERPILLAR,
+	EnemyCatalog.Kind.BUTTERFLY,
+	EnemyCatalog.Kind.DUNG_BEETLE,
 ]
 ## The models after the last of MESH_KINDS: a snail whose shell broke, a rolled woodlouse.
-const BARE_SNAIL: int = 17
-const ROLLED: int = 18
+const BARE_SNAIL: int = 21
+const ROLLED: int = 22
 const ROLL_SPEED: float = 0.35
 const FLASH_TICKS: float = 3.0
 ## Bugs that are hit all the time would stay white with a full flash.
 const FLASH_OF_KIND: PackedFloat32Array = [
-	1.0, 1.0, 0.35, 0.45, 1.0, 0.2, 0.8, 0.8, 1.0, 0.45, 0.2, 0.8, 0.45, 0.2, 0.4, 0.6, 0.6, 0.2
+	1.0,
+	1.0,
+	0.35,
+	0.45,
+	1.0,
+	0.2,
+	0.8,
+	0.8,
+	1.0,
+	0.45,
+	0.2,
+	0.8,
+	0.45,
+	0.2,
+	0.4,
+	0.6,
+	0.6,
+	0.2,
+	0.8,
+	0.4,
+	0.8,
+	0.2
 ]
 ## Small bugs show their health only this long after a hit, so a crowd stays readable.
 const BAR_TICKS: float = 18.0
@@ -56,6 +83,10 @@ const TOUGH: Array[bool] = [
 	true,
 	true,
 	true,
+	true,
+	false,
+	true,
+	false,
 	true,
 	false,
 	true,
@@ -197,6 +228,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			chill = 0.35 if EnemyCatalog.is_boss(kind) else 0.9
 		if champion:
 			chill += 2.0
+		if enemies.paint.is_wet(enemies, slot):
+			chill += 4.0
 		multi.set_instance_custom_data(used, Color(float(slot) * 1.7, flash, pace, chill))
 		_used[mesh_slot] = used + 1
 		if EnemyCatalog.is_boss(kind):

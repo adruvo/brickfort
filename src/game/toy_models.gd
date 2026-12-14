@@ -52,6 +52,12 @@ static func head(toy: int, variant: int) -> ArrayMesh:
 			LateToyModels.lens(kit, level, branch)
 		ToyCatalog.Toy.TRAIN:
 			LateToyModels.depot(kit, level, branch)
+		ToyCatalog.Toy.PAINT:
+			GardenToyModels.paint(kit, level, branch)
+		ToyCatalog.Toy.DOLL:
+			GardenToyModels.doll(kit, level, branch)
+		ToyCatalog.Toy.FROG:
+			GardenToyModels.frog(kit, level, branch)
 		_:
 			_jack(kit, level, branch)
 	return kit.commit()

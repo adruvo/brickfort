@@ -41,7 +41,8 @@ func _input(event: InputEvent) -> void:
 		_scroll.scroll_vertical += step * SCROLL_STEP
 
 
-## The line a result screen shows for an achievement that was just earned.
+## The line a result screen shows for an achievement that was just earned: its name and
+## what it was for.
 static func earned_row(id: String) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Earned_%s" % id
@@ -51,7 +52,15 @@ static func earned_row(id: String) -> Control:
 	var title: Label = Label.new()
 	title.theme_type_variation = &"AccentLabel"
 	title.text = AchievementCatalog.name_key(id)
-	row.add_child(title)
+	var texts: VBoxContainer = VBoxContainer.new()
+	texts.add_theme_constant_override("separation", -4)
+	texts.add_child(title)
+	var why: Label = Label.new()
+	why.name = "Why"
+	why.theme_type_variation = &"DimLabel"
+	why.text = AchievementCatalog.text_key(id)
+	texts.add_child(why)
+	row.add_child(texts)
 	return row
 
 

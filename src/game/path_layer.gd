@@ -19,10 +19,20 @@ func _init(color: Color, strength: float) -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Shows the paths of the given entries in a distance field. Empty list hides all.
-func show_paths(grid: TdGrid, field: PackedInt32Array, entries: Array[int]) -> void:
+## Shows the paths of the given entries in a distance field. Empty list hides all. Cells
+## of the paths in under stay free.
+func show_paths(
+	grid: TdGrid,
+	field: PackedInt32Array,
+	entries: Array[int],
+	under: PackedInt32Array = PackedInt32Array()
+) -> void:
 	var slot: int = 0
 	var seen: Dictionary[int, bool] = {}
+	if not under.is_empty():
+		for entry: int in entries:
+			for at: int in grid.path_cells(entry, under):
+				seen[at] = true
 	for entry: int in entries:
 		var cells: PackedInt32Array = grid.path_cells(entry, field)
 		for step: int in cells.size():

@@ -25,6 +25,9 @@ const TOYS: Array[Color] = [
 	Color("5cc46a"),
 	Color("e0b23c"),
 	Color("d63d4f"),
+	Color("e84fa0"),
+	Color("f0803c"),
+	Color("7ac143"),
 ]
 const SKIN: Color = Color("f2c79b")
 const INK: Color = Color("2d2545")
@@ -48,6 +51,10 @@ const CENTIPEDE: Color = Color("c4502a")
 const FIREFLY: Color = Color("d8f05a")
 const LONGLEGS: Color = Color("9a6a44")
 const STAG: Color = Color("4a2a3c")
+const EARWIG: Color = Color("8c3a22")
+const CATERPILLAR: Color = Color("6fc23a")
+const BUTTERFLY: Color = Color("ff8a2a")
+const DUNG_BEETLE: Color = Color("27406e")
 const LATE_BUGS: Dictionary[int, Color] = {
 	EnemyCatalog.Kind.SILVERFISH: SILVERFISH,
 	EnemyCatalog.Kind.WOODLOUSE: WOODLOUSE,
@@ -56,6 +63,10 @@ const LATE_BUGS: Dictionary[int, Color] = {
 	EnemyCatalog.Kind.FIREFLY: FIREFLY,
 	EnemyCatalog.Kind.LONGLEGS: LONGLEGS,
 	EnemyCatalog.Kind.STAG: Color("7d4a63"),
+	EnemyCatalog.Kind.EARWIG: EARWIG,
+	EnemyCatalog.Kind.CATERPILLAR: CATERPILLAR,
+	EnemyCatalog.Kind.BUTTERFLY: BUTTERFLY,
+	EnemyCatalog.Kind.DUNG_BEETLE: Color("4f6fb0"),
 }
 
 

@@ -3,9 +3,12 @@ extends Button
 ## The lid of one puzzle box: number, floor plan, name and the stars it earned.
 
 ## Floor of each room.
-const GROUND: Array[Color] = [Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4")]
+const GROUND: Array[Color] = [
+	Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4"), Color("dcc48c")
+]
 const BELT: Color = Color("5d6470")
 const PIPE: Color = Color("8fa6b8")
+const NEXT: Color = Color("e0631a")
 const BOX: Color = Color("b5742f")
 
 var mark: int = 0
@@ -71,6 +74,12 @@ func _draw() -> void:
 		draw_line(from, at + Vector2(ends[1]) * cell + half, Color(PIPE, fade), cell * 0.5)
 		for end: Vector2i in ends:
 			draw_circle(at + Vector2(end) * cell + half, cell * 0.6, Color(BELT, fade))
+	var stops: Array[Vector2i] = RoomCatalog.stops(_def.room, _def.floor_seed)
+	if not stops.is_empty():
+		draw_rect(Rect2(at + Vector2(stops[0]) * cell, one), Color(BOX, fade))
+		draw_circle(
+			at + (Vector2(stops[1]) + Vector2(0.5, 0.5)) * cell, cell * 0.5, Color(NEXT, fade)
+		)
 	if _def.room == RoomCatalog.Room.ATTIC:
 		draw_rect(Rect2(at + Vector2(RoomCatalog.goal(_def.room)) * cell, one), Color(BOX, fade))
 	for y: int in _def.map.size():

@@ -175,7 +175,7 @@ func refresh(sim: TdSim) -> void:
 		if card.visible:
 			card.show_piece(sim.brick_offer[index])
 	var boxed: bool = sim.plan.is_puzzle()
-	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), TdSim.SKIP_COINS]
+	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), sim.mods.skip_coins()]
 	skip_button.visible = not boxed
 	_puzzle_row.visible = boxed and building and not placing and selected == null
 	for part: Control in _run_stats:
@@ -223,6 +223,9 @@ func _refresh_walk(sim: TdSim) -> void:
 	if sim.phase == TdSim.Phase.BUILD or _walk_now < 0:
 		_walk_now = sim.path_now()
 	_walk.text = str(_walk_now)
+	if not placing and sim.grid.walk_ahead() >= 0:
+		# The way once the wagon rolled on.
+		_walk.text += " (%d)" % sim.grid.walk_ahead()
 	var tone: Color = Palette.TEXT
 	if placing and walk_after >= 0 and walk_after != _walk_now:
 		_walk.text += " > %d" % walk_after
@@ -233,7 +236,7 @@ func _refresh_walk(sim: TdSim) -> void:
 func _refresh_boss(sim: TdSim) -> void:
 	var index: int = -1
 	if sim.phase == TdSim.Phase.WAVE:
-		index = sim.enemies.boss_index()
+		index = TdAreas.boss_of(sim.enemies)
 	if index < 0:
 		board.show_boss("", 0.0)
 		return

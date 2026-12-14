@@ -34,6 +34,91 @@ static func draw(on: CanvasItem, sticker: int, c: Vector2, u: float, back: Color
 			_yarn(on, c, u, back)
 		StickerCatalog.Sticker.PARTY_HAT:
 			_hat(on, c, u, back)
+		StickerCatalog.Sticker.SKIRTING:
+			# A rug with its edge and an arrow to it.
+			on.draw_rect(Rect2(c + Vector2(-0.95, -0.95) * u, Vector2(1.9, 1.9) * u), WHITE)
+			on.draw_rect(Rect2(c + Vector2(-0.6, -0.6) * u, Vector2(1.2, 1.2) * u), back)
+			for spot: Vector2 in [Vector2(-0.78, 0.0), Vector2(0.78, 0.35), Vector2(0.1, -0.78)]:
+				_dot(on, c + spot * u, u * 0.2, back)
+		StickerCatalog.Sticker.RAINBOW:
+			var from: Vector2 = c + Vector2(0.0, 0.6) * u
+			for arc: int in 3:
+				var wide: float = (1.05 - float(arc) * 0.32) * u
+				on.draw_arc(from, wide, PI, TAU, 24, WHITE, u * 0.18, true)
+		StickerCatalog.Sticker.BROOM:
+			on.draw_line(
+				c + Vector2(0.75, -1.05) * u, c + Vector2(-0.1, 0.1) * u, WHITE, u * 0.2, true
+			)
+			var brush: PackedVector2Array = [
+				c + Vector2(-0.42, -0.12) * u,
+				c + Vector2(0.2, 0.34) * u,
+				c + Vector2(-0.35, 1.05) * u,
+				c + Vector2(-1.1, 0.5) * u,
+			]
+			on.draw_colored_polygon(brush, WHITE)
+			on.draw_line(
+				c + Vector2(-0.4, 0.2) * u, c + Vector2(-0.75, 0.7) * u, back, u * 0.1, true
+			)
+		StickerCatalog.Sticker.SCRAPED_KNEE:
+			# A heart with a plaster.
+			for side: float in [-0.42, 0.42]:
+				_dot(on, c + Vector2(side, -0.3) * u, u * 0.52, WHITE)
+			var tip: PackedVector2Array = [
+				c + Vector2(-0.9, -0.06) * u,
+				c + Vector2(0.9, -0.06) * u,
+				c + Vector2(0.0, 0.95) * u
+			]
+			on.draw_colored_polygon(tip, WHITE)
+			on.draw_line(
+				c + Vector2(-0.4, 0.3) * u, c + Vector2(0.4, -0.35) * u, back, u * 0.3, true
+			)
+		StickerCatalog.Sticker.SLINGSHOT:
+			on.draw_line(
+				c + Vector2(0.0, 1.0) * u, c + Vector2(0.0, 0.1) * u, WHITE, u * 0.28, true
+			)
+			for side: float in [-1.0, 1.0]:
+				var end: Vector2 = c + Vector2(side * 0.65, -0.8) * u
+				on.draw_line(c + Vector2(0.0, 0.2) * u, end, WHITE, u * 0.26, true)
+				on.draw_line(end, c + Vector2(0.0, -0.35) * u, WHITE, u * 0.1, true)
+			_dot(on, c + Vector2(0.0, -0.42) * u, u * 0.2, WHITE)
+		StickerCatalog.Sticker.ALBUM:
+			on.draw_rect(Rect2(c + Vector2(-0.95, -0.8) * u, Vector2(1.9, 1.6) * u), WHITE)
+			on.draw_line(c + Vector2(0.0, -0.8) * u, c + Vector2(0.0, 0.8) * u, back, u * 0.12)
+			for dot: Vector2 in [
+				Vector2(-0.48, -0.36),
+				Vector2(-0.48, 0.34),
+				Vector2(0.48, -0.36),
+				Vector2(0.48, 0.34)
+			]:
+				_dot(on, c + dot * u, u * 0.2, back)
+		StickerCatalog.Sticker.FAVOURITE:
+			# A teddy with a heart on his belly.
+			for side: float in [-0.55, 0.55]:
+				_dot(on, c + Vector2(side, -0.7) * u, u * 0.3, WHITE)
+			_dot(on, c + Vector2(0.0, -0.1) * u, u * 0.85, WHITE)
+			for side: float in [-0.3, 0.3]:
+				_dot(on, c + Vector2(side, -0.25) * u, u * 0.12, back)
+			on.draw_arc(
+				c + Vector2(0.0, 0.05) * u, u * 0.36, 0.3, PI - 0.3, 12, back, u * 0.12, true
+			)
+		StickerCatalog.Sticker.SORE_FEET:
+			for foot: float in [-0.5, 0.5]:
+				var at: Vector2 = c + Vector2(foot, 0.25 - foot * 0.4) * u
+				_dot(on, at + Vector2(0.0, 0.35) * u, u * 0.28, WHITE)
+				_dot(on, at + Vector2(0.0, -0.05) * u, u * 0.34, WHITE)
+				for toe: int in 3:
+					_dot(on, at + Vector2(-0.26 + float(toe) * 0.26, -0.55) * u, u * 0.13, WHITE)
+		StickerCatalog.Sticker.SWAP_BOX:
+			on.draw_arc(c, u * 0.78, -2.8, -0.5, 16, WHITE, u * 0.22, true)
+			on.draw_arc(c, u * 0.78, 0.35, 2.65, 16, WHITE, u * 0.22, true)
+			for way: float in [-1.0, 1.0]:
+				var head: PackedVector2Array = [
+					c + Vector2(way * 0.42, way * -0.38) * u,
+					c + Vector2(way * 1.15, way * -0.38) * u,
+					c + Vector2(way * 0.82, way * 0.2) * u,
+				]
+				on.draw_colored_polygon(head, WHITE)
+			on.draw_rect(Rect2(c + Vector2(-0.28, -0.28) * u, Vector2(0.56, 0.56) * u), WHITE)
 
 
 ## A folded blanket with a heart.

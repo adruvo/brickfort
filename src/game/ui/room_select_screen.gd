@@ -18,7 +18,8 @@ var endless: bool = false
 var _content: MarginContainer = MarginContainer.new()
 var _cards: Array[RoomCard] = []
 var _pips: Array[Control] = []
-var _card_box: GridContainer = GridContainer.new()
+## Two columns in portrait, the last room over the full width; one row in landscape.
+var _card_box: HFlowContainer = HFlowContainer.new()
 var _step_name: Label = Label.new()
 var _step_text: Label = Label.new()
 var _easier: Button = Button.new()
@@ -234,11 +235,13 @@ func _step_button(button: Button, node_name: String, text: String, step: int) ->
 func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
-	_card_box.columns = 2 if portrait else 4
-	var wide: float = 460.0 if portrait else minf((full.x - 190.0) * 0.25, 440.0)
+	var wide: float = 460.0 if portrait else minf((full.x - 190.0) / float(_cards.size()), 400.0)
+	# The flow breaks the row where the cards no longer fit.
+	var columns: float = 2.0 if portrait else float(_cards.size())
+	_card_box.custom_minimum_size.x = wide * columns + 14.0 * (columns - 1.0)
 	# The cards get the height that everything else leaves.
 	var edge: Vector4 = SafeArea.insets(self)
-	var rows: float = 2.0 if portrait else 1.0
+	var rows: float = ceilf(float(_cards.size()) / columns)
 	var others: float = PANEL_EDGES + (rows - 1.0) * 14.0
 	for part: Node in _column.get_children():
 		var line: Control = part

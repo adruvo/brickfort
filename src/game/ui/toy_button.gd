@@ -9,6 +9,7 @@ const GAP: float = 8.0
 const WIDE: float = 210.0
 const COIN_SIDE: float = 26.0
 const NAME_HIGH: float = 26.0
+const SMALLEST_NAME: int = 18
 const POOR_PRICE: Color = Color("b3261e")
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
@@ -71,7 +72,9 @@ func _place() -> void:
 	var high: float = inner.size.y if wide else inner.size.y - NAME_HIGH + 4.0
 	var side: float = minf(high, inner.size.x * 0.4)
 	var spill: float = side * (OVERSCAN - 1.0)
-	_picture.position = inner.position + Vector2(-spill * 0.5, (high - side - spill) * 0.5)
+	_picture.position = (
+		inner.position + Vector2(-spill * 0.5, (high - side) * 0.5 - spill * (0.5 if wide else 1.0))
+	)
 	_picture.size = Vector2(side + spill, side + spill)
 	var left: float = inner.position.x + side + 6.0
 	var price_top: float = inner.position.y
@@ -88,13 +91,27 @@ func _place() -> void:
 	_name.horizontal_alignment = (
 		HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
 	)
-	_name.add_theme_font_size_override("font_size", 23 if wide else 21)
+	_name.add_theme_font_size_override("font_size", _name_size(23 if wide else 21))
 	_price.add_theme_font_size_override("font_size", 30)
 	_coin.size = Vector2(COIN_SIDE, COIN_SIDE)
 	_coin.position = Vector2(left, price_top + (price_high - COIN_SIDE) * 0.5)
 	var text_left: float = left + (COIN_SIDE + 4.0 if _coin.visible else 0.0)
 	_price.position = Vector2(text_left, price_top)
 	_price.size = Vector2(inner.end.x - text_left, price_high)
+
+
+## A long name gets a smaller font before it would lose letters.
+func _name_size(wanted: int) -> int:
+	var font: Font = _name.get_theme_font(&"font")
+	var result: int = wanted
+	while result > SMALLEST_NAME:
+		var long: Vector2 = font.get_string_size(
+			tr(_name.text), HORIZONTAL_ALIGNMENT_LEFT, -1.0, result
+		)
+		if long.x <= _name.size.x - 2.0:
+			break
+		result -= 1
+	return result
 
 
 func _draw() -> void:

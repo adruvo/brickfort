@@ -387,6 +387,11 @@ func update_view() -> void:
 		if valid:
 			walk_after = sim.path_after(offer, rotation, origin)
 			status = tr("HUD_PATH").format({"from": sim.path_now(), "to": walk_after})
+			if sim.grid.walk_ahead() >= 0:
+				var later: int = sim.grid.shortest_walk(sim.grid.fields_with(cells)[1])
+				status += (
+					"\n" + tr("HUD_PATH_LATER").format({"from": sim.grid.walk_ahead(), "to": later})
+				)
 			if piece.stud != BrickCatalog.Stud.NONE:
 				status += "\n" + tr(BrickCatalog.stud_key(piece.stud))
 		else:

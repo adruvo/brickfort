@@ -11,20 +11,29 @@ const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
 ## Color and strength of the sun and the color of the shade, per room.
-const SUN: Array[Color] = [Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8")]
-const SUN_ENERGY: PackedFloat32Array = [0.95, 0.9, 0.9, 0.95]
-const SHADE: Array[Color] = [Color("aab4d8"), Color("c3cfd8"), Color("c6d6e0"), Color("a59cc8")]
+const SUN: Array[Color] = [
+	Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8"), Color("fff6e0")
+]
+const SUN_ENERGY: PackedFloat32Array = [0.95, 0.9, 0.9, 0.95, 0.88]
+const SHADE: Array[Color] = [
+	Color("aab4d8"), Color("c3cfd8"), Color("c6d6e0"), Color("a59cc8"), Color("b4cfe0")
+]
 
 ## RoomCatalog.Room to build; set it before the view enters the tree.
 var room: int = RoomCatalog.Room.BEDROOM
 var belts: BeltLayer = BeltLayer.new()
 var pipes: PipeLayer = PipeLayer.new()
 var ground: GroundLayer = GroundLayer.new()
+var wagon: WagonLayer = WagonLayer.new()
 var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
 var path: PathLayer = PathLayer.new(Color("5a3a22"), 0.5)
+## The way once the wagon with the toy box rolled on.
+var later: PathLayer = PathLayer.new(Color("e0631a"), 0.42)
+## A golden star at the toy box, for a house full of golden windows.
+var trophy: MeshInstance3D = MeshInstance3D.new()
 var preview: PathLayer = PathLayer.new(Color("1d6fe0"), 0.95)
 var camera: Camera3D = Camera3D.new()
 
@@ -41,9 +50,16 @@ var _sun: DirectionalLight3D = DirectionalLight3D.new()
 func _ready() -> void:
 	hush(1.0, false)
 	RoomDecor.build(self, room)
-	for layer: Node3D in [belts, pipes, path, preview, ground, bricks, toys, enemies, fx]:
+	for layer: Node3D in [
+		belts, pipes, path, later, preview, ground, wagon, bricks, toys, enemies, fx
+	]:
 		add_child(layer)
+	trophy.mesh = WagonLayer.trophy_mesh()
+	trophy.material_override = GameMaterials.plastic()
+	trophy.visible = false
+	add_child(trophy)
 	preview.position.y = 0.01
+	later.position.y = -0.008
 	camera.fov = FOV
 	camera.near = 1.0
 	camera.far = 140.0
@@ -78,6 +94,7 @@ func bind(sim: TdSim) -> void:
 	pipes.sync(sim.grid)
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
+	wagon.sync(sim.grid, sim.plan.box_stays(sim.wave) == 1, false)
 	show_current_path()
 
 
@@ -91,16 +108,24 @@ func refresh() -> Vector2i:
 	var changed: Array[Vector2i] = toys.sync(_sim.combat)
 	for cell: Vector2i in changed:
 		fx.burst(RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.3), GameColors.GOLD, 8, 2.6)
+	wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
 
 
 func show_current_path() -> void:
+	var entries: Array[int] = _open_entries()
+	path.show_paths(_sim.grid, _sim.grid.dist, entries)
+	if not _sim.grid.stops.is_empty():
+		later.show_paths(_sim.grid, _sim.grid.ahead_dist, entries, _sim.grid.dist)
+
+
+func _open_entries() -> Array[int]:
 	var entries: Array[int] = []
 	for entry: int in TdGrid.ENTRY_COUNT:
 		if _sim.entry_active(entry):
 			entries.append(entry)
-	path.show_paths(_sim.grid, _sim.grid.dist, entries)
+	return entries
 
 
 ## Path the bugs would take with these extra bricks. Empty list hides the preview.
@@ -108,11 +133,7 @@ func show_preview_path(cells: Array[Vector2i]) -> void:
 	if cells.is_empty():
 		preview.hide_paths()
 		return
-	var entries: Array[int] = []
-	for entry: int in TdGrid.ENTRY_COUNT:
-		if _sim.entry_active(entry):
-			entries.append(entry)
-	preview.show_paths(_sim.grid, _sim.grid.field_with(cells), entries)
+	preview.show_paths(_sim.grid, _sim.grid.field_with(cells), _open_entries())
 
 
 ## Visual side of one sim event.
@@ -173,10 +194,29 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.GUARDED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("53d3ff"), 0.45)
 			fx.burst(RoomSpace.world(x, y, 0.8), Color("53d3ff"), 10, 3.0)
+		TdEvents.Kind.KICK:
+			wagon.kick()
+			fx.number(RoomSpace.world(x, y, 2.4), "!", Color("ff5a3c"), true)
+			fx.burst(wagon.middle(), Color("e9d3a0"), 16, 3.2)
+		TdEvents.Kind.ROLLED:
+			wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
+			show_current_path()
+			fx.ring(RoomSpace.world(x, y, 0.08), EnemyCatalog.WAGON_RADIUS, Color("ffd23e"), 0.7)
+		TdEvents.Kind.SPLAT:
+			var wet: Color = GameColors.GOLD if int(a) == ToyCatalog.Branch.B else Color("ff3f9a")
+			fx.ring(RoomSpace.world(x, y, 0.07), d, Color(wet, full), 0.4)
+			fx.burst(RoomSpace.world(x, y, 0.4), wet, roundi(10.0 * full), 2.6)
+		TdEvents.Kind.GULP:
+			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), roundi(6.0 * full), 1.6)
 
 
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
-	toys.update(_sim.combat, delta)
+	toys.update(_sim.combat, _sim.enemies, _yaw, delta)
+	wagon.update(delta)
+	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
+	trophy.position = box + Vector3(0.0, 0.5, 0.0)
+	if not Juice.reduced_motion:
+		trophy.rotation.y += delta * 1.2
 	enemies.update(_sim.enemies, alpha, delta)
 	fx.update(_sim.combat, alpha, delta)
 	ground.update(_sim.combat, alpha)
@@ -332,6 +372,13 @@ func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
 			fx.burst(Vector3(to.x, 0.5, to.z), Color("f2f2f2"), roundi(8.0 * calm()), 1.8)
 		ToyCatalog.Toy.LENS:
 			pass
+		ToyCatalog.Toy.PAINT:
+			var wet: Color = GameColors.GOLD if second else Color("ff3f9a")
+			fx.streak(from + Vector3(0.0, 0.2, 0.0), to, wet, 0.1, 0.14)
+		ToyCatalog.Toy.DOLL:
+			fx.streak(muzzle, to, Color("ffb36b"), 0.1, 0.12)
+		ToyCatalog.Toy.FROG:
+			fx.streak(from - Vector3(0.0, 0.1, 0.0), to, Color("ff5f9e"), 0.1, 0.2)
 		ToyCatalog.Toy.JACK:
 			fx.burst(from + Vector3(0.0, 0.4, 0.0), Color("ffe27a"), 8, 3.0)
 			if second:

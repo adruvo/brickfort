@@ -28,6 +28,8 @@ var _pause_menu: PauseMenu
 var _picker: StickerPicker
 var _results: ResultsScreen
 var _leaving: bool = false
+## The run is in the save data, only its screens are left.
+var _booked: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 	add_child(room)
 	add_child(hud)
 	add_child(build)
+	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
 	room.bind(sim)
 	build.bind(sim, room, hud)
 	build.changed.connect(_on_build_changed)
@@ -154,6 +157,8 @@ func _mark_seen() -> void:
 		MetaProgress.mark_hint(Save.data, "pipe")
 	if sim.room == RoomCatalog.Room.ATTIC:
 		MetaProgress.mark_hint(Save.data, "middle")
+	if sim.room == RoomCatalog.Room.GARDEN:
+		MetaProgress.mark_hint(Save.data, "wagon")
 
 
 ## Introduces a bug the first time a run meets it.
@@ -164,12 +169,12 @@ func _announce_bug(kind: int) -> void:
 		return
 	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
 	if EnemyCatalog.is_boss(kind):
-		GameSfx.play(&"lose", 0.0)
+		GameSfx.play(ToyRoomSounds.call_of(kind), 0.0)
 		_shake.add_trauma(0.7)
 
 
 func open_pause() -> void:
-	if _pause_menu != null or _leaving or _results != null or SceneRouter.is_transitioning:
+	if _pause_menu != null or _leaving or _booked or SceneRouter.is_transitioning:
 		return
 	build.reset()
 	build.blocked = true
@@ -224,8 +229,9 @@ func _play_events() -> void:
 				GameSfx.play(&"impact", 0.1)
 				_shake.add_trauma(0.08)
 			TdEvents.Kind.DIED:
-				GameSfx.play(&"pop", 0.15)
-				if EnemyCatalog.is_boss(int(events.value(index, 0))):
+				var bug: int = int(events.value(index, 0))
+				GameSfx.play(ToyRoomSounds.pop_of(bug), 0.12)
+				if EnemyCatalog.is_boss(bug):
 					_shake.add_trauma(0.8)
 					if not Juice.reduced_motion:
 						HitStop.trigger(get_tree(), 0.12)
@@ -261,6 +267,16 @@ func _play_events() -> void:
 				hud.banner(tr("RESCUE_SHOUT").format({"lives": left}), 3.5)
 			TdEvents.Kind.GUARDED:
 				GameSfx.play(&"bark")
+			TdEvents.Kind.GULP:
+				GameSfx.play(&"gulp", 0.1)
+			TdEvents.Kind.SPLAT:
+				pass
+			TdEvents.Kind.KICK:
+				GameSfx.play(&"kick", 0.0)
+				_shake.add_trauma(0.5)
+			TdEvents.Kind.ROLLED:
+				GameSfx.play(&"wagon", 0.0)
+				hud.banner(tr("TOAST_KICK"), 3.0)
 			TdEvents.Kind.WON, TdEvents.Kind.LOST:
 				_finish.call_deferred()
 	events.clear()
@@ -283,6 +299,9 @@ func _after_wave() -> void:
 	if sim.belts_just_turned():
 		hud.banner(tr("TOAST_BELTS"), 3.5)
 		GameSfx.play(&"belts", 0.0)
+	if sim.plan.box_just_moved(sim.wave):
+		hud.banner(tr("TOAST_WAGON"), 4.5)
+		GameSfx.play(&"wagon", 0.0)
 	_check_sticker()
 	if _picker == null:
 		UiOverlay.focus(hud.first_focus())
@@ -326,11 +345,12 @@ func _save_run() -> void:
 
 
 func _finish() -> void:
-	if _results != null:
+	if _results != null or _booked:
 		return
 	if puzzle != null:
 		_finish_puzzle()
 		return
+	_booked = true
 	build.reset()
 	build.blocked = true
 	hud.refresh(sim)
@@ -345,12 +365,21 @@ func _finish() -> void:
 	Platform.backend.store_stats()
 	Save.save_game()
 	GameSfx.play(&"win" if book.won else &"lose", 0.0)
+	var house: HouseScreen = HouseScreen.for_book(book, Save.data, tr)
+	if house != null:
+		house.closed.connect(_show_results.bind(book))
+		UiOverlay.open(hud, house, self)
+		return
+	_show_results(book)
+
+
+func _show_results(book: RunBook) -> void:
 	_results = ResultsScreen.create(book, sim)
 	_results.again_pressed.connect(_on_again)
 	_results.next_pressed.connect(_on_next)
 	_results.menu_pressed.connect(_on_menu_requested)
 	UiOverlay.open(hud, _results, self)
-	if book.won and not full_game:
+	if book.won and not Platform.entitlements.is_full_game():
 		_results.open_upsell.call_deferred()
 
 

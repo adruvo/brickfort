@@ -4,6 +4,9 @@ extends Node3D
 ## is placed or upgraded, the range ring and the ghost of a toy about to be bought.
 
 const TURN_SPEED: float = 14.0
+## How flat a toy ducks when a bug walks behind it, and how long it stays down.
+const DUCK: float = 0.5
+const DUCK_SECONDS: float = 0.5
 const TOP: float = RoomSpace.BRICK_HEIGHT + 0.1
 
 static var _bases: Dictionary[int, ArrayMesh] = {}
@@ -16,6 +19,11 @@ var _pop: Dictionary[int, float] = {}
 var _yaw: Dictionary[int, float] = {}
 var _spin: Dictionary[int, float] = {}
 var _lying: Dictionary[int, float] = {}
+## Seconds until a toy stands up again, and how far down it is.
+var _hiding: Dictionary[int, float] = {}
+var _ducked: Dictionary[int, float] = {}
+## Cells with a bug on the floor.
+var _busy: PackedByteArray = PackedByteArray()
 var _time: float = 0.0
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _ring_material: ShaderMaterial = GameMaterials.ring(Color.WHITE)
@@ -103,6 +111,8 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_pop.erase(key)
 			_spin.erase(key)
 			_lying.erase(key)
+			_hiding.erase(key)
+			_ducked.erase(key)
 	return changed
 
 
@@ -110,8 +120,11 @@ func fire(tower: TdTower) -> void:
 	_recoil[TdGrid.index_of(tower.cell)] = 1.0
 
 
-func update(combat: TdCombat, delta: float) -> void:
+## yaw is the turn of the camera: a toy between it and a bug ducks.
+func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: float) -> void:
 	_time += delta
+	_look_for_bugs(enemies)
+	var behind: Vector2i = Vector2i(-roundi(sin(camera_yaw)), -roundi(cos(camera_yaw)))
 	var still: bool = Juice.reduced_motion
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
@@ -142,7 +155,35 @@ func update(combat: TdCombat, delta: float) -> void:
 				_pop[key] = t
 				scale_now *= 1.0 + sin(t * PI) * 0.35 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
-		node.scale = Vector3.ONE * scale_now
+		if tower.toy == ToyCatalog.Toy.DOLL:
+			scale_now *= 0.82 + 0.034 * float(mini(tower.age, ToyCatalog.DOLL_LOOK_MAX))
+		node.scale = Vector3(
+			scale_now, scale_now * _duck(key, tower.cell + behind, delta), scale_now
+		)
+
+
+func _look_for_bugs(enemies: TdEnemies) -> void:
+	_busy.resize(TdGrid.SIZE)
+	_busy.fill(0)
+	for slot: int in enemies.count:
+		if enemies.alive[slot] == 0 or enemies.air[slot] != 0:
+			continue
+		var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
+		if TdGrid.in_bounds(cell):
+			_busy[TdGrid.index_of(cell)] = 1
+
+
+## Height of a toy, 1 when nobody walks on the cell it would hide from the camera.
+func _duck(key: int, behind: Vector2i, delta: float) -> float:
+	var before_left: float = _hiding.get(key, 0.0)
+	var left: float = maxf(before_left - delta, 0.0)
+	if TdGrid.in_bounds(behind) and _busy[TdGrid.index_of(behind)] != 0:
+		left = DUCK_SECONDS
+	_hiding[key] = left
+	var before: float = _ducked.get(key, 0.0)
+	var now: float = move_toward(before, 1.0 if left > 0.0 else 0.0, delta * 4.0)
+	_ducked[key] = now
+	return lerpf(1.0, DUCK, smoothstep(0.0, 1.0, now))
 
 
 ## How the head moves: guns recoil, the top spins, the drum hops, the box springs open.
@@ -180,6 +221,23 @@ func _pose_head(
 			head.rotation = Vector3(recoil * 0.5, yaw, wobble)
 			head.position = back * recoil * 0.12 + Vector3.DOWN * full * 0.1
 			head.scale = Vector3(wide, 1.0 + recoil * 0.7 - full * (0.34 + chew * 0.07), wide)
+		ToyCatalog.Toy.FROG:
+			# Full cheeks while it chews.
+			var full: float = clampf(float(tower.cooldown) / 20.0, 0.0, 1.0) * (1.0 - recoil)
+			if tower.shots == 0:
+				full = 0.0
+			var chew: float = 0.0 if Juice.reduced_motion else sin(_time * 11.0 + float(key))
+			head.rotation = Vector3(recoil * 0.4, yaw, 0.0)
+			head.position = back * recoil * 0.14
+			head.scale = Vector3(
+				1.0 + full * (0.2 + chew * 0.06),
+				1.0 - full * (0.1 + chew * 0.08),
+				1.0 + recoil * 0.2
+			)
+		ToyCatalog.Toy.DOLL:
+			var rock: float = 0.0 if Juice.reduced_motion else sin(_time * 3.0 + float(key)) * 0.07
+			head.rotation = Vector3(recoil * 0.35, yaw, rock)
+			head.position = back * recoil * 0.1
 		_:
 			head.rotation = Vector3(-recoil * 0.22, yaw, wobble)
 			head.position = -back * recoil * 0.09

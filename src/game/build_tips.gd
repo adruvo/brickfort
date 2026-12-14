@@ -20,6 +20,8 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_PIPE"
 	if not seen("middle") and sim.room == RoomCatalog.Room.ATTIC:
 		return "TIP_MIDDLE"
+	if not seen("wagon") and sim.room == RoomCatalog.Room.GARDEN:
+		return "TIP_WAGON"
 	if not seen("maze") and sim.wave == 2:
 		return "TIP_MAZE"
 	if not seen("flyers") and _flyers_come(sim):

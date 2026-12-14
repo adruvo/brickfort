@@ -23,6 +23,9 @@ static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
 		RoomCatalog.Room.ATTIC:
 			AtticDecor.build(parent)
 			return
+		RoomCatalog.Room.GARDEN:
+			GardenDecor.build(parent)
+			return
 	add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.wood())
 	add_plane(parent, RUG_HALF * 2.0, 0.006, GameMaterials.rug())
 	add(parent, _fringe(), GameMaterials.matte())

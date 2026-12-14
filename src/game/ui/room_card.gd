@@ -55,6 +55,9 @@ func _ready() -> void:
 	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	progress.text = _progress()
 	head.add_child(progress)
+	if MetaProgress.room_rung(Save.data, id) >= LadderCatalog.GOLD:
+		progress.text += "  -  " + tr("ROOMS_GOLD")
+		progress.add_theme_color_override("font_color", Palette.STAR)
 	var text: Label = Label.new()
 	text.theme_type_variation = &"DimLabel"
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

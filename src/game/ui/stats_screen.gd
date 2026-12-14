@@ -5,7 +5,8 @@ extends Control
 
 signal closed
 
-const ROW_HEIGHT: float = 104.0
+## With more rows than this they move closer together.
+const ROOMY_ROWS: int = 10
 const ROW_WIDTH: float = 720.0
 ## More rows than this need two columns on a wide screen.
 const ONE_COLUMN_ROWS: int = 4
@@ -55,7 +56,8 @@ func _ready() -> void:
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(total)
 	_rows.add_theme_constant_override("h_separation", 12)
-	_rows.add_theme_constant_override("v_separation", 8)
+	var many: bool = _stats.by_toy().size() > ROOMY_ROWS
+	_rows.add_theme_constant_override("v_separation", 4 if many else 8)
 	column.add_child(_rows)
 	var entries: Array[Dictionary] = _stats.by_toy()
 	var best: float = 1.0
@@ -116,7 +118,7 @@ func _row(entry: Dictionary, best: float) -> Control:
 	var helps: int = entry["helps"]
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"RowPanel"
-	panel.custom_minimum_size = Vector2(ROW_WIDTH, ROW_HEIGHT)
+	panel.custom_minimum_size = Vector2(ROW_WIDTH, 0.0)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override("separation", 14)
@@ -125,12 +127,13 @@ func _row(entry: Dictionary, best: float) -> Control:
 	picture.texture = _icons.texture(toy)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.custom_minimum_size = Vector2(80.0, 80.0)
+	picture.custom_minimum_size = Vector2(72.0, 72.0)
 	line.add_child(picture)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	middle.add_theme_constant_override("separation", 4)
+	var tight: bool = _stats.by_toy().size() > ROOMY_ROWS
+	middle.add_theme_constant_override("separation", -4 if tight else 4)
 	line.add_child(middle)
 	var top: HBoxContainer = HBoxContainer.new()
 	middle.add_child(top)
@@ -147,7 +150,7 @@ func _row(entry: Dictionary, best: float) -> Control:
 	bar.max_value = 1.0
 	bar.step = 0.001
 	bar.value = damage / best
-	bar.custom_minimum_size = Vector2(0.0, 16.0)
+	bar.custom_minimum_size = Vector2(0.0, 12.0 if tight else 16.0)
 	bar.add_theme_stylebox_override("background", _bar_box(Color(Palette.TEXT, 0.12)))
 	bar.add_theme_stylebox_override("fill", _bar_box(_bar_color(toy)))
 	middle.add_child(bar)

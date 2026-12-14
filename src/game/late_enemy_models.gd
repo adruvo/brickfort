@@ -89,7 +89,7 @@ static func centipede(kit: MeshKit, head: bool) -> void:
 			tone.darkened(0.3),
 			Basis(Vector3.UP, side * 0.5) * Basis(Vector3.RIGHT, -0.6)
 		)
-	_crown(kit, Vector3(0.0, 0.7, 0.26), 0.15)
+	crown(kit, Vector3(0.0, 0.7, 0.26), 0.15)
 
 
 static func firefly(kit: MeshKit) -> void:
@@ -123,14 +123,14 @@ static func longlegs(kit: MeshKit) -> void:
 			var hip: Vector3 = Vector3(side * 0.1, high + 0.02, z * 0.6)
 			var knee: Vector3 = Vector3(side * 0.44, high + 0.3, z * 1.3)
 			var foot: Vector3 = Vector3(side * 0.66, 0.02, z * 2.0)
-			_limb(kit, hip, knee, 0.026, GameColors.INK)
-			_limb(kit, knee, foot, 0.02, tone.darkened(0.45))
+			limb(kit, hip, knee, 0.026, GameColors.INK)
+			limb(kit, knee, foot, 0.02, tone.darkened(0.45))
 			kit.ball(knee, Vector3.ONE * 0.035, GameColors.INK, 6, 4)
 	kit.anim(0.0)
 
 
 ## A thin round stick from one point to another.
-static func _limb(kit: MeshKit, from: Vector3, to: Vector3, radius: float, tone: Color) -> void:
+static func limb(kit: MeshKit, from: Vector3, to: Vector3, radius: float, tone: Color) -> void:
 	var turn: Basis = Basis(Quaternion(Vector3.UP, (to - from).normalized()))
 	kit.cylinder((from + to) * 0.5, radius, from.distance_to(to), tone, 6, radius, turn)
 
@@ -148,7 +148,7 @@ static func stag(kit: MeshKit) -> void:
 		kit.ball(Vector3(side * 0.15, 0.48, 0.775), Vector3.ONE * 0.034, GameColors.INK, 6, 4)
 		_antler(kit, side)
 	EnemyModels.legs(kit, 3, 0.62, 0.15, 0.34)
-	_crown(kit, Vector3(0.0, 0.68, 0.34), 0.17)
+	crown(kit, Vector3(0.0, 0.68, 0.34), 0.17)
 
 
 ## An antler out of short pieces, with two prongs.
@@ -165,7 +165,7 @@ static func _antler(kit: MeshKit, side: float) -> void:
 			kit.cylinder(tip, 0.045, 0.2, horn.lightened(0.15), 8, 0.0, prong)
 
 
-static func _crown(kit: MeshKit, at: Vector3, radius: float) -> void:
+static func crown(kit: MeshKit, at: Vector3, radius: float) -> void:
 	kit.cylinder(at, radius, 0.1, GameColors.GOLD, 10)
 	for point: int in 5:
 		var angle: float = TAU * float(point) / 5.0

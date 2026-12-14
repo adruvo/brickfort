@@ -1,17 +1,21 @@
 // Bugs and dust bunnies in one MultiMesh. Legs and wings move in the vertex shader.
-// INSTANCE_CUSTOM: x = phase, y = hit flash, z = walk speed, w = slowed, plus 2 for a champion.
+// INSTANCE_CUSTOM: x = phase, y = hit flash, z = walk speed, w = slowed, plus 2 for a champion and 4 for wet paint.
 shader_type spatial;
 
 varying float flash;
 varying float chilled;
 varying float champion;
+varying float painted;
+varying vec3 spot;
 
 void vertex() {
 	float phase = INSTANCE_CUSTOM.x;
 	float pace = INSTANCE_CUSTOM.z;
 	flash = INSTANCE_CUSTOM.y;
 	chilled = mod(INSTANCE_CUSTOM.w, 2.0);
-	champion = step(1.5, INSTANCE_CUSTOM.w);
+	champion = step(1.9, mod(INSTANCE_CUSTOM.w, 4.0));
+	painted = step(3.9, INSTANCE_CUSTOM.w);
+	spot = VERTEX;
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
 	if (abs(weight) > 1.5) {
@@ -31,6 +35,9 @@ void vertex() {
 void fragment() {
 	vec3 base = mix(COLOR.rgb, vec3(0.45, 0.75, 1.0), chilled * 0.45);
 	base = mix(base, base * vec3(1.35, 1.15, 0.7), champion);
+	// Splashes of paint from above.
+	float splash = sin(spot.x * 21.0 + 1.0) * sin(spot.z * 17.0) + spot.y * 2.2;
+	base = mix(base, vec3(1.0, 0.16, 0.58), painted * smoothstep(0.1, 0.2, splash));
 	ALBEDO = mix(base, vec3(1.0), flash);
 	ROUGHNESS = 0.4;
 	SPECULAR = 0.5;

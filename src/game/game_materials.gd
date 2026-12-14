@@ -16,6 +16,8 @@ const TILES: Shader = preload("res://src/game/shaders/tiles.gdshader")
 const PICNIC: Shader = preload("res://src/game/shaders/picnic.gdshader")
 const MAT: Shader = preload("res://src/game/shaders/mat.gdshader")
 const QUILT: Shader = preload("res://src/game/shaders/quilt.gdshader")
+const SAND: Shader = preload("res://src/game/shaders/sand.gdshader")
+const LAWN: Shader = preload("res://src/game/shaders/lawn.gdshader")
 const GLOW: Shader = preload("res://src/game/shaders/glow.gdshader")
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
@@ -88,6 +90,14 @@ static func attic_boards() -> ShaderMaterial:
 
 static func quilt() -> ShaderMaterial:
 	return _shared("quilt", QUILT, {})
+
+
+static func sand() -> ShaderMaterial:
+	return _shared("sand", SAND, {})
+
+
+static func lawn() -> ShaderMaterial:
+	return _shared("lawn", LAWN, {})
 
 
 static func rug() -> ShaderMaterial:
