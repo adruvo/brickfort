@@ -96,7 +96,7 @@ func refresh() -> void:
 	_enemies.chilly.resize(stats.toy.size())
 	_enemies.chilly.fill(0)
 	for tower: TdTower in towers:
-		_refresh_tower(tower)
+		TdSpots.refresh(self, _grid, _enemies, tower)
 	for drum: TdTower in towers:
 		if drum.toy != ToyCatalog.Toy.DRUM:
 			continue
@@ -125,6 +125,8 @@ func damage_of(tower: TdTower) -> float:
 	if mods.has(StickerCatalog.Sticker.SNOWBALL):
 		var grown: float = float(_enemies.kills - _kills_before) * StickerCatalog.SNOWBALL_STEP
 		amount *= 1.0 + minf(grown, StickerCatalog.SNOWBALL_MAX)
+	if tower.toy == ToyCatalog.Toy.DOLL:
+		amount *= ToyCatalog.grown(tower.variant(), tower.age)
 	return amount
 
 
@@ -160,10 +162,11 @@ func bug_at(bug: int) -> Vector3:
 
 
 ## A new wave through these holes: every toy stands, is loaded and calm.
-func start_wave(entries: Array[int] = [0]) -> void:
+## ahead: somebody in it walks to the next stop of the toy box.
+func start_wave(entries: Array[int] = [0], ahead: bool = false) -> void:
 	wave_ticks = 0
 	_kills_before = _enemies.kills
-	tracks.start_wave(_grid, entries)
+	tracks.start_wave(_grid, entries, ahead)
 	lumps.clear()
 	fire.clear()
 	refresh()
@@ -174,6 +177,12 @@ func start_wave(entries: Array[int] = [0]) -> void:
 		tower.frenzy = 0.0
 		tower.heat = 0.0
 		tower.lit.clear()
+
+
+## A wave is over: the nesting dolls got a bit bigger.
+func grow_up() -> void:
+	for tower: TdTower in towers:
+		tower.age += 1
 
 
 func clear_shots() -> void:
@@ -230,49 +239,6 @@ func _freeze_all() -> void:
 		_enemies.stun(slot, StickerCatalog.HOURGLASS_SECONDS)
 
 
-func _refresh_tower(tower: TdTower) -> void:
-	tower.damage_mult = ToyCatalog.BOOST_DAMAGE if tower.boosted else 1.0
-	if tower.boosted and mods.has(StickerCatalog.Sticker.SHINY_STUD):
-		tower.damage_mult = StickerCatalog.SHINY_STUD_DAMAGE
-	tower.rate_mult = 1.0
-	tower.reach_bonus = mods.extra_reach
-	tower.hurry = 0.0
-	tower.drum_row = -1
-	if mods.has(StickerCatalog.Sticker.RUBBER_BAND):
-		tower.reach_bonus += StickerCatalog.RUBBER_BAND_CELLS
-	var color: int = _grid.brick[TdGrid.index_of(tower.cell)] - 1
-	if color == StickerCatalog.RED_BRICK and mods.has(StickerCatalog.Sticker.RED_CRAYON):
-		tower.damage_mult *= StickerCatalog.RED_CRAYON_MULT
-	if color == StickerCatalog.BLUE_BRICK and mods.has(StickerCatalog.Sticker.BLUE_CRAYON):
-		tower.reach_bonus += StickerCatalog.BLUE_CRAYON_CELLS
-	if color == StickerCatalog.YELLOW_BRICK and mods.has(StickerCatalog.Sticker.YELLOW_CRAYON):
-		tower.rate_mult *= StickerCatalog.YELLOW_CRAYON_RATE
-	if color == StickerCatalog.GREEN_BRICK and mods.has(StickerCatalog.Sticker.GREEN_CRAYON):
-		_enemies.chilly[tower.row] = 1
-	if mods.has(StickerCatalog.Sticker.RULER):
-		var longer: int = _grid.shortest_path() - StickerCatalog.RULER_FROM
-		var more: float = float(maxi(longer, 0)) * StickerCatalog.RULER_STEP
-		tower.damage_mult *= 1.0 + minf(more, StickerCatalog.RULER_MAX)
-	if tower.level >= ToyCatalog.MAX_LEVEL and mods.has(StickerCatalog.Sticker.PARTY_HAT):
-		tower.rate_mult *= StickerCatalog.PARTY_HAT_RATE
-	if mods.has(StickerCatalog.Sticker.NIGHT_LIGHT):
-		if Vector2(tower.cell).distance_to(Vector2(_grid.goal)) <= StickerCatalog.NIGHT_LIGHT_CELLS:
-			tower.rate_mult *= StickerCatalog.NIGHT_LIGHT_RATE
-	var neighbours: int = 0
-	var twin: bool = false
-	for way: Vector2i in TdGrid.NEIGHBOURS:
-		var cell: Vector2i = tower.cell + way
-		if TdGrid.in_bounds(cell) and tower_at(cell) != null:
-			neighbours += 1
-			twin = twin or tower_at(cell).toy == tower.toy
-	if twin and mods.has(StickerCatalog.Sticker.TWINS):
-		tower.rate_mult *= StickerCatalog.TWINS_RATE
-	if neighbours >= StickerCatalog.DOMINO_NEIGHBOURS and mods.has(StickerCatalog.Sticker.DOMINO):
-		tower.damage_mult *= StickerCatalog.DOMINO_MULT
-	if neighbours == 0 and mods.has(StickerCatalog.Sticker.LONE_KNIGHT):
-		tower.damage_mult *= StickerCatalog.LONE_KNIGHT_MULT
-
-
 ## The roach king stamped: toys nearby fall over.
 func _take_stomps() -> void:
 	var data: PackedFloat32Array = _enemies.stomps
@@ -287,15 +253,8 @@ func _take_stomps() -> void:
 
 
 func _fire(index: int, tower: TdTower) -> bool:
-	match tower.toy:
-		ToyCatalog.Toy.JACK:
-			return TdTricks.spring_box(self, _enemies, _events, index)
-		ToyCatalog.Toy.CLAY:
-			return TdTricks.lay_clay(self, _events, index)
-		ToyCatalog.Toy.LENS:
-			return TdTricks.shine(self, _enemies, _events, index)
-		ToyCatalog.Toy.TRAIN:
-			return TdTricks.send_train(self, _enemies, _events, index)
+	if TdTricks.KNOWN.has(tower.toy):
+		return TdTricks.play(self, _enemies, _events, index)
 	var from: Vector2 = tower.center()
 	var reach: float = reach_of(tower)
 	var column: int = tower.variant()
@@ -339,7 +298,7 @@ func _fire(index: int, tower: TdTower) -> bool:
 				tower.frenzy = minf(tower.frenzy + speed_up, ToyCatalog.FRENZY_MAX)
 		ToyCatalog.Toy.DRUM:
 			_enemies.damage_area(from.x, from.y, reach, amount, true, true)
-			_enemies.stun_area(from.x, from.y, reach, ToyCatalog.BEAT_STUN_SECONDS)
+			TdAreas.stun(_enemies, from, reach, ToyCatalog.BEAT_STUN_SECONDS)
 	return true
 
 
@@ -401,7 +360,7 @@ func _fire_water(tower: TdTower, target: int, reach: float, amount: float, branc
 	var ticks: int = int(ToyCatalog.SLOW_SECONDS * mods.slow_time_mult() / DT)
 	if branch == ToyCatalog.Branch.B:
 		var from: Vector2 = tower.center()
-		_enemies.slow_area(from.x, from.y, reach, keep, ticks, true)
+		TdAreas.slow(_enemies, from, reach, keep, ticks, true)
 		_enemies.damage_area(from.x, from.y, reach, amount, true, true)
 		return
 	_enemies.slow(target, keep, ticks)

@@ -63,3 +63,38 @@ func test_music_loop_ends_inside_the_data() -> void:
 	var music: AudioStreamWAV = GameSfx.make_music()
 	@warning_ignore("integer_division")
 	assert_int(music.loop_end).is_less(music.data.size() / 2)
+
+
+func _peak(stream: AudioStreamWAV) -> int:
+	var peak: int = 0
+	for frame: int in stream.data.size() / 2:
+		peak = maxi(peak, absi(stream.data.decode_s16(frame * 2)))
+	return peak
+
+
+func test_a_voice_has_exactly_the_peak_it_was_asked_for() -> void:
+	var voice: SfxVoice = SfxVoice.new(1)
+	voice.tone(220.0, 440.0, 0.1, 5.0).strike(900.0, 0.1, 3.0, SfxVoice.TIN).noise(
+		4000.0, 400.0, 0.1, 9.0
+	)
+	assert_int(_peak(voice.stream(0.5))).is_between(13000, 16384)
+	assert_int(_peak(voice.stream(7.0))).is_less(29500)
+
+
+func test_every_toy_bug_and_boss_has_its_own_sound_without_clipping() -> void:
+	var sounds: Dictionary[StringName, AudioStreamWAV] = ToyRoomSounds.all()
+	for toy: int in ToyCatalog.COUNT:
+		assert_bool(sounds.has(StringName("shot_" + ToyCatalog.IDS[toy]))).is_true()
+	for kind: int in EnemyCatalog.COUNT:
+		assert_bool(sounds.has(ToyRoomSounds.pop_of(kind))).is_true()
+		if EnemyCatalog.is_boss(kind):
+			assert_bool(sounds.has(ToyRoomSounds.call_of(kind))).is_true()
+	var seen: Dictionary[int, StringName] = {}
+	for sound: StringName in sounds:
+		var stream: AudioStreamWAV = sounds[sound]
+		# Loud enough to hear, with room for seven others, and it ends in silence.
+		assert_int(_peak(stream)).is_between(1500, int(ToyRoomSounds.LOUD * 32767.0) + 1)
+		assert_int(absi(stream.data.decode_s16(stream.data.size() - 2))).is_less(40)
+		var print_of: int = hash(stream.data)
+		assert_bool(seen.has(print_of)).is_false()
+		seen[print_of] = sound

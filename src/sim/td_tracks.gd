@@ -16,6 +16,8 @@ var prev_y: PackedFloat32Array = PackedFloat32Array()
 var branch: PackedByteArray = PackedByteArray()
 var damage: PackedFloat32Array = PackedFloat32Array()
 var row: PackedInt32Array = PackedInt32Array()
+## The first list that still counts: trains under way keep theirs when the toy box rolls on.
+var _current: int = 0
 var _push: PackedFloat32Array = PackedFloat32Array()
 var _path: PackedInt32Array = PackedInt32Array()
 ## Where on its path a train is heading to (counted from the hole) and how far it may go.
@@ -27,11 +29,20 @@ var _numbers: int = 0
 var _hit: Dictionary[int, int] = {}
 
 
-func start_wave(grid: TdGrid, entries: Array[int]) -> void:
+## ahead: somebody in this wave walks to the next stop of the toy box.
+func start_wave(grid: TdGrid, entries: Array[int], ahead: bool = false) -> void:
 	clear()
 	paths.clear()
+	reroute(grid, entries, ahead)
+
+
+## The ways after the toy box rolled on in the middle of a wave.
+func reroute(grid: TdGrid, entries: Array[int], ahead: bool = false) -> void:
+	_current = paths.size()
 	for entry: int in entries:
 		paths.append(grid.path_cells(entry))
+		if ahead and not grid.stops.is_empty():
+			paths.append(grid.path_cells(entry, grid.ahead_dist))
 
 
 func clear() -> void:
@@ -44,7 +55,8 @@ func clear() -> void:
 func free_cell(from: Vector2, reach: float, lumps: TdLumps) -> int:
 	var best: int = -1
 	var best_gap: float = reach * reach
-	for path: PackedInt32Array in paths:
+	for index: int in range(_current, paths.size()):
+		var path: PackedInt32Array = paths[index]
 		for step: int in range(1, path.size() - 1):
 			var cell: int = path[step]
 			if lumps.row[cell] >= 0:
@@ -64,7 +76,7 @@ func send(enemies: TdEnemies, tower: TdTower, reach: float, amount: float) -> in
 	var best_path: int = -1
 	var best_step: int = 0
 	var best_bugs: int = 0
-	for index: int in paths.size():
+	for index: int in range(_current, paths.size()):
 		var path: PackedInt32Array = paths[index]
 		var start: int = -1
 		var closest: float = reach * reach

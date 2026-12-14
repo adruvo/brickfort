@@ -192,6 +192,34 @@ func belts_turned(wave: int) -> bool:
 	return EndlessTable.belts_turned(wave) if endless else RoomCatalog.belts_turned(wave)
 
 
+## How many times the wagon with the toy box rolled on before this wave.
+func box_moves(wave: int) -> int:
+	return 0 if is_puzzle() else RoomCatalog.box_moves(wave)
+
+
+## Did the wagon roll on since the wave before this one?
+func box_just_moved(wave: int) -> bool:
+	return room == RoomCatalog.Room.GARDEN and wave > 1 and box_moves(wave) != box_moves(wave - 1)
+
+
+## Waves until the wagon rolls on, this one included. 0 where the box stands still.
+func box_stays(wave: int) -> int:
+	if room != RoomCatalog.Room.GARDEN or is_puzzle():
+		return 0
+	var left: int = 1
+	while box_moves(wave + left) == box_moves(wave):
+		left += 1
+	return left
+
+
+## Does a bug of this wave walk to the next stop of the toy box?
+func somebody_walks_ahead(wave: int) -> bool:
+	for group: Array in groups(wave):
+		if EnemyCatalog.AHEAD.has(group[0]):
+			return true
+	return false
+
+
 func to_dict() -> Dictionary:
 	return {"endless": endless, "twists": twists.duplicate(), "gifts": gifts}
 

@@ -506,7 +506,7 @@ const _ROWS: Array[Dictionary] = [
 
 
 static func count() -> int:
-	return _ROWS.size() + LatePuzzles.ROWS.size()
+	return _ROWS.size() + LatePuzzles.ROWS.size() + GardenPuzzles.ROWS.size()
 
 
 static func ids() -> PackedStringArray:
@@ -563,8 +563,11 @@ static func next_open(solved: Array, full_game: bool) -> int:
 
 
 static func _row(index: int) -> Dictionary:
-	var here: int = _ROWS.size()
-	return _ROWS[index] if index < here else LatePuzzles.ROWS[index - here]
+	var late: int = index - _ROWS.size()
+	if late < 0:
+		return _ROWS[index]
+	var last: int = late - LatePuzzles.ROWS.size()
+	return LatePuzzles.ROWS[late] if last < 0 else GardenPuzzles.ROWS[last]
 
 
 static func _list(row: Dictionary, key: String) -> Array:

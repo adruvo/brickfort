@@ -40,7 +40,8 @@ func test_every_sticker_is_in_one_sheet_and_has_texts() -> void:
 		StickerCatalog.SHEET_A,
 		StickerCatalog.SHEET_B,
 		StickerCatalog.SHEET_C,
-		StickerCatalog.SHEET_D
+		StickerCatalog.SHEET_D,
+		StickerCatalog.SHEET_E
 	]:
 		for sticker: int in list:
 			assert_bool(seen.has(sticker)).is_false()

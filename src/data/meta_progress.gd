@@ -58,6 +58,19 @@ static func room_rung(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("rung"), -1)
 
 
+## Rooms won on a high step of the ladder: their windows in the house shine golden.
+static func golden_rooms(data: Dictionary) -> int:
+	var total: int = 0
+	for room: int in RoomCatalog.COUNT:
+		total += 1 if room_rung(data, room) >= LadderCatalog.GOLD else 0
+	return total
+
+
+## Every window is golden: a golden star stands at the toy box from now on.
+static func house_is_golden(data: Dictionary) -> bool:
+	return golden_rooms(data) == RoomCatalog.COUNT
+
+
 ## Room and ladder step the player started last, to offer them again.
 static func last_choice(data: Dictionary) -> Vector2i:
 	var last: Dictionary = SimJson.dict_of(data.get("last"))

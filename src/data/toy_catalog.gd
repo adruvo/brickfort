@@ -4,10 +4,25 @@ extends RefCounted
 ## one makes the branch stronger. Every table row has five columns, one per variant:
 ## [bought, A one, A two, B one, B two]. Ranges are in cells, cooldowns in seconds.
 
-enum Toy { SOLDIER, ROBOT, WATER, PLANE, MARBLE, TOP, DRUM, JACK, CLAY, LENS, TRAIN }
+enum Toy {
+	SOLDIER,
+	ROBOT,
+	WATER,
+	PLANE,
+	MARBLE,
+	TOP,
+	DRUM,
+	JACK,
+	CLAY,
+	LENS,
+	TRAIN,
+	PAINT,
+	DOLL,
+	FROG,
+}
 enum Branch { NONE, A, B }
 
-const COUNT: int = 11
+const COUNT: int = 14
 const VARIANTS: int = 5
 const MAX_LEVEL: int = 2
 const SELL_FACTOR: float = 0.6
@@ -55,12 +70,34 @@ const BURN_JUMP: float = 1.3
 ## Train: cells per second and how close it has to pass.
 const TRAIN_SPEED: float = 5.5
 const TRAIN_WIDTH: float = 0.62
+## Paint: how long it stays wet and how far a pot splashes.
+const PAINT_SECONDS: float = 4.0
+const PAINT_RADIUS: float = 1.05
+## Nesting doll B: the sisters it starts with and the most there can be. One more joins after
+## every second wave.
+const SISTERS: int = 2
+const SISTERS_MAX: int = 5
+## Waves after which a nesting doll is drawn as big as it gets.
+const DOLL_LOOK_MAX: int = 12
 
 const IDS: PackedStringArray = [
-	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack", "clay", "lens", "train"
+	"soldier",
+	"robot",
+	"water",
+	"plane",
+	"marble",
+	"top",
+	"drum",
+	"jack",
+	"clay",
+	"lens",
+	"train",
+	"paint",
+	"doll",
+	"frog",
 ]
-const _GROUND: Array[int] = [Toy.MARBLE, Toy.TOP, Toy.JACK, Toy.CLAY, Toy.TRAIN]
-const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 100, 70, 90, 130]
+const _GROUND: Array[int] = [Toy.MARBLE, Toy.TOP, Toy.JACK, Toy.CLAY, Toy.TRAIN, Toy.DOLL]
+const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 100, 70, 90, 130, 85, 70, 90]
 const _UPGRADE: Array[Array] = [
 	[45, 95],
 	[95, 180],
@@ -72,7 +109,10 @@ const _UPGRADE: Array[Array] = [
 	[85, 160],
 	[60, 110],
 	[80, 160],
-	[110, 190]
+	[110, 190],
+	[75, 140],
+	[60, 115],
+	[80, 150],
 ]
 const _DAMAGE: Array[Array] = [
 	[8.0, 16.0, 30.0, 10.0, 17.0],
@@ -86,6 +126,9 @@ const _DAMAGE: Array[Array] = [
 	[34.0, 40.0, 66.0, 62.0, 110.0],
 	[2.6, 3.0, 4.8, 3.2, 5.2],
 	[46.0, 62.0, 105.0, 60.0, 84.0],
+	[5.0, 7.0, 12.0, 6.0, 10.0],
+	[11.0, 16.0, 24.0, 12.0, 17.0],
+	[0.0, 0.0, 0.0, 0.0, 0.0],
 ]
 const _COOLDOWN: Array[Array] = [
 	[0.6, 0.85, 0.75, 0.55, 0.45],
@@ -99,6 +142,9 @@ const _COOLDOWN: Array[Array] = [
 	[2.6, 2.4, 2.0, 2.4, 1.9],
 	[0.2, 0.2, 0.2, 0.2, 0.2],
 	[7.0, 6.5, 5.6, 4.8, 3.8],
+	[1.8, 1.7, 1.4, 1.6, 1.3],
+	[0.9, 0.9, 0.8, 0.9, 0.8],
+	[2.2, 2.4, 2.0, 1.7, 1.4],
 ]
 const _RANGE: Array[Array] = [
 	[2.6, 4.2, 5.0, 2.8, 3.1],
@@ -112,11 +158,15 @@ const _RANGE: Array[Array] = [
 	[2.2, 2.4, 2.7, 2.4, 2.7],
 	[2.8, 3.0, 3.4, 3.2, 3.7],
 	[1.6, 1.6, 1.8, 1.6, 1.8],
+	[2.6, 2.8, 3.1, 2.8, 3.3],
+	[2.5, 2.7, 3.0, 2.5, 2.8],
+	[2.3, 2.4, 2.7, 3.2, 4.2],
 ]
 ## What the number means depends on the toy: soldier targets per shot (B), robot seconds of
 ## shock (B), water share of speed removed, plane and marble splash radius, drum share of
 ## extra fire rate, jack cells it throws a bug back, clay seconds it holds (bought,
-## A) or blast radius (B), train cells it pushes a bug back.
+## A) or blast radius (B), train cells it pushes a bug back, paint share of extra damage,
+## nesting doll growth per wave, frog share of health under which a bug fits into its mouth.
 const _SPECIAL: Array[Array] = [
 	[1.0, 1.0, 1.0, 3.0, 4.0],
 	[0.0, 0.0, 0.0, 0.8, 1.2],
@@ -129,10 +179,14 @@ const _SPECIAL: Array[Array] = [
 	[0.9, 1.5, 2.1, 1.3, 1.6],
 	[0.0, 0.0, 0.0, 0.0, 0.0],
 	[1.0, 2.0, 3.0, 1.0, 1.0],
+	[0.25, 0.35, 0.55, 0.25, 0.35],
+	[0.08, 0.1, 0.12, 0.06, 0.08],
+	[0.3, 0.5, 0.65, 0.3, 0.35],
 ]
 ## Second number: planes per launch (plane A), hops of the marble (marble A), coins per pop
 ## nearby (drum B), seconds a thrown bug stays dizzy (jack B), lumps that lie
-## ready (clay), rays (lens), cells the train goes.
+## ready (clay), rays (lens), cells the train goes, coins a painted bug pays on top (paint B),
+## waves a nesting doll grows, bugs a frog swallows at once.
 const _EXTRA: Array[Array] = [
 	[0, 0, 0, 0, 0],
 	[0, 0, 0, 0, 0],
@@ -145,6 +199,9 @@ const _EXTRA: Array[Array] = [
 	[3, 4, 5, 3, 4],
 	[1, 2, 3, 1, 1],
 	[9, 11, 14, 14, 20],
+	[0, 0, 0, 1, 2],
+	[5, 14, 14, 8, 8],
+	[1, 1, 1, 2, 3],
 ]
 
 
@@ -206,7 +263,12 @@ static func extra(toy: int, column: int) -> int:
 	return value
 
 
-## Marbles, the top, the surprise box, clay and the train stay near the floor.
+## Damage factor of a nesting doll that stood on the rug for so many waves.
+static func grown(column: int, age: int) -> float:
+	return 1.0 + special(Toy.DOLL, column) * float(clampi(age, 0, extra(Toy.DOLL, column)))
+
+
+## Marbles, the top, the surprise box, clay, the train and the dolls stay near the floor.
 static func hits_flying(toy: int) -> bool:
 	return not _GROUND.has(toy)
 

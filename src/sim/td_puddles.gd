@@ -60,9 +60,8 @@ func step(enemies: TdEnemies) -> void:
 			continue
 		enemies.stats.source = source[slot]
 		if ticks[slot] % SLOW_EVERY == 0:
-			enemies.slow_area(
-				x[slot], y[slot], radius[slot], ToyCatalog.JAM_KEEP_SPEED, SLOW_EVERY + 3
-			)
+			var at: Vector2 = Vector2(x[slot], y[slot])
+			TdAreas.slow(enemies, at, radius[slot], ToyCatalog.JAM_KEEP_SPEED, SLOW_EVERY + 3)
 		if hurt[slot] > 0.0 and ticks[slot] % HURT_EVERY == 0:
 			enemies.damage_area(x[slot], y[slot], radius[slot], hurt[slot], true, false)
 		slot += 1

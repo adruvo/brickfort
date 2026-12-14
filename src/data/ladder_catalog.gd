@@ -17,6 +17,8 @@ enum Step {
 	TWO_BOSSES,
 }
 
+## Winning this step turns the window of the room golden, see MetaProgress.golden_rooms.
+const GOLD: int = 5
 const MAX: int = 10
 ## The free version stops here.
 const FREE_MAX: int = 2
@@ -25,7 +27,7 @@ const FREE_MAX: int = 2
 const HP: PackedFloat32Array = [1.0, 1.08, 1.08, 1.12, 1.12, 1.15, 1.15, 1.18, 1.18, 1.18, 1.18]
 ## How much of that extra health counts in a room. The rules bite harder in the bathroom,
 ## where the pipe shortens every maze, than in the bedroom.
-const ROOM_SHARE: PackedFloat32Array = [1.6, 1.0, 0.2, 1.0]
+const ROOM_SHARE: PackedFloat32Array = [0.9, 0.95, 0.05, 1.3, 1.0]
 const FRAGILE_LIVES: int = 12
 const OPEN_DOORS_FROM: int = 3
 const THRIFT_BONUS: float = 0.7
@@ -38,8 +40,8 @@ const SHORT_OFFER_LAST_STICKER: int = 14
 const EARLY_BOSS_WAVE: int = 10
 ## Share of the normal boss health for the guest in wave 10, per room: the roach king also
 ## knocks toys over. Below it the share for the twin in wave 20.
-const GUEST_BOSS_HP: PackedFloat32Array = [0.5, 0.2, 0.15, 0.22]
-const TWIN_BOSS_HP: PackedFloat32Array = [0.9, 0.3, 0.5, 0.9]
+const GUEST_BOSS_HP: PackedFloat32Array = [0.5, 0.2, 0.15, 0.22, 0.25]
+const TWIN_BOSS_HP: PackedFloat32Array = [0.9, 0.3, 0.5, 0.9, 0.6]
 const PRICES_MULT: float = 1.1
 ## Extra stars for a win per step.
 const STARS_PER_STEP: int = 2

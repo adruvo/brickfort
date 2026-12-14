@@ -83,6 +83,15 @@ var leader: PackedInt32Array = PackedInt32Array()
 var moved: PackedFloat32Array = PackedFloat32Array()
 ## 1 for the RunStats rows of toys that slow what they hit (green crayon).
 var chilly: PackedByteArray = PackedByteArray()
+## 1 for a bug that walks to the next stop of the toy box (EnemyCatalog.AHEAD).
+var ahead: PackedByteArray = PackedByteArray()
+## Kicks a dung beetle already gave the wagon, and those the sim still has to answer.
+var kicks: PackedByteArray = PackedByteArray()
+var wagon_kicks: int = 0
+## The paint on the bugs.
+var paint: TdPaint = TdPaint.new()
+## True when the last few bugs of a wave are on the rug and nobody else comes (the broom).
+var last_few: bool = false
 ## Gap between the last search of first_in_range and the closest bug of all, in cells.
 var nearest: float = 0.0
 
@@ -136,6 +145,10 @@ func clear() -> void:
 	guard.clear()
 	leader.clear()
 	moved.clear()
+	ahead.clear()
+	kicks.clear()
+	paint.clear()
+	wagon_kicks = 0
 	stomps.clear()
 	pops.clear()
 
@@ -176,6 +189,9 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	guard[slot] = 1.0
 	leader[slot] = -1
 	moved[slot] = 0.0
+	ahead[slot] = 1 if EnemyCatalog.AHEAD.has(enemy_kind) and not _grid.stops.is_empty() else 0
+	kicks[slot] = 0
+	paint.until[slot] = 0
 	elite[slot] = 0
 	stun_ticks[slot] = 0
 	stun_rest[slot] = 0
@@ -192,7 +208,7 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 		if _spawned % StickerCatalog.BUBBLE_GUM_EVERY == 0:
 			slow_factor[slot] = StickerCatalog.BUBBLE_GUM_KEEP
 			slow_ticks[slot] = FOREVER
-	progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot])
+	progress[slot] = _way_left(slot)
 	alive_count += 1
 	return slot
 
@@ -208,12 +224,14 @@ func make_champion(slot: int) -> void:
 func step() -> void:
 	tick += 1
 	var goal: int = TdGrid.index_of(_grid.goal)
+	var next_goal: int = TdGrid.index_of(_grid.next_stop())
 	var goal_x: float = float(_grid.goal.x) + 0.5
 	var goal_y: float = float(_grid.goal.y) + 0.5
 	var flight: float = (
 		StickerCatalog.FLY_PAPER_KEEP if mods.has(StickerCatalog.Sticker.FLY_PAPER) else 1.0
 	)
 	var belts: bool = _grid.has_belts
+	var broom: bool = last_few and mods.has(StickerCatalog.Sticker.BROOM)
 	pops.explode(self, _events)
 	_queue.line_up(self)
 	for slot: int in count:
@@ -223,7 +241,7 @@ func step() -> void:
 		prev_y[slot] = y[slot]
 		if push_left[slot] > 0.0:
 			TdPush.slide(self, _grid, slot)
-			progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot])
+			progress[slot] = _way_left(slot)
 			continue
 		if leader[slot] >= 0:
 			moved[slot] += moved[leader[slot]]
@@ -242,6 +260,8 @@ func step() -> void:
 		if slow_ticks[slot] > 0:
 			slow_ticks[slot] -= 1
 			speed *= slow_factor[slot]
+		if broom and not EnemyCatalog.is_boss(enemy_kind):
+			speed *= StickerCatalog.BROOM_KEEP
 		if dash_ticks[slot] != 0:
 			speed *= TdHabits.dash(self, slot)
 		if busy[slot] != 0:
@@ -265,31 +285,21 @@ func step() -> void:
 		if wide[slot] != 0:
 			stride = _queue.stride(self, slot, _grid.flow[target], stride)
 		moved[slot] = stride
-		_walk(slot, stride, goal)
+		_walk(slot, stride, next_goal if ahead[slot] != 0 else goal)
 
 
 ## Returns true when the hit killed the enemy. pierce ignores armor.
 func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	if slot < 0 or slot >= count or alive[slot] == 0:
 		return false
-	var opener: bool = mods.has(StickerCatalog.Sticker.CAN_OPENER)
+	var open: bool = mods.has(StickerCatalog.Sticker.CAN_OPENER) or paint.eats_armor(self, slot)
 	hit_tick[slot] = tick
-	if shell[slot] > 0 and not opener:
+	if shell[slot] > 0 and not open:
 		shell[slot] -= 1
 		if shell[slot] == 0:
 			_events.push(TdEvents.Kind.SHELL_BROKE, float(kind[slot]), x[slot], y[slot])
 		return false
-	var dealt: float = amount
-	if hp[slot] >= max_hp[slot] and mods.has(StickerCatalog.Sticker.SHARP_PENCIL):
-		dealt *= StickerCatalog.SHARP_PENCIL_MULT
-	if slow_ticks[slot] > 0 and mods.has(StickerCatalog.Sticker.WET_PAINT):
-		dealt *= StickerCatalog.WET_PAINT_MULT
-	if not pierce and not opener:
-		var armor: float = EnemyCatalog.ARMOR[kind[slot]]
-		dealt = maxf(dealt - armor, dealt * EnemyCatalog.MIN_ARMOR_DAMAGE)
-	if stun_ticks[slot] > 0 and mods.has(StickerCatalog.Sticker.YARN):
-		dealt *= StickerCatalog.YARN_MULT
-	dealt *= guard[slot]
+	var dealt: float = TdHurt.dealt(self, slot, amount, pierce or open)
 	stats.count_damage(minf(dealt, hp[slot]))
 	hp[slot] -= dealt
 	if hp[slot] > 0.0:
@@ -301,6 +311,16 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	stats.count_pop()
 	_die(slot)
 	return true
+
+
+## The frog: gone in one gulp, whatever health is left.
+func swallow(slot: int) -> void:
+	if not is_alive(slot):
+		return
+	hit_tick[slot] = tick
+	stats.count_damage(hp[slot])
+	stats.count_pop()
+	_die(slot)
 
 
 ## factor is the share of speed kept. A stronger slow replaces a weaker one.
@@ -315,32 +335,6 @@ func slow(slot: int, factor: float, ticks: int) -> void:
 	if slow_ticks[slot] <= 0 or pace <= slow_factor[slot]:
 		slow_factor[slot] = pace
 	slow_ticks[slot] = maxi(slow_ticks[slot], ticks)
-
-
-## Slows everything on the ground within radius, with flying also what is in the air.
-func slow_area(
-	at_x: float, at_y: float, radius: float, factor: float, ticks: int, flying: bool = false
-) -> void:
-	for slot: int in count:
-		if _within(slot, at_x, at_y, radius, flying):
-			slow(slot, factor, ticks)
-
-
-## Holds everything within radius, with flying also what is in the air.
-func stun_area(
-	at_x: float, at_y: float, radius: float, seconds: float, flying: bool = true
-) -> void:
-	for slot: int in count:
-		if _within(slot, at_x, at_y, radius, flying):
-			stun(slot, seconds)
-
-
-func _within(slot: int, at_x: float, at_y: float, radius: float, flying: bool) -> bool:
-	if alive[slot] == 0 or (air[slot] != 0 and not flying):
-		return false
-	var dx: float = x[slot] - at_x
-	var dy: float = y[slot] - at_y
-	return dx * dx + dy * dy <= radius * radius
 
 
 ## Stops the bug for a moment. Bosses shrug most of it off, and nobody can be held twice
@@ -367,7 +361,7 @@ func push_back(slot: int, cells: float, heavy: bool = false) -> bool:
 
 
 ## The enemy inside the range that is closest to the toy box, -1 when none.
-## prefer: 0 nothing, 1 enemies that are not slowed, 2 flyers.
+## prefer: 0 nothing, 1 enemies that are not slowed, 2 flyers, 3 enemies without paint.
 ## Slots in skip and bugs closer than beyond are passed over.
 func first_in_range(
 	from_x: float,
@@ -403,6 +397,8 @@ func first_in_range(
 		if prefer == 1 and slow_ticks[slot] <= 0:
 			score -= 1000.0
 		elif prefer == 2 and flies:
+			score -= 1000.0
+		elif prefer == 3 and paint.until[slot] <= tick:
 			score -= 1000.0
 		if score < best_score and not skip.has(slot):
 			best_score = score
@@ -456,16 +452,6 @@ func damage_line(
 	return hits
 
 
-## The boss with the most health left, -1 without one on the floor.
-func boss_index() -> int:
-	var best: int = -1
-	for slot: int in count:
-		if alive[slot] != 0 and EnemyCatalog.is_boss(kind[slot]):
-			if best < 0 or hp[slot] > hp[best]:
-				best = slot
-	return best
-
-
 func is_alive(slot: int) -> bool:
 	return slot >= 0 and slot < count and alive[slot] != 0
 
@@ -506,12 +492,20 @@ func _take_slot() -> int:
 	guard.append(1.0)
 	leader.append(-1)
 	moved.append(0.0)
+	ahead.append(0)
+	kicks.append(0)
+	paint.grow()
 	return count - 1
+
+
+func _way_left(slot: int) -> float:
+	return _grid.way_left(target_cell[slot], x[slot], y[slot], ahead[slot] != 0)
 
 
 func _walk(slot: int, distance: float, goal: int) -> void:
 	var left: float = distance
 	var target: int = target_cell[slot]
+	var flow: PackedInt32Array = _grid.ahead_flow if ahead[slot] != 0 else _grid.flow
 	for guard: int in 4:
 		var target_x: float = float(target % TdGrid.WIDTH) + 0.5
 		@warning_ignore("integer_division")
@@ -529,7 +523,7 @@ func _walk(slot: int, distance: float, goal: int) -> void:
 		if target == goal:
 			_leak(slot)
 			return
-		var next: int = _grid.flow[target]
+		var next: int = flow[target]
 		if next < 0:
 			break
 		if _grid.has_pipe and _grid.pipe[target] == next:
@@ -542,7 +536,7 @@ func _walk(slot: int, distance: float, goal: int) -> void:
 			_events.push(TdEvents.Kind.PIPE, 0.0, x[slot], y[slot])
 		target = next
 	target_cell[slot] = target
-	progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot])
+	progress[slot] = _way_left(slot)
 
 
 func _fly(slot: int, distance: float, goal_x: float, goal_y: float) -> void:
@@ -588,6 +582,8 @@ func _die(slot: int) -> void:
 		boss_kills += 1
 	kills += 1
 	bounty += pops.popped(self, slot)
+	if paint.is_wet(self, slot):
+		bounty += paint.pay[slot]
 	pending_bounty += bounty
 	_events.push(TdEvents.Kind.DIED, float(enemy_kind), x[slot], y[slot], float(bounty))
 	var at_x: float = x[slot]
@@ -598,3 +594,6 @@ func _die(slot: int) -> void:
 		for index: int in EnemyCatalog.SPLIT_COUNT:
 			var side: float = 0.18 if index % 2 == 0 else -0.18
 			spawn(EnemyCatalog.Kind.DUSTLING, at_x + side, at_y + side * 0.5, target)
+	elif enemy_kind == EnemyCatalog.Kind.CATERPILLAR:
+		# It spreads its wings where it was popped and flies straight to the box.
+		spawn(EnemyCatalog.Kind.BUTTERFLY, at_x, at_y, -1)

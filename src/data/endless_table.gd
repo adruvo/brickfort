@@ -21,7 +21,7 @@ const FASTEST: float = 1.8
 ## An endless wave counts for this many normal ones.
 const WAVE_STEP: float = 1.6
 ## Extra health per wave after the first boss, compounding.
-const TOUGHER: float = 1.05
+const TOUGHER: float = 1.08
 ## What slows, stuns, pushes and the surprise box lose per wave after the first boss.
 const GRIP_LOSS: float = 0.04
 ## Waves of the normal run that come back after the first boss.

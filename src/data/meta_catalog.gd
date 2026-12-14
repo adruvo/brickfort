@@ -19,6 +19,10 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "stickers_c", "cost": 18, "full": true},
 	{"id": "toy_train", "cost": 18, "full": true},
 	{"id": "stickers_d", "cost": 20, "full": true},
+	{"id": "toy_frog", "cost": 18, "full": true},
+	{"id": "toy_doll", "cost": 20, "full": true},
+	{"id": "toy_paint", "cost": 22, "full": true},
+	{"id": "stickers_e", "cost": 24, "full": true},
 ]
 const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.ROBOT: "toy_robot",
@@ -29,6 +33,9 @@ const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.CLAY: "toy_clay",
 	ToyCatalog.Toy.LENS: "toy_lens",
 	ToyCatalog.Toy.TRAIN: "toy_train",
+	ToyCatalog.Toy.PAINT: "toy_paint",
+	ToyCatalog.Toy.DOLL: "toy_doll",
+	ToyCatalog.Toy.FROG: "toy_frog",
 }
 const _STUD_UNLOCKS: Dictionary[String, int] = {
 	"stud_coin": BrickCatalog.Stud.COIN,
@@ -109,6 +116,8 @@ static func stickers_of(id: String) -> Array[int]:
 			return StickerCatalog.SHEET_C
 		"stickers_d":
 			return StickerCatalog.SHEET_D
+		"stickers_e":
+			return StickerCatalog.SHEET_E
 	return []
 
 

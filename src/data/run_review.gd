@@ -12,6 +12,7 @@ enum Reason {
 	FEW_UPGRADES,
 	FAST,
 	SWARM,
+	AHEAD,
 }
 
 ## A walk this long is fine for the first waves, and every wave asks for a bit more.
@@ -42,6 +43,7 @@ static func of(sim: TdSim) -> RunReview:
 	var hard: float = 0.0
 	var fast: float = 0.0
 	var boss: bool = false
+	var ahead: float = 0.0
 	for kind: int in EnemyCatalog.COUNT:
 		var count: int = sim.enemies.leaked[kind]
 		if count == 0:
@@ -52,6 +54,7 @@ static func of(sim: TdSim) -> RunReview:
 		flying += lives if EnemyCatalog.FLYING[kind] else 0.0
 		hard += lives if EnemyCatalog.ARMOR[kind] > 0.0 or EnemyCatalog.SHELL[kind] > 0 else 0.0
 		fast += lives if EnemyCatalog.SPEED[kind] >= 1.4 else 0.0
+		ahead += lives if EnemyCatalog.AHEAD.has(kind) else 0.0
 		boss = boss or EnemyCatalog.is_boss(kind)
 	review.leaks.sort_custom(_costlier)
 	var upgrades: int = 0
@@ -62,6 +65,8 @@ static func of(sim: TdSim) -> RunReview:
 	var share: float = maxf(lost, 1.0) * CULPRIT
 	if boss:
 		review.reason = Reason.BOSS
+	elif ahead >= share:
+		review.reason = Reason.AHEAD
 	elif flying >= share:
 		review.reason = Reason.FLYERS
 	elif sim.coins >= SPARE:

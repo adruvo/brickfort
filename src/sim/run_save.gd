@@ -51,13 +51,13 @@ static func load(data: Dictionary) -> TdSim:
 	var sim: TdSim = TdSim.new(
 		SimJson.int_of(data.get("seed")), RunSetup.from_dict(setup_data), 0, 0, saved_plan
 	)
-	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
-		return null
 	sim.wave = SimJson.int_of(data.get("wave"))
 	if sim.wave < 1 or (not sim.plan.endless and sim.wave > WaveTable.COUNT):
 		return null
 	sim.waves_cleared = sim.wave - 1
-	sim._lay_belts()
+	sim._lay_floor()
+	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
+		return null
 	sim._tag_used = data.get("tag_used") == true
 	sim._blanket_used = data.get("blanket_used") == true
 	sim.rng.set_state(SimJson.int_of(data.get("rng")))

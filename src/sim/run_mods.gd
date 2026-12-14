@@ -11,6 +11,8 @@ var extra_reach: float = 0.0
 ## One time gifts, handed out by the sim when the sticker is taken.
 var gift_lives: int = 0
 var gift_brick_picks: int = 0
+## Extra damage from a scraped knee, set by the sim before every wave.
+var courage: float = 0.0
 
 var _owned: PackedByteArray = PackedByteArray()
 
@@ -54,3 +56,10 @@ func splash_mult() -> float:
 
 func slow_time_mult() -> float:
 	return StickerCatalog.STICKY_TAPE_MULT if has(StickerCatalog.Sticker.STICKY_TAPE) else 1.0
+
+
+## Coins for a brick that is passed on.
+func skip_coins() -> int:
+	return (
+		StickerCatalog.SWAP_BOX_COINS if has(StickerCatalog.Sticker.SWAP_BOX) else TdSim.SKIP_COINS
+	)

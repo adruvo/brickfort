@@ -25,7 +25,9 @@ static func start(
 		enemies.hold_off[slot] *= ToyCatalog.BRACED
 	var target: int = enemies.target_cell[slot]
 	if target >= 0:
-		enemies.target_cell[slot] = grid.cell_behind(target, enemies.x[slot], enemies.y[slot])
+		enemies.target_cell[slot] = grid.cell_behind(
+			target, enemies.x[slot], enemies.y[slot], enemies.ahead[slot] != 0
+		)
 	enemies.stats.count_help(enemies.stats.source)
 	return true
 
@@ -56,7 +58,7 @@ static func slide(enemies: TdEnemies, grid: TdGrid, slot: int) -> void:
 		x = to_x
 		y = to_y
 		move -= gap
-		var back: int = grid.cell_behind(target, x, y)
+		var back: int = grid.cell_behind(target, x, y, enemies.ahead[slot] != 0)
 		if back == target or grid.pipe[target] == back:
 			# The hole it came from, or the mouth of the pipe: no farther.
 			enemies.push_left[slot] = 0.0

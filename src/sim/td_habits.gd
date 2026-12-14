@@ -19,6 +19,8 @@ static func pause(kind: int) -> float:
 			return EnemyCatalog.GLOW_SECONDS
 		EnemyCatalog.Kind.STAG:
 			return EnemyCatalog.CHARGE_PAUSE
+		EnemyCatalog.Kind.DUNG_BEETLE:
+			return EnemyCatalog.KICK_LOOK_SECONDS
 	return 0.0
 
 
@@ -47,6 +49,15 @@ static func turn(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 		EnemyCatalog.Kind.STAG:
 			enemies.dash_ticks[slot] = int(EnemyCatalog.CHARGE_SECONDS / DT)
 			events.push(TdEvents.Kind.CHARGE, 0.0, x, y)
+		EnemyCatalog.Kind.DUNG_BEETLE:
+			var kicks: int = enemies.kicks[slot]
+			if kicks >= EnemyCatalog.KICK_BELOW.size():
+				return
+			if enemies.hp[slot] > enemies.max_hp[slot] * EnemyCatalog.KICK_BELOW[kicks]:
+				return
+			enemies.kicks[slot] += 1
+			enemies.wagon_kicks += 1
+			events.push(TdEvents.Kind.KICK, 0.0, x, y)
 
 
 ## The pace of a bug that runs, rests or rolls, as a factor. Counts its dash_ticks.

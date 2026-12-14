@@ -210,6 +210,9 @@ func test_snowball_hourglass_and_yarn() -> void:
 
 
 func test_late_puzzles_continue_the_catalog() -> void:
-	var first: int = PuzzleCatalog.count() - LatePuzzles.ROWS.size()
+	var last: int = PuzzleCatalog.count() - GardenPuzzles.ROWS.size()
+	assert_int(GardenPuzzles.ROWS.size()).is_equal(15)
+	assert_str(PuzzleCatalog.id_of(last)).is_equal("wolf_spiders")
+	var first: int = last - LatePuzzles.ROWS.size()
 	assert_int(LatePuzzles.ROWS.size()).is_equal(10)
 	assert_int(PuzzleCatalog.puzzle(first).room).is_equal(RoomCatalog.Room.BATHROOM)

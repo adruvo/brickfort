@@ -27,6 +27,8 @@ var frenzy: float = 0.0
 var lit: PackedInt32Array = PackedInt32Array()
 var lit_born: int = -1
 var heat: float = 0.0
+## Waves a nesting doll stood on the rug.
+var age: int = 0
 ## Row in RunStats.
 var row: int = -1
 ## From stickers, studs, drums and neighbours; set by TdCombat.refresh().
@@ -57,6 +59,7 @@ func to_dict() -> Dictionary:
 		"spent": spent,
 		"fresh": fresh,
 		"row": row,
+		"age": age,
 	}
 
 
@@ -70,6 +73,7 @@ static func from_dict(data: Dictionary) -> TdTower:
 		tower.branch = clampi(wanted, ToyCatalog.Branch.A, ToyCatalog.Branch.B)
 	tower.row = SimJson.int_of(data.get("row"), -1)
 	tower.cell = Vector2i(SimJson.int_of(data.get("x"), -1), SimJson.int_of(data.get("y"), -1))
+	tower.age = maxi(SimJson.int_of(data.get("age")), 0)
 	tower.spent = maxi(SimJson.int_of(data.get("spent")), 0)
 	tower.fresh = data.get("fresh") == true
 	tower.aim = tower.center() + Vector2(0.0, -1.0)

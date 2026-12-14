@@ -1,7 +1,37 @@
 class_name TdTricks
 extends RefCounted
 ## Toys that do not simply shoot: the surprise box throws bugs back, modelling clay lies
-## in wait, the magnifying glass heats up and the train rides against the bugs.
+## in wait, the magnifying glass heats up, the train rides against the bugs, paint makes every
+## hit count more, the nesting doll grows with the waves and the frog swallows who is weak.
+
+## The toys that do one of these tricks.
+const KNOWN: Array[int] = [
+	ToyCatalog.Toy.JACK,
+	ToyCatalog.Toy.CLAY,
+	ToyCatalog.Toy.LENS,
+	ToyCatalog.Toy.TRAIN,
+	ToyCatalog.Toy.PAINT,
+	ToyCatalog.Toy.DOLL,
+	ToyCatalog.Toy.FROG,
+]
+
+
+## The trick of the toy. Returns false when there was nobody to play it on.
+static func play(combat: TdCombat, enemies: TdEnemies, events: TdEvents, index: int) -> bool:
+	match combat.towers[index].toy:
+		ToyCatalog.Toy.JACK:
+			return spring_box(combat, enemies, events, index)
+		ToyCatalog.Toy.CLAY:
+			return lay_clay(combat, events, index)
+		ToyCatalog.Toy.LENS:
+			return shine(combat, enemies, events, index)
+		ToyCatalog.Toy.TRAIN:
+			return send_train(combat, enemies, events, index)
+		ToyCatalog.Toy.PAINT:
+			return splash_paint(combat, enemies, events, index)
+		ToyCatalog.Toy.DOLL:
+			return send_dolls(combat, enemies, events, index)
+	return swallow(combat, enemies, events, index)
 
 
 ## The surprise box: boing! The lid waits until a bug stands right at the box, then it throws
@@ -103,3 +133,78 @@ static func send_train(combat: TdCombat, enemies: TdEnemies, events: TdEvents, i
 	tower.aim = Vector2(TdGrid.cell_of(cell)) + Vector2(0.5, 0.5)
 	events.push(TdEvents.Kind.FIRE, float(index), tower.aim.x, tower.aim.y)
 	return true
+
+
+## Paint pot: a splash on the first bug without paint, for everybody around it.
+static func splash_paint(
+	combat: TdCombat, enemies: TdEnemies, events: TdEvents, index: int
+) -> bool:
+	var tower: TdTower = combat.towers[index]
+	var from: Vector2 = tower.center()
+	var reach: float = combat.reach_of(tower)
+	var first: int = enemies.first_in_range(from.x, from.y, reach, true, true, 3)
+	if first < 0:
+		return false
+	var column: int = tower.variant()
+	var branch: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.NONE
+	var at: Vector2 = Vector2(enemies.x[first], enemies.y[first])
+	var radius: float = ToyCatalog.PAINT_RADIUS * combat.mods.splash_mult()
+	var more: float = ToyCatalog.special(tower.toy, column)
+	var pay: int = ToyCatalog.extra(tower.toy, column)
+	tower.aim = at
+	events.push(TdEvents.Kind.FIRE, float(index), at.x, at.y)
+	events.push(TdEvents.Kind.SPLAT, float(branch), at.x, at.y, radius)
+	TdAreas.paint(enemies, at, radius, more, branch == ToyCatalog.Branch.A, pay)
+	enemies.damage_area(at.x, at.y, radius, combat.damage_of(tower), true, true)
+	return true
+
+
+## Nesting doll: one doll per bug. In branch B a sister joins after every second wave.
+static func send_dolls(combat: TdCombat, enemies: TdEnemies, events: TdEvents, index: int) -> bool:
+	var tower: TdTower = combat.towers[index]
+	var from: Vector2 = tower.center()
+	var reach: float = combat.reach_of(tower)
+	var amount: float = combat.damage_of(tower)
+	var hit: PackedInt32Array = PackedInt32Array()
+	for doll: int in dolls_of(tower):
+		var next: int = enemies.first_in_range(from.x, from.y, reach, true, false, 0, hit)
+		if next < 0:
+			break
+		hit.append(next)
+		events.push(TdEvents.Kind.FIRE, float(index), enemies.x[next], enemies.y[next])
+	if hit.is_empty():
+		return false
+	tower.aim = Vector2(enemies.x[hit[0]], enemies.y[hit[0]])
+	for bug: int in hit:
+		enemies.damage(bug, amount)
+	return true
+
+
+## Dolls a nesting doll sends at the same time.
+static func dolls_of(tower: TdTower) -> int:
+	if tower.level == 0 or tower.branch != ToyCatalog.Branch.B:
+		return 1
+	@warning_ignore("integer_division")
+	return mini(ToyCatalog.SISTERS + tower.age / 2, ToyCatalog.SISTERS_MAX)
+
+
+## Frog: swallows small flyers and whoever is weak enough, then it has to chew.
+static func swallow(combat: TdCombat, enemies: TdEnemies, events: TdEvents, index: int) -> bool:
+	var tower: TdTower = combat.towers[index]
+	var column: int = tower.variant()
+	var share: float = ToyCatalog.special(tower.toy, column)
+	var reach: float = combat.reach_of(tower)
+	var eaten: PackedInt32Array = PackedInt32Array()
+	for bite: int in ToyCatalog.extra(tower.toy, column):
+		var bug: int = TdAreas.snack(enemies, tower.center(), reach, share, eaten)
+		if bug < 0:
+			break
+		eaten.append(bug)
+		tower.aim = Vector2(enemies.x[bug], enemies.y[bug])
+		events.push(TdEvents.Kind.FIRE, float(index), tower.aim.x, tower.aim.y)
+		events.push(
+			TdEvents.Kind.GULP, float(index), tower.aim.x, tower.aim.y, float(enemies.kind[bug])
+		)
+		enemies.swallow(bug)
+	enemies.nearest = reach
+	return not eaten.is_empty()

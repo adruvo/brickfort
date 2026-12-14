@@ -19,6 +19,10 @@ var new_best: bool = false
 var review: RunReview
 ## Gifts of Teddy's parcel that wait for the next try in this room.
 var gifts: int = 0
+## The garden was won for the first time: the story of the house ends.
+var ending: bool = false
+## The room whose window just turned golden, -1 for none.
+var golden: int = -1
 ## What the run opened: translation key and its values.
 var news: Array[Dictionary] = []
 ## Ids of achievements earned with this run.
@@ -35,6 +39,8 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	book.week = start.week
 	book.endless = sim.plan.endless
 	var open_before: PackedStringArray = _open_things(data, full_game)
+	var home_before: bool = MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0
+	var golden_before: int = MetaProgress.golden_rooms(data)
 	var event: bool = not start.daily_key.is_empty() or not start.week.is_empty()
 	if book.endless:
 		book.stars = MetaProgress.record_endless_stars(data, book.waves, book.score)
@@ -56,6 +62,10 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.board = GameConfig.weekly_board(start.week)
 		book._count_event(data, "weeklies", MetaProgress.weekly_best(data, start.week))
 		book.new_best = MetaProgress.record_weekly(data, start.week, book.score)
+	if MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0:
+		book.ending = not home_before
+	if MetaProgress.golden_rooms(data) > golden_before:
+		book.golden = sim.room
 	MetaProgress.clear_run(data)
 	book._count(data, sim)
 	for opened: String in _open_things(data, full_game):

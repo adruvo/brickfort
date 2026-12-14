@@ -16,6 +16,7 @@ enum Source {
 	ENDLESS,
 	PUZZLES,
 	PUZZLES_CLEAN,
+	GOLDEN,
 }
 
 ## id, api name on the platform, what is counted, its argument and the goal.
@@ -26,6 +27,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "kitchen_win", "from": Source.ROOM_WIN, "arg": "kitchen", "goal": 1},
 	{"id": "bathroom_win", "from": Source.ROOM_WIN, "arg": "bathroom", "goal": 1},
 	{"id": "attic_win", "from": Source.ROOM_WIN, "arg": "attic", "goal": 1},
+	{"id": "garden_win", "from": Source.ROOM_WIN, "arg": "garden", "goal": 1},
 	{"id": "ladder_2", "from": Source.RUNG, "arg": "", "goal": 2},
 	{"id": "ladder_5", "from": Source.RUNG, "arg": "", "goal": 5},
 	{"id": "ladder_10", "from": Source.RUNG, "arg": "", "goal": 10},
@@ -39,15 +41,18 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "train_200", "from": Source.RECORD, "arg": "train_pops", "goal": 200},
 	{"id": "pops_10000", "from": Source.RECORD, "arg": "pops", "goal": 10000},
 	{"id": "bosses_10", "from": Source.RECORD, "arg": "bosses", "goal": 10},
-	{"id": "bosses_all", "from": Source.ROOMS_WON, "arg": "", "goal": 4},
+	{"id": "bosses_all", "from": Source.ROOMS_WON, "arg": "", "goal": 5},
+	{"id": "golden_1", "from": Source.GOLDEN, "arg": "", "goal": 1},
+	{"id": "golden_all", "from": Source.GOLDEN, "arg": "", "goal": 5},
 	{"id": "shelf_5", "from": Source.SHELF, "arg": "", "goal": 5},
-	{"id": "shelf_all", "from": Source.SHELF, "arg": "", "goal": 15},
+	{"id": "shelf_all", "from": Source.SHELF, "arg": "", "goal": 19},
 	{"id": "endless_8", "from": Source.ENDLESS, "arg": "", "goal": 8},
 	{"id": "endless_14", "from": Source.ENDLESS, "arg": "", "goal": 14},
 	{"id": "puzzle_1", "from": Source.PUZZLES, "arg": "", "goal": 1},
 	{"id": "puzzle_8", "from": Source.PUZZLES, "arg": "", "goal": 8},
 	{"id": "puzzle_15", "from": Source.PUZZLES, "arg": "", "goal": 15},
 	{"id": "puzzle_25", "from": Source.PUZZLES, "arg": "", "goal": 25},
+	{"id": "puzzle_40", "from": Source.PUZZLES, "arg": "", "goal": 40},
 	{"id": "puzzle_clean", "from": Source.PUZZLES_CLEAN, "arg": "", "goal": 10},
 	{"id": "daily_5", "from": Source.RECORD, "arg": "dailies", "goal": 5},
 	{"id": "weekly_1", "from": Source.RECORD, "arg": "weeklies", "goal": 1},
@@ -120,6 +125,8 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.endless_best_wave(data)
 		Source.PUZZLES:
 			return MetaProgress.puzzles_solved(data).size()
+		Source.GOLDEN:
+			return MetaProgress.golden_rooms(data)
 	return MetaProgress.puzzles_clean(data)
 
 

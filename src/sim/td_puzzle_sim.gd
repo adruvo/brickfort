@@ -158,6 +158,9 @@ func retry() -> void:
 	lives = puzzle.lives
 	phase = Phase.BUILD
 	wave = 1
+	if not grid.stops.is_empty():
+		# The dung beetle may have kicked the wagon away.
+		grid.set_stops(grid.stops, 0)
 
 
 ## Puts a layout down: rows like PuzzleDef.solution_bricks and solution_toys. Returns false

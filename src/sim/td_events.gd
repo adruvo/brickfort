@@ -25,6 +25,10 @@ enum Kind {
 	CURL,  ## b c = position of a woodlouse that rolled up
 	RAM,  ## b c = position of a bug the train hit
 	RESCUE,  ## a = lives the blanket gave back
+	KICK,  ## b c = position of the dung beetle that kicked the wagon
+	ROLLED,  ## b c = the cell center the wagon with the toy box rolled to in a wave
+	GULP,  ## a = tower index, b c = position of a bug the frog swallowed, d = enemy kind
+	SPLAT,  ## a = branch, b c = position, d = radius of the paint
 }
 
 const STRIDE: int = 5

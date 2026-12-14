@@ -43,7 +43,7 @@ func test_normal_run_length_and_economy() -> void:
 
 
 func test_every_band_of_the_ladder_is_harder_than_the_one_before(
-	room: int, _test_parameters: Array = [[0], [1], [2], [3]]
+	room: int, _test_parameters: Array = [[0], [1], [2], [3], [4]]
 ) -> void:
 	var normal: Vector3i = _play(room, 0)
 	var low: Vector3i = _play(room, 3)

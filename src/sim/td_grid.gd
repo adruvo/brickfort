@@ -19,6 +19,11 @@ const SLOW_ZONE_FACTOR: float = 0.7
 var goal: Vector2i = RoomCatalog.goal(RoomCatalog.Room.BEDROOM)
 var entries: Array[Vector2i] = RoomCatalog.entries(RoomCatalog.Room.BEDROOM)
 
+## The places the toy box rolls to one after the other, empty when it stands still, and which
+## of them it stands on now.
+var stops: Array[Vector2i] = []
+var stop: int = 0
+
 ## Entries the bugs of this run can use. The maze must leave a way for each of them, and
 ## the length of the walk counts only these (a puzzle may use one hole).
 var open_entries: Array[int] = [0, 1]
@@ -31,6 +36,9 @@ var stud: PackedByteArray = PackedByteArray()
 var dist: PackedInt32Array = PackedInt32Array()
 ## The next cell on the way for every floor cell (next_cell of the current field).
 var flow: PackedInt32Array = PackedInt32Array()
+## The same two fields for the next stop of the toy box: earwigs already walk there.
+var ahead_dist: PackedInt32Array = PackedInt32Array()
+var ahead_flow: PackedInt32Array = PackedInt32Array()
 ## 1 on floor cells next to a slow carpet stud.
 var slow_zone: PackedByteArray = PackedByteArray()
 ## RoomCatalog.Belt of the floor cells with a conveyor belt. No brick can stand there.
@@ -52,6 +60,7 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
 	flow.resize(SIZE)
+	ahead_flow.resize(SIZE)
 	pipe.resize(SIZE)
 	pipe.fill(-1)
 	_queue.resize(SIZE)
@@ -72,7 +81,36 @@ static func in_bounds(cell: Vector2i) -> bool:
 
 
 func is_reserved(cell: Vector2i) -> bool:
-	return cell == goal or entries.has(cell)
+	return cell == goal or entries.has(cell) or stops.has(cell)
+
+
+## The toy box stands on a wagon that rolls along these places.
+func set_stops(places: Array[Vector2i], at: int) -> void:
+	stops = places
+	if places.is_empty():
+		return
+	stop = posmod(at, places.size())
+	goal = places[stop]
+	rebuild()
+
+
+func next_stop() -> Vector2i:
+	return goal if stops.is_empty() else stops[(stop + 1) % stops.size()]
+
+
+## The walk once the wagon with the toy box rolled on, -1 where it stands still.
+func walk_ahead() -> int:
+	return -1 if stops.is_empty() else shortest_walk(ahead_dist)
+
+
+## Distance fields to every place of the toy box with the given extra bricks, the current one
+## first. One field when it stands still.
+func fields_with(extra: Array[Vector2i]) -> Array[PackedInt32Array]:
+	var blocked: PackedByteArray = _blocked_with(extra)
+	var result: Array[PackedInt32Array] = [_flood(blocked, goal)]
+	for offset: int in range(1, stops.size()):
+		result.append(_flood(blocked, stops[(stop + offset) % stops.size()]))
+	return result
 
 
 ## Lays the conveyor belts of the room (cell -> RoomCatalog.Belt).
@@ -84,13 +122,15 @@ func set_belts(tiles: Dictionary[Vector2i, int]) -> void:
 
 
 ## Cells a bug still has to walk when it heads for this cell. -1 goes straight to the box.
-func way_left(target: int, x: float, y: float) -> float:
+## ahead: to its next stop.
+func way_left(target: int, x: float, y: float, ahead: bool = false) -> float:
 	if target < 0:
 		return Vector2(goal).distance_to(Vector2(x - 0.5, y - 0.5))
 	var target_x: float = float(target % WIDTH) + 0.5
 	@warning_ignore("integer_division")
 	var target_y: float = float(target / WIDTH) + 0.5
-	return float(maxi(dist[target], 0)) + absf(target_x - x) + absf(target_y - y)
+	var steps: int = ahead_dist[target] if ahead else dist[target]
+	return float(maxi(steps, 0)) + absf(target_x - x) + absf(target_y - y)
 
 
 ## Lays the pipe of the room between two cells.
@@ -134,11 +174,7 @@ func brick_count() -> int:
 
 ## Distance field with the given extra cells treated as bricks.
 func field_with(extra: Array[Vector2i]) -> PackedInt32Array:
-	var blocked: PackedByteArray = brick.duplicate()
-	for cell: Vector2i in extra:
-		if in_bounds(cell):
-			blocked[index_of(cell)] = 1
-	return _flood(blocked)
+	return _flood(_blocked_with(extra), goal)
 
 
 ## May a piece with these cells be placed?
@@ -159,6 +195,9 @@ func check(cells: Array[Vector2i]) -> Check:
 	var field: PackedInt32Array = field_with(cells)
 	for entry: int in open_entries:
 		if field[index_of(entries[entry])] < 0:
+			return Check.BLOCKS_PATH
+	for place_of_box: Vector2i in stops:
+		if field[index_of(place_of_box)] < 0:
 			return Check.BLOCKS_PATH
 	return Check.OK
 
@@ -181,9 +220,13 @@ func clear_cells(cells: Array[Vector2i]) -> void:
 
 
 func rebuild() -> void:
-	dist = _flood(brick)
+	dist = _flood(brick, goal)
 	for index: int in SIZE:
 		flow[index] = next_cell(index)
+	if not stops.is_empty():
+		ahead_dist = _flood(brick, next_stop())
+		for index: int in SIZE:
+			ahead_flow[index] = next_cell(index, ahead_dist)
 	slow_zone.fill(0)
 	for index: int in SIZE:
 		if stud[index] != BrickCatalog.Stud.SLOW or brick[index] == 0:
@@ -266,11 +309,19 @@ func path_cells(entry: int, field: PackedInt32Array = dist) -> PackedInt32Array:
 	return result
 
 
-func _flood(blocked: PackedByteArray) -> PackedInt32Array:
+func _blocked_with(extra: Array[Vector2i]) -> PackedByteArray:
+	var blocked: PackedByteArray = brick.duplicate()
+	for cell: Vector2i in extra:
+		if in_bounds(cell):
+			blocked[index_of(cell)] = 1
+	return blocked
+
+
+func _flood(blocked: PackedByteArray, to: Vector2i) -> PackedInt32Array:
 	var field: PackedInt32Array = PackedInt32Array()
 	field.resize(SIZE)
 	field.fill(-1)
-	var last: int = index_of(goal)
+	var last: int = index_of(to)
 	if blocked[last] != 0:
 		return field
 	field[last] = 0
@@ -318,33 +369,37 @@ func load_dict(data: Dictionary) -> bool:
 	for index: int in SIZE:
 		brick[index] = clampi(bricks[index], 0, BrickCatalog.COLOR_COUNT)
 		stud[index] = clampi(studs[index], 0, 3) if brick[index] != 0 else 0
-	for reserved: Vector2i in [goal, entries[0], entries[1]]:
+	for reserved: Vector2i in [goal, entries[0], entries[1]] + stops:
 		if brick[index_of(reserved)] != 0:
 			return false
 	for index: int in SIZE:
 		if pipe[index] >= 0 and brick[index] != 0:
 			return false
 	rebuild()
+	for place_of_box: Vector2i in stops:
+		if dist[index_of(place_of_box)] < 0:
+			return false
 	return path_length(0) >= 0 and path_length(1) >= 0
 
 
 ## The neighbour of a cell one step farther from the toy box that is closest to a point:
 ## where a bug at that point came from. The cell itself when there is none (the entry).
-func cell_behind(cell: int, x: float, y: float) -> int:
+func cell_behind(cell: int, x: float, y: float, ahead: bool = false) -> int:
 	var at: Vector2i = cell_of(cell)
 	var best: int = cell
 	var best_gap: float = 1.0e9
+	var field: PackedInt32Array = ahead_dist if ahead else dist
 	for way: Vector2i in NEIGHBOURS:
 		var near: Vector2i = at + way
 		if not in_bounds(near):
 			continue
 		var index: int = index_of(near)
-		if dist[index] != dist[cell] + 1:
+		if field[index] != field[cell] + 1:
 			continue
 		var gap: float = absf(float(near.x) + 0.5 - x) + absf(float(near.y) + 0.5 - y)
 		if gap < best_gap:
 			best_gap = gap
 			best = index
-	if best == cell and pipe[cell] >= 0 and dist[pipe[cell]] == dist[cell] + 1:
+	if best == cell and pipe[cell] >= 0 and field[pipe[cell]] == field[cell] + 1:
 		return pipe[cell]
 	return best

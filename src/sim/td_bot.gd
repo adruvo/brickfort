@@ -20,6 +20,9 @@ const FOCUS_OPEN: int = 4
 const NOVICE_UPGRADE_CHANCE: float = 0.4
 ## The tips of the first run ask for this many tin soldiers.
 const NOVICE_TIP_TOYS: int = 2
+## What the ways to the later places of the toy box count against the way to it now.
+const LATER_SHARE: float = 0.5
+const NO_CELLS: Array[Vector2i] = []
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.SOLDIER,
@@ -30,11 +33,14 @@ const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.ROBOT,
 	ToyCatalog.Toy.PLANE,
 	ToyCatalog.Toy.CLAY,
+	ToyCatalog.Toy.DOLL,
 	ToyCatalog.Toy.TRAIN,
 	ToyCatalog.Toy.DRUM,
+	ToyCatalog.Toy.FROG,
 	ToyCatalog.Toy.LENS,
 	ToyCatalog.Toy.MARBLE,
 	ToyCatalog.Toy.JACK,
+	ToyCatalog.Toy.PAINT,
 	ToyCatalog.Toy.WATER,
 	ToyCatalog.Toy.PLANE,
 	ToyCatalog.Toy.ROBOT,
@@ -63,6 +69,8 @@ const STICKER_ORDER: Array[int] = [
 	StickerCatalog.Sticker.SNOWBALL,
 	StickerCatalog.Sticker.HOURGLASS,
 	StickerCatalog.Sticker.PARTY_HAT,
+	StickerCatalog.Sticker.ALBUM,
+	StickerCatalog.Sticker.SORE_FEET,
 ]
 ## The focused bot looks at money and at rules that help a tight group of toys.
 const FOCUS_STICKERS: Array[int] = [
@@ -144,7 +152,7 @@ func _place_brick(sim: TdSim) -> bool:
 	var careless: bool = style == Style.CARELESS
 	var best_score: float = -1.0
 	var best: Vector4i = Vector4i.ZERO
-	var before: float = _maze_score(sim, sim.grid.dist)
+	var before: float = _maze_score(sim, sim.grid.fields_with(NO_CELLS))
 	for attempt: int in CANDIDATES[style] * sim.brick_offer.size():
 		var offer: int = attempt % sim.brick_offer.size()
 		var rotation: int = _rng.range_int(0, 3)
@@ -160,7 +168,7 @@ func _place_brick(sim: TdSim) -> bool:
 			continue
 		var score: float = 0.0
 		if not careless:
-			score = _maze_score(sim, sim.grid.field_with(cells))
+			score = _maze_score(sim, sim.grid.fields_with(cells))
 		if score > best_score:
 			best_score = score
 			best = Vector4i(offer, rotation, origin.x, origin.y)
@@ -171,8 +179,18 @@ func _place_brick(sim: TdSim) -> bool:
 	return sim.place_brick(best.x, best.y, Vector2i(best.z, best.w))
 
 
-## How good a maze is in the eyes of this bot.
-func _maze_score(sim: TdSim, field: PackedInt32Array) -> float:
+## How good a maze is in the eyes of this bot. Where the toy box moves, the ways to its later
+## places count half.
+func _maze_score(sim: TdSim, fields: Array[PackedInt32Array]) -> float:
+	var score: float = _field_score(sim, fields[0])
+	if style == Style.NOVICE or fields.size() == 1:
+		return score
+	for index: int in range(1, fields.size()):
+		score += LATER_SHARE * _field_score(sim, fields[index])
+	return score
+
+
+func _field_score(sim: TdSim, field: PackedInt32Array) -> float:
 	var walk: float = float(sim.grid.shortest_walk(field))
 	if style == Style.NOVICE:
 		return walk
@@ -316,6 +334,9 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
 		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,
 		ToyCatalog.Toy.TRAIN: 0.6 + 0.4 * big / total,
+		ToyCatalog.Toy.PAINT: 0.08 * float(mini(sim.combat.towers.size(), 9)),
+		ToyCatalog.Toy.DOLL: 0.85 - 0.04 * float(sim.wave) + 0.3 * small / total,
+		ToyCatalog.Toy.FROG: 0.35 + 0.6 * big / total + 0.8 * flying / total,
 		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
 	}
 	for tower: TdTower in sim.combat.towers:

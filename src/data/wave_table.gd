@@ -24,8 +24,11 @@ const C: int = EnemyCatalog.Kind.CENTIPEDE
 const G: int = EnemyCatalog.Kind.FIREFLY
 const L: int = EnemyCatalog.Kind.LONGLEGS
 const X: int = EnemyCatalog.Kind.STAG
+const E: int = EnemyCatalog.Kind.EARWIG
+const P: int = EnemyCatalog.Kind.CATERPILLAR
+const D: int = EnemyCatalog.Kind.DUNG_BEETLE
 const BEDROOM: int = RoomCatalog.Room.BEDROOM
-const _BOSSES: Array[int] = [Q, K, C, X]
+const _BOSSES: Array[int] = [Q, K, C, X, D]
 
 ## The first waves are for learning: their bugs have less health, all of it from this wave on.
 ## From step 3 of the ladder they start stronger, but still below the late waves: the top of
@@ -36,7 +39,7 @@ const WARM_UP_HP: float = 0.55
 const WARM_UP_HP_LADDER: float = 0.65
 
 ## Health factor of a room over the bedroom.
-const ROOM_HP: PackedFloat32Array = [0.95, 0.94, 1.1, 0.94]
+const ROOM_HP: PackedFloat32Array = [1.06, 1.03, 1.19, 0.89, 0.95]
 
 const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.2, 0.0, 0]],
@@ -129,7 +132,29 @@ const _ATTIC: Array[Array] = [
 	[[T, 14, 1.1, 0.0, 0], [A, 50, 0.25, 2.0, 1], [L, 14, 1.0, 8.0, 1], [G, 9, 1.5, 6.0, 0]],
 	[[X, 1, 1.0, 2.0, 0], [S, 22, 0.7, 0.0, 1], [L, 8, 1.8, 10.0, 1], [G, 7, 2.2, 4.0, 0]],
 ]
-const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC]
+const _GARDEN: Array[Array] = [
+	[[A, 6, 1.2, 0.0, 0]],
+	[[A, 7, 1.0, 0.0, 0], [P, 1, 1.0, 4.0, 0]],
+	[[P, 3, 3.0, 0.0, 0], [A, 6, 0.9, 3.0, 0]],
+	[[A, 10, 0.7, 0.0, 0], [E, 2, 2.4, 4.0, 0]],
+	[[E, 5, 1.6, 0.0, 0], [P, 2, 3.0, 4.0, 0]],
+	[[S, 8, 0.8, 0.0, 1], [A, 14, 0.5, 2.0, 0]],
+	[[P, 6, 1.9, 0.0, 0], [E, 5, 1.6, 3.0, 1]],
+	[[A, 22, 0.4, 0.0, 1], [E, 8, 1.2, 3.0, 0]],
+	[[T, 5, 2.3, 0.0, 0], [P, 5, 2.0, 3.0, 1], [S, 10, 0.7, 6.0, 0]],
+	[[E, 16, 0.75, 0.0, 0], [N, 3, 3.0, 3.0, 1]],
+	[[P, 10, 1.4, 0.0, 1], [A, 26, 0.36, 4.0, 0]],
+	[[S, 22, 0.45, 0.0, 0], [E, 12, 1.0, 3.0, 1], [W, 5, 1.6, 8.0, 0]],
+	[[N, 7, 1.9, 0.0, 0], [P, 9, 1.5, 3.0, 1], [A, 20, 0.45, 6.0, 1]],
+	[[E, 24, 0.55, 0.0, 1], [T, 8, 1.6, 3.0, 0]],
+	[[P, 15, 1.1, 0.0, 0], [S, 20, 0.5, 5.0, 1]],
+	[[A, 48, 0.25, 0.0, 0], [E, 16, 0.8, 4.0, 1], [W, 7, 1.3, 9.0, 1]],
+	[[T, 12, 1.3, 0.0, 1], [P, 12, 1.3, 2.0, 0], [E, 12, 1.0, 8.0, 0]],
+	[[N, 12, 1.4, 0.0, 0], [E, 26, 0.5, 3.0, 1], [S, 16, 0.6, 9.0, 0]],
+	[[P, 18, 1.0, 0.0, 0], [T, 12, 1.2, 2.0, 1], [E, 24, 0.55, 8.0, 0], [A, 30, 0.35, 12.0, 1]],
+	[[D, 1, 1.0, 2.0, 0], [A, 20, 0.8, 0.0, 1], [E, 12, 1.6, 8.0, 1], [P, 6, 2.4, 12.0, 0]],
+]
+const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN]
 
 
 ## The groups of a wave, with the ladder rules that change who comes and from where.

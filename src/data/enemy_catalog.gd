@@ -22,9 +22,13 @@ enum Kind {
 	FIREFLY,
 	LONGLEGS,
 	STAG,
+	EARWIG,
+	CATERPILLAR,
+	BUTTERFLY,
+	DUNG_BEETLE,
 }
 
-const COUNT: int = 18
+const COUNT: int = 22
 const IDS: PackedStringArray = [
 	"ant",
 	"spider",
@@ -44,6 +48,10 @@ const IDS: PackedStringArray = [
 	"firefly",
 	"longlegs",
 	"stag",
+	"earwig",
+	"caterpillar",
+	"butterfly",
+	"dung_beetle",
 ]
 const HP: PackedFloat32Array = [
 	18.0,
@@ -63,17 +71,65 @@ const HP: PackedFloat32Array = [
 	130.0,
 	34.0,
 	48.0,
-	1900.0
+	1900.0,
+	46.0,
+	105.0,
+	30.0,
+	1800.0
 ]
 const SPEED: PackedFloat32Array = [
-	1.1, 2.0, 0.7, 0.8, 1.35, 0.42, 1.25, 0.95, 1.5, 0.6, 0.45, 1.45, 0.75, 0.5, 0.5, 1.0, 0.6, 0.42
+	1.1,
+	2.0,
+	0.7,
+	0.8,
+	1.35,
+	0.42,
+	1.25,
+	0.95,
+	1.5,
+	0.6,
+	0.45,
+	1.45,
+	0.75,
+	0.5,
+	0.5,
+	1.0,
+	0.6,
+	0.42,
+	1.05,
+	0.6,
+	0.9,
+	0.45
 ]
-const BOUNTY: PackedInt32Array = [2, 3, 6, 7, 6, 150, 1, 5, 1, 8, 150, 3, 7, 120, 5, 7, 6, 150]
+const BOUNTY: PackedInt32Array = [
+	2, 3, 6, 7, 6, 150, 1, 5, 1, 8, 150, 3, 7, 120, 5, 7, 6, 150, 5, 6, 3, 150
+]
 const ARMOR: PackedFloat32Array = [
-	0.0, 0.0, 0.0, 5.0, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 4.0, 0.0, 2.0, 3.0, 2.0, 0.0, 0.0, 5.0
+	0.0,
+	0.0,
+	0.0,
+	5.0,
+	0.0,
+	3.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	4.0,
+	0.0,
+	2.0,
+	3.0,
+	2.0,
+	0.0,
+	0.0,
+	5.0,
+	1.0,
+	0.0,
+	0.0,
+	4.0
 ]
 ## Toys stolen from the toy box when this enemy reaches it.
-const LIVES: PackedInt32Array = [1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8]
+const LIVES: PackedInt32Array = [1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8]
 const FLYING: Array[bool] = [
 	false,
 	false,
@@ -92,6 +148,10 @@ const FLYING: Array[bool] = [
 	false,
 	true,
 	false,
+	false,
+	false,
+	false,
+	true,
 	false
 ]
 ## The daddy long-legs steps over every brick and walks straight to the toy box. It is on
@@ -99,6 +159,8 @@ const FLYING: Array[bool] = [
 const STRAIGHT: Array[int] = [Kind.LONGLEGS]
 ## Nothing sticks to these: no slow, no hold, no push.
 const SLIPPERY: Array[int] = [Kind.SILVERFISH]
+## The earwig knows where the wagon goes next: it walks there and lies in wait for the box.
+const AHEAD: Array[int] = [Kind.EARWIG]
 ## Wide bugs do not squeeze past each other: they walk in two lanes and queue up.
 const WIDE: Array[bool] = [
 	false,
@@ -118,12 +180,16 @@ const WIDE: Array[bool] = [
 	false,
 	false,
 	false,
+	false,
+	false,
+	true,
+	false,
 	false
 ]
 ## Cells a wide bug keeps behind the one in front of it.
 const WIDE_GAP: float = 0.5
 ## Hits the shell swallows before the snail can be hurt, however strong they are.
-const SHELL: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0]
+const SHELL: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ## Dust bunnies fall apart into this many dustlings.
 const SPLIT_COUNT: int = 2
 ## The queen lays ants: seconds between broods and ants per brood.
@@ -161,7 +227,17 @@ const GLOW_BOSS: float = 0.1
 const CHARGE_PAUSE: float = 7.0
 const CHARGE_SECONDS: float = 2.2
 const CHARGE_SPEED: float = 3.0
-const _BOSSES: Array[int] = [Kind.QUEEN, Kind.ROACH_KING, Kind.CENTIPEDE, Kind.STAG]
+## The dung beetle kicks the wagon to its next stop every time it falls below one of these
+## shares of its health. The wagon starts to roll this many seconds after the kick and sends
+## back who stands where it arrives.
+const KICK_BELOW: PackedFloat32Array = [0.7, 0.4]
+const KICK_LOOK_SECONDS: float = 0.3
+const WAGON_SECONDS: float = 1.6
+const WAGON_RADIUS: float = 1.6
+const WAGON_PUSH: float = 3.0
+const _BOSSES: Array[int] = [
+	Kind.QUEEN, Kind.ROACH_KING, Kind.CENTIPEDE, Kind.STAG, Kind.DUNG_BEETLE
+]
 
 
 static func is_valid(kind: int) -> bool:

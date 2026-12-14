@@ -41,9 +41,18 @@ enum Sticker {
 	YARN,
 	PARTY_HAT,
 	GREEN_CRAYON,
+	SKIRTING,
+	RAINBOW,
+	BROOM,
+	SCRAPED_KNEE,
+	SLINGSHOT,
+	ALBUM,
+	FAVOURITE,
+	SORE_FEET,
+	SWAP_BOX,
 }
 
-const COUNT: int = 36
+const COUNT: int = 45
 const IDS: PackedStringArray = [
 	"gold_star",
 	"sharp_pencil",
@@ -81,8 +90,17 @@ const IDS: PackedStringArray = [
 	"yarn",
 	"party_hat",
 	"green_crayon",
+	"skirting",
+	"rainbow",
+	"broom",
+	"scraped_knee",
+	"slingshot",
+	"album",
+	"favourite",
+	"sore_feet",
+	"swap_box",
 ]
-## Stickers every profile starts with. The rest come from the four sticker sheets.
+## Stickers every profile starts with. The rest come from the five sticker sheets.
 const BASE: Array[int] = [
 	Sticker.GOLD_STAR,
 	Sticker.SHARP_PENCIL,
@@ -128,6 +146,18 @@ const SHEET_D: Array[int] = [
 	Sticker.SHINY_STUD,
 	Sticker.YARN,
 	Sticker.GREEN_CRAYON,
+]
+
+const SHEET_E: Array[int] = [
+	Sticker.SKIRTING,
+	Sticker.RAINBOW,
+	Sticker.BROOM,
+	Sticker.SCRAPED_KNEE,
+	Sticker.SLINGSHOT,
+	Sticker.ALBUM,
+	Sticker.FAVOURITE,
+	Sticker.SORE_FEET,
+	Sticker.SWAP_BOX,
 ]
 
 # The numbers of the rules.
@@ -179,6 +209,20 @@ const SNOWBALL_MAX: float = 0.4
 const SHINY_STUD_DAMAGE: float = 1.8
 const YARN_MULT: float = 1.75
 const PARTY_HAT_RATE: float = 1.25
+const SKIRTING_MULT: float = 1.45
+const RAINBOW_COLORS: int = 4
+const RAINBOW_MULT: float = 1.4
+## The broom: this many bugs left in a wave walk at this share of their speed.
+const BROOM_BUGS: int = 6
+const BROOM_KEEP: float = 0.5
+const KNEE_STEP: float = 0.03
+const KNEE_MAX: float = 0.45
+const SLINGSHOT_MULT: float = 1.5
+const ALBUM_STEP: float = 0.04
+const FAVOURITE_RATE: float = 2.0
+const SORE_FEET_SECONDS: float = 20.0
+const SORE_FEET_MULT: float = 1.4
+const SWAP_BOX_COINS: int = 45
 ## Brick color of each crayon, an index into GameColors.BRICKS.
 const RED_BRICK: int = 0
 const YELLOW_BRICK: int = 1

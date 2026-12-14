@@ -56,6 +56,8 @@ var _spawn_kind: PackedInt32Array = PackedInt32Array()
 var _spawn_entry: PackedInt32Array = PackedInt32Array()
 var _spawn_next: int = 0
 var _wave_ticks: int = 0
+## Ticks until a kicked wagon arrives at its next stop, 0 when it stands.
+var _wagon_ticks: int = 0
 
 
 func _init(
@@ -73,7 +75,7 @@ func _init(
 	rung = plan.rung
 	grid = TdGrid.new(room)
 	grid.set_pipe(RoomCatalog.pipe(room, run_seed))
-	_lay_belts()
+	_lay_floor()
 	rng = SimRng.new(seed_value)
 	setup = run_setup if run_setup != null else RunSetup.new()
 	if plan.has(TwistCatalog.Twist.DRY):
@@ -192,7 +194,7 @@ func skip_brick() -> bool:
 	if not can_place_bricks():
 		return false
 	_undo_cells.clear()
-	_earn(SKIP_COINS)
+	_earn(mods.skip_coins())
 	_use_pick()
 	return true
 
@@ -286,11 +288,12 @@ func start_wave() -> bool:
 	_leave_bricks()
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
-	var holes: Array[int] = []
-	for entry: int in grid.open_entries:
-		if entry_active(entry):
-			holes.append(entry)
-	combat.start_wave(holes)
+	if mods.has(StickerCatalog.Sticker.SCRAPED_KNEE):
+		var lost: float = float(maxi(plan.start_lives() - lives, 0)) * StickerCatalog.KNEE_STEP
+		mods.courage = minf(lost, StickerCatalog.KNEE_MAX)
+	_wagon_ticks = 0
+	enemies.wagon_kicks = 0
+	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
 	_build_spawns()
 	enemies.hp_mult = plan.hp_scale(wave)
 	enemies.speed_mult = plan.speed_scale(wave)
@@ -331,8 +334,11 @@ func step() -> void:
 		var seq: int = _spawn_keys[_spawn_next] & 4095
 		_spawn(_spawn_kind[seq], _spawn_entry[seq], _spawn_next)
 		_spawn_next += 1
+	enemies.last_few = enemies_waiting() == 0 and enemies.alive_count <= StickerCatalog.BROOM_BUGS
 	combat.step()
 	enemies.step()
+	if enemies.wagon_kicks > 0:
+		_roll_wagon()
 	if enemies.pending_bounty > 0:
 		_earn(enemies.pending_bounty)
 		enemies.pending_bounty = 0
@@ -377,6 +383,34 @@ func _use_mods(run_mods: RunMods) -> void:
 	if plan.has(TwistCatalog.Twist.LONG_ARMS):
 		mods.extra_reach = TwistCatalog.LONG_ARMS_CELLS
 	combat.adopt(mods, combat.stats)
+
+
+## Holes the bugs of this wave come out of.
+func _holes() -> Array[int]:
+	var holes: Array[int] = []
+	for entry: int in grid.open_entries:
+		if entry_active(entry):
+			holes.append(entry)
+	return holes
+
+
+## The dung beetle kicked the wagon: a moment later the toy box stands on its next stop, and
+## who was there rolls back. The next build phase puts it where it belongs.
+func _roll_wagon() -> void:
+	if grid.stops.is_empty():
+		enemies.wagon_kicks = 0
+		return
+	_wagon_ticks += 1
+	if _wagon_ticks < int(EnemyCatalog.WAGON_SECONDS * float(TICKS_PER_SECOND)):
+		return
+	_wagon_ticks = 0
+	enemies.wagon_kicks -= 1
+	grid.set_stops(grid.stops, grid.stop + 1)
+	combat.tracks.reroute(grid, _holes(), plan.somebody_walks_ahead(wave))
+	combat.refresh()
+	var at: Vector2 = Vector2(grid.goal) + Vector2(0.5, 0.5)
+	TdAreas.make_room(enemies, at, EnemyCatalog.WAGON_RADIUS, EnemyCatalog.WAGON_PUSH)
+	events.push(TdEvents.Kind.ROLLED, 0.0, at.x, at.y)
 
 
 ## Puts one bug of the wave on the rug, with the ladder rules for champions and guests.
@@ -455,6 +489,7 @@ func _build_spawns() -> void:
 func _clear_wave() -> void:
 	waves_cleared = wave
 	combat.clear_shots()
+	combat.grow_up()
 	var bonus: int = _wave_bonus()
 	_earn(bonus)
 	if not _leaked and mods.has(StickerCatalog.Sticker.BAND_AID):
@@ -481,7 +516,7 @@ func _clear_wave() -> void:
 	brick_picks = plan.bricks_after(wave)
 	wave += 1
 	_tag_used = false
-	_lay_belts()
+	_lay_floor()
 	_roll_bricks()
 
 
@@ -501,9 +536,10 @@ func _earn(amount: int) -> void:
 	coins_earned += amount
 
 
-## Lays the belts for the current wave. They turn around a few times per run.
-func _lay_belts() -> void:
+## Lays the belts and puts the toy box where it stands in the current wave.
+func _lay_floor() -> void:
 	grid.set_belts(RoomCatalog.belts(room, run_seed, plan.belts_turned(wave)))
+	grid.set_stops(RoomCatalog.stops(room, run_seed), plan.box_moves(wave))
 
 
 func _offer_size() -> int:

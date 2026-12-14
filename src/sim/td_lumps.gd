@@ -73,5 +73,5 @@ func _go_off(enemies: TdEnemies, events: TdEvents, cell: int) -> void:
 	cells.remove_at(cells.find(cell))
 	enemies.damage_area(at.x, at.y, radius[cell], damage[cell], true, false)
 	if hold[cell] > 0.0:
-		enemies.stun_area(at.x, at.y, radius[cell], hold[cell], false)
+		TdAreas.stun(enemies, at, radius[cell], hold[cell], false)
 	events.push(TdEvents.Kind.LUMP, float(branch[cell]), at.x, at.y, radius[cell])

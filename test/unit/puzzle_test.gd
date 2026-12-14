@@ -20,14 +20,19 @@ func _fight(sim: TdPuzzleSim) -> TdSim.Phase:
 	return sim.phase
 
 
-func test_there_are_twenty_five_boxes_with_texts() -> void:
-	assert_int(PuzzleCatalog.count()).is_equal(25)
+func test_there_are_forty_boxes_with_texts() -> void:
+	assert_int(PuzzleCatalog.count()).is_equal(40)
 	for index: int in PuzzleCatalog.count():
 		var def: PuzzleDef = PuzzleCatalog.puzzle(index)
 		for key: String in [def.name_key(), def.text_key(), def.hint_key()]:
 			assert_str(TranslationServer.translate(key)).is_not_equal(key)
 		assert_int(def.pieces.size()).is_between(1, GameHud.CARDS)
 		assert_int(def.entries_used().size()).is_greater(0)
+		# No brick of the box stands where the toy box stands or will stand.
+		var sim: TdPuzzleSim = TdPuzzleSim.new(def)
+		for cell: Vector2i in sim.grid.stops + [sim.grid.goal]:
+			assert_bool(sim.grid.is_brick(cell)).is_false()
+		assert_bool(def.solution_bricks.is_empty()).is_false()
 
 
 func test_every_box_is_solved_by_its_solution_only() -> void:

@@ -3,12 +3,12 @@ extends RefCounted
 ## The rooms a run can take place in: where the bugs come in, where the toy box stands,
 ## the mazing rule of the room and what a profile needs to play it.
 
-enum Room { BEDROOM, KITCHEN, BATHROOM, ATTIC }
+enum Room { BEDROOM, KITCHEN, BATHROOM, ATTIC, GARDEN }
 ## Direction a belt tile moves what stands on it.
 enum Belt { NONE, RIGHT, LEFT, UP, DOWN }
 
-const COUNT: int = 4
-const IDS: PackedStringArray = ["bedroom", "kitchen", "bathroom", "attic"]
+const COUNT: int = 5
+const IDS: PackedStringArray = ["bedroom", "kitchen", "bathroom", "attic", "garden"]
 ## A room opens after this many cleared waves in the room before it.
 const NEXT_ROOM_WAVE: int = 10
 ## The belts of the kitchen turn around after these waves.
@@ -17,22 +17,33 @@ const BELT_TURN_WAVES: PackedInt32Array = [4, 8, 12, 16]
 const BELT_WITH: float = 1.8
 const BELT_AGAINST: float = 0.5
 const BELT_LAYOUTS: int = 3
+## In the garden the toy box rolls on after this many waves.
+const BOX_STAYS: int = 3
 
 ## How long a good walk is here, against the bedroom (RunReview).
-const WALK: PackedFloat32Array = [1.0, 1.1, 0.9, 0.75]
+const WALK: PackedFloat32Array = [1.0, 1.1, 0.9, 0.75, 0.8]
 
-const _GOALS: Array[Vector2i] = [Vector2i(5, 14), Vector2i(7, 14), Vector2i(2, 14), Vector2i(5, 7)]
+const _GOALS: Array[Vector2i] = [
+	Vector2i(5, 14), Vector2i(7, 14), Vector2i(2, 14), Vector2i(5, 7), Vector2i(1, 13)
+]
 const _ENTRIES: Array[Array] = [
 	[Vector2i(5, 0), Vector2i(0, 4)],
 	[Vector2i(2, 0), Vector2i(0, 8)],
 	[Vector2i(8, 0), Vector2i(10, 5)],
 	[Vector2i(5, 0), Vector2i(5, 14)],
+	[Vector2i(3, 0), Vector2i(8, 0)],
 ]
 ## The two ends of the pipe in the bathroom, one line per floor.
 const _PIPES: Array[Array] = [
 	[Vector2i(8, 4), Vector2i(2, 10)],
 	[Vector2i(3, 3), Vector2i(8, 11)],
 	[Vector2i(5, 3), Vector2i(5, 11)],
+]
+## The three places of the wagon with the toy box in the garden, one line per floor.
+const _STOPS: Array[Array] = [
+	[Vector2i(1, 13), Vector2i(9, 11), Vector2i(4, 8)],
+	[Vector2i(5, 13), Vector2i(9, 7), Vector2i(1, 9)],
+	[Vector2i(9, 13), Vector2i(1, 11), Vector2i(6, 8)],
 ]
 ## Straight belts per kitchen layout: [first cell, last cell]. The direction runs from the
 ## first cell to the last one until the belts turn around.
@@ -84,6 +95,22 @@ static func pipe(room: int, run_seed: int) -> Array[Vector2i]:
 		for cell: Vector2i in _PIPES[posmod(run_seed, _PIPES.size())]:
 			result.append(cell)
 	return result
+
+
+## The places the wagon with the toy box rolls to one after the other, empty in the rooms
+## where the box stands still. The seed picks the floor.
+static func stops(room: int, run_seed: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if room == Room.GARDEN:
+		for cell: Vector2i in _STOPS[posmod(run_seed, _STOPS.size())]:
+			result.append(cell)
+	return result
+
+
+## How many times the wagon rolled on before this wave.
+static func box_moves(wave: int) -> int:
+	@warning_ignore("integer_division")
+	return (maxi(wave, 1) - 1) / BOX_STAYS
 
 
 ## Belt tiles of a room as cell -> Belt. The layout follows from the seed, so every run in

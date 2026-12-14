@@ -79,7 +79,8 @@ func test_every_achievement_has_a_source_texts_and_a_reachable_goal() -> void:
 			assert_str(TranslationServer.translate(key)).is_not_equal(key)
 	assert_int(seen.size()).is_equal(AchievementCatalog.ITEMS.size())
 	assert_int(AchievementCatalog.goal("shelf_all")).is_equal(MetaCatalog.ids().size())
-	assert_int(AchievementCatalog.goal("puzzle_25")).is_equal(PuzzleCatalog.count())
+	assert_int(AchievementCatalog.goal("puzzle_40")).is_equal(PuzzleCatalog.count())
+	assert_int(AchievementCatalog.goal("golden_all")).is_equal(RoomCatalog.COUNT)
 	assert_int(AchievementCatalog.progress(empty, "nothing")).is_equal(0)
 
 
@@ -133,7 +134,7 @@ func test_next_step_leads_from_the_first_start_to_the_end() -> void:
 	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
 	assert_int(step.room).is_equal(KITCHEN)
 	MetaProgress.record_puzzle(data, "long_way", false)
-	for room: String in ["kitchen", "bathroom", "attic"]:
+	for room: String in ["kitchen", "bathroom", "attic", "garden"]:
 		assert_str(RoomCatalog.IDS[NextStep.of(data, true).room]).is_equal(room)
 		data["rooms"][room] = {"best_wave": 20, "wins": 1, "rung": 0}
 	data["profile"]["stars"] = 0
