@@ -4,6 +4,7 @@ extends Node
 
 const SFX_PLAYERS: int = 8
 const UI_PLAYERS: int = 4
+const LIMIT_DB: float = -1.0
 const MUSIC_FADE_SECONDS: float = 0.6
 
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_ensure_bus(&"Music")
 	_ensure_bus(&"SFX")
 	_ensure_bus(&"UI")
+	_limit(&"Master")
 	for index: int in SFX_PLAYERS:
 		_sfx_players.append(_make_player(&"SFX"))
 	for index: int in UI_PLAYERS:
@@ -43,8 +45,8 @@ func has_sound(sound: StringName) -> bool:
 	return _streams.has(sound)
 
 
-func play_sfx(sound: StringName, pitch_variation: float = 0.0) -> void:
-	_next_sfx = _play(_sfx_players, _next_sfx, sound, pitch_variation)
+func play_sfx(sound: StringName, pitch_variation: float = 0.0, volume_db: float = 0.0) -> void:
+	_next_sfx = _play(_sfx_players, _next_sfx, sound, pitch_variation, volume_db)
 
 
 func play_ui(sound: StringName) -> void:
@@ -74,7 +76,11 @@ func stop_music() -> void:
 
 
 func _play(
-	players: Array[AudioStreamPlayer], next: int, sound: StringName, pitch_variation: float
+	players: Array[AudioStreamPlayer],
+	next: int,
+	sound: StringName,
+	pitch_variation: float,
+	volume_db: float = 0.0
 ) -> int:
 	if not _streams.has(sound):
 		push_warning("Unknown sound: %s" % sound)
@@ -82,6 +88,7 @@ func _play(
 	var player: AudioStreamPlayer = players[next]
 	player.stream = _streams[sound]
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	player.volume_db = volume_db
 	player.play()
 	return (next + 1) % players.size()
 
@@ -100,6 +107,16 @@ func _ensure_bus(bus: StringName) -> void:
 	var index: int = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, bus)
 	AudioServer.set_bus_send(index, &"Master")
+
+
+## Eight loud sounds at once stay below full level.
+func _limit(bus: StringName) -> void:
+	var index: int = AudioServer.get_bus_index(bus)
+	if AudioServer.get_bus_effect_count(index) > 0:
+		return
+	var limiter: AudioEffectHardLimiter = AudioEffectHardLimiter.new()
+	limiter.ceiling_db = LIMIT_DB
+	AudioServer.add_bus_effect(index, limiter)
 
 
 func _on_node_added(node: Node) -> void:

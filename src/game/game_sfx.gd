@@ -5,21 +5,42 @@ extends RefCounted
 
 const MIX_RATE: int = 22050
 const GAP_MSEC: Dictionary[StringName, int] = {
-	&"shot_soldier": 55,
-	&"shot_robot": 120,
-	&"shot_water": 90,
-	&"shot_plane": 110,
-	&"shot_marble": 110,
-	&"shot_top": 130,
-	&"shot_drum": 200,
-	&"shot_jack": 140,
+	&"shot_soldier": 70,
+	&"shot_robot": 140,
+	&"shot_water": 110,
+	&"shot_plane": 130,
+	&"shot_marble": 130,
+	&"shot_top": 170,
+	&"shot_drum": 220,
+	&"shot_jack": 160,
+	&"shot_clay": 140,
+	&"shot_lens": 260,
+	&"shot_train": 300,
+	&"shot_paint": 170,
+	&"shot_doll": 120,
+	&"shot_frog": 200,
+	&"gulp": 110,
 	&"bang": 90,
 	&"shell": 80,
-	&"impact": 70,
-	&"pop": 45,
+	&"impact": 80,
+	&"pop_pip": 60,
+	&"pop_tick": 60,
+	&"pop_puff": 80,
+	&"pop_crack": 70,
+	&"pop_buzz": 90,
+	&"pop_squish": 80,
+	&"pop_zip": 80,
+	&"ram": 90,
+	&"splat": 90,
+	&"pipe": 120,
 	&"leak": 120,
 	&"coin": 60,
 }
+## The sounds of a fight step back when many play at once: a late wave at double speed must
+## not become a wall of noise. Every one of them adds to the crowd, the crowd fades by itself.
+const CROWD_STEP: float = 0.11
+const CROWD_FADE: float = 1.3
+const CROWD_DB: float = -9.0
 ## What a phone does with its vibrator next to a sound.
 const HAPTICS: Dictionary[StringName, Haptics.Kind] = {
 	&"brick_pick": Haptics.Kind.TICK,
@@ -107,6 +128,12 @@ const KITCHEN_TUNE: PackedInt32Array = [
 const KITCHEN_NOTE_SECONDS: float = 0.23
 
 static var _registered: bool = false
+## How loud it is already, 0 to 1.
+static var _crowd: float = 0.0
+static var _crowd_msec: int = 0
+## The thread that makes the voices, -1 when they are registered.
+static var _voices_task: int = -1
+static var _voices: Dictionary[StringName, AudioStreamWAV] = {}
 static var _last_msec: Dictionary[StringName, int] = {}
 static var _music: Dictionary[int, AudioStreamWAV] = {}
 
@@ -115,6 +142,8 @@ static func register() -> void:
 	if _registered:
 		return
 	_registered = true
+	# The voices of toys and bugs take a moment on a phone and nobody needs them in the menu.
+	_voices_task = WorkerThreadPool.add_task(_make_voices)
 	var t: Callable = SfxSynth.tone
 	Audio.register(&"brick_pick", SfxSynth.tone(520.0, 700.0, 0.06, 0.25))
 	Audio.register(&"brick_move", SfxSynth.tone(900.0, 820.0, 0.025, 0.1))
@@ -131,33 +160,10 @@ static func register() -> void:
 		&"toy_upgrade", mix([t.call(660.0, 990.0, 0.16, 0.26), t.call(990.0, 1480.0, 0.24, 0.2)])
 	)
 	Audio.register(&"toy_sell", SfxSynth.tone(880.0, 440.0, 0.16, 0.26))
-	Audio.register(&"shot_soldier", SfxSynth.tone(1500.0, 420.0, 0.05, 0.2, 0.45, 5))
-	Audio.register(&"shot_robot", SfxSynth.tone(300.0, 1300.0, 0.2, 0.2, 0.08))
-	Audio.register(&"shot_water", SfxSynth.tone(900.0, 500.0, 0.1, 0.16, 0.8, 9))
-	Audio.register(&"shot_plane", SfxSynth.tone(500.0, 1100.0, 0.12, 0.14, 0.6, 11))
-	Audio.register(&"shot_marble", SfxSynth.tone(240.0, 90.0, 0.13, 0.4, 0.15))
-	Audio.register(&"shot_top", SfxSynth.tone(620.0, 760.0, 0.11, 0.12, 0.35, 15))
-	Audio.register(
-		&"shot_drum",
-		mix([t.call(120.0, 55.0, 0.24, 0.5), t.call(900.0, 300.0, 0.05, 0.2, 0.8, 17)])
-	)
-	Audio.register(
-		&"shot_jack", chain([t.call(260.0, 900.0, 0.09, 0.3), t.call(900.0, 520.0, 0.14, 0.28)])
-	)
-	Audio.register(
-		&"shot_clay",
-		mix([t.call(340.0, 130.0, 0.1, 0.34), t.call(700.0, 220.0, 0.06, 0.2, 0.7, 27)])
-	)
-	Audio.register(&"shot_lens", SfxSynth.tone(1900.0, 2300.0, 0.12, 0.07, 0.04))
-	Audio.register(
-		&"shot_train",
-		chain([t.call(740.0, 740.0, 0.1, 0.2, 0.25), t.call(740.0, 720.0, 0.22, 0.2, 0.25)])
-	)
 	Audio.register(&"splat", SfxSynth.tone(280.0, 80.0, 0.13, 0.34, 0.5, 29))
 	Audio.register(&"ram", SfxSynth.tone(230.0, 90.0, 0.09, 0.3, 0.35, 31))
 	Audio.register(&"pipe", SfxSynth.tone(260.0, 620.0, 0.12, 0.12, 0.1))
 	Audio.register(&"bang", SfxSynth.tone(520.0, 70.0, 0.2, 0.42, 0.7, 19))
-	Audio.register(&"shell", SfxSynth.tone(1700.0, 300.0, 0.12, 0.34, 0.6, 21))
 	Audio.register(
 		&"stomp", mix([t.call(90.0, 38.0, 0.42, 0.6, 0.1), t.call(300.0, 60.0, 0.2, 0.35, 0.8, 23)])
 	)
@@ -170,7 +176,6 @@ static func register() -> void:
 		chain([t.call(330.0, 440.0, 0.12, 0.25, 0.3), t.call(440.0, 330.0, 0.2, 0.25, 0.3)])
 	)
 	Audio.register(&"impact", SfxSynth.tone(160.0, 60.0, 0.16, 0.4, 0.4, 13))
-	Audio.register(&"pop", SfxSynth.tone(820.0, 1500.0, 0.045, 0.18, 0.15))
 	Audio.register(&"leak", SfxSynth.tone(330.0, 150.0, 0.28, 0.4, 0.05))
 	Audio.register(&"coin", SfxSynth.tone(1320.0, 1980.0, 0.09, 0.2))
 	Audio.register(
@@ -222,9 +227,37 @@ static func play(sound: StringName, pitch_variation: float = 0.05) -> void:
 		if now - last < GAP_MSEC[sound]:
 			return
 		_last_msec[sound] = now
-	Audio.play_sfx(sound, pitch_variation)
+	if not Audio.has_sound(sound):
+		_take_voices()
+	Audio.play_sfx(sound, pitch_variation, _crowd_volume(sound, now))
 	if HAPTICS.has(sound):
 		Haptics.play(HAPTICS[sound])
+
+
+static func _make_voices() -> void:
+	_voices = ToyRoomSounds.all()
+
+
+## Waits for the thread, which is long done when the first wave starts.
+static func _take_voices() -> void:
+	if _voices_task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_voices_task)
+	_voices_task = -1
+	for sound: StringName in _voices:
+		Audio.register(sound, _voices[sound])
+	_voices.clear()
+
+
+## Decibels taken off a sound of the fight while the crowd is loud.
+static func _crowd_volume(sound: StringName, now: int) -> float:
+	_crowd = maxf(_crowd - float(now - _crowd_msec) * 0.001 * CROWD_FADE, 0.0)
+	_crowd_msec = now
+	if not GAP_MSEC.has(sound) or sound == &"leak":
+		return 0.0
+	var quieter: float = CROWD_DB * _crowd
+	_crowd = minf(_crowd + CROWD_STEP, 1.0)
+	return quieter
 
 
 static func start_music(room: int = RoomCatalog.Room.BEDROOM) -> void:
