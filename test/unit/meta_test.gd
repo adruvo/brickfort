@@ -172,3 +172,14 @@ func test_screen_fit_picks_portrait_or_landscape() -> void:
 	assert_object(window.content_scale_size).is_equal(ScreenFit.PORTRAIT)
 	assert_bool(ScreenFit.apply(window)).is_false()
 	window.free()
+
+
+func test_every_unlock_is_exactly_one_kind_of_thing() -> void:
+	for id: String in MetaCatalog.ids():
+		var kinds: int = 0
+		kinds += 1 if MetaCatalog.toy_of(id) >= 0 else 0
+		kinds += 1 if MetaCatalog.stud_of(id) != BrickCatalog.Stud.NONE else 0
+		kinds += 1 if not MetaCatalog.stickers_of(id).is_empty() else 0
+		kinds += 1 if id == "bricks_fancy" else 0
+		assert_int(kinds).override_failure_message(id).is_equal(1)
+	assert_str(MetaCatalog.unlock_of_toy(MetaCatalog.toy_of("toy_jack"))).is_equal("toy_jack")

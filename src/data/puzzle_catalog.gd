@@ -34,7 +34,6 @@ const O: int = BrickCatalog.Shape.O
 const L: int = BrickCatalog.Shape.L
 const J: int = BrickCatalog.Shape.J
 const TE: int = BrickCatalog.Shape.T
-const ES: int = BrickCatalog.Shape.S
 const ZE: int = BrickCatalog.Shape.Z
 const I3: int = BrickCatalog.Shape.I3
 const CO: int = BrickCatalog.Shape.CORNER
@@ -284,9 +283,9 @@ const _ROWS: Array[Dictionary] = [
 		"pieces": [[I4, 1, 0, 0], [O, 3, 0, 0]],
 		"toys": [[SOLDIER, 0], [WATER, 0], [JACK, 0]],
 		"groups": [[N, 6, 1.5, 0.0, 0]],
-		"hp": 4.05,
-		"solution_bricks": [[1, 1, 1, 5], [0, 0, 4, 3]],
-		"solution_toys": [[0, 0, 2, 5], [2, 0, 7, 3], [7, 0, 4, 3]],
+		"hp": 8.14,
+		"solution_bricks": [[0, 0, 3, 5], [1, 0, 5, 1]],
+		"solution_toys": [[0, 0, 4, 5], [2, 0, 3, 6], [7, 0, 3, 5]],
 		"naive_bricks": [[0, 0, 4, 1], [1, 3, 1, 5]],
 		"naive_toys": [[0, 0, 6, 12], [2, 0, 2, 8], [7, 0, 6, 1]],
 	},
@@ -436,11 +435,11 @@ const _ROWS: Array[Dictionary] = [
 		"pieces": [[I3, 0, 0, 0], [I3, 1, 0, 0], [CO, 3, 0, 0], [I4, 2, 0, 0]],
 		"toys": [[SOLDIER, 3], [JACK, 0], [WATER, 0]],
 		"groups": [[T, 7, 1.2, 0.0, 0], [R, 8, 1.2, 2.0, 1]],
-		"hp": 1.6,
-		"solution_bricks": [[3, 1, 2, 7], [0, 3, 2, 4], [1, 3, 3, 1], [2, 3, 3, 10]],
-		"solution_toys": [[0, 3, 3, 2], [7, 0, 3, 1], [2, 0, 3, 3]],
-		"naive_bricks": [[0, 1, 2, 8], [3, 0, 3, 13], [1, 3, 2, 5], [2, 3, 7, 12]],
-		"naive_toys": [[0, 3, 3, 13], [7, 0, 2, 7], [2, 0, 5, 8]],
+		"hp": 10.76,
+		"solution_bricks": [[3, 3, 2, 7], [2, 1, 1, 6], [1, 2, 3, 10], [0, 2, 6, 10]],
+		"solution_toys": [[0, 3, 2, 7], [7, 0, 4, 8], [2, 0, 2, 6]],
+		"naive_bricks": [[3, 0, 2, 10], [0, 0, 5, 11], [1, 3, 2, 7], [2, 3, 2, 0]],
+		"naive_toys": [[0, 3, 2, 10], [7, 0, 4, 10], [2, 0, 2, 7]],
 	},
 	{
 		"id": "fly_swarm",
@@ -497,9 +496,9 @@ const _ROWS: Array[Dictionary] = [
 		"pieces": [[I4, 1, 0, 0], [TE, 2, BOOST, 3], [I3, 5, CARPET, 1], [O, 3, 0, 0]],
 		"toys": [[SOLDIER, 1], [ROBOT, 3], [JACK, 1], [DRUM, 0]],
 		"groups": [[Q, 1, 1.0, 0.0, 0], [A, 10, 1.2, 3.0, 0]],
-		"hp": 3.45,
-		"solution_bricks": [[1, 0, 4, 7], [3, 1, 4, 3], [0, 2, 6, 9], [2, 0, 6, 4]],
-		"solution_toys": [[0, 1, 5, 4], [1, 3, 6, 4], [7, 1, 8, 4], [6, 0, 7, 4]],
+		"hp": 9.36,
+		"solution_bricks": [[3, 1, 5, 4], [0, 0, 3, 13], [1, 0, 3, 11], [2, 0, 7, 13]],
+		"solution_toys": [[0, 1, 9, 10], [1, 3, 7, 13], [7, 1, 9, 13], [6, 0, 8, 13]],
 		"naive_bricks": [[0, 0, 6, 12], [2, 1, 5, 5], [1, 0, 1, 11], [3, 0, 4, 12]],
 		"naive_toys": [[0, 1, 6, 6], [1, 3, 5, 10], [7, 1, 5, 6], [6, 0, 5, 12]],
 	},

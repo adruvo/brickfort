@@ -17,7 +17,7 @@ enum Kind {
 	STOMP,  ## b c = position, d = radius in which toys fell over
 	BANG,  ## b c = position, d = radius of a firecracker
 	GUARDED,  ## a = enemy kind, b c = position of a bug the guard dog threw out
-	GULP,  ## a = tower index, b c = position of the bug the surprise box swallowed, d = kind
+	BOING,  ## a = tower index, b c = the surprise box, d = how far around it bugs fly
 	PIPE,  ## b c = the end of the pipe where a bug came out
 	LUMP,  ## a = branch, b c = position, d = radius of the clay that went off
 	GLOW,  ## b c = position of the firefly, d = radius

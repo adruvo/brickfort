@@ -130,7 +130,7 @@ func test_snail_shell_swallows_hits_however_strong() -> void:
 func test_fruit_flies_come_in_swarms_and_fly() -> void:
 	assert_bool(EnemyCatalog.FLYING[EnemyCatalog.Kind.FRUIT_FLY]).is_true()
 	var swarm: int = 0
-	for entry: Vector2i in WaveTable.summary(13, KITCHEN):
+	for entry: Vector2i in WavePlan.create(KITCHEN, 0).summary(13):
 		if entry.x == EnemyCatalog.Kind.FRUIT_FLY:
 			swarm = entry.y
 	assert_int(swarm).is_greater(30)
@@ -176,8 +176,8 @@ func test_stun_needs_a_rest_and_bosses_shrug_it_off() -> void:
 func test_kitchen_waves_use_their_own_bugs() -> void:
 	var kinds: Dictionary[int, bool] = {}
 	for wave: int in range(1, WaveTable.COUNT + 1):
-		assert_int(WaveTable.enemy_count(wave, KITCHEN)).is_greater(0)
-		for entry: Vector2i in WaveTable.summary(wave, KITCHEN):
+		assert_int(WavePlan.create(KITCHEN, 0).enemy_count(wave)).is_greater(0)
+		for entry: Vector2i in WavePlan.create(KITCHEN, 0).summary(wave):
 			kinds[entry.x] = true
 	for kind: int in [
 		EnemyCatalog.Kind.ROACH,
@@ -188,4 +188,4 @@ func test_kitchen_waves_use_their_own_bugs() -> void:
 		assert_bool(kinds.has(kind)).is_true()
 	assert_bool(kinds.has(EnemyCatalog.Kind.QUEEN)).is_false()
 	assert_int(WaveTable.boss_of(KITCHEN)).is_equal(EnemyCatalog.Kind.ROACH_KING)
-	assert_int(WaveTable.new_kind(1, KITCHEN)).is_equal(EnemyCatalog.Kind.ROACH)
+	assert_int(WavePlan.create(KITCHEN, 0).new_kind(1)).is_equal(EnemyCatalog.Kind.ROACH)

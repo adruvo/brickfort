@@ -29,6 +29,11 @@ const _CELLS: Array[Array] = [
 ]
 
 
+## What a special stud does, in one line.
+static func stud_key(stud: int) -> String:
+	return "STUD_%s_TEXT" % str(Stud.keys()[stud])
+
+
 static func is_valid_shape(shape: int) -> bool:
 	return shape >= 0 and shape < SHAPE_COUNT
 

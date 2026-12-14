@@ -28,13 +28,15 @@ const BEDROOM: int = RoomCatalog.Room.BEDROOM
 const _BOSSES: Array[int] = [Q, K, C, X]
 
 ## The first waves are for learning: their bugs have less health, all of it from this wave on.
-## From step 3 of the ladder the bugs are grown up from the start.
+## From step 3 of the ladder they start stronger, but still below the late waves: the top of
+## the ladder is decided by the maze and not by the first coins.
 const WARM_UP_MAX_RUNG: int = 2
 const WARM_UP_WAVES: float = 9.0
 const WARM_UP_HP: float = 0.55
+const WARM_UP_HP_LADDER: float = 0.65
 
 ## Health factor of a room over the bedroom.
-const ROOM_HP: PackedFloat32Array = [1.0, 1.05, 1.1, 0.9]
+const ROOM_HP: PackedFloat32Array = [0.95, 0.94, 1.1, 0.94]
 
 const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.2, 0.0, 0]],
@@ -48,15 +50,15 @@ const _BEDROOM: Array[Array] = [
 	[[W, 6, 1.6, 0.0, 0], [T, 5, 2.2, 2.0, 0], [A, 16, 0.5, 4.0, 1]],
 	[[B, 8, 1.8, 0.0, 0], [S, 16, 0.5, 4.0, 1], [W, 5, 1.5, 10.0, 0]],
 	[[T, 8, 1.6, 0.0, 0], [A, 30, 0.35, 3.0, 1]],
-	[[W, 12, 1.0, 0.0, 0], [S, 20, 0.45, 2.0, 0], [B, 5, 2.0, 6.0, 1]],
+	[[W, 10, 1.2, 0.0, 0], [S, 20, 0.45, 2.0, 0], [B, 5, 2.0, 6.0, 1]],
 	[[A, 40, 0.3, 0.0, 0], [T, 8, 1.6, 4.0, 1], [W, 6, 1.2, 12.0, 1]],
 	[[B, 12, 1.4, 0.0, 0], [T, 8, 1.6, 3.0, 1], [S, 16, 0.5, 10.0, 0]],
-	[[W, 16, 0.8, 0.0, 0], [A, 40, 0.3, 2.0, 1], [T, 6, 1.8, 8.0, 0]],
+	[[W, 10, 1.3, 0.0, 0], [A, 40, 0.3, 2.0, 1], [T, 6, 1.8, 8.0, 0]],
 	[[T, 14, 1.2, 0.0, 0], [B, 10, 1.5, 2.0, 1], [S, 24, 0.4, 10.0, 0]],
-	[[A, 50, 0.25, 0.0, 0], [W, 14, 0.9, 4.0, 1], [B, 10, 1.4, 8.0, 0]],
+	[[A, 50, 0.25, 0.0, 0], [W, 6, 2.0, 4.0, 1], [B, 10, 1.4, 8.0, 0]],
 	[[T, 14, 1.1, 0.0, 0], [S, 30, 0.35, 3.0, 1], [W, 9, 1.1, 10.0, 0]],
-	[[B, 14, 1.2, 0.0, 0], [T, 12, 1.2, 2.0, 1], [A, 50, 0.25, 8.0, 0], [W, 9, 1.1, 14.0, 1]],
-	[[Q, 1, 1.0, 2.0, 0], [A, 26, 0.6, 0.0, 1], [T, 6, 2.4, 10.0, 0], [W, 6, 2.0, 18.0, 1]],
+	[[B, 14, 1.2, 0.0, 0], [T, 12, 1.2, 2.0, 1], [A, 50, 0.25, 8.0, 0], [W, 5, 2.0, 14.0, 1]],
+	[[Q, 1, 1.0, 2.0, 0], [A, 26, 0.6, 0.0, 1], [T, 6, 2.4, 10.0, 0], [W, 4, 3.0, 18.0, 1]],
 ]
 
 const _KITCHEN: Array[Array] = [
@@ -64,33 +66,33 @@ const _KITCHEN: Array[Array] = [
 	[[R, 5, 1.6, 0.0, 0], [A, 6, 0.8, 4.0, 0]],
 	[[F, 7, 0.5, 0.0, 0], [R, 4, 1.8, 3.0, 0]],
 	[[R, 8, 1.1, 0.0, 0], [A, 12, 0.5, 3.0, 0]],
-	[[N, 3, 3.2, 0.0, 0], [F, 10, 0.4, 4.0, 0]],
+	[[N, 2, 4.0, 0.0, 0], [F, 10, 0.4, 4.0, 0]],
 	[[R, 10, 0.9, 0.0, 1], [S, 8, 0.8, 4.0, 0]],
-	[[N, 5, 2.4, 0.0, 0], [A, 18, 0.45, 2.0, 1]],
-	[[F, 20, 0.28, 0.0, 1], [R, 10, 1.0, 2.0, 0]],
-	[[T, 6, 2.0, 0.0, 0], [N, 4, 2.6, 2.0, 1], [A, 14, 0.5, 6.0, 0]],
-	[[R, 20, 0.6, 0.0, 0], [S, 14, 0.5, 5.0, 1]],
-	[[N, 8, 1.8, 0.0, 1], [F, 22, 0.26, 4.0, 0], [T, 5, 2.0, 6.0, 0]],
+	[[N, 3, 3.2, 0.0, 0], [A, 18, 0.45, 2.0, 1]],
+	[[F, 15, 0.36, 0.0, 1], [R, 10, 1.0, 2.0, 0]],
+	[[T, 5, 2.4, 0.0, 0], [N, 3, 3.2, 2.0, 1], [A, 14, 0.5, 6.0, 0]],
+	[[R, 17, 0.7, 0.0, 0], [S, 11, 0.6, 5.0, 1]],
+	[[N, 6, 2.2, 0.0, 1], [F, 18, 0.3, 4.0, 0], [T, 5, 2.0, 6.0, 0]],
 	[[R, 18, 0.7, 0.0, 1], [A, 34, 0.3, 3.0, 0], [N, 4, 2.4, 8.0, 0]],
 	[[T, 10, 1.5, 0.0, 0], [F, 36, 0.2, 5.0, 1]],
-	[[N, 12, 1.4, 0.0, 0], [R, 18, 0.7, 3.0, 1]],
+	[[N, 10, 1.6, 0.0, 0], [R, 18, 0.7, 3.0, 1]],
 	[[S, 30, 0.35, 0.0, 0], [T, 10, 1.4, 3.0, 1], [F, 30, 0.2, 10.0, 0]],
 	[[R, 34, 0.4, 0.0, 0], [N, 10, 1.5, 4.0, 1]],
 	[[A, 56, 0.22, 0.0, 1], [T, 12, 1.3, 3.0, 0], [F, 36, 0.18, 9.0, 1]],
 	[[N, 16, 1.1, 0.0, 0], [S, 30, 0.35, 5.0, 1], [R, 16, 0.7, 10.0, 0]],
 	[[R, 40, 0.35, 0.0, 1], [T, 14, 1.1, 2.0, 0], [F, 50, 0.14, 12.0, 0], [N, 8, 1.4, 8.0, 1]],
-	[[K, 1, 1.0, 2.0, 0], [R, 20, 0.8, 0.0, 1], [F, 40, 0.3, 12.0, 0], [N, 6, 2.4, 8.0, 1]],
+	[[K, 1, 1.0, 2.0, 0], [R, 20, 0.8, 0.0, 1], [F, 32, 0.36, 12.0, 0], [N, 5, 2.8, 8.0, 1]],
 ]
 
 const _BATHROOM: Array[Array] = [
 	[[V, 5, 1.6, 0.0, 0]],
-	[[V, 6, 1.4, 0.0, 0], [A, 4, 1.0, 4.0, 0]],
-	[[O, 2, 4.0, 0.0, 0], [V, 5, 1.3, 4.0, 0]],
-	[[V, 9, 0.9, 0.0, 0], [A, 8, 0.7, 4.0, 0]],
-	[[O, 4, 2.8, 0.0, 0], [F, 9, 0.45, 5.0, 0]],
+	[[V, 5, 1.5, 0.0, 0], [A, 4, 1.0, 4.0, 0]],
+	[[O, 2, 4.0, 0.0, 0], [V, 3, 1.8, 4.0, 0]],
+	[[V, 7, 1.1, 0.0, 0], [A, 8, 0.7, 4.0, 0]],
+	[[O, 3, 3.2, 0.0, 0], [F, 8, 0.5, 5.0, 0]],
 	[[V, 10, 0.8, 0.0, 1], [A, 14, 0.5, 2.0, 0]],
-	[[O, 5, 2.4, 0.0, 0], [V, 11, 0.75, 3.0, 1]],
-	[[A, 30, 0.35, 0.0, 0], [F, 16, 0.3, 5.0, 1]],
+	[[O, 4, 2.8, 0.0, 0], [V, 10, 0.8, 3.0, 1]],
+	[[A, 26, 0.4, 0.0, 0], [F, 12, 0.4, 5.0, 1]],
 	[[O, 8, 1.8, 0.0, 1], [N, 4, 2.6, 2.0, 0], [V, 12, 0.6, 6.0, 0]],
 	[[V, 30, 0.38, 0.0, 0], [O, 7, 1.9, 4.0, 1]],
 	[[N, 7, 1.9, 0.0, 0], [A, 34, 0.3, 3.0, 1], [F, 18, 0.3, 8.0, 0]],
@@ -171,10 +173,9 @@ static func hp_scale(wave: int, room: int = BEDROOM, rung: int = 0) -> float:
 
 
 static func warm_up(wave: int, rung: int = 0) -> float:
-	if rung > WARM_UP_MAX_RUNG:
-		return 1.0
+	var first: float = WARM_UP_HP if rung <= WARM_UP_MAX_RUNG else WARM_UP_HP_LADDER
 	var grown: float = float(wave - 1) / (WARM_UP_WAVES - 1.0)
-	return lerpf(WARM_UP_HP, 1.0, clampf(grown, 0.0, 1.0))
+	return lerpf(first, 1.0, clampf(grown, 0.0, 1.0))
 
 
 static func hp_at(wave: float, room: int) -> float:
@@ -189,20 +190,8 @@ static func clear_bonus(wave: int) -> int:
 	return 30 + wave * 4
 
 
-static func enemy_count(wave: int, room: int = BEDROOM, rung: int = 0) -> int:
-	var total: int = 0
-	for group: Array in groups(wave, room, rung):
-		var count: int = group[1]
-		total += count
-	return total
-
-
 ## What comes in a wave for the preview: one Vector2i(kind, count) per kind, in order of
 ## appearance in the table, the boss first.
-static func summary(wave: int, room: int = BEDROOM, rung: int = 0) -> Array[Vector2i]:
-	return summary_of(groups(wave, room, rung))
-
-
 static func summary_of(wave_groups: Array) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for group: Array in wave_groups:
@@ -231,27 +220,6 @@ static func scaled(wave_groups: Array, share: float) -> Array:
 		var interval: float = group[2]
 		result.append([kind, more, interval * float(count) / float(more), group[3], group[4]])
 	return result
-
-
-## The kind of bug that is met for the first time in this wave, -1 when there is none.
-static func new_kind(wave: int, room: int = BEDROOM, rung: int = 0) -> int:
-	for entry: Vector2i in summary(wave, room, rung):
-		var known: bool = false
-		for earlier: int in range(1, wave):
-			for old: Vector2i in summary(earlier, room, rung):
-				known = known or old.x == entry.x
-		if not known:
-			return entry.x
-	return -1
-
-
-## True when a group of this wave comes through the given entry.
-static func uses_entry(wave: int, entry: int, room: int = BEDROOM, rung: int = 0) -> bool:
-	for group: Array in groups(wave, room, rung):
-		var group_entry: int = group[4]
-		if group_entry == entry:
-			return true
-	return false
 
 
 ## The boss that closes a room.

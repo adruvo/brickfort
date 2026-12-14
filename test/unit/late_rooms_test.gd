@@ -185,7 +185,7 @@ func test_every_room_has_its_own_boss_and_new_bugs() -> void:
 		assert_bool(EnemyCatalog.is_boss(boss)).is_true()
 		assert_bool(bosses.has(boss)).is_false()
 		bosses.append(boss)
-		var last: Array[Vector2i] = WaveTable.summary(WaveTable.COUNT, room)
+		var last: Array[Vector2i] = WavePlan.create(room, 0).summary(WaveTable.COUNT)
 		assert_int(last[0].x).is_equal(boss)
 
 

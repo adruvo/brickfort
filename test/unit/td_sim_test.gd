@@ -97,14 +97,14 @@ func test_wave_without_defence_costs_lives_and_returns_to_build() -> void:
 	assert_int(sim.phase).is_equal(TdSim.Phase.WAVE)
 	assert_int(sim.brick_picks).is_equal(0)
 	assert_int(sim.coins).is_equal(TdSim.START_COINS + 2 * TdSim.SKIP_COINS)
-	assert_int(sim.enemies_waiting()).is_equal(WaveTable.enemy_count(1))
+	assert_int(sim.enemies_waiting()).is_equal(WavePlan.create(0, 0).enemy_count(1))
 	assert_bool(sim.events.has_kind(TdEvents.Kind.WAVE_STARTED)).is_true()
 	for tick: int in 20000:
 		sim.step()
 		if sim.phase != TdSim.Phase.WAVE:
 			break
 	assert_int(sim.phase).is_equal(TdSim.Phase.BUILD)
-	assert_int(sim.lives).is_equal(TdSim.START_LIVES - WaveTable.enemy_count(1))
+	assert_int(sim.lives).is_equal(TdSim.START_LIVES - WavePlan.create(0, 0).enemy_count(1))
 	assert_int(sim.waves_cleared).is_equal(1)
 	assert_int(sim.wave).is_equal(2)
 	assert_int(sim.brick_picks).is_equal(1)
@@ -135,11 +135,11 @@ func test_kills_pay_coins_and_coin_studs_pay_per_wave() -> void:
 	var before: int = sim.coins
 	_play_wave(sim)
 	assert_int(sim.lives).is_equal(TdSim.START_LIVES)
-	assert_int(sim.enemies.kills).is_equal(WaveTable.enemy_count(1))
+	assert_int(sim.enemies.kills).is_equal(WavePlan.create(0, 0).enemy_count(1))
 	var expected: int = (
 		before
 		+ 2 * TdSim.SKIP_COINS
-		+ WaveTable.enemy_count(1) * EnemyCatalog.BOUNTY[0]
+		+ WavePlan.create(0, 0).enemy_count(1) * EnemyCatalog.BOUNTY[0]
 		+ WaveTable.clear_bonus(1)
 		+ TdSim.COIN_STUD_PAYOUT
 	)
@@ -259,7 +259,7 @@ func test_wave_table_is_complete() -> void:
 	assert_array(WaveTable.groups(21)).is_empty()
 	var previous: float = 0.0
 	for wave: int in range(1, WaveTable.COUNT + 1):
-		assert_int(WaveTable.enemy_count(wave)).is_greater(0)
+		assert_int(WavePlan.create(0, 0).enemy_count(wave)).is_greater(0)
 		assert_float(WaveTable.hp_scale(wave)).is_greater(previous)
 		previous = WaveTable.hp_scale(wave)
 		for group: Array in WaveTable.groups(wave):
@@ -268,8 +268,8 @@ func test_wave_table_is_complete() -> void:
 			var entry: int = group[4]
 			assert_bool(EnemyCatalog.is_valid(kind)).is_true()
 			assert_bool(entry == 0 or entry == 1).is_true()
-	assert_bool(WaveTable.uses_entry(8, 1)).is_true()
-	assert_bool(WaveTable.uses_entry(1, 1)).is_false()
+	assert_bool(WavePlan.create(0, 0).uses_entry(8, 1)).is_true()
+	assert_bool(WavePlan.create(0, 0).uses_entry(1, 1)).is_false()
 	assert_bool(WaveTable.gives_sticker(2)).is_true()
 	assert_bool(WaveTable.gives_sticker(3)).is_false()
 	var last: Array = WaveTable.groups(WaveTable.COUNT)
@@ -336,23 +336,23 @@ func test_undo_waits_for_toys_and_ends_with_the_build_phase() -> void:
 
 
 func test_wave_summary_merges_groups_of_one_kind() -> void:
-	assert_array(WaveTable.summary(0)).is_empty()
+	assert_array(WavePlan.create(0, 0).summary(0)).is_empty()
 	var ants: Vector2i = Vector2i(EnemyCatalog.Kind.ANT, 28)
-	assert_that(WaveTable.summary(8)[0]).is_equal(ants)
+	assert_that(WavePlan.create(0, 0).summary(8)[0]).is_equal(ants)
 	for wave: int in range(1, WaveTable.COUNT + 1):
 		var total: int = 0
-		for entry: Vector2i in WaveTable.summary(wave):
+		for entry: Vector2i in WavePlan.create(0, 0).summary(wave):
 			total += entry.y
-		assert_int(total).is_equal(WaveTable.enemy_count(wave))
-	assert_int(WaveTable.summary(20)[0].x).is_equal(EnemyCatalog.Kind.QUEEN)
+		assert_int(total).is_equal(WavePlan.create(0, 0).enemy_count(wave))
+	assert_int(WavePlan.create(0, 0).summary(20)[0].x).is_equal(EnemyCatalog.Kind.QUEEN)
 
 
 func test_new_kinds_are_introduced_one_by_one() -> void:
-	assert_int(WaveTable.new_kind(1)).is_equal(EnemyCatalog.Kind.ANT)
-	assert_int(WaveTable.new_kind(2)).is_equal(-1)
-	assert_int(WaveTable.new_kind(3)).is_equal(EnemyCatalog.Kind.SPIDER)
-	assert_int(WaveTable.new_kind(9)).is_equal(EnemyCatalog.Kind.WASP)
-	assert_int(WaveTable.new_kind(20)).is_equal(EnemyCatalog.Kind.QUEEN)
+	assert_int(WavePlan.create(0, 0).new_kind(1)).is_equal(EnemyCatalog.Kind.ANT)
+	assert_int(WavePlan.create(0, 0).new_kind(2)).is_equal(-1)
+	assert_int(WavePlan.create(0, 0).new_kind(3)).is_equal(EnemyCatalog.Kind.SPIDER)
+	assert_int(WavePlan.create(0, 0).new_kind(9)).is_equal(EnemyCatalog.Kind.WASP)
+	assert_int(WavePlan.create(0, 0).new_kind(20)).is_equal(EnemyCatalog.Kind.QUEEN)
 
 
 func test_remaining_by_kind_counts_waiting_and_walking_bugs() -> void:

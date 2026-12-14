@@ -60,15 +60,18 @@ func test_every_band_of_the_ladder_is_harder_than_the_one_before(
 
 
 func test_starting_toy_set_gets_far_and_unlocks_make_it_easier() -> void:
+	# On the normal step both sets win nearly always here, so a harder one tells them apart.
+	var rung: int = LadderCatalog.Step.OPEN_DOORS
+	var room: int = RoomCatalog.Room.BEDROOM
 	var free_waves: int = 0
 	var free_lives: int = 0
 	var full_lives: int = 0
 	for index: int in RUNS:
-		var free: TdSim = TdSim.new(1000 + index, RunSetup.new())
+		var free: TdSim = TdSim.new(1000 + index, RunSetup.new(), room, rung)
 		TdBot.new(77 + index, TdBot.Style.MAZER).run(free)
 		free_waves += free.waves_cleared
 		free_lives += free.lives
-		var full: TdSim = TdSim.new(1000 + index, RunSetup.everything())
+		var full: TdSim = TdSim.new(1000 + index, RunSetup.everything(), room, rung)
 		TdBot.new(77 + index, TdBot.Style.MAZER).run(full)
 		full_lives += full.lives
 	@warning_ignore("integer_division")

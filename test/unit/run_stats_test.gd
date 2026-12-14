@@ -50,7 +50,7 @@ func test_damage_in_a_run_lands_on_the_right_toy_even_after_a_sale() -> void:
 	var total: int = sim.combat.stats.total_damage()
 	assert_int(total).is_greater(0)
 	# Every point of health that was shot off is booked exactly once.
-	assert_int(total).is_less_equal(int(EnemyCatalog.HP[0]) * WaveTable.enemy_count(1))
+	assert_int(total).is_less_equal(int(EnemyCatalog.HP[0]) * WavePlan.create(0, 0).enemy_count(1))
 	sim.sell_toy(Vector2i(4, 5))
 	assert_int(sim.combat.stats.total_damage()).is_equal(total)
 	var loaded: TdSim = TdSim.from_dict(sim.to_dict())

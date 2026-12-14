@@ -387,7 +387,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 		if not plan.endless and wave < WaveTable.COUNT:
 			enemies.max_hp[slot] *= LadderCatalog.GUEST_BOSS_HP[room]
 		elif _bosses > 0:
-			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP
+			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP[room]
 		enemies.hp[slot] = enemies.max_hp[slot]
 		_bosses += 1
 	elif every > 0 and order % every == every - 1:

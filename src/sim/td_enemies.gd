@@ -64,6 +64,8 @@ var stun_rest: PackedInt32Array = PackedInt32Array()
 var dash_ticks: PackedInt32Array = PackedInt32Array()
 ## Cells the bug still slides back after a punch.
 var push_left: PackedFloat32Array = PackedFloat32Array()
+## How far the next throw of a surprise box still carries this bug, 1.0 at first.
+var hold_off: PackedFloat32Array = PackedFloat32Array()
 ## Side of the path a wide bug walks on, 0 or 1 (see EnemyCatalog.WIDE).
 var lane: PackedByteArray = PackedByteArray()
 ## Cells per second of the kind, and 1 for a wide one: copied here once, the tables are slow.
@@ -125,6 +127,7 @@ func clear() -> void:
 	stun_rest.clear()
 	dash_ticks.clear()
 	push_left.clear()
+	hold_off.clear()
 	lane.clear()
 	pace.clear()
 	wide.clear()
@@ -178,6 +181,7 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	stun_rest[slot] = 0
 	dash_ticks[slot] = 0
 	push_left[slot] = 0.0
+	hold_off[slot] = 1.0
 	pace[slot] = EnemyCatalog.SPEED[enemy_kind]
 	wide[slot] = 1 if EnemyCatalog.WIDE[enemy_kind] else 0
 	if wide[slot] != 0:
@@ -299,15 +303,6 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	return true
 
 
-## Gone in one bite, with shell and armor. Nothing is left that could split.
-func swallow(slot: int) -> void:
-	if not is_alive(slot):
-		return
-	stats.count_damage(hp[slot])
-	stats.count_pop()
-	_die(slot, true)
-
-
 ## factor is the share of speed kept. A stronger slow replaces a weaker one.
 func slow(slot: int, factor: float, ticks: int) -> void:
 	if slot < 0 or slot >= count or alive[slot] == 0 or EnemyCatalog.SLIPPERY.has(kind[slot]):
@@ -367,8 +362,8 @@ func stun(slot: int, seconds: float) -> bool:
 
 
 ## Sends a bug back the way it came. Bosses are too heavy.
-func push_back(slot: int, cells: float) -> bool:
-	return TdPush.start(self, _grid, slot, cells)
+func push_back(slot: int, cells: float, heavy: bool = false) -> bool:
+	return TdPush.start(self, _grid, slot, cells, heavy)
 
 
 ## The enemy inside the range that is closest to the toy box, -1 when none.
@@ -461,6 +456,16 @@ func damage_line(
 	return hits
 
 
+## The boss with the most health left, -1 without one on the floor.
+func boss_index() -> int:
+	var best: int = -1
+	for slot: int in count:
+		if alive[slot] != 0 and EnemyCatalog.is_boss(kind[slot]):
+			if best < 0 or hp[slot] > hp[best]:
+				best = slot
+	return best
+
+
 func is_alive(slot: int) -> bool:
 	return slot >= 0 and slot < count and alive[slot] != 0
 
@@ -492,6 +497,7 @@ func _take_slot() -> int:
 	stun_rest.append(0)
 	dash_ticks.append(0)
 	push_left.append(0.0)
+	hold_off.append(1.0)
 	lane.append(0)
 	pace.append(1.0)
 	wide.append(0)
@@ -574,15 +580,13 @@ func _leak(slot: int) -> void:
 	_remove(slot)
 
 
-func _die(slot: int, whole: bool = false) -> void:
+func _die(slot: int) -> void:
 	var enemy_kind: int = kind[slot]
 	var bounty: int = EnemyCatalog.BOUNTY[enemy_kind] * bounty_mult
 	if EnemyCatalog.is_boss(enemy_kind):
 		bounty = boss_bounty
 		boss_kills += 1
 	kills += 1
-	if whole:
-		bounty *= ToyCatalog.MEAL_COINS
 	bounty += pops.popped(self, slot)
 	pending_bounty += bounty
 	_events.push(TdEvents.Kind.DIED, float(enemy_kind), x[slot], y[slot], float(bounty))
@@ -590,7 +594,7 @@ func _die(slot: int, whole: bool = false) -> void:
 	var at_y: float = y[slot]
 	var target: int = target_cell[slot]
 	_remove(slot)
-	if enemy_kind == EnemyCatalog.Kind.BUNNY and not whole:
+	if enemy_kind == EnemyCatalog.Kind.BUNNY:
 		for index: int in EnemyCatalog.SPLIT_COUNT:
 			var side: float = 0.18 if index % 2 == 0 else -0.18
 			spawn(EnemyCatalog.Kind.DUSTLING, at_x + side, at_y + side * 0.5, target)

@@ -211,74 +211,61 @@ func test_drum_beat_stuns_and_treasurer_pays_for_pops_nearby() -> void:
 	assert_int(_enemies.pending_bounty).is_equal(2 * EnemyCatalog.BOUNTY[ANT] + 1)
 
 
-func test_jack_swallows_the_biggest_bug_whole_and_ignores_small_fry() -> void:
-	var box: TdTower = _tower(ToyCatalog.Toy.JACK, 0)
-	var ant: int = _enemies.spawn(ANT, 4.5, 6.4, TdGrid.index_of(Vector2i(5, 7)))
-	_combat.step()
-	assert_int(box.shots).is_equal(0)
-	var bunny: int = _enemies.spawn(BUNNY, 5.5, 6.0, TdGrid.index_of(Vector2i(5, 6)))
-	var snail: int = _enemies.spawn(
-		EnemyCatalog.Kind.SNAIL, 5.0, 6.0, TdGrid.index_of(Vector2i(5, 6))
-	)
-	_enemies.hp[snail] = 5.0
-	box.cooldown = 0
-	_combat.step()
-	assert_bool(_enemies.is_alive(bunny)).is_false()
-	assert_bool(_enemies.is_alive(ant)).is_true()
-	assert_bool(_events.has_kind(TdEvents.Kind.GULP)).is_true()
-	# Swallowed whole: no dustlings, and the box chews for a long time.
-	assert_int(_enemies.alive_count).is_equal(2)
-	assert_int(box.cooldown).is_greater(100)
-	var coins: int = EnemyCatalog.BOUNTY[BUNNY] * ToyCatalog.MEAL_COINS
-	assert_int(_enemies.pending_bounty).is_equal(coins)
-	# The shell does not help the snail.
-	box.cooldown = 0
-	_combat.step()
-	assert_bool(_enemies.is_alive(snail)).is_false()
-
-
-func test_jack_bites_a_boss_and_swallows_a_champion() -> void:
+func test_jack_waits_for_a_bug_at_the_lid_and_throws_everybody_back() -> void:
 	var box: TdTower = _tower(ToyCatalog.Toy.JACK, 0)
 	box.level = 0
-	var queen: int = _enemies.spawn(EnemyCatalog.Kind.QUEEN, 5.5, 6.0, 60)
+	var reach: float = ToyCatalog.reach(ToyCatalog.Toy.JACK, 0)
+	var ant: int = _enemies.spawn(ANT, 4.5, 5.5 + reach * 0.9, TdGrid.index_of(Vector2i(5, 7)))
+	_enemies.hp[ant] = 500.0
 	_combat.step()
-	var bite: float = _enemies.max_hp[queen] - _enemies.hp[queen]
-	assert_float(bite).is_equal(ToyCatalog.damage(ToyCatalog.Toy.JACK, 0))
-	_enemies.hp[queen] = 1.0
-	var champion: int = _enemies.spawn(ANT, 5.5, 5.8, 60)
-	_enemies.make_champion(champion)
+	assert_int(box.shots).is_equal(0)
+	var beetle: int = _enemies.spawn(
+		EnemyCatalog.Kind.BEETLE, 5.5, 5.9, TdGrid.index_of(Vector2i(5, 7))
+	)
+	_enemies.hp[beetle] = 500.0
 	box.cooldown = 0
 	_combat.step()
-	assert_bool(_enemies.is_alive(champion)).is_false()
-	assert_bool(_enemies.is_alive(queen)).is_true()
-	# When nothing can be held any more the box chews longer, too.
-	var quick: int = _combat.cooldown_ticks(box)
-	_enemies.grip = 0.5
-	assert_int(_combat.cooldown_ticks(box)).is_equal(quick * 2)
+	assert_bool(_events.has_kind(TdEvents.Kind.BOING)).is_true()
+	var hit: float = ToyCatalog.damage(ToyCatalog.Toy.JACK, 0)
+	for slot: int in [ant, beetle]:
+		# The shell of a beetle does not help against the lid.
+		assert_float(_enemies.hp[slot]).is_equal_approx(500.0 - hit, 0.1)
+		assert_float(_enemies.push_left[slot]).is_greater(3.0)
 
 
-func test_jack_glove_throws_the_others_back() -> void:
+func test_jack_throws_the_same_bug_less_far_every_time() -> void:
+	var slot: int = _enemies.spawn(ANT, 5.5, 5.5, TdGrid.index_of(Vector2i(5, 6)))
+	assert_bool(_enemies.push_back(slot, 4.0, true)).is_true()
+	var first: float = _enemies.push_left[slot]
+	_enemies.push_left[slot] = 0.0
+	assert_bool(_enemies.push_back(slot, 4.0, true)).is_true()
+	assert_float(_enemies.push_left[slot]).is_equal_approx(first * ToyCatalog.BRACED, 0.001)
+
+
+func test_jack_makes_a_boss_stumble_and_nothing_else_can() -> void:
 	_tower(ToyCatalog.Toy.JACK, A)
-	_enemies.spawn(BUNNY, 5.5, 6.0, TdGrid.index_of(Vector2i(5, 6)))
-	var ant: int = _enemies.spawn(ANT, 5.5, 6.2, TdGrid.index_of(Vector2i(5, 7)))
-	_combat.step()
-	var before: float = _enemies.progress[ant]
-	for tick: int in 20:
-		_enemies.step()
-	assert_float(_enemies.progress[ant]).is_greater(before + 1.5)
-	var queen: int = _enemies.spawn(EnemyCatalog.Kind.QUEEN, 5.5, 6.0, 60)
+	var queen: int = _enemies.spawn(
+		EnemyCatalog.Kind.QUEEN, 5.5, 6.0, TdGrid.index_of(Vector2i(5, 6))
+	)
 	assert_bool(_enemies.push_back(queen, 3.0)).is_false()
-
-
-func test_jack_confetti_is_worth_a_share_of_the_meal() -> void:
-	_tower(ToyCatalog.Toy.JACK, B)
-	var bunny: int = _enemies.spawn(BUNNY, 5.5, 5.9, TdGrid.index_of(Vector2i(5, 6)))
-	var near: int = _dummy(Vector2(6.3, 5.5))
-	_enemies.kind[near] = ANT
 	_combat.step()
-	assert_bool(_enemies.is_alive(bunny)).is_false()
-	assert_float(_lost(near)).is_equal_approx(EnemyCatalog.HP[BUNNY] * 0.5, 0.1)
-	assert_bool(_events.has_kind(TdEvents.Kind.BANG)).is_true()
+	assert_float(_enemies.push_left[queen]).is_equal_approx(ToyCatalog.BOSS_STUMBLE, 0.01)
+
+
+func test_jack_glove_throws_farther_and_confetti_leaves_them_dizzy() -> void:
+	var glove: TdTower = _tower(ToyCatalog.Toy.JACK, A)
+	var ant: int = _enemies.spawn(ANT, 5.5, 6.2, TdGrid.index_of(Vector2i(5, 7)))
+	_enemies.hp[ant] = 5000.0
+	_combat.step()
+	var far: float = _enemies.push_left[ant]
+	assert_int(_enemies.stun_ticks[ant]).is_equal(0)
+	_combat.remove(glove)
+	_tower(ToyCatalog.Toy.JACK, B)
+	var other: int = _enemies.spawn(ANT, 5.5, 6.2, TdGrid.index_of(Vector2i(5, 7)))
+	_enemies.hp[other] = 5000.0
+	_combat.step()
+	assert_float(_enemies.push_left[other]).is_less(far)
+	assert_int(_enemies.stun_ticks[other]).is_greater(0)
 
 
 func test_upgrade_keeps_the_branch() -> void:

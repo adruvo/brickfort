@@ -34,16 +34,12 @@ const FRENZY_MAX: float = 1.5
 ## Drum A: how long the beat holds the bugs.
 const BEAT_STUN_SECONDS: float = 0.5
 
-## The surprise box swallows a bug whole, however much health is left. Small fry is below
-## its dignity: it only opens for kinds with at least this health in the table, and for
-## champions. A boss is too big, the box bites off its damage value instead.
-const GULP_HP: float = 30.0
-## A swallowed bug pays this many times its coins.
-const MEAL_COINS: int = 4
-## Jack A: how far around the box the lid throws everybody back.
-const FLING_RADIUS: float = 1.9
-## Jack B: share of the full health of the swallowed bug that the confetti deals around it.
-const CONFETTI_SHARE: PackedFloat32Array = [0.0, 0.0, 0.0, 0.5, 0.8]
+## The lid of the surprise box opens when a bug is this close, as a share of its reach.
+const LID_SHARE: float = 0.7
+## Cells a boss stumbles back when the box opens.
+const BOSS_STUMBLE: float = 1.2
+## Every further throw carries the same bug only this share as far.
+const BRACED: float = 0.75
 ## Clay: how long a lump lies, how close a bug steps into it, and how far it splashes.
 const LUMP_STEP: float = 0.36
 const LUMP_SPLASH: float = 0.75
@@ -64,7 +60,7 @@ const IDS: PackedStringArray = [
 	"soldier", "robot", "water", "plane", "marble", "top", "drum", "jack", "clay", "lens", "train"
 ]
 const _GROUND: Array[int] = [Toy.MARBLE, Toy.TOP, Toy.JACK, Toy.CLAY, Toy.TRAIN]
-const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 110, 70, 90, 130]
+const COST: PackedInt32Array = [50, 120, 60, 95, 100, 80, 90, 100, 70, 90, 130]
 const _UPGRADE: Array[Array] = [
 	[45, 95],
 	[95, 180],
@@ -73,7 +69,7 @@ const _UPGRADE: Array[Array] = [
 	[85, 155],
 	[70, 130],
 	[80, 140],
-	[95, 170],
+	[85, 160],
 	[60, 110],
 	[80, 160],
 	[110, 190]
@@ -86,7 +82,7 @@ const _DAMAGE: Array[Array] = [
 	[23.0, 30.0, 47.0, 27.0, 44.0],
 	[9.0, 12.0, 20.0, 12.0, 19.0],
 	[0.0, 14.0, 30.0, 0.0, 0.0],
-	[240.0, 330.0, 520.0, 300.0, 440.0],
+	[40.0, 55.0, 90.0, 80.0, 140.0],
 	[34.0, 40.0, 66.0, 62.0, 110.0],
 	[2.6, 3.0, 4.8, 3.2, 5.2],
 	[46.0, 62.0, 105.0, 60.0, 84.0],
@@ -99,7 +95,7 @@ const _COOLDOWN: Array[Array] = [
 	[1.9, 1.8, 1.55, 1.9, 1.6],
 	[0.5, 0.5, 0.45, 0.5, 0.42],
 	[0.0, 3.2, 2.5, 0.0, 0.0],
-	[4.5, 3.8, 2.6, 4.0, 3.0],
+	[4.5, 4.2, 3.6, 4.0, 3.2],
 	[2.6, 2.4, 2.0, 2.4, 1.9],
 	[0.2, 0.2, 0.2, 0.2, 0.2],
 	[7.0, 6.5, 5.6, 4.8, 3.8],
@@ -112,14 +108,14 @@ const _RANGE: Array[Array] = [
 	[3.0, 3.2, 3.5, 3.2, 3.6],
 	[1.6, 2.2, 2.7, 1.6, 1.8],
 	[1.6, 2.2, 2.6, 2.2, 2.8],
-	[1.7, 1.8, 2.0, 1.9, 2.2],
+	[1.9, 2.1, 2.4, 2.1, 2.4],
 	[2.2, 2.4, 2.7, 2.4, 2.7],
 	[2.8, 3.0, 3.4, 3.2, 3.7],
 	[1.6, 1.6, 1.8, 1.6, 1.8],
 ]
 ## What the number means depends on the toy: soldier targets per shot (B), robot seconds of
 ## shock (B), water share of speed removed, plane and marble splash radius, drum share of
-## extra fire rate, jack cells of push (A) or confetti radius (B), clay seconds it holds (bought,
+## extra fire rate, jack cells it throws a bug back, clay seconds it holds (bought,
 ## A) or blast radius (B), train cells it pushes a bug back.
 const _SPECIAL: Array[Array] = [
 	[1.0, 1.0, 1.0, 3.0, 4.0],
@@ -129,13 +125,14 @@ const _SPECIAL: Array[Array] = [
 	[1.1, 1.15, 1.3, 1.2, 1.45],
 	[0.0, 0.0, 0.0, 0.0, 0.0],
 	[0.25, 0.3, 0.4, 0.3, 0.4],
-	[0.0, 3.0, 5.0, 1.5, 1.9],
+	[5.0, 7.0, 9.0, 5.0, 6.0],
 	[0.9, 1.5, 2.1, 1.3, 1.6],
 	[0.0, 0.0, 0.0, 0.0, 0.0],
 	[1.0, 2.0, 3.0, 1.0, 1.0],
 ]
 ## Second number: planes per launch (plane A), hops of the marble (marble A), coins per pop
-## nearby (drum B), lumps that lie ready (clay), rays (lens), cells the train goes.
+## nearby (drum B), seconds a thrown bug stays dizzy (jack B), lumps that lie
+## ready (clay), rays (lens), cells the train goes.
 const _EXTRA: Array[Array] = [
 	[0, 0, 0, 0, 0],
 	[0, 0, 0, 0, 0],
@@ -144,7 +141,7 @@ const _EXTRA: Array[Array] = [
 	[0, 2, 4, 0, 0],
 	[0, 0, 0, 0, 0],
 	[0, 0, 0, 1, 2],
-	[0, 0, 0, 0, 0],
+	[0, 0, 0, 1, 2],
 	[3, 4, 5, 3, 4],
 	[1, 2, 3, 1, 1],
 	[9, 11, 14, 14, 20],

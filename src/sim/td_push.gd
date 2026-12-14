@@ -6,15 +6,23 @@ const DT: float = 1.0 / 30.0
 const SPEED: float = 9.0
 
 
-## Sends a bug back. Bosses are too heavy, silverfish too slippery, and the parts of a
-## centipede hold on to each other.
-static func start(enemies: TdEnemies, grid: TdGrid, slot: int, cells: float) -> bool:
+## Sends a bug back. Bosses are too heavy for everything but the surprise box (heavy),
+## silverfish too slippery, and the parts of a centipede hold on to each other.
+static func start(
+	enemies: TdEnemies, grid: TdGrid, slot: int, cells: float, heavy: bool = false
+) -> bool:
 	if not enemies.is_alive(slot) or enemies.push_left[slot] > 0.0 or enemies.leader[slot] >= 0:
 		return false
 	var kind: int = enemies.kind[slot]
-	if EnemyCatalog.is_boss(kind) or EnemyCatalog.SLIPPERY.has(kind):
+	if EnemyCatalog.SLIPPERY.has(kind) or kind == EnemyCatalog.Kind.CENTIPEDE:
+		return false
+	if EnemyCatalog.is_boss(kind) and not heavy:
 		return false
 	enemies.push_left[slot] = cells * enemies.grip
+	if heavy:
+		# Bugs brace themselves, or one box would hold a slow one for good.
+		enemies.push_left[slot] *= enemies.hold_off[slot]
+		enemies.hold_off[slot] *= ToyCatalog.BRACED
 	var target: int = enemies.target_cell[slot]
 	if target >= 0:
 		enemies.target_cell[slot] = grid.cell_behind(target, enemies.x[slot], enemies.y[slot])

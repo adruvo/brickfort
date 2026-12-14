@@ -36,10 +36,12 @@ func test_the_queen_lays_ants() -> void:
 	assert_int(_enemies.alive_count).is_equal(1 + EnemyCatalog.QUEEN_BROOD_SIZE)
 
 
-func test_the_box_only_opens_for_big_bugs() -> void:
-	var ant: int = _at(EnemyCatalog.Kind.ANT, Vector2(4.5, 5.5))
-	var from: Vector2 = Vector2(5.5, 5.5)
-	assert_bool(TdTricks.is_big(_enemies, ant)).is_false()
-	assert_int(TdTricks.biggest(_enemies, from, 3.0, false)).is_equal(-1)
-	var beetle: int = _at(EnemyCatalog.Kind.BEETLE, Vector2(6.5, 5.5))
-	assert_int(TdTricks.biggest(_enemies, from, 3.0, false)).is_equal(beetle)
+func test_the_strongest_boss_is_the_one_on_the_board() -> void:
+	_at(EnemyCatalog.Kind.ANT, Vector2(4.5, 5.5))
+	assert_int(_enemies.boss_index()).is_equal(-1)
+	var weak: int = _at(EnemyCatalog.Kind.QUEEN, Vector2(5.5, 5.5))
+	var strong: int = _at(EnemyCatalog.Kind.ROACH_KING, Vector2(6.5, 5.5))
+	_enemies.hp[weak] = 10.0
+	assert_int(_enemies.boss_index()).is_equal(strong)
+	_enemies.hp[strong] = 5.0
+	assert_int(_enemies.boss_index()).is_equal(weak)

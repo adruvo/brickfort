@@ -139,7 +139,7 @@ func rate_of(tower: TdTower) -> float:
 func cooldown_ticks(tower: TdTower) -> int:
 	var seconds: float = ToyCatalog.cooldown(tower.toy, tower.variant()) / rate_of(tower)
 	if tower.toy == ToyCatalog.Toy.JACK:
-		# In a long endless run the box chews longer and longer.
+		# In a long endless run the lid takes longer and longer to wind up.
 		seconds /= _enemies.grip
 	return maxi(roundi(seconds / DT), 1)
 

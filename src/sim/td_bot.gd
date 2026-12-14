@@ -312,7 +312,7 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
 		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
 		ToyCatalog.Toy.TOP: 0.4 + 0.8 * small / total,
-		ToyCatalog.Toy.JACK: 0.3 + 1.0 * big / total,
+		ToyCatalog.Toy.JACK: 0.7,
 		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
 		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,
 		ToyCatalog.Toy.TRAIN: 0.6 + 0.4 * big / total,

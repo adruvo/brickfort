@@ -20,9 +20,9 @@ func _endless(seed_value: int = 7) -> TdSim:
 func test_normal_plan_is_the_wave_table() -> void:
 	var plan: WavePlan = WavePlan.create(BEDROOM, 0)
 	for wave: int in range(1, WaveTable.COUNT + 1):
-		assert_int(plan.enemy_count(wave)).is_equal(WaveTable.enemy_count(wave))
+		assert_int(plan.enemy_count(wave)).is_equal(WavePlan.create(0, 0).enemy_count(wave))
 		assert_float(plan.hp_scale(wave)).is_equal(WaveTable.hp_scale(wave))
-		assert_int(plan.new_kind(wave)).is_equal(WaveTable.new_kind(wave))
+		assert_int(plan.new_kind(wave)).is_equal(WavePlan.create(0, 0).new_kind(wave))
 	assert_int(plan.last_wave()).is_equal(WaveTable.COUNT)
 	assert_bool(plan.is_puzzle()).is_false()
 

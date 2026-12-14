@@ -27,12 +27,14 @@ func test_steps_stack() -> void:
 func test_tough_fragile_and_hurry() -> void:
 	var normal: TdSim = _sim(0)
 	normal.start_wave()
-	assert_float(normal.enemies.hp_mult).is_equal(WaveTable.WARM_UP_HP)
+	assert_float(normal.enemies.hp_mult).is_equal_approx(
+		WaveTable.WARM_UP_HP * WaveTable.ROOM_HP[0], 0.0001
+	)
 	assert_int(normal.lives).is_equal(TdSim.START_LIVES)
 	var tough: TdSim = _sim(LadderCatalog.Step.TOUGH)
 	tough.start_wave()
 	assert_float(tough.enemies.hp_mult / normal.enemies.hp_mult).is_equal_approx(
-		LadderCatalog.hp_mult(1), 0.0001
+		LadderCatalog.hp_mult(1, 0), 0.0001
 	)
 	assert_int(_sim(LadderCatalog.Step.FRAGILE).lives).is_equal(LadderCatalog.FRAGILE_LIVES)
 	var hurry: TdSim = _sim(LadderCatalog.Step.HURRY)
@@ -40,12 +42,14 @@ func test_tough_fragile_and_hurry() -> void:
 	assert_float(hurry.enemies.speed_mult).is_equal(LadderCatalog.HURRY_SPEED)
 
 
-func test_the_first_waves_are_gentle_only_on_the_low_steps() -> void:
+func test_the_first_waves_are_gentle_most_of_all_on_the_low_steps() -> void:
 	assert_float(WaveTable.warm_up(1)).is_equal(WaveTable.WARM_UP_HP)
 	assert_float(WaveTable.warm_up(5)).is_between(WaveTable.WARM_UP_HP, 1.0)
 	assert_float(WaveTable.warm_up(int(WaveTable.WARM_UP_WAVES))).is_equal(1.0)
 	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.FRAGILE)).is_less(1.0)
-	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.OPEN_DOORS)).is_equal(1.0)
+	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.OPEN_DOORS)).is_equal(
+		WaveTable.WARM_UP_HP_LADDER
+	)
 
 
 func test_open_doors_uses_both_entries_from_wave_three() -> void:
@@ -55,7 +59,9 @@ func test_open_doors_uses_both_entries_from_wave_three() -> void:
 	assert_bool(sim.entry_active(1)).is_true()
 	# The same bugs, only from two sides.
 	for wave: int in range(1, 8):
-		assert_int(WaveTable.enemy_count(wave, 0, 3)).is_equal(WaveTable.enemy_count(wave))
+		assert_int(WavePlan.create(0, 3).enemy_count(wave)).is_equal(
+			WavePlan.create(0, 0).enemy_count(wave)
+		)
 
 
 func test_thrift_and_prices_cost_coins() -> void:
@@ -90,7 +96,9 @@ func test_every_tenth_bug_is_a_champion() -> void:
 				seen[born] = true
 				champions += sim.enemies.elite[slot]
 	@warning_ignore("integer_division")
-	assert_int(champions).is_equal(WaveTable.enemy_count(4) / LadderCatalog.CHAMPION_EVERY)
+	assert_int(champions).is_equal(
+		WavePlan.create(0, 0).enemy_count(4) / LadderCatalog.CHAMPION_EVERY
+	)
 
 
 func test_champions_have_more_health_and_pay_as_usual() -> void:
@@ -118,14 +126,14 @@ func test_short_offer_gives_two_to_choose_from() -> void:
 func test_bosses_come_early_and_as_a_pair() -> void:
 	for room: int in RoomCatalog.COUNT:
 		var boss: int = WaveTable.boss_of(room)
-		for entry: Vector2i in WaveTable.summary(LadderCatalog.EARLY_BOSS_WAVE, room, 7):
+		for entry: Vector2i in WavePlan.create(room, 7).summary(LadderCatalog.EARLY_BOSS_WAVE):
 			assert_int(entry.x).is_not_equal(boss)
 		var early: int = 0
-		for entry: Vector2i in WaveTable.summary(LadderCatalog.EARLY_BOSS_WAVE, room, 8):
+		for entry: Vector2i in WavePlan.create(room, 8).summary(LadderCatalog.EARLY_BOSS_WAVE):
 			early += entry.y if entry.x == boss else 0
 		assert_int(early).is_equal(1)
-		assert_int(WaveTable.summary(WaveTable.COUNT, room, 9)[0].y).is_equal(1)
-		assert_int(WaveTable.summary(WaveTable.COUNT, room, 10)[0].y).is_equal(2)
+		assert_int(WavePlan.create(room, 9).summary(WaveTable.COUNT)[0].y).is_equal(1)
+		assert_int(WavePlan.create(room, 10).summary(WaveTable.COUNT)[0].y).is_equal(2)
 	var sim: TdSim = _sim(LadderCatalog.Step.EARLY_BOSS)
 	sim.wave = LadderCatalog.EARLY_BOSS_WAVE
 	sim.start_wave()

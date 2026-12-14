@@ -93,7 +93,7 @@ func hp_scale(wave: int) -> float:
 		return puzzle_hp
 	if endless:
 		return EndlessTable.hp_scale(wave, room)
-	var scale: float = WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung)
+	var scale: float = WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung, room)
 	if has(TwistCatalog.Twist.SWARM):
 		scale *= TwistCatalog.SWARM_HP
 	if has(TwistCatalog.Twist.GIANTS):

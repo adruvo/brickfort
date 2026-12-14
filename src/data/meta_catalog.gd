@@ -30,6 +30,10 @@ const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.LENS: "toy_lens",
 	ToyCatalog.Toy.TRAIN: "toy_train",
 }
+const _STUD_UNLOCKS: Dictionary[String, int] = {
+	"stud_coin": BrickCatalog.Stud.COIN,
+	"stud_slow": BrickCatalog.Stud.SLOW,
+}
 
 
 static func ids() -> PackedStringArray:
@@ -67,26 +71,45 @@ static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 	for toy: int in _TOY_UNLOCKS:
 		if _has(unlocked, _TOY_UNLOCKS[toy], full_game):
 			setup.toys[toy] = true
-	if _has(unlocked, "stud_coin", full_game):
-		setup.studs.append(BrickCatalog.Stud.COIN)
-	if _has(unlocked, "stud_slow", full_game):
-		setup.studs.append(BrickCatalog.Stud.SLOW)
+	for id: String in _STUD_UNLOCKS:
+		if _has(unlocked, id, full_game):
+			setup.studs.append(_STUD_UNLOCKS[id])
 	if _has(unlocked, "bricks_fancy", full_game):
 		setup.shapes.append_array(BrickCatalog.FANCY_SHAPES)
-	if _has(unlocked, "stickers_a", full_game):
-		setup.stickers.append_array(StickerCatalog.SHEET_A)
-	if _has(unlocked, "stickers_b", full_game):
-		setup.stickers.append_array(StickerCatalog.SHEET_B)
-	if _has(unlocked, "stickers_c", full_game):
-		setup.stickers.append_array(StickerCatalog.SHEET_C)
-	if _has(unlocked, "stickers_d", full_game):
-		setup.stickers.append_array(StickerCatalog.SHEET_D)
+	for id: String in ids():
+		if _has(unlocked, id, full_game):
+			setup.stickers.append_array(stickers_of(id))
 	return setup
 
 
 ## The unlock that gives a toy, "" for the toys every profile has.
 static func unlock_of_toy(toy: int) -> String:
 	return _TOY_UNLOCKS.get(toy, "")
+
+
+## The toy an unlock gives, -1 when it gives something else.
+static func toy_of(id: String) -> int:
+	var toy: Variant = _TOY_UNLOCKS.find_key(id)
+	return -1 if toy == null else int(str(toy))
+
+
+## The special stud an unlock gives, NONE when it gives something else.
+static func stud_of(id: String) -> int:
+	return _STUD_UNLOCKS.get(id, BrickCatalog.Stud.NONE)
+
+
+## The stickers an unlock gives.
+static func stickers_of(id: String) -> Array[int]:
+	match id:
+		"stickers_a":
+			return StickerCatalog.SHEET_A
+		"stickers_b":
+			return StickerCatalog.SHEET_B
+		"stickers_c":
+			return StickerCatalog.SHEET_C
+		"stickers_d":
+			return StickerCatalog.SHEET_D
+	return []
 
 
 ## May this profile start a run in the room? Every room but the first belongs to the full
