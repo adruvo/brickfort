@@ -14,6 +14,17 @@ static func add(parent: Node3D, room: int) -> void:
 	var mesh: ArrayMesh = build(room)
 	var instance: MeshInstance3D = RoomDecor.add(parent, mesh, GameMaterials.plastic())
 	instance.name = "Dressing"
+	var tall: MeshInstance3D = RoomDecor.add(parent, build_tall(room), GameMaterials.plastic())
+	tall.name = "DressingTall"
+	tall.visible = false
+
+
+## Shows the set that suits the orientation: portrait sees only two narrow strips beside the
+## rug, wider at the far end, so it gets its own smaller things tucked into them.
+static func orient(parent: Node3D, portrait: bool) -> void:
+	var tall: Node3D = parent.get_node_or_null(^"DressingTall")
+	if tall != null:
+		tall.visible = portrait
 
 
 static func build(room: int) -> ArrayMesh:
@@ -30,6 +41,120 @@ static func build(room: int) -> ArrayMesh:
 		_:
 			_bedroom(kit)
 	return kit.commit()
+
+
+## The portrait set: smaller things in the two strips beside the rug that a phone sees, more
+## of them at the far end where the strips are wider. |x| stays above 6.7, so the rug and its
+## border stay free.
+static func build_tall(room: int) -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	match room:
+		RoomCatalog.Room.KITCHEN:
+			_kitchen_tall(kit)
+		RoomCatalog.Room.BATHROOM:
+			_bathroom_tall(kit)
+		RoomCatalog.Room.ATTIC:
+			_attic_tall(kit)
+		RoomCatalog.Room.GARDEN:
+			_garden_tall(kit)
+		_:
+			_bedroom_tall(kit)
+	return kit.commit()
+
+
+static func _bedroom_tall(kit: MeshKit) -> void:
+	DecorProps.block(kit, Vector3(-7.15, 0.0, -3.6), Color("e5383b"), 0.3)
+	DecorProps.block(kit, Vector3(-7.2, 0.0, -2.9), Color("2f7fe6"), -0.2, 0.42)
+	DecorProps.crayon(kit, Vector3(-7.0, 0.0, -0.4), Color("3dba5c"), 0.25)
+	DecorProps.car(kit, Vector3(7.35, 0.0, -3.4), Color("ffc61a"), 0.4)
+	DecorProps.ball(kit, Vector3(7.2, 0.0, -0.4), 0.3, Color("e5383b"), Color.WHITE)
+	DecorProps.crayon(kit, Vector3(7.0, 0.0, 2.4), Color("9d5bd6"), -0.3)
+	DecorProps.crayon(kit, Vector3(7.05, 0.0, 2.9), Color("ff8a1f"), 0.1)
+	DecorProps.block(kit, Vector3(6.95, 0.0, 5.6), Color("3dba5c"), 0.6, 0.4)
+
+
+static func _kitchen_tall(kit: MeshKit) -> void:
+	for apple: int in 2:
+		var at: Vector3 = Vector3(-7.1 - 0.1 * float(apple), 0.0, -5.6 + 0.6 * float(apple))
+		kit.ball(at + Vector3(0.0, 0.24, 0.0), Vector3.ONE * 0.24, Color("e5383b"), 12, 7)
+		kit.cylinder(at + Vector3(0.0, 0.5, 0.0), 0.025, 0.14, DecorProps.WOOD, 5)
+	var spoon: Basis = Basis(Vector3.UP, 0.5) * Basis(Vector3.BACK, PI * 0.5)
+	kit.cylinder(Vector3(-7.0, 0.05, 0.6), 0.04, 0.8, Color("c9ced6"), 6, -1.0, spoon)
+	kit.ball(
+		Vector3(-7.0, 0.06, 0.6) + spoon * Vector3(0.0, 0.5, 0.0),
+		Vector3(0.14, 0.05, 0.2),
+		Color("c9ced6"),
+		10,
+		5,
+		Basis(Vector3.UP, 0.5)
+	)
+	kit.cylinder(Vector3(7.3, 0.3, -4.2), 0.26, 0.6, Color("ffc61a"), 14, 0.3)
+	kit.cylinder(Vector3(7.3, 0.61, -4.2), 0.22, 0.02, Color("8a5a36"), 14)
+	DecorProps.ball(kit, Vector3(7.15, 0.0, -1.0), 0.26, Color("ff8a1f"), Color("ff8a1f"))
+	kit.cylinder(Vector3(7.05, 0.05, 2.6), 0.36, 0.1, Color("e3b47c"), 14)
+	for chip: int in 3:
+		kit.ball(
+			Vector3(6.95 + 0.12 * float(chip), 0.11, 2.5 + 0.1 * float(chip % 2)),
+			Vector3.ONE * 0.05,
+			Color("5a3a22"),
+			6,
+			4
+		)
+
+
+static func _bathroom_tall(kit: MeshKit) -> void:
+	kit.box(
+		Vector3(-7.1, 0.1, -4.4), Vector3(0.5, 0.2, 0.8), Color("ff9ac4"), Basis(Vector3.UP, 0.3)
+	)
+	kit.box(Vector3(-7.05, 0.16, -1.0), Vector3(0.45, 0.32, 0.7), Color("ffd84a"))
+	DecorProps.disc(kit, Vector3(-7.0, 0.0, 2.2), Vector2(0.45, 0.6), Color("bfe8f7"))
+	kit.cylinder(Vector3(7.3, 0.45, -4.0), 0.24, 0.9, Color("53b9ff"), 12)
+	kit.cylinder(Vector3(7.3, 0.98, -4.0), 0.1, 0.16, Color.WHITE, 10)
+	DecorProps.ball(kit, Vector3(7.15, 0.0, -0.8), 0.28, Color("ff5fa2"), Color("ffc61a"))
+	kit.box(Vector3(7.0, 0.04, 2.8), Vector3(0.6, 0.08, 0.9), Color.WHITE, Basis(Vector3.UP, -0.2))
+
+
+static func _attic_tall(kit: MeshKit) -> void:
+	DecorProps.block(kit, Vector3(-7.15, 0.0, -4.0), Color("8c3b44"), 0.4, 0.55)
+	kit.cylinder(Vector3(-7.05, 0.3, -1.2), 0.12, 0.6, Color("f2e6cf"), 10)
+	kit.cylinder(Vector3(-7.05, 0.04, -1.2), 0.24, 0.08, Color("b08d57"), 12)
+	DecorProps.spool(kit, Vector3(7.25, 0.0, -4.4), Color("c9443c"))
+	var buttons: Array[Color] = [Color("e9c46a"), Color("4f86c6"), Color("8c3b44")]
+	for button: int in buttons.size():
+		kit.cylinder(
+			Vector3(7.0 + 0.2 * float(button % 2), 0.03, -1.0 + 0.4 * float(button)),
+			0.13,
+			0.05,
+			buttons[button],
+			10
+		)
+	var two: Array[Color] = [OLD_BOOKS[0], OLD_BOOKS[1]]
+	DecorProps.books(kit, Vector3(7.05, 0.0, 2.6), two, 0.9)
+
+
+static func _garden_tall(kit: MeshKit) -> void:
+	DecorProps.mushroom(kit, Vector3(-7.1, 0.0, -4.6), 0.9, Color("e5383b"))
+	DecorProps.mushroom(kit, Vector3(-7.2, 0.0, -4.0), 0.6, Color("ff8a1f"))
+	for stone: int in 3:
+		kit.ball(
+			Vector3(-7.0, 0.06, -0.8 + 0.5 * float(stone)),
+			Vector3(0.22, 0.12, 0.18),
+			Color("c9c2b4").darkened(0.08 * float(stone)),
+			8,
+			5
+		)
+	DecorProps.mushroom(kit, Vector3(7.25, 0.0, -4.2), 1.0, Color("e5383b"))
+	DecorProps.ball(kit, Vector3(7.15, 0.0, -0.6), 0.3, Color("2f7fe6"), Color.WHITE)
+	for petal: int in 5:
+		var angle: float = TAU * float(petal) / 5.0
+		kit.ball(
+			Vector3(7.0 + cos(angle) * 0.14, 0.05, 2.6 + sin(angle) * 0.14),
+			Vector3(0.1, 0.03, 0.1),
+			Color.WHITE,
+			6,
+			3
+		)
+	kit.ball(Vector3(7.0, 0.07, 2.6), Vector3.ONE * 0.07, Color("ffc61a"), 6, 4)
 
 
 ## Bedtime: slippers by the door, a pile of story books, a rocket and a xylophone on the

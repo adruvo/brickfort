@@ -136,3 +136,38 @@ static func mushroom(kit: MeshKit, at: Vector3, size: float, cap: Color) -> void
 			6,
 			4
 		)
+
+
+## A crayon lying on the floor: a colored stick with a paper band and a sharpened tip.
+static func crayon(kit: MeshKit, at: Vector3, color: Color, turn: float) -> void:
+	var lie: Basis = Basis(Vector3.UP, turn) * Basis(Vector3.BACK, PI * 0.5)
+	var center: Vector3 = at + Vector3(0.0, 0.08, 0.0)
+	kit.cylinder(center, 0.08, 0.62, color, 8, -1.0, lie)
+	kit.cylinder(center + lie * Vector3(0.0, -0.05, 0.0), 0.085, 0.3, PAPER, 8, -1.0, lie)
+	kit.cylinder(center + lie * Vector3(0.0, 0.4, 0.0), 0.08, 0.18, color, 8, 0.01, lie)
+
+
+## A wooden letter block with a colored face on top.
+static func block(kit: MeshKit, at: Vector3, color: Color, turn: float, size: float = 0.5) -> void:
+	var spin: Basis = Basis(Vector3.UP, turn)
+	kit.box(at + Vector3(0.0, size * 0.5, 0.0), Vector3.ONE * size, Color("f2d9a6"), spin)
+	kit.box(
+		at + Vector3(0.0, size + 0.005, 0.0), Vector3(size * 0.7, 0.02, size * 0.7), color, spin
+	)
+
+
+## A small toy car: body, cabin and four black wheels.
+static func car(kit: MeshKit, at: Vector3, color: Color, turn: float) -> void:
+	var spin: Basis = Basis(Vector3.UP, turn)
+	kit.box(at + Vector3(0.0, 0.17, 0.0), Vector3(0.42, 0.16, 0.8), color, spin)
+	kit.box(at + spin * Vector3(0.0, 0.31, -0.05), Vector3(0.36, 0.14, 0.4), Color("bfe8f7"), spin)
+	var side: Basis = spin * Basis(Vector3.BACK, PI * 0.5)
+	for x: float in [-0.22, 0.22]:
+		for z: float in [-0.25, 0.25]:
+			kit.cylinder(at + spin * Vector3(x, 0.09, z), 0.09, 0.08, INK, 10, -1.0, side)
+
+
+## A ball lying on the floor, two colors split at the middle.
+static func ball(kit: MeshKit, at: Vector3, radius: float, color: Color, band: Color) -> void:
+	kit.ball(at + Vector3(0.0, radius, 0.0), Vector3.ONE * radius, color, 14, 8)
+	kit.cylinder(at + Vector3(0.0, radius, 0.0), radius * 1.01, radius * 0.3, band, 14)
