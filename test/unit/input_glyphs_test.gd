@@ -74,3 +74,30 @@ func test_every_gameplay_action_has_keyboard_and_gamepad_binding() -> void:
 	for action: StringName in Settings.REMAPPABLE_ACTIONS:
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.KEYBOARD)).is_not_empty()
 		assert_str(InputGlyphs.action_text(action, InputGlyphs.Device.GAMEPAD)).is_not_empty()
+
+
+func test_pad_family_from_the_name() -> void:
+	assert_int(InputGlyphs.pad_for("Xbox Series Controller")).is_equal(InputGlyphs.Pad.XBOX)
+	assert_int(InputGlyphs.pad_for("PS5 Controller")).is_equal(InputGlyphs.Pad.PLAYSTATION)
+	assert_int(InputGlyphs.pad_for("Sony DualSense")).is_equal(InputGlyphs.Pad.PLAYSTATION)
+	assert_int(InputGlyphs.pad_for("Nintendo Switch Pro Controller")).is_equal(
+		InputGlyphs.Pad.NINTENDO
+	)
+	assert_int(InputGlyphs.pad_for("Steam Deck Controller")).is_equal(InputGlyphs.Pad.STEAM_DECK)
+	assert_int(InputGlyphs.pad_for("Xbox 360 Controller", true)).is_equal(
+		InputGlyphs.Pad.STEAM_DECK
+	)
+
+
+func test_labels_follow_the_pad_family() -> void:
+	InputGlyphs.pad = InputGlyphs.Pad.PLAYSTATION
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_A))).is_equal("Cross")
+	assert_str(InputGlyphs.event_text(_axis(JOY_AXIS_TRIGGER_LEFT, 1.0))).is_equal("L2")
+	InputGlyphs.pad = InputGlyphs.Pad.NINTENDO
+	# The bottom button of a Nintendo pad is labelled B.
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_A))).is_equal("B")
+	InputGlyphs.pad = InputGlyphs.Pad.STEAM_DECK
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_A))).is_equal("A")
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_START))).is_equal("Menu")
+	InputGlyphs.pad = InputGlyphs.Pad.XBOX
+	assert_str(InputGlyphs.event_text(_button(JOY_BUTTON_LEFT_SHOULDER))).is_equal("LB")

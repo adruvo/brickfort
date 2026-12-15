@@ -16,8 +16,20 @@ func _input(event: InputEvent) -> void:
 	if locked:
 		return
 	var seen: int = InputGlyphs.device_for_event(event)
+	if seen == InputGlyphs.Device.GAMEPAD:
+		_note_pad(event.device)
 	if seen >= 0:
 		set_device(seen)
+
+
+## Button labels of the pad that was used, Steam Deck first (Steam sets SteamDeck=1).
+func _note_pad(joy: int) -> void:
+	var on_deck: bool = OS.get_environment("SteamDeck") == "1"
+	var family: int = InputGlyphs.pad_for(Input.get_joy_name(joy), on_deck)
+	if family == InputGlyphs.pad:
+		return
+	InputGlyphs.pad = family
+	Events.input_device_changed.emit(device)
 
 
 func set_device(new_device: int) -> void:
