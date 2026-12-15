@@ -312,8 +312,14 @@ func test_settings_on_a_phone_have_vibration_and_no_key_bindings() -> void:
 	for node: Node in screen.find_children("*", "Label", true, false):
 		var label: Label = node
 		texts.append(label.text)
-	assert_array(texts).contains(["SETTINGS_HAPTICS"])
+	assert_array(texts).contains(
+		["SETTINGS_HAPTICS", "SETTINGS_BATTERY", "SETTINGS_FLASHES", "CREDITS_TITLE"]
+	)
 	assert_array(texts).not_contains(["SETTINGS_CONTROLS", "SETTINGS_WINDOW_MODE"])
+	var credits: Button = screen.find_child("Credits", true, false)
+	credits.pressed.emit()
+	await await_idle_frame()
+	assert_object(screen.find_child("CreditsScreen", true, false)).is_not_null()
 	screen.close()
 
 

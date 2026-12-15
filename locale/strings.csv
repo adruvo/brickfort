@@ -30,7 +30,7 @@ SETTINGS_WINDOW_WINDOWED,Windowed,V okne
 SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
 SETTINGS_WINDOW_FULLSCREEN,Fullscreen,Celá obrazovka
 SETTINGS_VSYNC,Vertical sync,Vertikálna synchronizácia
-SETTINGS_UI_SCALE,Interface size,Veľkosť rozhrania
+SETTINGS_UI_SCALE,Text and interface size,Veľkosť textu a rozhrania
 SETTINGS_ACCESSIBILITY,Game and accessibility,Hra a prístupnosť
 SETTINGS_LANGUAGE,Language,Jazyk
 SETTINGS_LANGUAGE_SYSTEM,System,Podľa systému
@@ -38,7 +38,19 @@ SETTINGS_REDUCED_MOTION,Reduced motion,Obmedziť pohyb
 SETTINGS_SCREEN_SHAKE,Screen shake,Otrasy obrazovky
 SETTINGS_COLOR_SAFE,Color-safe palette,Paleta pre farbosleposť
 SETTINGS_HAPTICS,Vibration,Vibrácie
+SETTINGS_FLASHES,Flashing effects,Blikajúce efekty
+SETTINGS_BATTERY,Battery saver (30 fps),Šetriť batériu (30 snímok/s)
 SETTINGS_CONTROLS,Controls,Ovládanie
+SETTINGS_ABOUT,About,O hre
+CREDITS_OPEN,Show,Zobraziť
+CREDITS_TITLE,Credits,Autori
+CREDITS_MADE_BY,Made by,Vytvorili
+CREDITS_MADE_TEXT,"Adruvo: design, code, toys, bugs and sounds.","Adruvo: dizajn, kód, hračky, chrobáky a zvuky."
+CREDITS_ART,Art and sound,Grafika a zvuk
+CREDITS_ART_TEXT,"Every model, shader and sound is made in code for this game. No stock art, no samples.","Každý model, shader aj zvuk je pre túto hru vytvorený v kóde. Žiadne kúpené obrázky ani nahrávky."
+CREDITS_BUILT_WITH,Built with,Postavené na
+CREDITS_THANKS,"Thank you for playing, and for every bug you popped.","Ďakujeme za hru a za každého chrobáka, ktorého si rozprskol."
+CREDITS_LICENSES,Licenses,Licencie
 SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
 SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
 SETTINGS_RESET,Reset all,Obnoviť všetko
@@ -349,9 +361,10 @@ RESULT_WORLD,Best players,Najlepší hráči
 RESULT_WEEKLY,Weekly run {week},Týždenná výzva {week}
 CHALLENGES_TITLE,Challenges,Výzvy
 CHALLENGES_HINT_FREE,Everybody plays the same bricks. The free version plays with the first toys.,Všetci hrajú s rovnakými kockami. Verzia zadarmo má len prvé hračky.
-CHALLENGES_HINT,Everybody plays the same bricks. The full shelf is open here.,Všetci hrajú s rovnakými kockami. Celá polica je tu otvorená.
+CHALLENGES_HINT,"Everybody plays the same bricks and rules. The day brings its own toy box, the week the whole shelf.","Všetci hrajú s rovnakými kockami a pravidlami. Deň prináša vlastnú škatuľu hračiek, týždeň celú policu."
 CHALLENGE_DAILY,Daily run,Denná výzva
 CHALLENGE_DAILY_TEXT,"Twenty waves, new every day. Your best score of the day counts.","Dvadsať vĺn, každý deň nové. Ráta sa najlepšie skóre dňa."
+CHALLENGE_DAILY_TOYS,Toys of the day: {toys},Hračky dňa: {toys}
 CHALLENGE_WEEKLY,Weekly run,Týždenná výzva
 CHALLENGE_NEW,Not played yet.,Zatiaľ bez pokusu.
 CHALLENGE_BEST,Your best: {score},Najlepšie skóre: {score}
@@ -461,6 +474,16 @@ ACH_DAILY_5_NAME,Every day,Deň čo deň
 ACH_DAILY_5_TEXT,Finish 5 different daily runs.,Dohraj 5 rôznych denných výziev.
 ACH_WEEKLY_1_NAME,Strange rules,Čudné pravidlá
 ACH_WEEKLY_1_TEXT,Finish a weekly run.,Dohraj týždennú výzvu.
+ACH_ENDLESS_20_NAME,Twenty and counting,Dvadsať a stále nič
+ACH_ENDLESS_20_TEXT,Hold 20 waves in an endless run.,Vydrž 20 vĺn v hre bez konca.
+ACH_ENDLESS_ROOMS_NAME,Night watch,Nočná hliadka
+ACH_ENDLESS_ROOMS_TEXT,Hold 10 waves of the endless run in every room.,Vydrž 10 vĺn hry bez konca v každej miestnosti.
+ACH_DAILY_WIN_NAME,Toy box of the day,Škatuľa dňa
+ACH_DAILY_WIN_TEXT,Win a daily run.,Vyhraj dennú výzvu.
+ACH_DAILY_20_NAME,Regular guest,Stály hosť
+ACH_DAILY_20_TEXT,Finish 20 different daily runs.,Dohraj 20 rôznych denných výziev.
+ACH_WEEKLY_5_NAME,Rule bender,Ohýbač pravidiel
+ACH_WEEKLY_5_TEXT,Finish 5 different weekly runs.,Dohraj 5 rôznych týždenných výziev.
 PUZZLE_LONG_WAY_NAME,Long way round,Dlhá obchádzka
 PUZZLE_LONG_WAY_TEXT,"Bugs take the shortest way. Make it longer: two bricks, two soldiers.","Chrobáky idú najkratšou cestou. Predĺž ju: dve kocky, dvaja vojačici."
 PUZZLE_LONG_WAY_HINT,Close the gap they use. Then they have to walk along your soldiers to the next one.,"Zatvor medzeru, ktorou idú. Potom musia prejsť popri vojačikoch k ďalšej."

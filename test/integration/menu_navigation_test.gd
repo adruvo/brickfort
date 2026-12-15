@@ -166,7 +166,7 @@ func test_rebinding_a_key_from_the_settings_screen() -> void:
 	await _to_settings(runner)
 	await _key(runner, KEY_ENTER)
 	var screen: SettingsScreen = runner.find_child("SettingsScreen")
-	for step: int in 10:
+	for step: int in 11:
 		await _key(runner, KEY_DOWN)
 	var button: Button = get_viewport().gui_get_focus_owner()
 	assert_str(button.text).is_equal("W")

@@ -14,6 +14,8 @@ var _house: HouseView = HouseView.new()
 var _viewport: SubViewport = SubViewport.new()
 var _text: Label = Label.new()
 var _go: Button = Button.new()
+var _credits: Button = Button.new()
+var _safe: MarginContainer = MarginContainer.new()
 var _time: float = 0.0
 var _shown: int = -1
 
@@ -55,7 +57,7 @@ func _ready() -> void:
 	_viewport.msaa_3d = Viewport.MSAA_4X
 	holder.add_child(_viewport)
 	_viewport.add_child(_house)
-	var safe: MarginContainer = MarginContainer.new()
+	var safe: MarginContainer = _safe
 	SafeArea.keep(safe)
 	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		safe.add_theme_constant_override(side, 36)
@@ -81,7 +83,18 @@ func _ready() -> void:
 	_go.theme_type_variation = &"PrimaryButton"
 	_go.custom_minimum_size = Vector2(0.0, 104.0)
 	_go.pressed.connect(close)
-	column.add_child(_go)
+	_go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	column.add_child(buttons)
+	# The end of the story is where the people who made it say thank you.
+	_credits.name = "Credits"
+	_credits.text = "CREDITS_TITLE"
+	_credits.custom_minimum_size = Vector2(300.0, 104.0)
+	_credits.visible = _house.with_wagon
+	_credits.pressed.connect(_on_credits)
+	buttons.add_child(_credits)
+	buttons.add_child(_go)
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	_show_line(0)
@@ -96,6 +109,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _safe.focus_behavior_recursive == Control.FOCUS_BEHAVIOR_DISABLED:
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -106,6 +121,10 @@ func close() -> void:
 		return
 	UiOverlay.close(self)
 	closed.emit()
+
+
+func _on_credits() -> void:
+	UiOverlay.open(_safe, CreditsScreen.new(), self)
 
 
 func continue_button() -> Button:

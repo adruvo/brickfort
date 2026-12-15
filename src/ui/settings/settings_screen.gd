@@ -119,19 +119,27 @@ func _build_rows() -> void:
 	_switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_slider("SETTINGS_SCREEN_SHAKE", data.screen_shake, Settings.set_screen_shake)
 	_switch("SETTINGS_COLOR_SAFE", data.color_safe_palette, Settings.set_color_safe_palette)
+	_switch("SETTINGS_FLASHES", data.flashes, Settings.set_flashes)
 	if phone:
 		_switch("SETTINGS_HAPTICS", data.haptics, Settings.set_haptics)
-		return
-
-	_section("SETTINGS_CONTROLS")
-	for action: StringName in Settings.REMAPPABLE_ACTIONS:
-		_binding(action)
-	var reset_controls: Button = Button.new()
-	reset_controls.theme_type_variation = &"SmallButton"
-	reset_controls.text = "SETTINGS_RESET_CONTROLS"
-	reset_controls.pressed.connect(_on_reset_controls)
-	_row("", reset_controls)
-	_refresh_bindings()
+		_switch("SETTINGS_BATTERY", data.battery_saver, Settings.set_battery_saver)
+	else:
+		_section("SETTINGS_CONTROLS")
+		for action: StringName in Settings.REMAPPABLE_ACTIONS:
+			_binding(action)
+		var reset_controls: Button = Button.new()
+		reset_controls.theme_type_variation = &"SmallButton"
+		reset_controls.text = "SETTINGS_RESET_CONTROLS"
+		reset_controls.pressed.connect(_on_reset_controls)
+		_row("", reset_controls)
+		_refresh_bindings()
+	_section("SETTINGS_ABOUT")
+	var credits: Button = Button.new()
+	credits.name = "Credits"
+	credits.theme_type_variation = &"SmallButton"
+	credits.text = "CREDITS_OPEN"
+	credits.pressed.connect(_on_credits)
+	_row("CREDITS_TITLE", credits)
 
 
 func _section(title: String) -> void:
@@ -261,6 +269,10 @@ func _on_reset_controls() -> void:
 	Settings.reset_bindings()
 	_refresh_bindings()
 	Events.toast_requested.emit("TOAST_CONTROLS_RESET")
+
+
+func _on_credits() -> void:
+	UiOverlay.open(_content, CreditsScreen.new(), self)
 
 
 func _on_reset() -> void:

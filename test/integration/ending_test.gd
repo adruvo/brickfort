@@ -58,6 +58,39 @@ func test_the_ending_fits_both_shapes_and_one_key_goes_on() -> void:
 	window.content_scale_size = before
 
 
+func test_the_ending_offers_the_credits_and_back_closes_only_them() -> void:
+	var book: RunBook = RunBook.new()
+	book.ending = true
+	var screen: HouseScreen = HouseScreen.for_book(book, _data(0), tr)
+	var gone: Array[bool] = [false]
+	screen.closed.connect(func() -> void: gone[0] = true)
+	get_tree().root.add_child(screen)
+	await await_idle_frame()
+	var credits_button: Button = screen.find_child("Credits", true, false)
+	assert_bool(credits_button.visible).is_true()
+	credits_button.pressed.emit()
+	await await_idle_frame()
+	var credits: CreditsScreen = screen.find_child("CreditsScreen", true, false)
+	assert_object(credits).is_not_null()
+	var rows: VBoxContainer = credits.find_child("Rows", true, false)
+	assert_int(rows.get_child_count()).is_greater(8)
+	assert_bool(credits.back_button.has_focus()).is_true()
+	credits.close()
+	await await_idle_frame()
+	assert_bool(gone[0]).is_false()
+	assert_bool(is_instance_valid(credits)).is_false()
+	screen.free()
+	# A golden window is not the end of the story: no credits there.
+	book.ending = false
+	book.golden = GARDEN
+	var gold: HouseScreen = HouseScreen.for_book(book, _data(LadderCatalog.GOLD), tr)
+	get_tree().root.add_child(gold)
+	await await_idle_frame()
+	var none: Button = gold.find_child("Credits", true, false)
+	assert_bool(none.visible).is_false()
+	gold.free()
+
+
 func test_a_toy_in_front_of_a_bug_ducks_and_stands_up_again() -> void:
 	var sim: TdSim = TdSim.new(3, RunSetup.everything())
 	var cells: Array[Vector2i] = [Vector2i(5, 7)]
