@@ -22,6 +22,8 @@ const NOVICE_UPGRADE_CHANCE: float = 0.4
 const NOVICE_TIP_TOYS: int = 2
 ## What the ways to the later places of the toy box count against the way to it now.
 const LATER_SHARE: float = 0.5
+## What a point of a flyer lane in front of the toy box counts for a top.
+const BOX_GUARD: int = 4
 const NO_CELLS: Array[Vector2i] = []
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
@@ -424,18 +426,42 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 	var support: bool = ToyCatalog.is_support(toy)
 	var best: Vector2i = Vector2i(-1, -1)
 	var best_seen: int = 2
+	# The whirl of a top is short: where the lanes of flyers meet in front of the toy box it
+	# catches every one of them.
+	var box_lanes: Array[Vector2] = _box_lanes(sim)
+	var guards_box: bool = toy == ToyCatalog.Toy.TOP and not box_lanes.is_empty()
 	for cell: Vector2i in _free_bricks(sim):
 		var seen: int = _coverage(cell, path, reach) * 2
 		if sim.grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST:
 			seen += 5
 		if support:
 			seen = _toys_nearby(sim, cell, reach) * 6
+		elif guards_box:
+			seen += _coverage(cell, box_lanes, reach) * BOX_GUARD
 		elif style == Style.FOCUS:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
 		if seen > best_seen:
 			best_seen = seen
 			best = cell
 	return best
+
+
+## The last part of the straight lanes from the entries to the toy box, when flyers come in
+## this wave or the next two. Empty otherwise.
+func _box_lanes(sim: TdSim) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var flyers: bool = false
+	for wave: int in [sim.wave, sim.wave + 1, sim.wave + 2]:
+		for entry: Vector2i in sim.plan.summary(wave):
+			flyers = flyers or EnemyCatalog.FLYING[entry.x]
+	if not flyers:
+		return points
+	var to: Vector2 = Vector2(sim.grid.goal) + Vector2(0.5, 0.5)
+	for entry: int in TdGrid.ENTRY_COUNT:
+		var from: Vector2 = Vector2(sim.grid.entries[entry]) + Vector2(0.5, 0.5)
+		for step: int in range(6, 10):
+			points.append(from.lerp(to, float(step) / 10.0))
+	return points
 
 
 func _toys_nearby(sim: TdSim, cell: Vector2i, reach: float) -> int:

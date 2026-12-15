@@ -87,7 +87,7 @@ const TOP_PIERCES: bool = true
 const TOP_WOBBLE_KEEP: float = 0.75
 const TOP_WOBBLE_TICKS: int = 18
 ## Its whirl also catches low flyers, at this share of the damage and without the wobble.
-const TOP_FLYER_SHARE: float = 0.5
+const TOP_FLYER_SHARE: float = 0.75
 const IDS: PackedStringArray = [
 	"soldier",
 	"robot",
