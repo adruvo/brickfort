@@ -71,12 +71,31 @@ func test_simple_settings_apply() -> void:
 	Settings.set_color_safe_palette(true)
 	assert_bool(Palette.color_safe).is_true()
 	Settings.set_color_safe_palette(false)
+	assert_bool(Palette.color_safe).is_false()
+	Settings.set_flashes(false)
+	assert_float(FramePacing.flash).is_equal(FramePacing.QUIET_FLASH)
+	Settings.set_flashes(true)
+	assert_float(FramePacing.flash).is_equal(1.0)
 	Settings.set_screen_shake(0.3)
 	assert_float(Settings.data.screen_shake).is_equal_approx(0.3, 0.001)
 	Settings.set_vsync(false)
 	assert_bool(Settings.data.vsync).is_false()
 	Settings.set_window_mode(SettingsData.WindowMode.WINDOWED)
 	assert_int(Settings.data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
+
+
+func test_phones_get_a_frame_cap_and_the_pause_menu_saves_power() -> void:
+	Settings.set_phone(true)
+	assert_int(Engine.max_fps).is_equal(FramePacing.PHONE_FPS)
+	Settings.set_battery_saver(true)
+	assert_int(Engine.max_fps).is_equal(FramePacing.SAVER_FPS)
+	Settings.set_battery_saver(false)
+	Settings.set_phone(false)
+	assert_int(Engine.max_fps).is_equal(0)
+	Events.pause_changed.emit(true)
+	assert_int(Engine.max_fps).is_equal(FramePacing.SAVER_FPS)
+	Events.pause_changed.emit(false)
+	assert_int(Engine.max_fps).is_equal(0)
 
 
 func test_language_setting_changes_locale() -> void:

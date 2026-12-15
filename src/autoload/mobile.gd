@@ -22,6 +22,7 @@ func _ready() -> void:
 		InputHints.set_device(InputGlyphs.Device.TOUCH)
 	if not DevTools.argument(arguments, "--frame-stats").is_empty():
 		add_child(FrameStats.new())
+	Settings.set_phone(is_phone())
 	_insets = SafeArea.window_insets()
 	get_tree().root.size_changed.connect(_on_size_changed)
 
@@ -34,6 +35,7 @@ func is_phone() -> bool:
 ## Desktop preview and tests.
 func pretend_phone(on: bool) -> void:
 	_pretend = on
+	Settings.set_phone(is_phone())
 
 
 func _process(delta: float) -> void:

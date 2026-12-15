@@ -23,6 +23,9 @@ var data: SettingsData = SettingsData.new()
 
 var _path: String = DEFAULT_PATH
 var _default_bindings: Dictionary[StringName, Array] = {}
+var _paused: bool = false
+## Mobile tells it (the Mobile autoload comes later in the list).
+var _phone: bool = OS.has_feature("mobile")
 
 
 func _ready() -> void:
@@ -31,6 +34,7 @@ func _ready() -> void:
 			_default_bindings[action] = InputMap.action_get_events(action)
 	data.load_from(_path)
 	apply_all()
+	Events.pause_changed.connect(_on_pause_changed)
 
 
 func _notification(what: int) -> void:
@@ -63,8 +67,9 @@ func apply_all() -> void:
 	_apply_language()
 	_apply_bindings()
 	Juice.reduced_motion = data.reduced_motion
-	Palette.color_safe = data.color_safe_palette
+	_apply_colors()
 	Haptics.enabled = data.haptics
+	_apply_frame_rate()
 	Events.setting_changed.emit(&"")
 
 
@@ -123,8 +128,20 @@ func set_screen_shake(value: float) -> void:
 
 func set_color_safe_palette(enabled: bool) -> void:
 	data.color_safe_palette = enabled
-	Palette.color_safe = enabled
+	_apply_colors()
 	_changed(&"color_safe_palette")
+
+
+func set_flashes(on: bool) -> void:
+	data.flashes = on
+	_apply_colors()
+	_changed(&"flashes")
+
+
+func set_battery_saver(on: bool) -> void:
+	data.battery_saver = on
+	_apply_frame_rate()
+	_changed(&"battery_saver")
 
 
 func set_haptics(on: bool) -> void:
@@ -164,6 +181,30 @@ func reset_bindings() -> void:
 
 func _changed(key: StringName) -> void:
 	Events.setting_changed.emit(key)
+
+
+## The color-safe palette and the flash strength reach the shaders as global values.
+func _apply_colors() -> void:
+	Palette.color_safe = data.color_safe_palette
+	FramePacing.flash = 1.0 if data.flashes else FramePacing.QUIET_FLASH
+	RenderingServer.global_shader_parameter_set(
+		&"color_safe", 1.0 if data.color_safe_palette else 0.0
+	)
+
+
+## Phones get a frame cap; the Mobile autoload says whether this is one.
+func set_phone(on: bool) -> void:
+	_phone = on
+	_apply_frame_rate()
+
+
+func _apply_frame_rate() -> void:
+	Engine.max_fps = FramePacing.target_fps(_phone, data.battery_saver, _paused)
+
+
+func _on_pause_changed(paused: bool) -> void:
+	_paused = paused
+	_apply_frame_rate()
 
 
 func _apply_audio() -> void:

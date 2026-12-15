@@ -214,7 +214,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
 		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)
-		flash *= FLASH_OF_KIND[kind]
+		flash *= FLASH_OF_KIND[kind] * FramePacing.flash
 		var held: bool = enemies.stun_ticks[slot] > 0
 		var slowed: bool = enemies.slow_ticks[slot] > 0
 		var pace: float = EnemyCatalog.SPEED[kind] * (0.5 if slowed else 1.0)
