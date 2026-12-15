@@ -8,6 +8,14 @@ const GAME_ID: String = "brickfort"
 ## Steam app id of the full game. 480 is Valve's public test app (Spacewar).
 const STEAM_APP_ID: int = 480
 
+## Steam app id of the full game as the demo knows it: the demo is its own app, so its
+## "get the full game" button opens this store page. 0 until the app exists in Steamworks.
+const FULL_GAME_APP_ID: int = 0
+
+## Web address of the store page for builds without Steam (a phone or a DRM free build).
+## Empty until the page is public: the button then tells the player it comes soon.
+const STORE_URL: String = ""
+
 ## Steam DLC app ids by the id used in game code.
 const DLC_APP_IDS: Dictionary[String, int] = {
 	"supporter_pack": 0,

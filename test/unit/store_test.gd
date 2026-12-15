@@ -230,3 +230,14 @@ func test_game_config_ids_are_consistent() -> void:
 	assert_str(GameConfig.LEADERBOARD_DAILY).is_not_empty()
 	assert_int(GameConfig.STEAM_APP_ID).is_greater(0)
 	assert_array(Array(GameConfig.SUPPORTED_LOCALES)).contains(["en", "sk"])
+
+
+func test_store_link_goes_to_steam_then_the_web_then_nowhere() -> void:
+	assert_int(StoreLink.target(1234, "", true)).is_equal(StoreLink.Target.STEAM)
+	assert_int(StoreLink.target(1234, "", false)).is_equal(StoreLink.Target.NONE)
+	assert_int(StoreLink.target(1234, "https://example.com/brickfort", false)).is_equal(
+		StoreLink.Target.WEB
+	)
+	assert_int(StoreLink.target(0, "http://plain.example", true)).is_equal(StoreLink.Target.NONE)
+	# The placeholders of an unlisted game open nothing, the button explains instead.
+	assert_bool(StoreLink.open(NullBackend.new())).is_false()

@@ -116,7 +116,7 @@ func _on_buy() -> void:
 	if _sells_unlock():
 		_set_busy(true)
 		Platform.entitlements.purchase_full_game()
-	else:
+	elif not StoreLink.open(Platform.backend):
 		Events.toast_requested.emit("UPSELL_WISHLIST_TOAST")
 
 
