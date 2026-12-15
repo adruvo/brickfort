@@ -16,7 +16,7 @@ in the middle, the garden with the toy box on a wagon that rolls on) and an endi
 with 2 exclusive upgrade branches each, 19 kinds of bugs, 45 stickers, 11
 brick shapes with 3 special studs, a ten step difficulty ladder per room, statistics after a
 run, the toy shelf (meta unlocks for stars), an endless run per room, a daily and a weekly run
-with leaderboards, 40 puzzle boxes, 35 achievements, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
+with leaderboards, 40 puzzle boxes, 40 achievements, save and resume in the middle of a run, English and Slovak. The way to 1.0 is in
 [docs/plan.md](docs/plan.md).
 
 ## Play

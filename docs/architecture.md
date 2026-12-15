@@ -126,8 +126,13 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, add
 ## Settings
 
 `SettingsData` holds the values; `Settings` applies them: master / music / SFX volume (the
-UI bus follows SFX), window mode, vsync, UI scale (`content_scale_factor`), language,
-reduced motion, screen shake amount, color-safe palette flag and input bindings. Bindings
+UI bus follows SFX), window mode, vsync, text and interface size (`content_scale_factor`),
+language, reduced motion, screen shake amount, color-safe palette flag, flashing effects,
+battery saver (phones) and input bindings. The color-safe flag also reaches the shaders as the
+global value `color_safe` (health bars go from orange to blue instead of red to green), the
+flash setting scales the white hit flash of the bugs (`FramePacing.flash`). `FramePacing`
+decides the frame cap: none on desktops (vsync), 60 on phones, 30 with the battery saver and on
+every device while the pause menu is open. Bindings
 are stored as `InputEvent` objects in the config file, only for actions the player changed.
 `ui_*` actions are not rebindable so menus always work.
 
@@ -145,6 +150,11 @@ are stored as `InputEvent` objects in the config file, only for actions the play
   focus back on close.
 - `ui_accept` and `ui_cancel` are overridden in `project.godot` to add gamepad A and B.
   Godot's defaults have no gamepad button for them.
+- Gamepad prompts follow the pad that was used last (`InputGlyphs.pad_for`): Xbox labels,
+  PlayStation (Cross, Circle, L1), Nintendo (the bottom button is B) and Steam Deck (View,
+  Menu, L1). Steam sets `SteamDeck=1` on the Deck, which wins over the name of the pad.
+- Credits (`CreditsScreen`) open from the settings and at the end of the story. They show the
+  licenses the engine, the font and GodotSteam ask for, with `Engine.get_license_text()`.
 - Texts are translation keys from `locale/strings.csv` (en, sk). No literal UI text in code.
 - Motion goes through `Juice` presets and respects the reduced motion setting.
 
@@ -207,6 +217,7 @@ seen hints inside the save dictionary), `EndlessTable`, `TwistCatalog` (weekly r
 
 How a run starts and ends is plain data too: `RunRequest` says what the next game scene
 plays, `RunStart` turns it and the profile into a sim (and refuses what is not open),
+`DailyRules` the twist and the toy box of a date,
 `RunBook` books a finished run into the save (stars, lists, boards, news, achievements),
 `RunReview` says why a run was lost, `HelpParcel` what the next try gets for it, and
 `NextStep` works out the one goal the menu and the results offer next.

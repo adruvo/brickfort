@@ -83,8 +83,10 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 ### Store page and rich presence
 
 - `Platform.backend.open_store_page()` opens the game's store page in the overlay, or in
-  the browser when there is no overlay. Use it for the demo's "get the full game" button
-  with the full game's app id.
+  the browser when there is no overlay. The demo's "get the full game" button goes through
+  `StoreLink`: the Steam page of `GameConfig.FULL_GAME_APP_ID` when Steam runs, else
+  `GameConfig.STORE_URL`, else a note that the page comes soon. Both are placeholders (0 and
+  "") until the app exists.
 - `set_rich_presence(key, value)`: for localized texts define tokens in Steamworks > Rich
   Presence and set the key `steam_display`.
 
@@ -105,7 +107,7 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 ### Achievements and stats
 
 - Define them in Steamworks > Stats & Achievements with the API names of
-  `AchievementCatalog` (`ACH_FIRST_WIN`, 35 in all; names and texts are the `ACH_*` rows of
+  `AchievementCatalog` (`ACH_FIRST_WIN`, 40 in all; names and texts are the `ACH_*` rows of
   `locale/strings.csv`), then publish the Steamworks changes (they are not live before that).
 - Code: `Platform.backend.unlock_achievement(id)`, `set_stat_int`, `add_stat_int`,
   `set_stat_float`, then `store_stats()` at checkpoints (end of run), not every frame.

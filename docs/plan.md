@@ -19,6 +19,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 4. Third and fourth room | the bathroom and the attic, 4 bugs, 2 bosses, 3 toys, 10 stickers, 10 puzzle boxes; a first hour that teaches | done |
 | 4b. Quality round | no new content: readable late waves, a shop and a shelf that can be scanned, one lane for messages, rooms in order, a surprise box worth buying | done |
 | 5. Fifth room | the garden with an ending, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character | done |
+| 5b. Release candidate 0.9.0 | release audit: accessibility, gamepad prompts, credits, save robustness, frame cap on phones, daily toy box, five long-term achievements | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -62,6 +63,28 @@ fixed in the order of what hurt most:
 - The results and the achievements page say what an achievement was for.
 - The kitchen is no longer easier than the bedroom on the upper steps.
 
+## Done in the release candidate (0.9.0)
+
+The whole game was played by the scripted playtest as a veteran (`play`) and a new player
+(`first`), and checked against what a Steam buyer and a phone player expect from a release:
+
+- Settings: text and interface size (80 to 150%), flashing effects (the white hit flash of the
+  bugs), a color-safe palette that now reaches the health bars (orange to blue), a battery
+  saver on phones, credits with the licenses the engine, the font and GodotSteam ask for.
+- Gamepad prompts with the labels of the pad in the hand: Xbox, PlayStation, Nintendo and the
+  Steam Deck (Steam's `SteamDeck=1` wins over the name of the pad).
+- Phones draw at most 60 frames a second (30 with the battery saver), every device 30 while the
+  pause menu is open. The bench has a phone profile (`tools\bench.cmd 300 phone`).
+- Save robustness: a test puts garbage into every key and every key one level down, cuts a
+  saved run in pieces and reads all of it the way the menu and a new run do.
+- Depth after the ending: the daily run has a toy box of the day (six toys) and a twist, so it
+  asks for a different maze every day; five achievements for weeks of play (wave 20 in the
+  endless run, ten endless waves in every room, a daily win, 20 dailies, 5 weeklies).
+- The demo's "get the full game" button opens the Steam page of `GameConfig.FULL_GAME_APP_ID`
+  or `GameConfig.STORE_URL` once they are set, and says the page comes soon until then.
+- The end of the story offers the credits; closed rooms carry a lock; achievements on the
+  results stand in two even columns.
+
 ## Known weak points (most important first)
 
 1. **Nobody has played a whole run by hand.** The scripted playtest drives the first bricks
@@ -74,16 +97,23 @@ fixed in the order of what hurt most:
    or much harder than the numbers say.
 4. No real phone was measured, only an emulator (debug build).
 5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
+6. No real gamepad or Steam Deck was held: the pad labels follow the name the driver
+   reports, tested with names only.
+7. The spinning top and the marble cannon are still the weakest toys for the bots, even
+   after the buff (`docs/testing.md`). Real players may use them in tight loops the bots
+   do not build.
+8. The credits name the maker as "Adruvo" and the art as made in code; the owner should
+   check the wording before the store pages go up.
 
 ## Also open
 
 - Music beyond the music box loop waits for the owner.
 - Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
-- The 35 achievements and the five endless boards have to be created in Steamworks once the
+- The 40 achievements and the five endless boards have to be created in Steamworks once the
   app exists (`docs/release.md`); run `tools\steam_check.cmd` then.
 
 ## Needs the owner
 
-Store accounts, app ids, prices, store pages, the wishlist link (the button shows a note
-until `GameConfig` has a store address), real purchases on a test account. See
+Store accounts, app ids, prices, store pages, the wishlist link (the demo button shows a
+note until `GameConfig.FULL_GAME_APP_ID` or `GameConfig.STORE_URL` is set), real purchases on a test account. See
 `docs/release.md`.
