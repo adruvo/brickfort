@@ -489,3 +489,9 @@ func test_forty_lids_scroll_and_the_back_button_stays_on_the_screen() -> void:
 		assert_bool(page.tile(37).has_focus()).is_true()
 		page.free()
 	window.content_scale_size = before
+
+
+func test_credits_keep_license_paragraphs_but_not_their_line_breaks() -> void:
+	assert_str(CreditsScreen.paragraphs("one\ntwo\n\nthree\nfour")).is_equal(
+		"one two\n\nthree four"
+	)

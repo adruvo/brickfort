@@ -10,6 +10,8 @@ signal menu_pressed
 
 const STAR_DELAY: float = 0.18
 const EARNED_SHOWN: int = 5
+## With the endless goal box above them fewer fit on a low screen.
+const EARNED_SHOWN_ENDLESS: int = 3
 const STARS_SHOWN: int = 14
 const LIST_ROWS: int = 5
 const ONLINE_ROWS: int = 3
@@ -103,7 +105,8 @@ func _ready() -> void:
 			opened_values = {"room": tr(str(opened_values["room"]))}
 		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
 	# Two even columns: a good run earns many at once, and the screen is low in landscape.
-	var shown: PackedStringArray = book.achievements.slice(0, EARNED_SHOWN)
+	var cap: int = EARNED_SHOWN if _goal == null else EARNED_SHOWN_ENDLESS
+	var shown: PackedStringArray = book.achievements.slice(0, cap)
 	var earned: GridContainer = GridContainer.new()
 	earned.name = "Earned"
 	earned.columns = 2 if wide and shown.size() > 1 else 1
@@ -116,7 +119,7 @@ func _ready() -> void:
 		var line: HBoxContainer = AchievementsScreen.earned_row(id)
 		line.alignment = BoxContainer.ALIGNMENT_BEGIN
 		earned.add_child(line)
-	var more: int = book.achievements.size() - EARNED_SHOWN
+	var more: int = book.achievements.size() - cap
 	if more > 0:
 		var rest: Label = _line(earned, "+%d" % more, &"AccentLabel")
 		rest.name = "MoreEarned"

@@ -34,7 +34,7 @@ func _ready() -> void:
 		rows.add_child(_part(part))
 	rows.add_child(label("CREDITS_THANKS", &"AccentLabel"))
 	rows.add_child(label("CREDITS_LICENSES", &"AccentLabel"))
-	rows.add_child(label(Engine.get_license_text(), &"DimLabel", false))
+	rows.add_child(label(paragraphs(Engine.get_license_text()), &"DimLabel", false))
 	rows.add_child(label(_engine_parts(), &"DimLabel", false))
 	relayout()
 	UiOverlay.focus(back_button)
@@ -81,3 +81,11 @@ static func _engine_parts() -> String:
 					licenses.append(license)
 		lines.append("%s: %s" % [str(item.get("name", "")), ", ".join(licenses)])
 	return "\n".join(lines)
+
+
+## License texts come wrapped at 80 columns: keep the paragraphs, let the label wrap lines.
+static func paragraphs(text: String) -> String:
+	var kept: PackedStringArray = PackedStringArray()
+	for block: String in text.split("\n\n"):
+		kept.append(" ".join(block.split("\n")).strip_edges())
+	return "\n\n".join(kept)
