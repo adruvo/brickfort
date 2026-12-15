@@ -17,6 +17,7 @@ enum Source {
 	PUZZLES,
 	PUZZLES_CLEAN,
 	GOLDEN,
+	ENDLESS_ALL_ROOMS,
 }
 
 ## id, api name on the platform, what is counted, its argument and the goal.
@@ -56,6 +57,11 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "puzzle_clean", "from": Source.PUZZLES_CLEAN, "arg": "", "goal": 10},
 	{"id": "daily_5", "from": Source.RECORD, "arg": "dailies", "goal": 5},
 	{"id": "weekly_1", "from": Source.RECORD, "arg": "weeklies", "goal": 1},
+	{"id": "endless_20", "from": Source.ENDLESS, "arg": "", "goal": 20},
+	{"id": "endless_rooms", "from": Source.ENDLESS_ALL_ROOMS, "arg": "", "goal": 10},
+	{"id": "daily_win", "from": Source.RECORD, "arg": "daily_wins", "goal": 1},
+	{"id": "daily_20", "from": Source.RECORD, "arg": "dailies", "goal": 20},
+	{"id": "weekly_5", "from": Source.RECORD, "arg": "weeklies", "goal": 5},
 ]
 ## A win with this many toys or fewer counts as "few".
 const FEW_TOYS: int = 12
@@ -127,6 +133,11 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.puzzles_solved(data).size()
 		Source.GOLDEN:
 			return MetaProgress.golden_rooms(data)
+		Source.ENDLESS_ALL_ROOMS:
+			var lowest: int = MetaProgress.endless_room_wave(data, 0)
+			for room: int in RoomCatalog.COUNT:
+				lowest = mini(lowest, MetaProgress.endless_room_wave(data, room))
+			return lowest
 	return MetaProgress.puzzles_clean(data)
 
 

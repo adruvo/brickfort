@@ -57,6 +57,8 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	if not start.daily_key.is_empty():
 		book.board = GameConfig.daily_board(start.daily_key)
 		book._count_event(data, "dailies", MetaProgress.daily_best(data, start.daily_key))
+		if book.won:
+			MetaProgress.add_record(data, "daily_wins", 1)
 		book.new_best = MetaProgress.record_daily(data, start.daily_key, book.score)
 	elif not start.week.is_empty():
 		book.board = GameConfig.weekly_board(start.week)

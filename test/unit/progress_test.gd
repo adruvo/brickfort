@@ -82,6 +82,12 @@ func test_every_achievement_has_a_source_texts_and_a_reachable_goal() -> void:
 	assert_int(AchievementCatalog.goal("puzzle_40")).is_equal(PuzzleCatalog.count())
 	assert_int(AchievementCatalog.goal("golden_all")).is_equal(RoomCatalog.COUNT)
 	assert_int(AchievementCatalog.progress(empty, "nothing")).is_equal(0)
+	# The endless run in every room counts the room that got the least far.
+	MetaProgress.record_endless(empty, BEDROOM, 25, 3000, "x")
+	assert_int(AchievementCatalog.progress(empty, "endless_rooms")).is_equal(0)
+	for room: int in RoomCatalog.COUNT:
+		MetaProgress.record_endless(empty, room, 7 + room, 900, "x")
+	assert_int(AchievementCatalog.progress(empty, "endless_rooms")).is_equal(7 + 1)
 
 
 func test_a_finished_profile_has_all_achievements() -> void:
@@ -91,9 +97,19 @@ func test_a_finished_profile_has_all_achievements() -> void:
 	data["unlocked"] = Array(MetaCatalog.ids())
 	for id: String in PuzzleCatalog.ids():
 		MetaProgress.record_puzzle(data, id, false)
-	MetaProgress.record_endless(data, BEDROOM, 14, 2000, "x")
+	for room: int in RoomCatalog.COUNT:
+		MetaProgress.record_endless(data, room, 10, 1500, "x")
+	MetaProgress.record_endless(data, BEDROOM, 20, 2000, "x")
 	for id: String in [
-		"waves", "pops", "bosses", "dailies", "weeklies", "clean_wins", "jack_pops", "train_pops"
+		"waves",
+		"pops",
+		"bosses",
+		"dailies",
+		"weeklies",
+		"clean_wins",
+		"jack_pops",
+		"train_pops",
+		"daily_wins",
 	]:
 		MetaProgress.add_record(data, id, 10000)
 	MetaProgress.add_record(data, "few_toys_wins", 1)
