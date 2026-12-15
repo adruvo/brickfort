@@ -343,6 +343,11 @@ That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was mea
 the script cost (1.6 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
 
+On 2026-12-15 for 0.9.1 (new effects, vignette, shadows under shots), same PC with other
+agents' processes running, before / after: desktop 4.18 / 4.31 ms average, p95 5.95 / 6.07,
+script 2.50 / 2.57 ms; phone profile 5.75 / 5.60 ms busy per 16.7 ms frame (34%), 226 / 231
+draw calls.
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
 share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,

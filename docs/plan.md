@@ -20,6 +20,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 4b. Quality round | no new content: readable late waves, a shop and a shelf that can be scanned, one lane for messages, rooms in order, a surprise box worth buying | done |
 | 5. Fifth room | the garden with an ending, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character | done |
 | 5b. Release candidate 0.9.0 | release audit: accessibility, gamepad prompts, credits, save robustness, frame cap on phones, daily toy box, five long-term achievements | done |
+| 5c. Polish 0.9.1 | stickers balanced on 2200 bot runs, the top against flyers, readable building, rewarding moments | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -87,6 +88,28 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 - The end of the story offers the credits; closed rooms carry a lock; achievements on the
   results stand in two even columns.
 
+## Done in 0.9.1
+
+- Stickers are measured as a randomized test: the bots pick at random and the runs that took a
+  sticker are compared with the runs that were offered it and took another one
+  (`tools\balance.cmd 96 stickers rooms step-4`, 75 to 230 picks per sticker instead of 1 to 8).
+  Fly paper and the album were always worth it and were trimmed; ten stickers that lost to the
+  other offers got stronger (numbers in `docs/testing.md`).
+- The spinning top was the one toy that cost the bots in the bedroom. Its whirl now catches low
+  flyers at half strength: as the favourite of the bots it wins 45 / 44% of the bedroom runs
+  at step 3 (was 34 / 23).
+- Building reads better on the light rugs: the reach of a toy is a circle with a dark rim and
+  turning dashes, the chevrons of the way have a dark edge, shots in flight cast a spot on the
+  floor, the corners of the room view are a little darker.
+- Moments: an upgraded toy hops and turns under a golden beam with three glass notes, a boss
+  arrives with drums, a red ring at its door and a short narrowing of the view, a felled boss
+  stops time for a fifth of a second and throws confetti, a cleared wave throws confetti over
+  the toy box (and a chord after a boss), each bug pop leaves a light puff. In the closing
+  scene every window rings its own note, golden ones sparkle, fireflies drift and the camera
+  comes closer.
+- Bench unchanged: desktop 4.3 ms average (was 4.2), phone profile 5.6 ms busy per 16.7 ms
+  frame (was 5.7), 231 draw calls.
+
 ## Known weak points (most important first)
 
 1. **Nobody has played a whole run by hand.** The scripted playtest drives the first bricks
@@ -101,8 +124,10 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
 6. No real gamepad or Steam Deck was held: the pad labels follow the name the driver
    reports, tested with names only.
-7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`); the top
-   got its own job (through armor, a slowing whirl) and is a pick now.
+7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`). The top as a
+   favourite still costs the spreading bot a third of its bedroom wins (45% against 69%),
+   because it never upgrades tops. Fly paper (+20 points) and the album (+16) are still the
+   strongest stickers and the slingshot and the snowball the weakest, at the edge of the noise.
 8. The credits name the studio as "Adruvo" and the art as made in code; the owner should
    check the wording before the store pages go up.
 
