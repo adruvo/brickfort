@@ -43,7 +43,7 @@ func _input(event: InputEvent) -> void:
 
 ## The line a result screen shows for an achievement that was just earned: its name and
 ## what it was for.
-static func earned_row(id: String) -> Control:
+static func earned_row(id: String) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Earned_%s" % id
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -97,19 +97,26 @@ func _ready() -> void:
 		if opened_values.has("room"):
 			opened_values = {"room": tr(str(opened_values["room"]))}
 		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
-	# Side by side: a good run earns many at once, and the screen is low in landscape.
-	var earned: HFlowContainer = HFlowContainer.new()
-	earned.alignment = FlowContainer.ALIGNMENT_CENTER
-	earned.add_theme_constant_override("h_separation", 32)
-	earned.visible = not book.achievements.is_empty()
-	for id: String in book.achievements.slice(0, EARNED_SHOWN):
-		earned.add_child(AchievementsScreen.earned_row(id))
+	# Two even columns: a good run earns many at once, and the screen is low in landscape.
+	var shown: PackedStringArray = book.achievements.slice(0, EARNED_SHOWN)
+	var earned: GridContainer = GridContainer.new()
+	earned.name = "Earned"
+	earned.columns = 2 if wide and shown.size() > 1 else 1
+	earned.add_theme_constant_override("h_separation", 40)
+	earned.add_theme_constant_override("v_separation", 6)
+	var holder: CenterContainer = CenterContainer.new()
+	holder.visible = not book.achievements.is_empty()
+	holder.add_child(earned)
+	for id: String in shown:
+		var line: HBoxContainer = AchievementsScreen.earned_row(id)
+		line.alignment = BoxContainer.ALIGNMENT_BEGIN
+		earned.add_child(line)
 	var more: int = book.achievements.size() - EARNED_SHOWN
 	if more > 0:
 		var rest: Label = _line(earned, "+%d" % more, &"AccentLabel")
 		rest.name = "MoreEarned"
 		rest.autowrap_mode = TextServer.AUTOWRAP_OFF
-	column.add_child(earned)
+	column.add_child(holder)
 	_build_board(column)
 	_build_next(column, wide)
 	var row: GridContainer = GridContainer.new()

@@ -41,7 +41,15 @@ func _ready() -> void:
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(picture)
-	picture.modulate = Color.WHITE if open else Color(0.45, 0.42, 0.55)
+	picture.self_modulate = Color.WHITE if open else Color(0.45, 0.42, 0.55)
+	if not open:
+		# A closed door reads as closed at a glance, not only by its darker picture.
+		var lock: CenterContainer = CenterContainer.new()
+		lock.name = "Lock"
+		lock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lock.add_child(HudIcon.create(HudIcon.Kind.LOCK, 84.0))
+		picture.add_child(lock)
 	var head: VBoxContainer = VBoxContainer.new()
 	head.add_theme_constant_override("separation", 0)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
