@@ -161,7 +161,9 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
-`--autoplay=smoke|play|demo|looks` (scripted playtest with screenshots) and `--bench=N` (performance
+`--autoplay=smoke|play|demo|looks|moments` (scripted playtest with screenshots; `moments` runs with
+`--fixed-fps 60` and saves every second frame of an upgrade, a boss arriving and falling and the
+confetti, with a contact sheet per moment in `out/autoplay/moments`) and `--bench=N` (performance
 bench with N bugs).
 The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from exports.
 
@@ -188,7 +190,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
 | `TdCombat`, `TdTower` | Toys: targeting, cooldowns, what each variant (bought, A1, A2, B1, B2) does, marbles and planes in one flat buffer. `refresh()` works out studs, stickers, drums and neighbours once, not per shot |
 | `RunStats` | Damage, pops and help per bought toy, for the statistics screen |
-| `TdEvents` | Flat list of what happened in a tick (fire, impact, died, leaked, wave cleared ...). The view reads it for effects and sound and clears it |
+| `TdEvents` | Flat list of what happened in a tick (fire, impact, died, leaked, wave cleared, a boss stepping in ...). The view reads it for effects and sound and clears it |
 | `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; which stickers are owned. A sticker rule lives where it acts and asks `mods.has()` |
 | `WavePlan` | Who comes in which wave and what it pays: normal, with ladder rules, endless, with weekly twists or one puzzle wave. `TdSim.plan` is the only place that knows the mode |
 | `TdQueue` | Keeps wide bugs of one lane apart |
@@ -229,13 +231,15 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking
     RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
+    RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
     BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
     ToyLayer                   toy nodes: turning heads, recoil, wobble, range ring, cursor
     EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health bars
-    FxLayer                    pooled tracers, beams, rings, bursts, projectiles
+    FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
+                               effects on a beat (`later`)
     PathLayer x2               marching chevrons: current path and the preview
   GameHud (Control)            top bar, tray (offers, toys, undo, start), hints
     TrayBoard                  the lane for news, tips, status and the health of a boss

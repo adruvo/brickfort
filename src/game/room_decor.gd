@@ -13,6 +13,7 @@ const CHEST: Color = Color("d9342b")
 
 
 static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
+	RoomDressing.add(parent, room)
 	match room:
 		RoomCatalog.Room.KITCHEN:
 			KitchenDecor.build(parent)
