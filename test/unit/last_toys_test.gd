@@ -149,7 +149,9 @@ func test_stickers_of_the_last_sheet_that_look_at_the_bugs() -> void:
 	assert_float(TdHurt.dealt(_enemies, bug, 10.0, true)).is_equal_approx(14.0, 0.001)
 	var boss: int = _dummy(Vector2(5.5, 8.5), EnemyCatalog.Kind.QUEEN)
 	_mods.apply(StickerCatalog.Sticker.SLINGSHOT)
-	assert_float(TdHurt.dealt(_enemies, boss, 10.0, true)).is_equal_approx(15.0, 0.001)
+	assert_float(TdHurt.dealt(_enemies, boss, 10.0, true)).is_equal_approx(
+		10.0 * StickerCatalog.SLINGSHOT_MULT, 0.001
+	)
 	assert_int(_mods.skip_coins()).is_equal(TdSim.SKIP_COINS)
 	_mods.apply(StickerCatalog.Sticker.SWAP_BOX)
 	assert_int(_mods.skip_coins()).is_equal(StickerCatalog.SWAP_BOX_COINS)

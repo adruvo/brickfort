@@ -264,7 +264,7 @@ func _fire(index: int, tower: TdTower) -> bool:
 		prefer = 1
 	elif tower.toy == ToyCatalog.Toy.PLANE:
 		prefer = 2
-	var flying: bool = hits_flying(tower.toy)
+	var flying: bool = hits_flying(tower.toy) or tower.toy == ToyCatalog.Toy.TOP
 	var target: int = _enemies.first_in_range(from.x, from.y, reach, true, flying, prefer)
 	if target < 0:
 		return false
@@ -291,7 +291,7 @@ func _fire(index: int, tower: TdTower) -> bool:
 			_fire_marble(tower, target, amount, branch)
 		ToyCatalog.Toy.TOP:
 			var before: int = stats.pops[tower.row]
-			TdAreas.grind(_enemies, from, reach, amount, flying)
+			TdAreas.grind(_enemies, from, reach, amount, hits_flying(tower.toy))
 			if branch == ToyCatalog.Branch.B:
 				var popped: int = stats.pops[tower.row] - before
 				var speed_up: float = float(popped) * ToyCatalog.FRENZY_STEP

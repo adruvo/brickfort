@@ -145,7 +145,7 @@ STICKER_PIGGY_BANK_TEXT,"After every wave you get 10% of your coins on top, up t
 STICKER_BAND_AID_NAME,Plaster,Náplasť
 STICKER_BAND_AID_TEXT,+2 lives now and +1 after every wave without a leak.,"+2 životy hneď a +1 po každej vlne, keď nič neprejde."
 STICKER_BIG_MARBLES_NAME,Big marbles,Veľké guľôčky
-STICKER_BIG_MARBLES_TEXT,Every splash and blast is 40% wider.,Každý výbuch má o 40 % širší dosah.
+STICKER_BIG_MARBLES_TEXT,Every splash and blast is 60% wider.,Každý výbuch má o 60 % širší dosah.
 STICKER_BUBBLE_GUM_NAME,Bubble gum,Žuvačka
 STICKER_BUBBLE_GUM_TEXT,Every 5th bug has gum on its feet and walks at half speed.,Každý 5. chrobák má na nohách žuvačku a ide polovičnou rýchlosťou.
 STICKER_GLITTER_NAME,Glitter,Trblietky
@@ -225,7 +225,7 @@ TOAST_BELTS,The belts turned around! Check your maze.,Pásy sa otočili! Pozri s
 TOY_TOP,Spinning top,Vĺčik
 TOY_DRUM,Drum,Bubon
 TOY_JACK,Surprise box,Čertík
-TOY_TOP_TEXT,"Spinning top: hits everything right next to it through armor, and bugs in its whirl wobble slower.","Vĺčik: zasahuje všetko hneď vedľa seba cez pancier a chrobáky v jeho víre sa motajú pomalšie."
+TOY_TOP_TEXT,"Spinning top: hits everything right next to it through armor, low flyers at half strength, and bugs in its whirl wobble slower.","Vĺčik: zasahuje všetko hneď vedľa seba cez pancier, nízke letce polovičnou silou, a chrobáky v jeho víre sa motajú pomalšie."
 TOY_DRUM_TEXT,Drum: does not shoot. Toys around it shoot faster.,Bubon: nestrieľa. Hračky okolo neho strieľajú rýchlejšie.
 TOY_JACK_TEXT,Surprise box: boing! Throws all bugs around it back the way they came.,"Čertík: bŕnk! Odhodí všetkých chrobákov okolo seba späť, odkiaľ prišli."
 BRANCH_SOLDIER_A,Sharpshooter,Ostrostrelec
@@ -261,7 +261,7 @@ BRANCH_JACK_A_TEXT,Throws the bugs much farther back.,Odhodí chrobáky oveľa �
 BRANCH_JACK_B,Confetti,Konfety
 BRANCH_JACK_B_TEXT,"Hits harder, and who it threw lies dizzy for a moment.","Udrie silnejšie a kto odletel, chvíľu leží omráčený."
 STICKER_JAM_JAR_NAME,Jam jar,Pohár lekváru
-STICKER_JAM_JAR_TEXT,Every 4th popped bug leaves a sticky puddle.,Každý 4. prasknutý chrobák nechá po sebe lepkavú mláku.
+STICKER_JAM_JAR_TEXT,Every 3rd popped bug leaves a sticky puddle.,Každý 3. prasknutý chrobák nechá po sebe lepkavú mláku.
 STICKER_FIRECRACKER_NAME,Firecracker,Petarda
 STICKER_FIRECRACKER_TEXT,Every 8th popped bug explodes.,Každý 8. prasknutý chrobák vybuchne.
 STICKER_DOMINO_NAME,Domino,Domino
@@ -275,7 +275,7 @@ STICKER_NIGHT_LIGHT_TEXT,Toys within 4 cells of the toy box shoot 60% faster.,Hr
 STICKER_GUARD_DOG_NAME,Guard dog,Strážny pes
 STICKER_GUARD_DOG_TEXT,The first bug that gets through in each wave is thrown out.,"Prvého chrobáka, ktorý v každej vlne prejde, pes vyhodí."
 STICKER_FLY_PAPER_NAME,Fly paper,Mucholapka
-STICKER_FLY_PAPER_TEXT,Flying bugs are 30% slower and every toy can hit them.,Lietajúce chrobáky sú o 30 % pomalšie a trafí ich každá hračka.
+STICKER_FLY_PAPER_TEXT,Flying bugs are 15% slower and every toy can hit them.,Lietajúce chrobáky sú o 15 % pomalšie a trafí ich každá hračka.
 STICKER_CAN_OPENER_NAME,Can opener,Otvárač na konzervy
 STICKER_CAN_OPENER_TEXT,Armor and snail shells do not help the bugs any more.,Pancier ani ulita už chrobákom nepomôžu.
 STICKER_MOVING_BOX_NAME,Moving box,Sťahovacia krabica
@@ -610,13 +610,13 @@ STICKER_RULER_TEXT,"Every step of the bug path over 25 makes all toys 1% stronge
 STICKER_HOURGLASS_NAME,Hourglass,Presýpacie hodiny
 STICKER_HOURGLASS_TEXT,Every 15 seconds all bugs stop for a moment.,Každých 15 sekúnd všetky chrobáky na chvíľu zastanú.
 STICKER_TWINS_NAME,Twins,Dvojičky
-STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 25% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 25 % rýchlejšie.
+STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 35% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 35 % rýchlejšie.
 STICKER_SNOWBALL_NAME,Snowball,Snehová guľa
 STICKER_SNOWBALL_TEXT,"Every popped bug makes all toys stronger until the wave ends, up to 40%.","Každý prasknutý chrobák posilní všetky hračky do konca vlny, najviac o 40 %."
 STICKER_SHINY_STUD_NAME,Shiny stud,Lesklý výstupok
-STICKER_SHINY_STUD_TEXT,Boost pads give 80% more damage instead of 35%.,Červené podložky pridajú 80 % sily namiesto 35 %.
+STICKER_SHINY_STUD_TEXT,Boost pads give 120% more damage instead of 35%.,Červené podložky pridajú 120 % sily namiesto 35 %.
 STICKER_YARN_NAME,Ball of wool,Klbko vlny
-STICKER_YARN_TEXT,Bugs that are held take 75% more damage.,Zdržané chrobáky utrpia o 75 % väčšiu škodu.
+STICKER_YARN_TEXT,Bugs that are held take twice the damage.,Zdržané chrobáky utrpia dvojnásobnú škodu.
 STICKER_PARTY_HAT_NAME,Party hat,Párty klobúk
 STICKER_PARTY_HAT_TEXT,Fully upgraded toys shoot 25% faster.,Naplno vylepšené hračky strieľajú o 25 % rýchlejšie.
 STICKER_GREEN_CRAYON_NAME,Green crayon,Zelená pastelka
@@ -705,7 +705,7 @@ UNLOCK_TOY_FROG_TEXT,A new toy: swallows flying and weakened bugs whole.,Nová h
 UNLOCK_STICKERS_E_NAME,Sticker sheet E,Hárok nálepiek E
 UNLOCK_STICKERS_E_TEXT,"Nine new stickers: skirting board, rainbow, broom, scraped knee, slingshot, album, favourite toy, sore feet and swap box.","Deväť nových nálepiek: podlahová lišta, dúha, metla, odreté koleno, prak, album, obľúbená hračka, boľavé nohy a výmenná krabica."
 STICKER_SKIRTING_NAME,Skirting board,Podlahová lišta
-STICKER_SKIRTING_TEXT,Toys at the edge of the rug hit 45% harder.,Hračky na okraji koberca majú o 45 % väčšiu silu.
+STICKER_SKIRTING_TEXT,Toys at the edge of the rug hit 60% harder.,Hračky na okraji koberca majú o 60 % väčšiu silu.
 STICKER_RAINBOW_NAME,Rainbow,Dúha
 STICKER_RAINBOW_TEXT,A toy with bricks of four colors around it hits 40% harder.,"Hračka, ktorá má okolo seba kocky štyroch farieb, má o 40 % väčšiu silu."
 STICKER_BROOM_NAME,Broom,Metla
@@ -713,9 +713,9 @@ STICKER_BROOM_TEXT,The last six bugs of every wave walk at half speed.,Posledný
 STICKER_SCRAPED_KNEE_NAME,Scraped knee,Odreté koleno
 STICKER_SCRAPED_KNEE_TEXT,"Every life you lost makes all toys 3% stronger, up to 45%.","Každý stratený život posilní všetky hračky o 3 %, najviac o 45 %."
 STICKER_SLINGSHOT_NAME,Slingshot,Prak
-STICKER_SLINGSHOT_TEXT,All toys hit bosses and champions 50% harder.,Všetky hračky majú proti bossom a šampiónom o 50 % väčšiu silu.
+STICKER_SLINGSHOT_TEXT,All toys hit bosses and champions twice as hard.,Všetky hračky majú proti bossom a šampiónom dvojnásobnú silu.
 STICKER_ALBUM_NAME,Album,Album
-STICKER_ALBUM_TEXT,Every different kind of toy on the rug makes all toys 4% faster.,Každý iný druh hračky na koberci zrýchli všetky hračky o 4 %.
+STICKER_ALBUM_TEXT,Every different kind of toy on the rug makes all toys 3% faster.,Každý iný druh hračky na koberci zrýchli všetky hračky o 3 %.
 STICKER_FAVOURITE_NAME,Favourite toy,Obľúbená hračka
 STICKER_FAVOURITE_TEXT,The toy that has been standing the longest shoots twice as fast.,"Hračka, ktorá stojí najdlhšie, strieľa dvakrát rýchlejšie."
 STICKER_SORE_FEET_NAME,Sore feet,Boľavé nohy

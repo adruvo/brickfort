@@ -156,15 +156,16 @@ func test_marble_jam_leaves_a_puddle_that_slows_and_hurts() -> void:
 	assert_float(_enemies.slow_factor[ant]).is_equal(ToyCatalog.JAM_KEEP_SPEED)
 
 
-func test_top_hits_everything_around_it_but_nothing_in_the_air() -> void:
+func test_top_hits_everything_around_it_and_low_flyers_at_half() -> void:
 	_tower(ToyCatalog.Toy.TOP, A)
 	var left: int = _dummy(Vector2(3.5, 5.5))
 	var right: int = _dummy(Vector2(5.5, 5.5))
-	var wasp: int = _enemies.spawn(EnemyCatalog.Kind.WASP, 4.5, 4.5, -1)
+	var wasp: int = _dummy(Vector2(4.5, 4.5), EnemyCatalog.Kind.WASP)
 	_combat.step()
 	assert_float(_lost(left)).is_greater(0.0)
 	assert_float(_lost(right)).is_greater(0.0)
-	assert_float(_enemies.hp[wasp]).is_equal(_enemies.max_hp[wasp])
+	assert_float(_lost(wasp)).is_equal_approx(_lost(left) * ToyCatalog.TOP_FLYER_SHARE, 0.01)
+	assert_int(_enemies.slow_ticks[wasp]).is_equal(0)
 
 
 func test_top_grinds_through_armor_and_wobbles_bugs() -> void:

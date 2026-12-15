@@ -28,6 +28,10 @@ var _twists: Array[int] = []
 var _favorite: int = -1
 ## Sticker id to (runs that took it, of them won).
 var _sticker_wins: Dictionary[int, Vector2i] = {}
+## Over every cell of the call: sticker id to (taken, won when taken, passed, won when passed)
+## and to (waves when taken, waves when passed).
+var _sticker_total: Dictionary[int, Vector4i] = {}
+var _sticker_waves: Dictionary[int, Vector2i] = {}
 ## One slot per run, filled by the worker threads.
 var _results: Array[Dictionary] = []
 
@@ -82,6 +86,8 @@ func _init() -> void:
 		for step: int in steps:
 			for bot: String in styles:
 				_play(room, step, bot)
+	if _options.has("stickers"):
+		_print_sticker_total()
 	quit(0)
 
 
@@ -109,9 +115,24 @@ func _play(room: int, rung: int, bot: String) -> void:
 		lives += left
 		minutes += took
 		var took_stickers: Array[int] = result["stickers"]
+		var win: int = 1 if won else 0
 		for sticker: int in took_stickers:
 			var seen: Vector2i = _sticker_wins.get(sticker, Vector2i.ZERO)
-			_sticker_wins[sticker] = seen + Vector2i(1, 1 if won else 0)
+			_sticker_wins[sticker] = seen + Vector2i(1, win)
+			_sticker_total[sticker] = (
+				_sticker_total.get(sticker, Vector4i.ZERO) + Vector4i(1, win, 0, 0)
+			)
+			_sticker_waves[sticker] = (
+				_sticker_waves.get(sticker, Vector2i.ZERO) + Vector2i(cleared, 0)
+			)
+		var passed_stickers: Array[int] = result["passed"]
+		for sticker: int in passed_stickers:
+			_sticker_total[sticker] = (
+				_sticker_total.get(sticker, Vector4i.ZERO) + Vector4i(0, 0, 1, win)
+			)
+			_sticker_waves[sticker] = (
+				_sticker_waves.get(sticker, Vector2i.ZERO) + Vector2i(0, cleared)
+			)
 		var dealt: Dictionary[String, Vector2] = result["variants"]
 		for key: String in dealt:
 			variants[key] = variants.get(key, Vector2.ZERO) + dealt[key]
@@ -173,6 +194,7 @@ func _run(index: int) -> void:
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
 		"stickers": bot.taken,
+		"passed": bot.passed,
 		"line":
 		(
 			"seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
@@ -209,6 +231,43 @@ func _print_stickers(wins: int) -> void:
 			)
 		)
 	_sticker_wins.clear()
+
+
+## Every cell together: won share when taken against won share when offered and passed.
+## The picks are random, so the difference is what the sticker itself did.
+func _print_sticker_total() -> void:
+	print("-- stickers over all cells: taken / passed, won %, waves, effect on won % (+- 2 se)")
+	var ids: Array[int] = _sticker_total.keys()
+	ids.sort_custom(func(a: int, b: int) -> bool: return _effect(a) > _effect(b))
+	for sticker: int in ids:
+		var seen: Vector4i = _sticker_total[sticker]
+		var waves: Vector2i = _sticker_waves[sticker]
+		var took: float = float(maxi(seen.x, 1))
+		var left: float = float(maxi(seen.z, 1))
+		var p_took: float = float(seen.y) / took
+		var p_left: float = float(seen.w) / left
+		var error: float = sqrt(p_took * (1.0 - p_took) / took + p_left * (1.0 - p_left) / left)
+		print(
+			(
+				"    %-16s %5d / %5d  won %3d%% / %3d%%  waves %4.1f / %4.1f  effect %+5.1f +- %4.1f"
+				% [
+					StickerCatalog.IDS[sticker],
+					seen.x,
+					seen.z,
+					roundi(100.0 * p_took),
+					roundi(100.0 * p_left),
+					float(waves.x) / took,
+					float(waves.y) / left,
+					100.0 * _effect(sticker),
+					200.0 * error,
+				]
+			)
+		)
+
+
+func _effect(sticker: int) -> float:
+	var seen: Vector4i = _sticker_total[sticker]
+	return float(seen.y) / float(maxi(seen.x, 1)) - float(seen.w) / float(maxi(seen.z, 1))
 
 
 func _share(sticker: int) -> float:

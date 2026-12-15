@@ -32,13 +32,18 @@ static func stun(
 
 
 ## The spinning top: hurts everything within radius straight through armor, and it wobbles.
+## The whirl of a top. Flyers get a share of the hit unless flying says they are fair game.
 static func grind(
 	enemies: TdEnemies, at: Vector2, radius: float, amount: float, flying: bool
 ) -> void:
 	for slot: int in enemies.count:
-		if is_within(enemies, slot, at, radius, flying):
-			enemies.slow(slot, ToyCatalog.TOP_WOBBLE_KEEP, ToyCatalog.TOP_WOBBLE_TICKS)
-			enemies.damage(slot, amount, ToyCatalog.TOP_PIERCES)
+		if not is_within(enemies, slot, at, radius, true):
+			continue
+		if enemies.air[slot] != 0 and not flying:
+			enemies.damage(slot, amount * ToyCatalog.TOP_FLYER_SHARE, ToyCatalog.TOP_PIERCES)
+			continue
+		enemies.slow(slot, ToyCatalog.TOP_WOBBLE_KEEP, ToyCatalog.TOP_WOBBLE_TICKS)
+		enemies.damage(slot, amount, ToyCatalog.TOP_PIERCES)
 
 
 static func paint(

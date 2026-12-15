@@ -99,6 +99,9 @@ var favorite: int = -1
 var random_stickers: bool = false
 ## Stickers it took, in order.
 var taken: Array[int] = []
+## Stickers it was offered and did not take. With random picks, taken against passed is a
+## fair test of a sticker: both groups of runs reached the same wave.
+var passed: Array[int] = []
 ## Lives left after each fought wave, for the balance report.
 var lives_after_wave: PackedInt32Array = PackedInt32Array()
 
@@ -128,9 +131,13 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 func play_build(sim: TdSim) -> void:
 	while sim.needs_sticker():
 		var pick: int = _pick_sticker(sim)
-		var sticker: int = sim.sticker_offer[pick] if pick < sim.sticker_offer.size() else -1
+		var offer: Array[int] = sim.sticker_offer.duplicate()
+		var sticker: int = offer[pick] if pick < offer.size() else -1
 		if sim.choose_sticker(pick):
 			taken.append(sticker)
+			for other: int in offer:
+				if other != sticker:
+					passed.append(other)
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
@@ -343,7 +350,8 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.PLANE: 0.3 + 1.8 * flying / total,
 		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
 		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
-		ToyCatalog.Toy.TOP: 0.4 + 0.5 * small / total + 1.2 * armored / total,
+		ToyCatalog.Toy.TOP:
+		0.4 + 0.5 * small / total + 1.2 * armored / total + 0.3 * flying / total,
 		ToyCatalog.Toy.JACK: 0.7,
 		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
 		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,

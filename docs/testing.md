@@ -124,7 +124,7 @@ tools\balance.cmd 96 novice free rooms   a new player with the starting toys
 tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
 tools\balance.cmd 64 without-jack        is a toy worth its place?
 tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots (bought every second time)
-tools\balance.cmd 64 stickers rooms       random stickers: the share of won runs for each one taken
+tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
 ```
 
 Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
@@ -360,8 +360,30 @@ make the top a pick, so it got its own job: its hits go through armor and bugs i
 wobble at 75% speed (`TdAreas.grind`), and the bots now want it against armored waves. With
 that the top as favourite gives `focus` 69% in the kitchen (the soldier 69%), 13% in the
 attic (was 0, flyers), 31 / 22 in the bedroom; without a favourite the bots buy it (30
-upgraded tops in 32 kitchen runs) and the plain bedroom run rose to 98 / 81. `stickers rooms step-3` takes 1 to 8 of each sticker per room and bot; no sticker
-loses in every room, the differences are within that noise.
+upgraded tops in 32 kitchen runs) and the plain bedroom run rose to 98 / 81.
+
+Sticker study of 2026-12-15 (0.9.1). With `stickers` the bots pick at random, and the tool
+compares the runs that took a sticker with the runs that were offered it and took another
+one: both reached the same wave, so the difference is what the sticker did (a randomized
+test, printed with two standard errors). `128 stickers rooms step-4` (1280 runs, 75 to 230
+picks of each sticker) found two stickers always worth it, fly paper +27 points of won runs
+(+-8) and the album +23 (+-9), and ten that lost against the other offers by 9 to 19 points:
+slingshot -19, jam jar -13, shiny stud -12, big marbles -12, skirting board -11, moving box
+-11, twins -10, price tag -10, green crayon -10, ball of wool -9. Fly paper now slows flyers
+by 15% (was 30), the album gives 3% per kind (was 4), the slingshot doubles (was +50%), the
+jam jar fires on every 3rd pop (was 4th), shiny stud 120% (was 80%), big marbles 60% wider
+(was 40%), skirting 60% (was 45%), twins 35% (was 25%), wool doubles (was +75%), the green
+crayon keeps 65% of the speed (was 75%). `96 stickers rooms step-4` after it: fly paper +20
+(+-10), album +16 (+-11), the weakest -11 to -16, everything else inside +-11, which is the
+noise of this sample. The moving box and the price tag need a player who sells and plans
+purchases; the bots do neither, so their numbers say little.
+
+Toys per room (`48 toys rooms step-3`): the spinning top was the one toy that cost the bots
+in the bedroom when they favoured it (`64 favor-top step-3 bedroom`: 34 / 23 won against 69 /
+52 without a favourite). The bedroom sends many wasps and the top could not touch them. Its
+whirl now also catches low flyers at half strength (no wobble); the same study gives 45 / 44
+in the bedroom and 56 / 23 in the attic (was 13). A wider base reach was tried and dropped:
+it did not help the bedroom and made the top the best pick in the kitchen (77%).
 
 ## CI
 

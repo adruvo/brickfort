@@ -184,8 +184,10 @@ func test_rate_and_damage_stickers_change_the_toys() -> void:
 	for sticker: int in [StickerCatalog.Sticker.PARTY_HAT, StickerCatalog.Sticker.TWINS]:
 		_mods.apply(sticker)
 	_combat.refresh()
-	assert_float(tower.rate_mult / rate).is_equal_approx(1.25 * 1.25, 0.01)
-	assert_float(twin.rate_mult).is_equal_approx(1.25, 0.01)
+	assert_float(tower.rate_mult / rate).is_equal_approx(
+		StickerCatalog.PARTY_HAT_RATE * StickerCatalog.TWINS_RATE, 0.01
+	)
+	assert_float(twin.rate_mult).is_equal_approx(StickerCatalog.TWINS_RATE, 0.01)
 	_mods.apply(StickerCatalog.Sticker.SHINY_STUD)
 	_combat.refresh()
 	assert_float(tower.damage_mult).is_greater(damage)
