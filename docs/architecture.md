@@ -162,8 +162,8 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
 `--autoplay=smoke|play|demo|looks|moments` (scripted playtest with screenshots; `moments` runs with
-`--fixed-fps 60` and saves every second frame of an upgrade, a boss arriving and falling and the
-confetti, with a contact sheet per moment in `out/autoplay/moments`) and `--bench=N` (performance
+`--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
+starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) and `--bench=N` (performance
 bench with N bugs).
 The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from exports.
 
@@ -231,7 +231,8 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking
     RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
-    RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story
+    RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story;
+                               a smaller set for portrait in the two strips beside the rug (`orient`)
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
@@ -241,8 +242,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
                                effects on a beat (`later`)
     PathLayer x2               marching chevrons: current path and the preview
+    EntryLayer                 a red ring and an arrow where the bugs of the wave come in
   GameHud (Control)            top bar, tray (offers, toys, undo, start), hints
-    TrayBoard                  the lane for news, tips, status and the health of a boss
+    TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
+                               left in the wave under way
     ToyButton, TowerPanel      a toy in the shop, the toy the player tapped
     WaveStrip                  bugs of the next or current wave, stickers of the run
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls

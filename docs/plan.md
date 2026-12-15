@@ -22,6 +22,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5b. Release candidate 0.9.0 | release audit: accessibility, gamepad prompts, credits, save robustness, frame cap on phones, daily toy box, five long-term achievements | done |
 | 5c. Polish 0.9.1 | stickers balanced on 2200 bot runs, the top against flyers, readable building, rewarding moments | done |
 | 5d. Polish 0.9.2 | moments checked frame by frame, dressed rooms, slingshot and snowball roles, top guards the box | done |
+| 5e. Polish 0.9.3 | fresh-eyes audit of the first 30 minutes: marked entries, a wave bar, portrait rooms dressed | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -129,6 +130,39 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 - The spinning top guards the toy box against flyers (75% strength on low flyers, the bot
   places it on the last third of the flyer lines): the spreading bot wins 53% of the bedroom
   runs with it as the favourite (was 45%).
+
+## Done in 0.9.3
+
+A fresh-eyes audit: the first half hour of a new player (`tools\autoplay.cmd WxH first`, career
+of 32 novice bots: first win median run 3, 80% by run 4) and the veteran run with the endless run
+(`play`), at 1920x1080 and 540x960. The ten worst things found, worst first:
+
+1. Nothing showed where the bugs come in. The bed, the bathtub and the door they come from sit
+   behind the tray or the top bar, so the chevrons just started at the edge. **Fixed:** a red
+   ring with a dark rim and an arrow that nudges onto the rug marks every open entry
+   (`EntryLayer`); a door that opens later pops in, and the marker steps back during a wave.
+2. During a wave the top of the tray was an empty block and the only progress was a grey,
+   disabled "Bugs left" button. **Fixed:** the lane shows "Wave 8: 34 bugs left" with a golden
+   bar that empties as the wave is cleared; a boss bar or a message still wins over it.
+3. In portrait the room props were cut in half by the screen edge and the rooms looked bare.
+   **Fixed:** each room has a portrait set of small things (blocks, a car, crayons, apples, a
+   shampoo bottle, buttons, mushrooms...) in the two strips beside the rug, |x| above 6.7, so no
+   cell and no part of the rug border is covered.
+4. The gap under the bedroom door is a black slot under the top bar until the door opens. It
+   reads as an entry now that the door gets its marker once it is in use.
+5. "Bugs now" lists the whole wave, not what is on the rug at the moment.
+6. In portrait the tray has an empty band between the toys and the start button in the first
+   waves.
+7. A lost first run shows four stars and a score; it reads as a reward, which is intended,
+   but the reason line is long.
+8. Effects of a kill in a crowd are small at 540x960 (the calm factor lowers them on purpose).
+9. The pace of the first room is fine by the numbers (first win in run 3); nobody has felt it.
+10. Sounds were not judged by ear (see weak point 2 below).
+
+Each change was recorded in motion (`moments` now also saves the entry marker while building
+and as the wave starts) and compared before / after at 1920x1080, 1280x800 and 540x960. Bench
+on the same PC, before / after: desktop 4.56 / 3.21 ms average, phone profile 5.56 / 4.98 ms busy
+per 16.7 ms frame, 234 / 242 draw calls on the desktop (two markers, the portrait set).
 
 ## Known weak points (most important first)
 

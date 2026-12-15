@@ -352,6 +352,10 @@ On 2026-12-15 for 0.9.2 (room dressing, paper confetti), 0.9.1 / 0.9.2 on the sa
 other agents' processes running: desktop 3.77 / 3.10 ms average, p95 5.77 / 4.44; phone
 profile 6.64 / 6.05 ms busy per 16.7 ms frame, 229 / 232 draw calls (desktop 224 / 240).
 
+On 2026-12-15 for 0.9.3 (entry markers, wave bar, portrait dressing), 0.9.2 / 0.9.3 on the same
+PC with other agents' processes running: desktop 4.56 / 3.21 ms average, p95 6.44 / 4.51; phone
+profile 5.56 / 4.98 ms busy per 16.7 ms frame, 224 / 229 draw calls (desktop 234 / 242).
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
 share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,
