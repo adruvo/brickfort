@@ -305,3 +305,140 @@ func _slovak_cards(game: Game) -> void:
 		await _shot("looks_cards_%s" % ToyCatalog.IDS[toy])
 		game.build.cancel()
 	Settings.set_language(_language)
+
+
+## The release checklist pictures: every settings row, the credits, the end of the demo, a
+## boss wave late in the game and the results of an endless run. Runs are played without
+## drawing until near their end.
+func _release() -> void:
+	await _wait(1.0)
+	await _press("Settings")
+	await _wait(0.5)
+	_expect_node("SettingsScreen")
+	await _shot("settings_top")
+	for page: int in 3:
+		for step: int in 6:
+			await _key(KEY_DOWN)
+		await _wait(0.2)
+		await _shot("settings_down_%d" % (page + 1))
+	# The last row is below the fold: focus scrolls to it, as a pad would.
+	_find("Credits").grab_focus()
+	await _wait(0.3)
+	await _shot("settings_bottom")
+	await _key(KEY_ENTER)
+	await _wait(0.5)
+	_expect_node("CreditsScreen")
+	await _shot("credits")
+	for step: int in 12:
+		await _key(KEY_DOWN)
+	await _wait(0.2)
+	await _shot("credits_scrolled")
+	await _key(KEY_ESCAPE)
+	await _wait(0.3)
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _release_demo_end()
+	if _failed:
+		return
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	for hint: String in [
+		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door"
+	]:
+		MetaProgress.mark_hint(Save.data, hint)
+	for id: String in RoomCatalog.IDS:
+		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
+	await _release_boss(RoomCatalog.Room.ATTIC)
+	if _failed:
+		return
+	MetaProgress.record_endless(Save.data, RoomCatalog.Room.KITCHEN, 12, 1500, "2026-12-01")
+	RunRequest.mode = RunRequest.Mode.ENDLESS
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(1.6)
+	var game: Game = _game()
+	if game == null:
+		return
+	_expect(game.sim.plan.endless, "the endless run started")
+	# The head start opens the sticker picker on screen: pick there, as a player does.
+	if game.sticker_picker() != null:
+		await _key(KEY_ENTER)
+		await _wait(0.4)
+	_quiet_waves(game, TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER), 8)
+	await _bot_run(game, LATE_BOT_SEED, "endless")
+	await _wait(3.0)
+	_expect_node("Goal")
+	await _shot("results_endless")
+
+
+## Plays the build phases and waves without drawing them, up to the build phase of a wave.
+func _quiet_waves(game: Game, bot: TdBot, until_wave: int) -> void:
+	while game.sim.wave < until_wave and not game.sim.is_over():
+		if game.sim.phase == TdSim.Phase.BUILD:
+			bot.play_build(game.sim)
+			game.sim.start_wave()
+		game.sim.step()
+		game.sim.events.clear()
+	game.room.refresh()
+	game.build.reset()
+	game.build.changed.emit()
+
+
+func _release_demo_end() -> void:
+	var full: Entitlements = Platform.entitlements
+	Platform.entitlements = Entitlements.new(
+		Platform.backend, Platform.iap, Entitlements.Model.PREMIUM, true, {}, ""
+	)
+	RunRequest.reset()
+	RunRequest.forced_seed = DEMO_SEED
+	SceneRouter.go_to_game()
+	await _wait(1.6)
+	var game: Game = _game()
+	if game == null:
+		return
+	# A bot seed that wins this very run, tried on copies first.
+	var bot_seed: int = DEMO_BOT_SEED
+	for candidate: int in range(DEMO_BOT_SEED, DEMO_BOT_SEED + 16):
+		var copy: TdSim = TdSim.from_dict(game.sim.to_dict())
+		TdBot.new(candidate, TdBot.Style.MAZER).run(copy)
+		if copy.phase == TdSim.Phase.WON:
+			bot_seed = candidate
+			break
+	var bot: TdBot = TdBot.new(bot_seed, TdBot.Style.MAZER)
+	_quiet_waves(game, bot, WaveTable.COUNT)
+	game.bot = bot
+	game.time_boost = 4
+	await _until(func() -> bool: return game.results() != null, 120.0)
+	await _wait(3.0)
+	if game.sim.phase == TdSim.Phase.WON:
+		_expect_node("UpsellScreen")
+	await _shot("demo_end")
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	await _shot("demo_end_results")
+	Platform.entitlements = full
+
+
+func _release_boss(room: int) -> void:
+	RunRequest.reset()
+	RunRequest.room = room
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(1.6)
+	var game: Game = _game()
+	if game == null:
+		return
+	var bot: TdBot = TdBot.new(_winning_seed(room, ROOM_SEED, LATE_BOT_SEED), TdBot.Style.MAZER)
+	_quiet_waves(game, bot, WaveTable.COUNT)
+	if game.sim.is_over():
+		_fail("the bot lost before the boss wave")
+		return
+	bot.play_build(game.sim)
+	game.build.reset()
+	game.build.changed.emit()
+	game.start_wave()
+	var id: String = RoomCatalog.IDS[room]
+	for picture: int in LATE_TICKS.size():
+		game.fast_forward(LATE_TICKS[picture])
+		await _wait(0.8)
+		await _shot("boss_%s_%d" % [id, picture + 1])

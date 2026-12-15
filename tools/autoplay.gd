@@ -51,6 +51,8 @@ func _ready() -> void:
 		await _first()
 	elif argument == "late":
 		await _late()
+	elif argument == "release":
+		await _release()
 	else:
 		await _smoke()
 	if argument == "play" and not _failed:
