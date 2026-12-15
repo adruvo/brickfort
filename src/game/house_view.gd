@@ -22,6 +22,10 @@ const WINDOWS: Array[Rect2] = [
 const ROLL_SECONDS: float = 7.5
 const FIRST_LIGHT: float = 1.2
 const NEXT_LIGHT: float = 0.9
+## The camera comes this much closer while the wagon rolls home.
+const DOLLY: float = 3.5
+## A lit window swells a little before it settles.
+const SWELL_SECONDS: float = 0.5
 
 ## Which rooms shine golden, by RoomCatalog.Room.
 var golden: Array[bool] = [false, false, false, false, false]
@@ -33,6 +37,9 @@ var _panes: Array[StandardMaterial3D] = []
 var _lights: Array[OmniLight3D] = []
 var _wagon: Node3D = Node3D.new()
 var _time: float = 0.0
+var _frames: Array[Node3D] = []
+var _camera_from: Vector3 = Vector3.ZERO
+var _camera_look: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -62,6 +69,7 @@ func _ready() -> void:
 	moon.shadow_enabled = true
 	add_child(moon)
 	RoomDecor.add(self, _stars(), _glow(Color("fff8d8")))
+	add_child(_fireflies())
 	camera.fov = 34.0
 	add_child(camera)
 	camera.make_current()
@@ -77,7 +85,13 @@ func update(delta: float) -> void:
 		var tone: Color = GOLDEN if golden[room] else LIT
 		_panes[room].albedo_color = DARK.lerp(tone, lit)
 		_lights[room].light_energy = lit * (0.9 if golden[room] else 0.35)
+		# The window swells when it lights, golden ones a little more.
+		var swell: float = clampf(since / SWELL_SECONDS, 0.0, 1.0)
+		var grow: float = sin(swell * PI) * (0.28 if golden[room] else 0.16)
+		_frames[room].scale = Vector3.ONE * (1.0 + (0.0 if Juice.reduced_motion else grow))
 	var still: bool = Juice.reduced_motion
+	var closer: float = 0.0 if still else smoothstep(0.0, 1.0, _time / (ROLL_SECONDS + 3.0))
+	camera.position = _camera_from.lerp(_camera_look, closer * DOLLY / 30.0)
 	var way: float = 1.0 if still else smoothstep(0.0, 1.0, _time / ROLL_SECONDS)
 	var from: Vector3 = Vector3(5.5, 0.0, 7.5)
 	var turn: Vector3 = Vector3(1.6, 0.0, 5.0)
@@ -104,7 +118,9 @@ func lit_count() -> int:
 func fit(aspect: float) -> void:
 	var away: float = 25.0 if aspect >= 1.0 else 29.0
 	var middle: Vector3 = Vector3(0.6, 0.6, 0.0) if aspect >= 1.0 else Vector3(0.7, 0.6, 0.0)
-	camera.position = middle + Vector3(1.5, 3.2, away)
+	_camera_from = middle + Vector3(1.5, 3.2, away)
+	_camera_look = middle
+	camera.position = _camera_from
 	camera.look_at(middle, Vector3.UP)
 
 
@@ -120,7 +136,13 @@ func _add_window(room: int) -> void:
 	else:
 		kit.box(at, Vector3(place.size.x, place.size.y, 0.06), Color.WHITE)
 	var pane: StandardMaterial3D = _glow(DARK)
-	RoomDecor.add(self, kit.commit(), pane)
+	# The pane is built around its own middle so it can swell when it lights.
+	var holder: Node3D = Node3D.new()
+	holder.position = at
+	add_child(holder)
+	var shown: MeshInstance3D = RoomDecor.add(holder, kit.commit(), pane)
+	shown.position = -at
+	_frames.append(holder)
 	_panes.append(pane)
 	var light: OmniLight3D = OmniLight3D.new()
 	light.position = at + Vector3(0.0, -0.1, 0.9)
@@ -129,6 +151,41 @@ func _add_window(room: int) -> void:
 	light.light_energy = 0.0
 	add_child(light)
 	_lights.append(light)
+
+
+## Fireflies over the lawn: small warm lights that drift and fade.
+static func _fireflies() -> CPUParticles3D:
+	var flies: CPUParticles3D = CPUParticles3D.new()
+	flies.amount = 26
+	flies.lifetime = 5.0
+	flies.preprocess = 5.0
+	flies.position = Vector3(1.0, 1.2, 4.0)
+	flies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	flies.emission_box_extents = Vector3(7.0, 1.6, 3.0)
+	flies.direction = Vector3.UP
+	flies.spread = 180.0
+	flies.gravity = Vector3.ZERO
+	flies.initial_velocity_min = 0.08
+	flies.initial_velocity_max = 0.3
+	flies.scale_amount_min = 0.6
+	flies.scale_amount_max = 1.2
+	var curve: Curve = Curve.new()
+	curve.add_point(Vector2(0.0, 0.0))
+	curve.add_point(Vector2(0.3, 1.0))
+	curve.add_point(Vector2(0.7, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	flies.scale_amount_curve = curve
+	var dot: SphereMesh = SphereMesh.new()
+	dot.radius = 0.05
+	dot.height = 0.1
+	dot.radial_segments = 6
+	dot.rings = 3
+	dot.material = _glow(Color("fff07a"))
+	flies.mesh = dot
+	flies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if Juice.reduced_motion:
+		flies.speed_scale = 0.2
+	return flies
 
 
 static func _glow(color: Color) -> StandardMaterial3D:

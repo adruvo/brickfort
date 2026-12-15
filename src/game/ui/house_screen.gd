@@ -18,6 +18,8 @@ var _credits: Button = Button.new()
 var _safe: MarginContainer = MarginContainer.new()
 var _time: float = 0.0
 var _shown: int = -1
+## Windows that rang their note.
+var _rung: int = 0
 
 
 ## The scene for a finished run, null when nothing happened to the house.
@@ -106,6 +108,12 @@ func _process(delta: float) -> void:
 	_time += delta
 	_house.update(delta)
 	_show_line(int(_time / LINE_SECONDS))
+	# Every window rings its own note when it lights, a golden one sparkles on top.
+	while _rung < _house.lit_count():
+		GameSfx.play(StringName("window_%d" % _rung), 0.0)
+		if _house.golden[_rung]:
+			GameSfx.play(&"window_gold", 0.0)
+		_rung += 1
 
 
 func _unhandled_input(event: InputEvent) -> void:

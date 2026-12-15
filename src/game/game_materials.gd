@@ -19,6 +19,8 @@ const QUILT: Shader = preload("res://src/game/shaders/quilt.gdshader")
 const SAND: Shader = preload("res://src/game/shaders/sand.gdshader")
 const LAWN: Shader = preload("res://src/game/shaders/lawn.gdshader")
 const GLOW: Shader = preload("res://src/game/shaders/glow.gdshader")
+const BLOB: Shader = preload("res://src/game/shaders/blob.gdshader")
+const VIGNETTE: Shader = preload("res://src/game/shaders/vignette.gdshader")
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
 

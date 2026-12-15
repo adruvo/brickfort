@@ -156,9 +156,6 @@ static func register() -> void:
 	Audio.register(
 		&"toy_place", mix([t.call(700.0, 1050.0, 0.1, 0.3), t.call(260.0, 180.0, 0.09, 0.4)])
 	)
-	Audio.register(
-		&"toy_upgrade", mix([t.call(660.0, 990.0, 0.16, 0.26), t.call(990.0, 1480.0, 0.24, 0.2)])
-	)
 	Audio.register(&"toy_sell", SfxSynth.tone(880.0, 440.0, 0.16, 0.26))
 	Audio.register(&"splat", SfxSynth.tone(280.0, 80.0, 0.13, 0.34, 0.5, 29))
 	Audio.register(&"ram", SfxSynth.tone(230.0, 90.0, 0.09, 0.3, 0.35, 31))
@@ -180,16 +177,6 @@ static func register() -> void:
 	Audio.register(&"coin", SfxSynth.tone(1320.0, 1980.0, 0.09, 0.2))
 	Audio.register(
 		&"wave_start", mix([t.call(392.0, 392.0, 0.16, 0.3), t.call(523.0, 523.0, 0.36, 0.3)])
-	)
-	Audio.register(
-		&"wave_clear",
-		chain(
-			[
-				t.call(523.0, 523.0, 0.1, 0.3),
-				t.call(659.0, 659.0, 0.1, 0.3),
-				t.call(784.0, 784.0, 0.3, 0.3)
-			]
-		)
 	)
 	Audio.register(
 		&"sticker", chain([t.call(784.0, 784.0, 0.08, 0.28), t.call(1175.0, 1175.0, 0.26, 0.28)])

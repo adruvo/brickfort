@@ -41,6 +41,7 @@ func _ready() -> void:
 	GameSfx.start_music(sim.room)
 	room.room = sim.room
 	add_child(room)
+	add_child(_vignette())
 	add_child(hud)
 	add_child(build)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
@@ -68,6 +69,18 @@ func _ready() -> void:
 	elif sim.plan.gifts > 0 and sim.wave == 1:
 		var gifts: String = HelpParcel.line(sim.plan.gifts, tr)
 		hud.banner(tr("PARCEL_HERE").format({"gifts": gifts}), 5.0)
+
+
+## Darker corners over the room and under the HUD.
+static func _vignette() -> ColorRect:
+	var shade: ColorRect = ColorRect.new()
+	shade.name = "Vignette"
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = GameMaterials.VIGNETTE
+	shade.material = material
+	return shade
 
 
 func _process(delta: float) -> void:
@@ -170,6 +183,8 @@ func _announce_bug(kind: int) -> void:
 	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
 	if EnemyCatalog.is_boss(kind):
 		GameSfx.play(ToyRoomSounds.call_of(kind), 0.0)
+		GameSfx.play(&"boss_arrive", 0.0)
+		room.boss_arrives()
 		_shake.add_trauma(0.7)
 
 
@@ -234,7 +249,7 @@ func _play_events() -> void:
 				if EnemyCatalog.is_boss(bug):
 					_shake.add_trauma(0.8)
 					if not Juice.reduced_motion:
-						HitStop.trigger(get_tree(), 0.12)
+						HitStop.trigger(get_tree(), 0.22, 0.08)
 			TdEvents.Kind.LEAKED:
 				GameSfx.play(&"leak")
 				_shake.add_trauma(0.4)
@@ -283,11 +298,23 @@ func _play_events() -> void:
 
 
 func _on_wave_cleared(wave: int, bonus: int) -> void:
-	GameSfx.play(&"wave_clear", 0.0)
+	var boss: bool = _had_boss(wave)
+	GameSfx.play(&"boss_clear" if boss else &"wave_clear", 0.0)
+	room.celebrate(boss)
+	if boss:
+		_shake.add_trauma(0.35)
 	if sim.plan.is_puzzle():
 		return
 	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
 	_after_wave.call_deferred()
+
+
+## Did a boss walk in this wave?
+func _had_boss(wave: int) -> bool:
+	for kind: Vector2i in sim.plan.summary(wave):
+		if EnemyCatalog.is_boss(kind.x):
+			return true
+	return false
 
 
 func _after_wave() -> void:

@@ -31,6 +31,9 @@ var _planes: MultiMesh = MultiMesh.new()
 var _bombers: MultiMesh = MultiMesh.new()
 var _jam_balls: MultiMesh = MultiMesh.new()
 var _puddles: MultiMesh = MultiMesh.new()
+## A soft dark spot on the floor under every marble, jam ball and plane in flight: the eye
+## reads the arc and where it will land.
+var _shadows: MultiMesh = MultiMesh.new()
 
 
 func _ready() -> void:
@@ -87,6 +90,7 @@ func _ready() -> void:
 	_add_shots(_bombers, ToyModels.bomber())
 	_add_shots(_jam_balls, ToyModels.jam_ball())
 	_add_shots(_puddles, ToyModels.puddle())
+	_add_shadows()
 
 
 ## A glowing line that fades: a tracer, a beam or a water jet.
@@ -191,6 +195,7 @@ func _draw_shots(combat: TdCombat, alpha: float) -> void:
 	var planes: int = 0
 	var bombers: int = 0
 	var jams: int = 0
+	var shadows: int = 0
 	for slot: int in combat.shot_count:
 		var at: int = slot * TdCombat.STRIDE
 		var data: PackedFloat32Array = combat.shot_data
@@ -203,6 +208,7 @@ func _draw_shots(combat: TdCombat, alpha: float) -> void:
 			var t: float = data[at + TdCombat.F_PROGRESS]
 			var height: float = 0.9 + sin(t * PI) * ARC_HEIGHT - t * 0.75
 			var place: Transform3D = Transform3D(Basis.IDENTITY, RoomSpace.world(x, y, height))
+			shadows = _shadow(shadows, x, y, 0.42 - height * 0.08)
 			if kind == TdCombat.Shot.JAM and jams < SHOTS:
 				_jam_balls.set_instance_transform(jams, place)
 				jams += 1
@@ -212,6 +218,7 @@ func _draw_shots(combat: TdCombat, alpha: float) -> void:
 			continue
 		var basis: Basis = Basis(Vector3.UP, atan2(dx, dy))
 		var place: Transform3D = Transform3D(basis, RoomSpace.world(x, y, 1.35))
+		shadows = _shadow(shadows, x, y, 0.34)
 		if kind == TdCombat.Shot.BOMBER and bombers < SHOTS:
 			_bombers.set_instance_transform(bombers, place)
 			bombers += 1
@@ -222,6 +229,7 @@ func _draw_shots(combat: TdCombat, alpha: float) -> void:
 	_planes.visible_instance_count = planes
 	_bombers.visible_instance_count = bombers
 	_jam_balls.visible_instance_count = jams
+	_shadows.visible_instance_count = shadows
 
 
 ## Jam on the floor: grows quickly, dries up at the end.
@@ -252,6 +260,31 @@ func _add_shots(multi: MultiMesh, mesh: Mesh) -> void:
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = multi
 	instance.material_override = GameMaterials.plastic()
+	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
+	add_child(instance)
+
+
+func _shadow(count: int, x: float, y: float, size: float) -> int:
+	if count >= SHOTS:
+		return count
+	var flat: Basis = Basis.IDENTITY.scaled(Vector3(size, 1.0, size))
+	_shadows.set_instance_transform(count, Transform3D(flat, RoomSpace.world(x, y, 0.04)))
+	return count + 1
+
+
+func _add_shadows() -> void:
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(2.0, 2.0)
+	_shadows.transform_format = MultiMesh.TRANSFORM_3D
+	_shadows.mesh = plane
+	_shadows.instance_count = SHOTS
+	_shadows.visible_instance_count = 0
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = GameMaterials.BLOB
+	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	instance.multimesh = _shadows
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
 

@@ -8,14 +8,21 @@ const TURN_SPEED: float = 14.0
 const DUCK: float = 0.5
 const DUCK_SECONDS: float = 0.5
 const TOP: float = RoomSpace.BRICK_HEIGHT + 0.1
+## An upgraded toy jumps and turns once around: how long and how high.
+const TWIRL_SECONDS: float = 0.55
+const TWIRL_HOP: float = 0.55
 
 static var _bases: Dictionary[int, ArrayMesh] = {}
 static var _heads: Dictionary[int, ArrayMesh] = {}
+
+## Cells of the last sync() whose toy was upgraded, not new.
+var upgraded: Array[Vector2i] = []
 
 var _nodes: Dictionary[int, Node3D] = {}
 var _levels: Dictionary[int, int] = {}
 var _recoil: Dictionary[int, float] = {}
 var _pop: Dictionary[int, float] = {}
+var _twirl: Dictionary[int, float] = {}
 var _yaw: Dictionary[int, float] = {}
 var _spin: Dictionary[int, float] = {}
 var _lying: Dictionary[int, float] = {}
@@ -36,6 +43,8 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_ring.mesh = plane
+	_ring_material.set_shader_parameter("outline", 1.0)
+	_ring_material.set_shader_parameter("fill", 0.16)
 	_ring.material_override = _ring_material
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring.visible = false
@@ -83,12 +92,14 @@ static func build(toy: int, variant: int, material: Material) -> Node3D:
 ## new or were upgraded (for sounds and sparkles).
 func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 	var changed: Array[Vector2i] = []
+	upgraded.clear()
 	var alive: Dictionary[int, bool] = {}
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
 		alive[key] = true
 		if _nodes.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
 			continue
+		var better: bool = _nodes.has(key) and _levels[key] - _levels[key] % 10 == tower.toy * 10
 		if _nodes.has(key):
 			_nodes[key].queue_free()
 		var node: Node3D = build(tower.toy, tower.variant(), GameMaterials.toy())
@@ -101,6 +112,9 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 		if animate:
 			_pop[key] = 0.0
 			changed.append(tower.cell)
+			if better:
+				upgraded.append(tower.cell)
+				_twirl[key] = 0.0
 	for key: int in _nodes.keys():
 		if not alive.has(key):
 			_nodes[key].queue_free()
@@ -109,6 +123,7 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_yaw.erase(key)
 			_recoil.erase(key)
 			_pop.erase(key)
+			_twirl.erase(key)
 			_spin.erase(key)
 			_lying.erase(key)
 			_hiding.erase(key)
@@ -155,11 +170,27 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 				_pop[key] = t
 				scale_now *= 1.0 + sin(t * PI) * 0.35 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
+		_turn_once(node, key, delta)
 		if tower.toy == ToyCatalog.Toy.DOLL:
 			scale_now *= 0.82 + 0.034 * float(mini(tower.age, ToyCatalog.DOLL_LOOK_MAX))
 		node.scale = Vector3(
 			scale_now, scale_now * _duck(key, tower.cell + behind, delta), scale_now
 		)
+
+
+## An upgraded toy hops up, turns once around and lands.
+func _turn_once(node: Node3D, key: int, delta: float) -> void:
+	if not _twirl.has(key):
+		return
+	var t: float = _twirl[key] + delta / TWIRL_SECONDS
+	if t >= 1.0 or Juice.reduced_motion:
+		_twirl.erase(key)
+		node.rotation.y = 0.0
+		node.position.y = TOP
+		return
+	_twirl[key] = t
+	node.rotation.y = smoothstep(0.0, 1.0, t) * TAU
+	node.position.y = TOP + sin(t * PI) * TWIRL_HOP
 
 
 func _look_for_bugs(enemies: TdEnemies) -> void:

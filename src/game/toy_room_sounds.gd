@@ -59,6 +59,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_bugs(result)
 	_bosses(result)
 	_room_things(result)
+	_moments(result)
 	return result
 
 
@@ -273,3 +274,63 @@ static func _room_things(to: Dictionary[StringName, AudioStreamWAV]) -> void:
 		)
 	wheels.strike(1568.0, 0.5, 0.5, SfxVoice.GLASS, 0.66)
 	to[&"wagon"] = wheels.stream(NORMAL)
+
+
+## The moments a player waits for: an upgrade, a boss at the door, a cleared wave, the
+## windows of the house at the end.
+static func _moments(to: Dictionary[StringName, AudioStreamWAV]) -> void:
+	# A toy gets better: a swish, a click into place and three rising glass notes.
+	to[&"toy_upgrade"] = (
+		SfxVoice
+		. new(81)
+		. noise(900.0, 5200.0, 0.16, 0.5)
+		. strike(220.0, 0.12, 0.7, SfxVoice.WOOD, 0.02)
+		. strike(784.0, 0.3, 0.55, SfxVoice.GLASS, 0.06)
+		. strike(988.0, 0.3, 0.55, SfxVoice.GLASS, 0.12)
+		. strike(1319.0, 0.55, 0.65, SfxVoice.GLASS, 0.18)
+		. stream(NORMAL)
+	)
+	# Something big at the door: two deep drum hits under a rising rumble.
+	to[&"boss_arrive"] = (
+		SfxVoice
+		. new(82)
+		. noise(120.0, 900.0, 0.9, 0.55)
+		. tone(70.0, 46.0, 0.45, 1.0)
+		. strike(98.0, 0.5, 0.8, SfxVoice.WOOD, 0.0)
+		. tone(66.0, 42.0, 0.6, 1.0, 0.42)
+		. strike(92.0, 0.6, 0.9, SfxVoice.WOOD, 0.42)
+		. stream(LOUD)
+	)
+	# A wave is done: a bright run up the scale and a ringing top note.
+	var clear: SfxVoice = SfxVoice.new(83)
+	var steps: PackedFloat32Array = [523.0, 659.0, 784.0, 1047.0]
+	for note: int in steps.size():
+		clear.strike(steps[note], 0.32 if note < 3 else 0.8, 0.7, SfxVoice.GLASS, 0.08 * note)
+	clear.tone(1047.0, 1047.0, 0.7, 0.18, 0.24, SfxVoice.Wave.TRIANGLE, 7.0)
+	to[&"wave_clear"] = clear.stream(NORMAL)
+	# The wave of a boss is done: the same run, a chord under it and bells.
+	var boss_clear: SfxVoice = SfxVoice.new(84)
+	for note: int in steps.size():
+		boss_clear.strike(steps[note], 0.4, 0.7, SfxVoice.TIN, 0.09 * note)
+	for chord: float in [262.0, 330.0, 392.0]:
+		boss_clear.tone(chord, chord, 1.1, 0.35, 0.36, SfxVoice.Wave.TRIANGLE, 5.0)
+	boss_clear.strike(1568.0, 0.9, 0.6, SfxVoice.GLASS, 0.36)
+	boss_clear.strike(2093.0, 0.9, 0.45, SfxVoice.GLASS, 0.5)
+	to[&"boss_clear"] = boss_clear.stream(LOUD)
+	# The windows of the house light up one after the other, each a note higher.
+	var bells: PackedFloat32Array = [659.0, 784.0, 880.0, 1047.0, 1319.0]
+	for window: int in bells.size():
+		to[StringName("window_%d" % window)] = (
+			SfxVoice
+			. new(85 + window)
+			. strike(bells[window], 0.9, 1.0, SfxVoice.GLASS)
+			. strike(bells[window] * 0.5, 0.7, 0.35, SfxVoice.GLASS, 0.02)
+			. stream(SOFT)
+		)
+	# A golden window sparkles on top of its note.
+	var sparkle: SfxVoice = SfxVoice.new(91)
+	for twinkle: int in 5:
+		sparkle.strike(
+			2093.0 + 260.0 * float(twinkle % 3), 0.2, 0.5, SfxVoice.GLASS, 0.06 * twinkle
+		)
+	to[&"window_gold"] = sparkle.stream(SOFT)

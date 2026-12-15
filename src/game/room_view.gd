@@ -10,6 +10,11 @@ const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
+## Colors of the confetti for a cleared wave, a felled boss and an upgrade.
+const CONFETTI: Array[Color] = [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b")]
+## A punch narrows the view by this many degrees and lets it go again.
+const PUNCH_DEGREES: float = 2.6
+const PUNCH_FADE: float = 2.4
 ## Color and strength of the sun and the color of the shade, per room.
 const SUN: Array[Color] = [
 	Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8"), Color("fff6e0")
@@ -44,6 +49,8 @@ var _distance: float = 30.0
 var _aspect: float = 1.0
 ## 0 while building, 1 while a wave runs.
 var _calm: float = 0.0
+## 1 right after a punch, back to 0 over a moment.
+var _punch: float = 0.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 
 
@@ -108,6 +115,8 @@ func refresh() -> Vector2i:
 	var changed: Array[Vector2i] = toys.sync(_sim.combat)
 	for cell: Vector2i in changed:
 		fx.burst(RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.3), GameColors.GOLD, 8, 2.6)
+	for cell: Vector2i in toys.upgraded:
+		_upgraded(cell)
 	wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
@@ -126,6 +135,50 @@ func _open_entries() -> Array[int]:
 		if _sim.entry_active(entry):
 			entries.append(entry)
 	return entries
+
+
+## An upgraded toy: a golden ring on its brick, a shower of sparks and a beam of light.
+func _upgraded(cell: Vector2i) -> void:
+	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
+	fx.ring(top, 1.25, GameColors.GOLD, 0.5)
+	fx.ring(top, 0.8, Color("fff3c4"), 0.32)
+	fx.streak(top, top + Vector3(0.0, 2.6, 0.0), Color("ffe58a"), 0.16, 0.4)
+	fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)
+	fx.burst(top + Vector3(0.0, 0.7, 0.0), Color("fff3c4"), 8, 2.4)
+
+
+## Confetti and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
+func celebrate(big: bool) -> void:
+	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
+	fx.ring(box + Vector3(0.0, 0.06, 0.0), 2.6 if big else 1.8, GameColors.GOLD, 0.7)
+	var pieces: int = 14 if big else 9
+	for color: Color in CONFETTI if big else CONFETTI.slice(0, 3):
+		fx.burst(box + Vector3(0.0, 1.0, 0.0), color, pieces, 4.4 if big else 3.6)
+	if big:
+		fx.ring(box + Vector3(0.0, 0.08, 0.0), 4.0, Color("fff3c4"), 1.0)
+		punch(0.7)
+
+
+## A boss steps onto the rug: a red ring and dust where it comes in.
+func boss_arrives() -> void:
+	var entries: Array[int] = _open_entries()
+	if entries.is_empty():
+		return
+	var cells: PackedInt32Array = _sim.grid.path_cells(entries[0], _sim.grid.dist)
+	if cells.is_empty():
+		return
+	var door: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cells[0]), 0.08)
+	fx.ring(door, 2.4, Color("ff5a3c"), 0.8)
+	fx.ring(door, 1.4, Color("ffe0a0"), 0.55)
+	fx.burst(door + Vector3(0.0, 0.3, 0.0), Color("d8c9a8"), 22, 3.8)
+	punch(1.0)
+
+
+## A short narrowing of the view, for heavy moments. Off with reduced motion.
+func punch(strength: float) -> void:
+	if Juice.reduced_motion:
+		return
+	_punch = maxf(_punch, strength)
 
 
 ## Path the bugs would take with these extra bricks. Empty list hides the preview.
@@ -160,8 +213,17 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.DIED:
 			var kind: int = int(a)
 			var height: float = EnemyModels.DRAW_HEIGHT[kind] + 0.2
-			var bits: int = 22 if EnemyCatalog.is_boss(kind) else roundi(6.0 * full)
+			var boss: bool = EnemyCatalog.is_boss(kind)
+			var bits: int = 22 if boss else roundi(6.0 * full)
 			fx.burst(RoomSpace.world(x, y, height), GameColors.bug(kind), bits, 2.6)
+			# A light puff where it stood, so a pop reads even in a crowd.
+			var puff: Color = Color("fff6df", 0.55 * full)
+			fx.ring(RoomSpace.world(x, y, 0.05), 0.55 if not boss else 2.2, puff, 0.28)
+			if boss:
+				for color: Color in CONFETTI:
+					fx.burst(RoomSpace.world(x, y, height + 0.4), color, 12, 4.2)
+				fx.ring(RoomSpace.world(x, y, 0.06), 3.4, GameColors.GOLD, 0.8)
+				punch(1.0)
 			if d >= NUMBER_FROM_COINS:
 				var coins: String = "+%d" % int(d)
 				var at: Vector3 = RoomSpace.world(x, y, height + 0.7)
@@ -222,6 +284,9 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	ground.update(_sim.combat, alpha)
 	camera.h_offset = shake.x * SHAKE_SCALE
 	camera.v_offset = shake.y * SHAKE_SCALE
+	if _punch > 0.0:
+		_punch = maxf(_punch - delta * PUNCH_FADE, 0.0)
+		camera.fov = FOV - PUNCH_DEGREES * _punch * _punch
 
 
 ## Bricks, toys and the floor step back while a wave runs, and come back after it.
