@@ -37,11 +37,23 @@ func layout(portrait: bool, full: Vector2) -> void:
 
 func _add_daily(now: int) -> void:
 	var key: String = RunStart.date_key(now)
-	var room: int = RunStart.daily_room(now, Platform.entitlements.is_full_game())
+	var full_game: bool = Platform.entitlements.is_full_game()
+	var room: int = RunStart.daily_room(now, full_game)
+	var rules: DailyRules = DailyRules.for_date(key, full_game)
 	var column: VBoxContainer = _card(MenuIcon.Kind.CALENDAR, "CHALLENGE_DAILY", key, room)
-	var text: Label = label("CHALLENGE_DAILY_TEXT", &"DimLabel")
-	text.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_BEGIN
-	column.add_child(text)
+	var details: VBoxContainer = VBoxContainer.new()
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 8)
+	column.add_child(details)
+	details.add_child(label("CHALLENGE_DAILY_TEXT", &"DimLabel"))
+	for twist: int in rules.twists():
+		details.add_child(_twist_row(twist))
+	if not rules.toys.is_empty():
+		var names: PackedStringArray = PackedStringArray()
+		for toy: int in rules.toys:
+			names.append(tr(ToyCatalog.name_key(toy)))
+		var toys: String = tr("CHALLENGE_DAILY_TOYS").format({"toys": ", ".join(names)})
+		details.add_child(label(toys, &"SmallBoldLabel", false))
 	_finish_card(column, daily_button, "Daily", MetaProgress.daily_best(Save.data, key))
 	daily_button.pressed.connect(chosen.emit.bind(RunRequest.Mode.DAILY))
 

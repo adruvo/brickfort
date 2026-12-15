@@ -84,12 +84,14 @@ func _resume(data: Dictionary, full_game: bool) -> void:
 		week = str(saved.get("weekly", ""))
 
 
-## The same toys and bricks for everyone, so the scores can be compared.
+## The same toys, bricks and twist for everyone, so the scores can be compared.
 func _daily(full_game: bool, unix_time: int) -> void:
 	daily_key = date_key(unix_time)
-	var fair: RunSetup = RunSetup.everything() if full_game else RunSetup.new()
+	var rules: DailyRules = DailyRules.for_date(daily_key, full_game)
+	var plan: WavePlan = WavePlan.create(daily_room(unix_time, full_game), 0)
+	plan.twists = rules.twists()
 	var run_seed: int = SimRng.seed_from_string("daily-%s" % daily_key)
-	sim = TdSim.new(run_seed, fair, daily_room(unix_time, full_game))
+	sim = TdSim.new(run_seed, rules.setup(full_game), 0, 0, plan)
 
 
 func _weekly(unix_time: int) -> void:
