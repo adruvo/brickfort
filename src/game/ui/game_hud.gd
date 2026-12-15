@@ -80,6 +80,8 @@ var _shown_lives: int = -1
 var _shown_coins: int = -1
 var _shown_toys: int = -1
 var _toy_rows: int = 1
+## The most bugs seen in the wave under way, for its bar in the lane.
+var _wave_total: int = 0
 
 
 func _ready() -> void:
@@ -215,6 +217,7 @@ func refresh(sim: TdSim) -> void:
 		tower.show_tower(sim, selected)
 	board.show_status(status_text, status_bad)
 	_refresh_boss(sim)
+	_refresh_wave(sim)
 	board.visible = not tower.visible or board.has_text()
 
 
@@ -243,6 +246,18 @@ func _refresh_boss(sim: TdSim) -> void:
 	var share: float = sim.enemies.hp[index] / sim.enemies.max_hp[index]
 	var id: String = EnemyCatalog.IDS[sim.enemies.kind[index]].to_upper()
 	board.show_boss(tr("BUG_%s" % id), share)
+
+
+## The bar of the wave under way: how many of its bugs are still about.
+func _refresh_wave(sim: TdSim) -> void:
+	if sim.phase != TdSim.Phase.WAVE or sim.plan.is_puzzle():
+		_wave_total = 0
+		board.show_wave("", 0.0)
+		return
+	var left: int = sim.enemies.alive_count + sim.enemies_waiting()
+	_wave_total = maxi(_wave_total, left)
+	var text: String = tr("HUD_WAVE_LEFT").format({"wave": sim.wave, "count": left})
+	board.show_wave(text, float(left) / float(maxi(_wave_total, 1)))
 
 
 ## Columns and tile height for the toys on sale, so that few are big and many still fit.

@@ -1,8 +1,9 @@
 class_name TrayBoard
 extends PanelContainer
 ## The message lane on top of the tray: every announcement, tip and status is written here,
-## so that nothing ever covers the rug. News are light on dark, the status is plain text, and
-## while a boss is on the rug the lane shows how much of it is left.
+## so that nothing ever covers the rug. News are light on dark, the status is plain text, while
+## a boss is on the rug the lane shows how much of it is left, and otherwise during a wave how
+## many of its bugs are still about.
 
 const TALL: float = 112.0
 const LOW: float = 96.0
@@ -17,6 +18,8 @@ var _bad: bool = false
 var _boss: String = ""
 var _boss_share: float = 0.0
 var _plate: bool = false
+var _wave: String = ""
+var _wave_share: float = 0.0
 
 
 func _init() -> void:
@@ -76,6 +79,16 @@ func show_boss(boss: String, share: float) -> void:
 		queue_redraw()
 
 
+## The wave under way and the share of its bugs that is left. "" outside a wave.
+func show_wave(wave: String, share: float) -> void:
+	if wave != _wave:
+		_wave = wave
+		_paint(false)
+	if not is_equal_approx(share, _wave_share):
+		_wave_share = share
+		queue_redraw()
+
+
 ## The news or tip on show, "" when there is only the status.
 func news() -> String:
 	if _banner_left > 0.0:
@@ -84,7 +97,7 @@ func news() -> String:
 
 
 func has_text() -> bool:
-	return not (news().is_empty() and _status.is_empty() and _boss.is_empty())
+	return not (news().is_empty() and _status.is_empty() and _boss.is_empty() and _wave.is_empty())
 
 
 func _process(delta: float) -> void:
@@ -98,14 +111,18 @@ func _paint(pop: bool = true) -> void:
 	var text: String = news()
 	var fresh: bool = not text.is_empty()
 	var boss: bool = not fresh and not _bad and not _boss.is_empty()
+	var wave: bool = not fresh and not boss and _status.is_empty() and not _wave.is_empty()
 	if boss:
 		text = _boss
+	elif wave:
+		text = _wave
 	elif not fresh:
 		text = _status
-	_plate = fresh or boss
+	_plate = fresh or boss or wave
 	theme_type_variation = &"BoardPlate" if _plate else &"BoardPlain"
 	_label.theme_type_variation = &"LightLabel" if _plate else &"SmallBoldLabel"
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP if boss else VERTICAL_ALIGNMENT_CENTER
+	var bar: bool = boss or wave
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP if bar else VERTICAL_ALIGNMENT_CENTER
 	_label.remove_theme_color_override("font_color")
 	if _bad and not _plate:
 		_label.add_theme_color_override("font_color", Palette.negative())
@@ -136,13 +153,20 @@ func _fit() -> void:
 
 
 func _draw() -> void:
-	if not _plate or _boss.is_empty() or not news().is_empty():
+	if not _plate or not news().is_empty():
 		return
+	var share: float = _boss_share
+	var tint: Color = Palette.ACCENT_BRIGHT
+	if _boss.is_empty():
+		if _wave.is_empty() or not _status.is_empty():
+			return
+		share = _wave_share
+		tint = Palette.STAR
 	var bar: Rect2 = Rect2(24.0, size.y - 42.0, size.x - 48.0, 24.0)
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.set_corner_radius_all(12)
 	box.bg_color = Color(Palette.SURFACE, 0.2)
 	draw_style_box(box, bar)
-	box.bg_color = Palette.ACCENT_BRIGHT
-	bar.size.x = maxf(bar.size.x * clampf(_boss_share, 0.0, 1.0), 24.0)
+	box.bg_color = tint
+	bar.size.x = maxf(bar.size.x * clampf(share, 0.0, 1.0), 24.0)
 	draw_style_box(box, bar)
