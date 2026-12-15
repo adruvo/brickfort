@@ -58,7 +58,15 @@ func _moments_in(room: int) -> void:
 			game.room.refresh()
 			await _record("%s_upgrade" % id, 1.2, game, top)
 			break
+	# Where the bugs come in: the marker while building, then the first bugs walking past it.
+	var doors: Array[int] = game.room.doors.shown()
+	if doors.is_empty():
+		_fail("no entry marker in the %s" % id)
+		return
+	var door: Vector3 = RoomSpace.cell_center(game.sim.grid.entries[doors[0]])
+	await _record("%s_entry_build" % id, 1.0, game, door)
 	game.start_wave()
+	await _record("%s_entry_wave" % id, 1.6, game, door)
 	# Wait for the boss at the door, then watch it come in.
 	var boss: int = -1
 	var left: float = 30.0

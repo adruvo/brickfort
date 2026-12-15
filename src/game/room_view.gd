@@ -47,9 +47,13 @@ var later: PathLayer = PathLayer.new(Color("e0631a"), 0.42)
 ## A golden star at the toy box, for a house full of golden windows.
 var trophy: MeshInstance3D = MeshInstance3D.new()
 var preview: PathLayer = PathLayer.new(Color("1d6fe0"), 0.95)
+## Where the bugs come in.
+var doors: EntryLayer = EntryLayer.new()
 var camera: Camera3D = Camera3D.new()
 
 var _sim: TdSim
+## False until the first bind, so the markers of a loaded run do not pop in.
+var _bound: bool = false
 var _yaw: float = 0.0
 var _target: Vector3 = Vector3.ZERO
 var _distance: float = 30.0
@@ -65,7 +69,7 @@ func _ready() -> void:
 	hush(1.0, false)
 	RoomDecor.build(self, room)
 	for layer: Node3D in [
-		belts, pipes, path, later, preview, ground, wagon, bricks, toys, enemies, fx
+		belts, pipes, path, later, preview, doors, ground, wagon, bricks, toys, enemies, fx
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
@@ -110,6 +114,7 @@ func bind(sim: TdSim) -> void:
 	toys.sync(sim.combat, false)
 	wagon.sync(sim.grid, sim.plan.box_stays(sim.wave) == 1, false)
 	show_current_path()
+	_bound = true
 
 
 ## Redraws bricks and toys after the sim changed. New bricks get a dust puff.
@@ -132,6 +137,7 @@ func refresh() -> Vector2i:
 func show_current_path() -> void:
 	var entries: Array[int] = _open_entries()
 	path.show_paths(_sim.grid, _sim.grid.dist, entries)
+	doors.sync(_sim.grid, entries, _bound)
 	if not _sim.grid.stops.is_empty():
 		later.show_paths(_sim.grid, _sim.grid.ahead_dist, entries, _sim.grid.dist)
 
@@ -300,6 +306,7 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 func hush(delta: float, fighting: bool) -> void:
 	_calm = move_toward(_calm, 1.0 if fighting else 0.0, delta * HUSH_SPEED)
 	RenderingServer.global_shader_parameter_set(&"calm", _calm)
+	doors.update(delta, fighting)
 
 
 ## Frames the rug inside free (fractions of the screen, 0 to 1). In landscape the room
@@ -307,6 +314,7 @@ func hush(delta: float, fighting: bool) -> void:
 func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_aspect = aspect
 	_yaw = PI * 0.5 if sideways else 0.0
+	RoomDressing.orient(self, not sideways)
 	_target = Vector3.ZERO
 	_distance = 30.0
 	for pass_index: int in 10:
