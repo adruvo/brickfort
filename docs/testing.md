@@ -348,6 +348,10 @@ agents' processes running, before / after: desktop 4.18 / 4.31 ms average, p95 5
 script 2.50 / 2.57 ms; phone profile 5.75 / 5.60 ms busy per 16.7 ms frame (34%), 226 / 231
 draw calls.
 
+On 2026-12-15 for 0.9.2 (room dressing, paper confetti), 0.9.1 / 0.9.2 on the same PC with
+other agents' processes running: desktop 3.77 / 3.10 ms average, p95 5.77 / 4.44; phone
+profile 6.64 / 6.05 ms busy per 16.7 ms frame, 229 / 232 draw calls (desktop 224 / 240).
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
 share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,
@@ -389,6 +393,22 @@ in the bedroom when they favoured it (`64 favor-top step-3 bedroom`: 34 / 23 won
 whirl now also catches low flyers at half strength (no wobble); the same study gives 45 / 44
 in the bedroom and 56 / 23 in the attic (was 13). A wider base reach was tried and dropped:
 it did not help the bedroom and made the top the best pick in the kitchen (77%).
+
+0.9.2: the bedroom losses of the spreading bot with the top were wasps in waves 9, 12, 13
+and 17. The whirl now catches low flyers at 75% and the bot places a top where the straight
+lines from the doors to the toy box run in their last third when flyers come in the next
+three waves (`TdBot.BOX_GUARD`). `64 favor-top step-3`, mazer / focus: bedroom 53 / 52 (was
+45 / 44), kitchen 75 / 81, bathroom 89 / 84, attic 78 / 45, garden 28 / 28. Full strength on
+flyers gave the attic 86% and was dropped. Upgrading by reach was tried and dropped (41%).
+The puzzle boxes with a top (`puzzle_lab -- 400 check`) keep their health; fly_swarm got
+easier for clever layouts (61 to 68.5%) and stays inside the limits.
+
+Sticker study for 0.9.2 (`128 stickers rooms step-4`, 1280 runs): the slingshot now also
+hits the other big bugs 50% harder (-16 to -1 +-9), the snowball grows 1% per pop up to 35%
+(was 0.4% up to 40%; -16 to +4 +-9). Fly paper +14 and the album +11 (+-9) are no longer
+the top, the yellow crayon +14 and the blanket +14 sit beside them: nothing was trimmed.
+The weakest are now the skirting board -13, twins -10, the moving box -10 and the red
+crayon -10, all at the edge of the noise.
 
 ## CI
 

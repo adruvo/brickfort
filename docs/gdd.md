@@ -302,7 +302,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Water pistol | 60 | slows | Ice water: every 6th jet freezes | Sprinkler: wets everything around |
 | Planes | 95 | very long range, flyers first | Squadron: 3, later 4 planes at different bugs | Bomber: one huge blast |
 | Marble cannon | 90 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
-| Spinning top | 80 | hits everything next to it, flyers at half strength, goes through armor; bugs in its whirl wobble at 75% speed | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
+| Spinning top | 80 | hits everything next to it, flyers at 75% strength, goes through armor; bugs in its whirl wobble at 75% speed | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
 | Surprise box | 100 | boing! The lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
 | Modelling clay | 70 | lays up to 3 sticky lumps on the way in reach; whoever steps into one is held for a moment. Ground only | Sticky clay: 4, later 5 lumps that hold longer | Cracker clay: the lumps go off and hurt the group |
@@ -378,13 +378,14 @@ almost all change a rule, so a choice shows on the rug.
   upgraded toys shoot 25% faster).
 - Sheet D (6, full game): ruler (every step of the path over 25 makes all toys 1% stronger,
   40% at most), hourglass (every 15 seconds all bugs stop for a moment), snowball (every pop
-  makes all toys stronger until the wave ends, 40% at most), shiny stud (boost pads give 120%
+  makes all toys 1% stronger until the wave ends, 35% at most: the sticker for crowds), shiny stud (boost pads give 120%
   instead of 35%), ball of wool (held bugs take double), green crayon (toys on green
   bricks slow whatever they hit).
 - Sheet E (9, full game): skirting board (toys at the edge of the rug hit 60% harder), rainbow
   (a toy with bricks of four colors around it hits 40% harder), broom (the last six bugs of a
   wave walk at half speed), scraped knee (3% stronger per lost life, 45% at most), slingshot
-  (bosses and champions take double), album (3% faster per kind of toy on the rug), favourite
+  (bosses and champions take double, the other big bugs - bunnies, beetles, snails, woodlice,
+  caterpillars - 50% more: the sticker for big bugs), album (3% faster per kind of toy on the rug), favourite
   toy (the oldest toy shoots twice as fast), sore feet (bugs on their way for 20 seconds take
   40% more), swap box (a skipped brick pays 45 coins instead of 12).
 

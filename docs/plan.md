@@ -21,6 +21,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5. Fifth room | the garden with an ending, 2 bugs and a boss, 3 toys, 9 stickers, 15 puzzle boxes, sounds with character | done |
 | 5b. Release candidate 0.9.0 | release audit: accessibility, gamepad prompts, credits, save robustness, frame cap on phones, daily toy box, five long-term achievements | done |
 | 5c. Polish 0.9.1 | stickers balanced on 2200 bot runs, the top against flyers, readable building, rewarding moments | done |
+| 5d. Polish 0.9.2 | moments checked frame by frame, dressed rooms, slingshot and snowball roles, top guards the box | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -110,6 +111,25 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 - Bench unchanged: desktop 4.3 ms average (was 4.2), phone profile 5.6 ms busy per 16.7 ms
   frame (was 5.7), 231 draw calls.
 
+## Done in 0.9.2
+
+- The moments were recorded frame by frame (`tools\autoplay.cmd 1920x1080 moments`, every
+  second frame at a fixed 60 fps) and judged. The confetti was a half second puff of tiny dots:
+  it is now paper cards that tumble and flutter down for two seconds. The boss drums came at
+  the start of the wave, five seconds before the boss: the sim now says when a boss steps on
+  the rug (`BOSS_IN`) and the drums, the red ring and the shake come then. The golden beam of
+  an upgrade lay flat across the bricks in landscape: an upgrade now throws golden flakes.
+- Each room has a second layer of things off the rug (`RoomDressing`): slippers, a rocket,
+  story books and a xylophone in the bedroom, a shopping bag, a rolling pin, plates and a cat
+  bowl in the kitchen, a boat, a puddle, stacking cups and a toothbrush cup in the bathroom,
+  old books, a tin drum, a spool and a lamp in the attic, mushrooms, a pinwheel and a sandal in
+  the garden. All of them stay off the rug and low near the camera.
+- The slingshot hits the other big bugs 50% harder as well; the snowball grows faster and
+  reads as the sticker for crowds. Both are now inside the noise of the sticker study.
+- The spinning top guards the toy box against flyers (75% strength on low flyers, the bot
+  places it on the last third of the flyer lines): the spreading bot wins 53% of the bedroom
+  runs with it as the favourite (was 45%).
+
 ## Known weak points (most important first)
 
 1. **Nobody has played a whole run by hand.** The scripted playtest drives the first bricks
@@ -125,9 +145,8 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 6. No real gamepad or Steam Deck was held: the pad labels follow the name the driver
    reports, tested with names only.
 7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`). The top as a
-   favourite still costs the spreading bot a third of its bedroom wins (45% against 69%),
-   because it never upgrades tops. Fly paper (+20 points) and the album (+16) are still the
-   strongest stickers and the slingshot and the snowball the weakest, at the edge of the noise.
+   favourite still costs the spreading bot some bedroom wins (53% against about 70%). All
+   stickers are within about 14 points of each other, the noise of the study.
 8. The credits name the studio as "Adruvo" and the art as made in code; the owner should
    check the wording before the store pages go up.
 
