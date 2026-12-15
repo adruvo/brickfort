@@ -324,9 +324,12 @@ func _answer_to(sim: TdSim) -> int:
 	var flying: float = 0.0
 	var big: float = 0.0
 	var small: float = 0.0
+	var armored: float = 0.0
 	for wave: int in [sim.wave, sim.wave + 1]:
 		for entry: Vector2i in sim.plan.summary(wave):
 			var weight: float = EnemyCatalog.HP[entry.x] * float(entry.y)
+			if EnemyCatalog.ARMOR[entry.x] > 0.0 and not EnemyCatalog.FLYING[entry.x]:
+				armored += weight
 			if EnemyCatalog.FLYING[entry.x]:
 				flying += maxf(weight, 30.0 * float(entry.y)) * 1.5
 			elif EnemyCatalog.HP[entry.x] >= 60.0:
@@ -340,7 +343,7 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.PLANE: 0.3 + 1.8 * flying / total,
 		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
 		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
-		ToyCatalog.Toy.TOP: 0.4 + 0.8 * small / total,
+		ToyCatalog.Toy.TOP: 0.4 + 0.5 * small / total + 1.2 * armored / total,
 		ToyCatalog.Toy.JACK: 0.7,
 		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
 		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,

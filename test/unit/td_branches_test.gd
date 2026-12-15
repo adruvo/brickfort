@@ -167,6 +167,17 @@ func test_top_hits_everything_around_it_but_nothing_in_the_air() -> void:
 	assert_float(_enemies.hp[wasp]).is_equal(_enemies.max_hp[wasp])
 
 
+func test_top_grinds_through_armor_and_wobbles_bugs() -> void:
+	_tower(ToyCatalog.Toy.TOP, A)
+	var beetle: int = _dummy(Vector2(5.5, 5.5), EnemyCatalog.Kind.BEETLE)
+	assert_float(EnemyCatalog.ARMOR[EnemyCatalog.Kind.BEETLE]).is_greater(0.0)
+	_combat.step()
+	var column: int = ToyCatalog.variant(1, A)
+	assert_float(_lost(beetle)).is_equal_approx(ToyCatalog.damage(ToyCatalog.Toy.TOP, column), 0.01)
+	assert_int(_enemies.slow_ticks[beetle]).is_greater(0)
+	assert_float(_enemies.slow_factor[beetle]).is_equal(ToyCatalog.TOP_WOBBLE_KEEP)
+
+
 func test_top_frenzy_speeds_up_with_every_pop_until_the_wave_ends() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.TOP, B)
 	for index: int in 3:

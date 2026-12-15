@@ -80,6 +80,12 @@ const SISTERS_MAX: int = 5
 ## Waves after which a nesting doll is drawn as big as it gets.
 const DOLL_LOOK_MAX: int = 12
 
+## The spinning top grinds and whirls: its hits go through armor (beetles, roaches, the
+## bosses), which costs a fast, light hitter the most, and bugs next to it wobble slower.
+const TOP_PIERCES: bool = true
+## Bugs in the whirl of a top wobble: they keep this share of their speed for a moment.
+const TOP_WOBBLE_KEEP: float = 0.75
+const TOP_WOBBLE_TICKS: int = 18
 const IDS: PackedStringArray = [
 	"soldier",
 	"robot",
