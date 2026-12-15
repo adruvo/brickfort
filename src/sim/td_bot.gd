@@ -93,6 +93,12 @@ const FOCUS_STICKERS: Array[int] = [
 
 var style: Style = Style.MAZER
 var bought: int = 0
+## For the balance report: a toy this bot buys every second time (-1 for none), and
+## stickers picked at random, so every toy and sticker is measured, not only the favourites.
+var favorite: int = -1
+var random_stickers: bool = false
+## Stickers it took, in order.
+var taken: Array[int] = []
 ## Lives left after each fought wave, for the balance report.
 var lives_after_wave: PackedInt32Array = PackedInt32Array()
 
@@ -121,7 +127,10 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 ## Everything a player does between two waves.
 func play_build(sim: TdSim) -> void:
 	while sim.needs_sticker():
-		sim.choose_sticker(_pick_sticker(sim))
+		var pick: int = _pick_sticker(sim)
+		var sticker: int = sim.sticker_offer[pick] if pick < sim.sticker_offer.size() else -1
+		if sim.choose_sticker(pick):
+			taken.append(sticker)
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
@@ -137,7 +146,7 @@ func play_build(sim: TdSim) -> void:
 
 
 func _pick_sticker(sim: TdSim) -> int:
-	if style == Style.NOVICE:
+	if style == Style.NOVICE or random_stickers:
 		return _rng.pick_index(sim.sticker_offer.size())
 	if style == Style.CARELESS:
 		return 0
@@ -301,6 +310,8 @@ func _buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
 
 
 func _next_toy(sim: TdSim) -> int:
+	if favorite >= 0 and bought % 2 == 1 and sim.setup.allows_toy(favorite):
+		return favorite
 	for offset: int in BUILD_ORDER.size():
 		var toy: int = BUILD_ORDER[(bought + offset) % BUILD_ORDER.size()]
 		if sim.setup.allows_toy(toy):
@@ -339,6 +350,8 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.FROG: 0.35 + 0.6 * big / total + 0.8 * flying / total,
 		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
 	}
+	if favorite >= 0 and wish.has(favorite):
+		wish[favorite] += 1.0
 	for tower: TdTower in sim.combat.towers:
 		wish[tower.toy] *= 0.72
 	# With few toys on the rug the best one it can pay now beats a dream.

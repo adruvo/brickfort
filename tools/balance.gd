@@ -7,7 +7,9 @@ extends SceneTree
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
-## twists (a line for every rule).
+## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
+## favors (a line for every toy as the favourite), stickers (random sticker picks and the
+## share of won runs for every sticker that was taken).
 
 const THREADS: int = 12
 const BOTS: Dictionary[String, int] = {
@@ -23,6 +25,9 @@ var _room: int = 0
 var _rung: int = 0
 var _style: int = 0
 var _twists: Array[int] = []
+var _favorite: int = -1
+## Sticker id to (runs that took it, of them won).
+var _sticker_wins: Dictionary[int, Vector2i] = {}
 ## One slot per run, filled by the worker threads.
 var _results: Array[Dictionary] = []
 
@@ -53,6 +58,18 @@ func _init() -> void:
 	for twist: int in TwistCatalog.COUNT:
 		if _options.has("twist-%s" % TwistCatalog.IDS[twist]):
 			_twists.append(twist)
+	for toy: int in ToyCatalog.COUNT:
+		if _options.has("favor-%s" % ToyCatalog.IDS[toy]):
+			_favorite = toy
+	if _options.has("favors"):
+		for toy: int in ToyCatalog.COUNT:
+			_favorite = toy
+			print("-- favourite %s" % ToyCatalog.IDS[toy])
+			for room: int in rooms:
+				for bot: String in styles:
+					_play(room, steps[0], bot)
+		quit(0)
+		return
 	if _options.has("twists"):
 		for twist: int in TwistCatalog.COUNT:
 			_twists = [twist]
@@ -91,6 +108,10 @@ func _play(room: int, rung: int, bot: String) -> void:
 		waves += cleared
 		lives += left
 		minutes += took
+		var took_stickers: Array[int] = result["stickers"]
+		for sticker: int in took_stickers:
+			var seen: Vector2i = _sticker_wins.get(sticker, Vector2i.ZERO)
+			_sticker_wins[sticker] = seen + Vector2i(1, 1 if won else 0)
 		var dealt: Dictionary[String, Vector2] = result["variants"]
 		for key: String in dealt:
 			variants[key] = variants.get(key, Vector2.ZERO) + dealt[key]
@@ -120,6 +141,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 			]
 		)
 	)
+	if _options.has("stickers"):
+		_print_stickers(wins)
 	if _options.has("toys"):
 		var keys: Array[String] = variants.keys()
 		keys.sort()
@@ -135,6 +158,8 @@ func _run(index: int) -> void:
 	plan.twists = _twists
 	var sim: TdSim = TdSim.new(_number("seed-", 1000) + index, _setup(), _room, _rung, plan)
 	var bot: TdBot = TdBot.new(77 + index, _style)
+	bot.favorite = _favorite
+	bot.random_stickers = _options.has("stickers")
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:
@@ -147,6 +172,7 @@ func _run(index: int) -> void:
 		"lives": sim.lives,
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
+		"stickers": bot.taken,
 		"line":
 		(
 			"seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
@@ -162,6 +188,32 @@ func _run(index: int) -> void:
 			]
 		),
 	}
+
+
+## Won share of the runs that took a sticker against the share of all runs.
+func _print_stickers(wins: int) -> void:
+	var base: float = float(wins) / float(_runs)
+	var ids: Array[int] = _sticker_wins.keys()
+	ids.sort_custom(func(a: int, b: int) -> bool: return _share(a) > _share(b))
+	for sticker: int in ids:
+		var seen: Vector2i = _sticker_wins[sticker]
+		print(
+			(
+				"    %-16s taken %3d  won %3d%%  (%+d)"
+				% [
+					StickerCatalog.IDS[sticker],
+					seen.x,
+					roundi(100.0 * _share(sticker)),
+					roundi(100.0 * (_share(sticker) - base)),
+				]
+			)
+		)
+	_sticker_wins.clear()
+
+
+func _share(sticker: int) -> float:
+	var seen: Vector2i = _sticker_wins.get(sticker, Vector2i.ZERO)
+	return float(seen.y) / float(maxi(seen.x, 1))
 
 
 func _number(prefix: String, fallback: int) -> int:

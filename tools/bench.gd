@@ -5,6 +5,9 @@ extends Node
 ##
 ## Run: tools\bench.cmd 300            (or: godot --path . -- --bench=300)
 ## With --headless only the script time is measured, nothing is drawn.
+## Phone profile: tools\bench.cmd 300 phone (portrait 1080x1920 at half size, the phone
+## frame cap of 60, MSAA 2x like the mobile setting). It also prints how much of each frame
+## is busy: the share of the time the CPU and GPU work, which is what costs battery.
 
 const WARMUP_FRAMES: int = 90
 const MEASURED_FRAMES: int = 600
@@ -41,6 +44,8 @@ var _frame_usec: PackedInt64Array = PackedInt64Array()
 var _sim_usec: int = 0
 var _sim_ticks: int = 0
 var _last_usec: int = 0
+var _phone: bool = false
+var _busy_usec: float = 0.0
 
 
 func _ready() -> void:
@@ -49,7 +54,12 @@ func _ready() -> void:
 	if scene != null:
 		scene.queue_free()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
+	_phone = OS.get_cmdline_user_args().has("--phone")
+	Engine.max_fps = FramePacing.PHONE_FPS if _phone else 0
+	var viewport: Viewport = get_viewport()
+	if _phone:
+		viewport.msaa_3d = Viewport.MSAA_2X
+	RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
 	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.BATHROOM)
 	_room.room = RoomCatalog.Room.BATHROOM
 	var bot: TdBot = TdBot.new(80, TdBot.Style.MAZER)
@@ -93,6 +103,12 @@ func _process(delta: float) -> void:
 		_frame_usec.append(now - _last_usec)
 		_sim_usec += now - started
 		_sim_ticks += ticks
+		var rid: RID = get_viewport().get_viewport_rid()
+		var render_ms: float = maxf(
+			RenderingServer.viewport_get_measured_render_time_cpu(rid),
+			RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		)
+		_busy_usec += float(now - started) + render_ms * 1000.0
 	_last_usec = now
 	if _frame >= WARMUP_FRAMES + MEASURED_FRAMES:
 		_report()
@@ -129,6 +145,17 @@ func _report() -> void:
 		(
 			"BENCH sim and view script ms per frame: %.3f (%d sim ticks)"
 			% [float(_sim_usec) / float(_frame_usec.size()) / 1000.0, _sim_ticks]
+		)
+	)
+	var frames: float = float(_frame_usec.size())
+	print(
+		(
+			"BENCH busy per frame ms: %.3f, busy share of the frame time: %d%% (profile %s)"
+			% [
+				_busy_usec / frames / 1000.0,
+				roundi(100.0 * _busy_usec / float(total)),
+				"phone, 60 fps cap, MSAA 2x" if _phone else "desktop, no cap",
+			]
 		)
 	)
 	print(
