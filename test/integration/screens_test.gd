@@ -155,6 +155,10 @@ func test_endless_results_show_the_own_best_list() -> void:
 	await await_idle_frame()
 	assert_str(_texts(results)).contains("1. wave 11 - 1180")
 	assert_str(_texts(results)).contains("2. wave 9 - 950  <")
+	var goal: Node = results.find_child("Goal", true, false)
+	assert_object(goal).is_not_null()
+	assert_str(_texts(results)).contains(tr("RESULT_ENDLESS_BEAT").format({"wave": 11}))
+	assert_object(results.find_child("Try", true, false)).is_not_null()
 
 
 func test_puzzle_screen_opens_boxes_in_order() -> void:

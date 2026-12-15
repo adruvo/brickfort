@@ -32,6 +32,7 @@ var _row: GridContainer
 var _star_row: HBoxContainer = HBoxContainer.new()
 var _full_button: Button
 var _menu: Button
+var _goal: EndlessGoal
 
 
 static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
@@ -40,6 +41,8 @@ static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 	screen.stats = sim.combat.stats
 	screen._room = sim.room
 	screen._rung = sim.rung
+	if run_book.endless:
+		screen._goal = EndlessGoal.of(Save.data, sim, run_book.new_best)
 	return screen
 
 
@@ -81,6 +84,8 @@ func _ready() -> void:
 	if book.endless:
 		_line(column, tr("RESULT_ENDLESS_TITLE").format(values), &"HeaderLabel")
 		_line(column, tr("RESULT_ENDLESS_SUMMARY").format(values), &"")
+		if _goal != null:
+			column.add_child(_goal_box())
 	else:
 		_line(column, tr("RESULT_WON" if book.won else "RESULT_LOST"), &"HeaderLabel")
 		_line(column, tr("RESULT_SUMMARY").format(values), &"")
@@ -202,6 +207,42 @@ func _review_box() -> Control:
 	if book.gifts > 0:
 		var gifts: String = HelpParcel.line(book.gifts, tr)
 		_line(lines, tr("PARCEL_NEXT").format({"gifts": gifts}), &"AccentLabel").name = "Parcel"
+	return panel
+
+
+## What to aim for after an endless run: the wave to beat, the next achievement, a toy and
+## a sticker to try.
+func _goal_box() -> Control:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Goal"
+	panel.theme_type_variation = &"RowPanel"
+	var lines: VBoxContainer = VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 4)
+	panel.add_child(lines)
+	var best_key: String = "RESULT_ENDLESS_NEW_BEST" if _goal.new_best else "RESULT_ENDLESS_BEAT"
+	_line(lines, tr(best_key).format({"wave": _goal.best_wave}), &"SmallBoldLabel").name = "Best"
+	if not _goal.achievement.is_empty():
+		var reach: Dictionary = {
+			"name": tr(AchievementCatalog.name_key(_goal.achievement)),
+			"progress": _goal.progress,
+			"goal": _goal.goal,
+		}
+		_line(lines, tr("RESULT_ENDLESS_NEXT").format(reach), &"AccentLabel").name = "Next"
+	var tip: String = ""
+	if _goal.toy >= 0 and _goal.sticker >= 0:
+		tip = (
+			tr("RESULT_ENDLESS_TRY_BOTH")
+			. format(
+				{
+					"toy": tr(ToyCatalog.name_key(_goal.toy)),
+					"sticker": tr(StickerCatalog.name_key(_goal.sticker)),
+				}
+			)
+		)
+	elif _goal.toy >= 0:
+		tip = tr("RESULT_ENDLESS_TRY_TOY").format({"toy": tr(ToyCatalog.name_key(_goal.toy))})
+	if not tip.is_empty():
+		_line(lines, tip, &"DimLabel").name = "Try"
 	return panel
 
 
