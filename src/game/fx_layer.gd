@@ -6,6 +6,9 @@ extends Node3D
 const STREAKS: int = 48
 const RINGS: int = 24
 const BURSTS: int = 14
+## Paper confetti: few emitters, each throws one whole cloud of cards.
+const CONFETTI: int = 6
+const CONFETTI_SECONDS: float = 2.0
 const SHOTS: int = 64
 const NUMBERS: int = 14
 const NUMBER_SECONDS: float = 0.9
@@ -23,6 +26,11 @@ var _ring_materials: Array[ShaderMaterial] = []
 var _next_ring: int = 0
 var _bursts: Array[CPUParticles3D] = []
 var _next_burst: int = 0
+var _confetti: Array[CPUParticles3D] = []
+var _next_confetti: int = 0
+## Effects that wait for a beat (the second drum of a boss): seconds left and what to do.
+var _later_left: PackedFloat32Array = PackedFloat32Array()
+var _later_calls: Array[Callable] = []
 var _numbers: Array[Label3D] = []
 var _number_life: PackedFloat32Array = PackedFloat32Array()
 var _next_number: int = 0
@@ -69,6 +77,11 @@ func _ready() -> void:
 		var burst: CPUParticles3D = _make_burst()
 		add_child(burst)
 		_bursts.append(burst)
+	var card: Mesh = _paper_card()
+	for index: int in CONFETTI:
+		var emitter: CPUParticles3D = _make_confetti(card)
+		add_child(emitter)
+		_confetti.append(emitter)
 	var font: Font = ThemeDB.get_project_theme().get_font(&"font", &"StatLabel")
 	for index: int in NUMBERS:
 		var number: Label3D = Label3D.new()
@@ -136,8 +149,11 @@ func number(at: Vector3, text: String, color: Color, big: bool = false) -> void:
 	_number_life[index] = NUMBER_SECONDS
 
 
-## A puff of small pieces: dust when a brick lands, bits when a bug pops.
-func burst(at: Vector3, color: Color, amount: int = 10, speed: float = 2.2) -> void:
+## A puff of small pieces: dust when a brick lands, bits when a bug pops. Size scales the
+## pieces (dust of a boss is bigger).
+func burst(
+	at: Vector3, color: Color, amount: int = 10, speed: float = 2.2, size: float = 1.0
+) -> void:
 	if Juice.reduced_motion:
 		amount = mini(amount, 4)
 	var emitter: CPUParticles3D = _bursts[_next_burst]
@@ -147,11 +163,48 @@ func burst(at: Vector3, color: Color, amount: int = 10, speed: float = 2.2) -> v
 	emitter.color = color
 	emitter.initial_velocity_min = speed * 0.5
 	emitter.initial_velocity_max = speed
+	emitter.scale_amount_min = 0.5 * size
+	emitter.scale_amount_max = size
 	emitter.restart()
 	emitter.emitting = true
 
 
+## A cloud of paper cards in these colors that flies up, flutters and sinks slowly.
+## Speed is how high it goes (about half of it in units).
+func confetti(at: Vector3, colors: Array[Color], amount: int, speed: float) -> void:
+	if Juice.reduced_motion:
+		amount = maxi(amount / 3, 4)
+	var emitter: CPUParticles3D = _confetti[_next_confetti]
+	_next_confetti = (_next_confetti + 1) % CONFETTI
+	var ramp: Gradient = Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array()
+	ramp.colors = PackedColorArray()
+	for index: int in colors.size():
+		ramp.add_point(float(index) / float(colors.size()), colors[index])
+	emitter.color_initial_ramp = ramp
+	emitter.position = at
+	emitter.amount = maxi(amount, 1)
+	emitter.initial_velocity_min = speed * 0.6
+	emitter.initial_velocity_max = speed
+	emitter.restart()
+	emitter.emitting = true
+
+
+## Does this after a moment, for effects on the beat of a sound.
+func later(seconds: float, action: Callable) -> void:
+	_later_left.append(seconds)
+	_later_calls.append(action)
+
+
 func update(combat: TdCombat, alpha: float, delta: float) -> void:
+	for index: int in range(_later_left.size() - 1, -1, -1):
+		_later_left[index] -= delta
+		if _later_left[index] <= 0.0:
+			var action: Callable = _later_calls[index]
+			_later_left.remove_at(index)
+			_later_calls.remove_at(index)
+			action.call()
 	for index: int in STREAKS:
 		if _streak_life[index] <= 0.0:
 			continue
@@ -317,3 +370,62 @@ func _make_burst() -> CPUParticles3D:
 	burst_node.mesh = ball
 	burst_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return burst_node
+
+
+func _make_confetti(card: Mesh) -> CPUParticles3D:
+	var emitter: CPUParticles3D = CPUParticles3D.new()
+	emitter.emitting = false
+	emitter.one_shot = true
+	emitter.explosiveness = 0.92
+	emitter.lifetime = CONFETTI_SECONDS
+	emitter.amount = 40
+	emitter.mesh = card
+	emitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	emitter.emission_sphere_radius = 0.35
+	emitter.direction = Vector3.UP
+	emitter.spread = 38.0
+	emitter.gravity = Vector3(0.0, -4.5, 0.0)
+	# Air holds paper: the cards slow down quickly and then sink slowly.
+	emitter.damping_min = 2.6
+	emitter.damping_max = 3.4
+	emitter.particle_flag_rotate_y = true
+	emitter.angle_min = 0.0
+	emitter.angle_max = 360.0
+	emitter.angular_velocity_min = -540.0
+	emitter.angular_velocity_max = 540.0
+	emitter.scale_amount_min = 0.8
+	emitter.scale_amount_max = 1.3
+	var curve: Curve = Curve.new()
+	curve.add_point(Vector2(0.0, 0.4))
+	curve.add_point(Vector2(0.08, 1.0))
+	curve.add_point(Vector2(0.75, 1.0))
+	curve.add_point(Vector2(1.0, 0.0))
+	emitter.scale_amount_curve = curve
+	emitter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return emitter
+
+
+## A small card tilted half way up, so it flashes wide and thin while it turns.
+static func _paper_card() -> Mesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half: Vector2 = Vector2(0.135, 0.08)
+	var tilt: Basis = Basis(Vector3.RIGHT, deg_to_rad(50.0))
+	var corners: Array[Vector3] = [
+		tilt * Vector3(-half.x, 0.0, -half.y),
+		tilt * Vector3(half.x, 0.0, -half.y),
+		tilt * Vector3(half.x, 0.0, half.y),
+		tilt * Vector3(-half.x, 0.0, half.y),
+	]
+	tool.set_normal(tilt * Vector3.UP)
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		tool.add_vertex(corners[index])
+	var mesh: ArrayMesh = tool.commit()
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.roughness = 0.55
+	material.emission_enabled = true
+	material.emission = Color(0.25, 0.25, 0.25)
+	mesh.surface_set_material(0, material)
+	return mesh

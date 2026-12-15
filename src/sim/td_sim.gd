@@ -424,6 +424,8 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP[room]
 		enemies.hp[slot] = enemies.max_hp[slot]
 		_bosses += 1
+		var door: Vector2i = grid.entries[entry]
+		events.push(TdEvents.Kind.BOSS_IN, float(kind), float(door.x) + 0.5, float(door.y) + 0.5)
 	elif every > 0 and order % every == every - 1:
 		enemies.make_champion(slot)
 

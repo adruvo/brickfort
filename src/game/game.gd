@@ -181,11 +181,6 @@ func _announce_bug(kind: int) -> void:
 	if kind <= EnemyCatalog.Kind.ANT or (later and kind < EnemyCatalog.Kind.ROACH):
 		return
 	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
-	if EnemyCatalog.is_boss(kind):
-		GameSfx.play(ToyRoomSounds.call_of(kind), 0.0)
-		GameSfx.play(&"boss_arrive", 0.0)
-		room.boss_arrives()
-		_shake.add_trauma(0.7)
 
 
 func open_pause() -> void:
@@ -253,6 +248,11 @@ func _play_events() -> void:
 			TdEvents.Kind.LEAKED:
 				GameSfx.play(&"leak")
 				_shake.add_trauma(0.4)
+			TdEvents.Kind.BOSS_IN:
+				# The boss itself steps in, which can be seconds after the wave began.
+				GameSfx.play(ToyRoomSounds.call_of(int(events.value(index, 0))), 0.0)
+				GameSfx.play(&"boss_arrive", 0.0)
+				_shake.add_trauma(0.7)
 			TdEvents.Kind.WAVE_STARTED:
 				GameSfx.play(&"wave_start", 0.0)
 			TdEvents.Kind.WAVE_CLEARED:

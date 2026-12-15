@@ -29,6 +29,7 @@ enum Kind {
 	ROLLED,  ## b c = the cell center the wagon with the toy box rolled to in a wave
 	GULP,  ## a = tower index, b c = position of a bug the frog swallowed, d = enemy kind
 	SPLAT,  ## a = branch, b c = position, d = radius of the paint
+	BOSS_IN,  ## a = enemy kind, b c = the first cell of the rug it walks onto
 }
 
 const STRIDE: int = 5

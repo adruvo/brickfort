@@ -1,4 +1,4 @@
-extends PlaytestTours
+extends PlaytestMoments
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -15,6 +15,8 @@ extends PlaytestTours
 ## first: the first quarter of an hour on a fresh save, played like a beginner.
 ## late:  the last wave of every room, to judge how readable a full rug is.
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
+## moments: frame sequences of an upgrade, a boss arriving and falling and the confetti
+##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -45,6 +47,8 @@ func _ready() -> void:
 	get_tree().reload_current_scene()
 	if argument == "looks":
 		await _looks()
+	elif argument == "moments":
+		await _moments()
 	elif argument == "demo":
 		await _demo()
 	elif argument == "first":

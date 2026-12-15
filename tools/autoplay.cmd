@@ -8,6 +8,7 @@ rem   tools\autoplay.cmd 540x960 first      a new player: first runs, shelf, fir
 rem   tools\autoplay.cmd 1920x1080 late     wave 20 of every room
 rem   tools\autoplay.cmd 1280x800 release  settings, credits, demo end, a boss wave, endless results
 rem   tools\autoplay.cmd 540x960 play-sk    any scenario in Slovak
+rem   tools\autoplay.cmd 1920x1080 moments  frame sequences of the big moments, out\autoplay\moments
 rem Steam is never used here: the playtest must not write stats or scores.
 setlocal
 cd /d "%~dp0.."
@@ -17,5 +18,7 @@ if "%SIZE%"=="" set "SIZE=1920x1080"
 set "SCENARIO=%~2"
 if "%SCENARIO%"=="" set "SCENARIO=play"
 set "NO_STEAM=1"
-"%GODOT_BIN%" --path . --resolution %SIZE% -- --autoplay=%SCENARIO%
+set "FIXED="
+if "%SCENARIO%"=="moments" set "FIXED=--fixed-fps 60"
+"%GODOT_BIN%" --path . --resolution %SIZE% %FIXED% -- --autoplay=%SCENARIO%
 exit /b %ERRORLEVEL%

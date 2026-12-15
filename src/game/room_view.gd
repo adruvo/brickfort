@@ -11,7 +11,14 @@ const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
 ## Colors of the confetti for a cleared wave, a felled boss and an upgrade.
-const CONFETTI: Array[Color] = [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b")]
+const CONFETTI: Array[Color] = [
+	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
+]
+## Golden sparks of an upgrade.
+const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
+const BOSS_RED: Color = Color("ff3d2e")
+## Seconds between the two drum hits of the boss_arrive sound.
+const BOSS_DRUM_GAP: float = 0.42
 ## A punch narrows the view by this many degrees and lets it go again.
 const PUNCH_DEGREES: float = 2.6
 const PUNCH_FADE: float = 2.4
@@ -137,41 +144,40 @@ func _open_entries() -> Array[int]:
 	return entries
 
 
-## An upgraded toy: a golden ring on its brick, a shower of sparks and a beam of light.
+## An upgraded toy: a golden ring on its brick and golden sparks that rise around it. A
+## beam of light was tried: the side view of landscape lays it flat across the bricks.
 func _upgraded(cell: Vector2i) -> void:
 	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
-	fx.ring(top, 1.25, GameColors.GOLD, 0.5)
-	fx.ring(top, 0.8, Color("fff3c4"), 0.32)
-	fx.streak(top, top + Vector3(0.0, 2.6, 0.0), Color("ffe58a"), 0.16, 0.4)
+	fx.ring(top, 1.4, GameColors.GOLD, 0.7)
+	fx.ring(top, 0.85, Color("fff3c4"), 0.45)
+	fx.confetti(top + Vector3(0.0, 0.3, 0.0), SPARKS, 34, 4.8)
 	fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)
-	fx.burst(top + Vector3(0.0, 0.7, 0.0), Color("fff3c4"), 8, 2.4)
 
 
 ## Confetti and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
 func celebrate(big: bool) -> void:
 	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
 	fx.ring(box + Vector3(0.0, 0.06, 0.0), 2.6 if big else 1.8, GameColors.GOLD, 0.7)
-	var pieces: int = 14 if big else 9
-	for color: Color in CONFETTI if big else CONFETTI.slice(0, 3):
-		fx.burst(box + Vector3(0.0, 1.0, 0.0), color, pieces, 4.4 if big else 3.6)
+	fx.confetti(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 70 if big else 40, 7.5 if big else 6.0)
 	if big:
 		fx.ring(box + Vector3(0.0, 0.08, 0.0), 4.0, Color("fff3c4"), 1.0)
+		# A second cloud on the chord of the boss fanfare.
+		var again: Callable = fx.confetti.bind(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 50, 8.5)
+		fx.later(0.36, again)
 		punch(0.7)
 
 
-## A boss steps onto the rug: a red ring and dust where it comes in.
-func boss_arrives() -> void:
-	var entries: Array[int] = _open_entries()
-	if entries.is_empty():
-		return
-	var cells: PackedInt32Array = _sim.grid.path_cells(entries[0], _sim.grid.dist)
-	if cells.is_empty():
-		return
-	var door: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cells[0]), 0.08)
-	fx.ring(door, 2.4, Color("ff5a3c"), 0.8)
-	fx.ring(door, 1.4, Color("ffe0a0"), 0.55)
-	fx.burst(door + Vector3(0.0, 0.3, 0.0), Color("d8c9a8"), 22, 3.8)
-	punch(1.0)
+## A boss steps onto the rug: a red ring and dark dust where it comes in, on each drum.
+func boss_arrives(door: Vector3) -> void:
+	_drum(door, 1.0)
+	fx.later(BOSS_DRUM_GAP, _drum.bind(door, 1.3))
+
+
+func _drum(door: Vector3, strength: float) -> void:
+	fx.ring(door, 2.2 * strength, BOSS_RED, 0.75)
+	fx.ring(door, 1.3 * strength, Color("ffe0a0"), 0.5)
+	fx.burst(door + Vector3(0.0, 0.3, 0.0), Color("7a6650"), 18, 4.2, 2.2)
+	punch(strength * 0.8)
 
 
 ## A short narrowing of the view, for heavy moments. Off with reduced motion.
@@ -220,8 +226,7 @@ func play_event(events: TdEvents, index: int) -> void:
 			var puff: Color = Color("fff6df", 0.55 * full)
 			fx.ring(RoomSpace.world(x, y, 0.05), 0.55 if not boss else 2.2, puff, 0.28)
 			if boss:
-				for color: Color in CONFETTI:
-					fx.burst(RoomSpace.world(x, y, height + 0.4), color, 12, 4.2)
+				fx.confetti(RoomSpace.world(x, y, height + 0.4), CONFETTI, 60, 7.0)
 				fx.ring(RoomSpace.world(x, y, 0.06), 3.4, GameColors.GOLD, 0.8)
 				punch(1.0)
 			if d >= NUMBER_FROM_COINS:
@@ -270,6 +275,8 @@ func play_event(events: TdEvents, index: int) -> void:
 			fx.burst(RoomSpace.world(x, y, 0.4), wet, roundi(10.0 * full), 2.6)
 		TdEvents.Kind.GULP:
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), roundi(6.0 * full), 1.6)
+		TdEvents.Kind.BOSS_IN:
+			boss_arrives(RoomSpace.world(x, y, 0.08))
 
 
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:

@@ -138,11 +138,20 @@ func test_bosses_come_early_and_as_a_pair() -> void:
 	sim.wave = LadderCatalog.EARLY_BOSS_WAVE
 	sim.start_wave()
 	var health: float = 0.0
+	var arrivals: int = 0
 	for tick: int in 200:
 		sim.step()
+		for index: int in sim.events.count():
+			if sim.events.kind_at(index) == TdEvents.Kind.BOSS_IN:
+				arrivals += 1
+				# Said when the boss steps in, not when the wave starts.
+				assert_float(sim.events.value(index, 0)).is_equal(float(EnemyCatalog.Kind.QUEEN))
+				assert_int(tick).is_greater(0)
+		sim.events.clear()
 		for slot: int in sim.enemies.count:
 			if sim.enemies.kind[slot] == EnemyCatalog.Kind.QUEEN:
 				health = sim.enemies.max_hp[slot]
+	assert_int(arrivals).is_equal(1)
 	var full: float = EnemyCatalog.HP[EnemyCatalog.Kind.QUEEN] * sim.enemies.hp_mult
 	assert_float(health).is_equal_approx(full * LadderCatalog.GUEST_BOSS_HP[0], 1.0)
 
