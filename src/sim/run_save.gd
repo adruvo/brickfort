@@ -58,8 +58,8 @@ static func load(data: Dictionary) -> TdSim:
 	sim._lay_floor()
 	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
 		return null
-	sim._tag_used = data.get("tag_used") == true
-	sim._blanket_used = data.get("blanket_used") == true
+	sim._tag_used = is_same(data.get("tag_used"), true)
+	sim._blanket_used = is_same(data.get("blanket_used"), true)
 	sim.rng.set_state(SimJson.int_of(data.get("rng")))
 	sim.coins = maxi(SimJson.int_of(data.get("coins")), 0)
 	sim.lives = maxi(SimJson.int_of(data.get("lives")), 1)

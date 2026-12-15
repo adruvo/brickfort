@@ -251,7 +251,7 @@ func _saved_run_text() -> String:
 	var sim_data: Dictionary = SimJson.dict_of(saved.get("sim"))
 	var room: int = maxi(RoomCatalog.room_of(str(sim_data.get("room", ""))), 0)
 	var plan: Dictionary = SimJson.dict_of(sim_data.get("plan"))
-	var endless: bool = plan.get("endless") == true
+	var endless: bool = is_same(plan.get("endless"), true)
 	var wave: String = tr("HUD_WAVE_ENDLESS" if endless else "HUD_WAVE").format(
 		{"wave": SimJson.int_of(sim_data.get("wave")), "count": WaveTable.COUNT}
 	)

@@ -42,7 +42,7 @@ static func from_dict(data: Dictionary) -> RunSetup:
 	var setup: RunSetup = RunSetup.new()
 	var raw_toys: Array = SimJson.array_of(data.get("toys"))
 	for index: int in mini(raw_toys.size(), ToyCatalog.COUNT):
-		setup.toys[index] = raw_toys[index] == true
+		setup.toys[index] = is_same(raw_toys[index], true)
 	setup.shapes = SimJson.int_list(data.get("shapes"), 0, BrickCatalog.SHAPE_COUNT - 1)
 	setup.studs = SimJson.int_list(data.get("studs"), 1, 3)
 	setup.stickers = SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1)

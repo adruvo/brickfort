@@ -46,7 +46,7 @@ static func room_losses(data: Dictionary, room: int) -> int:
 
 ## The player wants no gifts from Teddy's parcel.
 static func help_off(data: Dictionary) -> bool:
-	return data.get("help_off") == true
+	return is_same(data.get("help_off"), true)
 
 
 static func set_help_off(data: Dictionary, off: bool) -> void:
@@ -250,8 +250,15 @@ static func endless_list(data: Dictionary, room: int) -> Array[Dictionary]:
 static func endless_best_wave(data: Dictionary) -> int:
 	var best: int = 0
 	for room: int in RoomCatalog.COUNT:
-		for row: Dictionary in endless_list(data, room):
-			best = maxi(best, SimJson.int_of(row.get("wave")))
+		best = maxi(best, endless_room_wave(data, room))
+	return best
+
+
+## The farthest wave of the endless run of one room.
+static func endless_room_wave(data: Dictionary, room: int) -> int:
+	var best: int = 0
+	for row: Dictionary in endless_list(data, room):
+		best = maxi(best, SimJson.int_of(row.get("wave")))
 	return best
 
 

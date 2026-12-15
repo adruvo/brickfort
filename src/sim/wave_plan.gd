@@ -225,6 +225,6 @@ func to_dict() -> Dictionary:
 
 
 func load_dict(data: Dictionary) -> void:
-	endless = data.get("endless") == true
+	endless = is_same(data.get("endless"), true)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)

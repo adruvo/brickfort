@@ -75,6 +75,6 @@ static func from_dict(data: Dictionary) -> TdTower:
 	tower.cell = Vector2i(SimJson.int_of(data.get("x"), -1), SimJson.int_of(data.get("y"), -1))
 	tower.age = maxi(SimJson.int_of(data.get("age")), 0)
 	tower.spent = maxi(SimJson.int_of(data.get("spent")), 0)
-	tower.fresh = data.get("fresh") == true
+	tower.fresh = is_same(data.get("fresh"), true)
 	tower.aim = tower.center() + Vector2(0.0, -1.0)
 	return tower
