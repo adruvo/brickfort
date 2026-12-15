@@ -236,6 +236,9 @@ func test_start_button_runs_a_wave_and_pays_for_clearing_it() -> void:
 	await runner.simulate_frames(2)
 	assert_int(game.sim.phase).is_equal(TdSim.Phase.WAVE)
 	assert_bool(game.hud.start_button.disabled).is_true()
+	# The lane shows the wave; the start row does not repeat it.
+	assert_bool(game.hud.start_button.get_parent_control().visible).is_false()
+	assert_bool(game.hud.board.has_text()).is_true()
 	game.bot = null
 	var ticks: int = game.sim.ticks
 	await runner.simulate_frames(10)

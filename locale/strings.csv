@@ -214,7 +214,7 @@ BUG_BEETLE_TEXT,"Beetles have a hard shell. Use strong hits, not many small ones
 BUG_WASP_TEXT,Wasps fly straight over your bricks! Marbles cannot hit them.,Osy letia rovno ponad kocky! Guľôčky ich netrafia.
 BUG_QUEEN_TEXT,The ant queen is here! Do not let her reach the toy box!,Prichádza mravčia kráľovná! Nepusť ju k debne!
 HUD_NEXT,Next:,Príde:
-HUD_NOW,Bugs now:,Teraz idú:
+HUD_NOW,Left in this wave:,Zostáva v tejto vlne:
 ACTION_GAME_SPEED,Game speed,Rýchlosť hry
 HUD_ON_BELT,Nothing can stand on a belt. Build next to it.,Na páse nič nestojí. Stavaj vedľa neho.
 HUD_STATS_DRUM,"Toys nearby shoot {tempo}% faster, range {range}","Hračky v okolí strieľajú o {tempo} % rýchlejšie, dosah {range}"

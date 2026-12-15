@@ -204,6 +204,9 @@ func refresh(sim: TdSim) -> void:
 		Control.SIZE_FILL if strip.visible else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	)
 	start_button.get_parent_control().size_flags_vertical = last
+	# While a wave runs the lane above shows its progress; the start row would only repeat it
+	# and the bugs left get its room. A puzzle box keeps it: there it is the retry button.
+	start_button.get_parent_control().visible = sim.phase != TdSim.Phase.WAVE or boxed
 	start_button.disabled = not building or sim.needs_sticker()
 	if boxed:
 		start_button.disabled = sim.phase == TdSim.Phase.WON

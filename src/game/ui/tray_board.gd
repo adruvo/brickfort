@@ -20,6 +20,8 @@ var _boss_share: float = 0.0
 var _plate: bool = false
 var _wave: String = ""
 var _wave_share: float = 0.0
+## The bar under the text: 0 none, 1 the boss, 2 the wave.
+var _bar: int = 0
 
 
 func _init() -> void:
@@ -108,21 +110,24 @@ func _process(delta: float) -> void:
 
 
 func _paint(pop: bool = true) -> void:
+	# A short banner wins, then a bad status, the boss and the wave under way; an onboarding
+	# tip or a plain status only when neither a boss nor a wave needs the lane.
+	var banner: bool = _banner_left > 0.0
+	var boss: bool = not banner and not _bad and not _boss.is_empty()
+	var wave: bool = not banner and not _bad and not boss and not _wave.is_empty()
 	var text: String = news()
-	var fresh: bool = not text.is_empty()
-	var boss: bool = not fresh and not _bad and not _boss.is_empty()
-	var wave: bool = not fresh and not boss and _status.is_empty() and not _wave.is_empty()
 	if boss:
 		text = _boss
 	elif wave:
 		text = _wave
-	elif not fresh:
+	elif text.is_empty():
 		text = _status
-	_plate = fresh or boss or wave
+	var fresh: bool = not boss and not wave and not news().is_empty()
+	_bar = 1 if boss else (2 if wave else 0)
+	_plate = fresh or _bar > 0
 	theme_type_variation = &"BoardPlate" if _plate else &"BoardPlain"
 	_label.theme_type_variation = &"LightLabel" if _plate else &"SmallBoldLabel"
-	var bar: bool = boss or wave
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP if bar else VERTICAL_ALIGNMENT_CENTER
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP if _bar > 0 else VERTICAL_ALIGNMENT_CENTER
 	_label.remove_theme_color_override("font_color")
 	if _bad and not _plate:
 		_label.add_theme_color_override("font_color", Palette.negative())
@@ -153,15 +158,10 @@ func _fit() -> void:
 
 
 func _draw() -> void:
-	if not _plate or not news().is_empty():
+	if _bar == 0:
 		return
-	var share: float = _boss_share
-	var tint: Color = Palette.ACCENT_BRIGHT
-	if _boss.is_empty():
-		if _wave.is_empty() or not _status.is_empty():
-			return
-		share = _wave_share
-		tint = Palette.STAR
+	var share: float = _boss_share if _bar == 1 else _wave_share
+	var tint: Color = Palette.ACCENT_BRIGHT if _bar == 1 else Palette.STAR
 	var bar: Rect2 = Rect2(24.0, size.y - 42.0, size.x - 48.0, 24.0)
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.set_corner_radius_all(12)

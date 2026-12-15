@@ -247,7 +247,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyButton, TowerPanel      a toy in the shop, the toy the player tapped
-    WaveStrip                  bugs of the next or current wave, stickers of the run
+    WaveStrip                  bugs of the next wave or big cards of those left in the wave under
+                               way, stickers of the run
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   StickerPicker / ResultsScreen / PuzzleDoneScreen / StatsScreen / PauseMenu   overlays

@@ -2,10 +2,14 @@ class_name WaveStrip
 extends BoxContainer
 ## What comes next: the bugs of the wave with their counts, and the stickers of the run.
 ## One slim row under the toys while the tray is full, large cards with names when it has
-## room.
+## room, and while a wave runs with room to spare big cards of the bugs still left in it.
 
 const SMALL: float = 58.0
 const LARGE: float = 92.0
+## Picture sizes of the big cards during a wave, by the number of bug kinds (1 to 5).
+const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0]
+## The same in portrait, where the tray is wide and has the height of the shop to spare.
+const BIG_TALL: Array[float] = [220.0, 220.0, 210.0, 180.0, 150.0, 124.0]
 const COUNT_EVERY: int = 6
 
 var _icons: ToyIcons
@@ -41,7 +45,7 @@ func refresh(sim: TdSim, roomy: bool, stacked: bool = false) -> void:
 	var key: String = "%d %d %s %d" % [sim.wave, shape, fighting, sim.stickers.size()]
 	if key != _shown_key:
 		_shown_key = key
-		_rebuild(sim, large, stacked)
+		_rebuild(sim, large, stacked, fighting and large)
 		_skipped = COUNT_EVERY
 	if not fighting:
 		return
@@ -65,7 +69,7 @@ func sticker_count() -> int:
 	return _stickers.get_child_count()
 
 
-func _rebuild(sim: TdSim, large: bool, stacked: bool) -> void:
+func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
 	vertical = large or stacked
 	_title.visible = large or not stacked
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -78,8 +82,15 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool) -> void:
 	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
 	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_END
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
-	for entry: Vector2i in sim.plan.summary(sim.wave):
-		_bugs.add_child(_bug_card(entry.x, entry.y, large))
+	var summary: Array[Vector2i] = sim.plan.summary(sim.wave)
+	var side: float = LARGE
+	if big:
+		var sizes: Array[float] = BIG if stacked else BIG_TALL
+		side = sizes[mini(summary.size(), sizes.size() - 1)]
+		if stacked and summary.size() > 3:
+			side = minf(side, LARGE)
+	for entry: Vector2i in summary:
+		_bugs.add_child(_bug_card(entry.x, entry.y, large, side, big))
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
@@ -87,7 +98,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool) -> void:
 		_stickers.add_child(badge)
 
 
-func _bug_card(kind: int, count: int, large: bool) -> Control:
+func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Control:
 	var card: BoxContainer = BoxContainer.new()
 	card.vertical = large
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,7 +109,8 @@ func _bug_card(kind: int, count: int, large: bool) -> Control:
 	picture.texture = _icons.bug_texture(kind)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var side: float = LARGE if large else SMALL
+	if not large:
+		side = SMALL
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
@@ -109,7 +121,7 @@ func _bug_card(kind: int, count: int, large: bool) -> Control:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(title)
 	var label: Label = Label.new()
-	label.theme_type_variation = &"SmallBoldLabel"
+	label.theme_type_variation = &"StatLabel" if big else &"SmallBoldLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = "x%d" % count
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -143,16 +143,20 @@ of 32 novice bots: first win median run 3, 80% by run 4) and the veteran run wit
    (`EntryLayer`); a door that opens later pops in, and the marker steps back during a wave.
 2. During a wave the top of the tray was an empty block and the only progress was a grey,
    disabled "Bugs left" button. **Fixed:** the lane shows "Wave 8: 34 bugs left" with a golden
-   bar that empties as the wave is cleared; a boss bar or a message still wins over it.
+   bar that empties as the wave is cleared. Only a short banner, a bad status or the boss bar
+   win over it; tips wait. The grey button that repeated the count is gone during a wave (a
+   puzzle box keeps it as the retry button), and the bugs still left in the wave fill its room
+   as big cards ("Left in this wave", was "Bugs now" for counts that included the bugs still to
+   come).
 3. In portrait the room props were cut in half by the screen edge and the rooms looked bare.
    **Fixed:** each room has a portrait set of small things (blocks, a car, crayons, apples, a
    shampoo bottle, buttons, mushrooms...) in the two strips beside the rug, |x| above 6.7, so no
    cell and no part of the rug border is covered.
 4. The gap under the bedroom door is a black slot under the top bar until the door opens. It
    reads as an entry now that the door gets its marker once it is in use.
-5. "Bugs now" lists the whole wave, not what is on the rug at the moment.
-6. In portrait the tray has an empty band between the toys and the start button in the first
-   waves.
+5. "Bugs now" counted the bugs still to come as well; it is now "Left in this wave" (fixed with 2).
+6. In portrait the tray had an empty band with a small bug card during a wave; the big cards
+   fill it now (with 2). In the build phase of the first waves it is still roomy.
 7. A lost first run shows four stars and a score; it reads as a reward, which is intended,
    but the reason line is long.
 8. Effects of a kill in a crowd are small at 540x960 (the calm factor lowers them on purpose).
