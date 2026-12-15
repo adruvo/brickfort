@@ -82,6 +82,8 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
   endless run, ten endless waves in every room, a daily win, 20 dailies, 5 weeklies).
 - The demo's "get the full game" button opens the Steam page of `GameConfig.FULL_GAME_APP_ID`
   or `GameConfig.STORE_URL` once they are set, and says the page comes soon until then.
+- Endless results name the wave to beat, the next endless achievement and a toy and a
+  sticker to try (`EndlessGoal`).
 - The end of the story offers the credits; closed rooms carry a lock; achievements on the
   results stand in two even columns.
 
@@ -99,10 +101,9 @@ The whole game was played by the scripted playtest as a veteran (`play`) and a n
 5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
 6. No real gamepad or Steam Deck was held: the pad labels follow the name the driver
    reports, tested with names only.
-7. The spinning top and the marble cannon are still the weakest toys for the bots, even
-   after the buff (`docs/testing.md`). Real players may use them in tight loops the bots
-   do not build.
-8. The credits name the maker as "Adruvo" and the art as made in code; the owner should
+7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`); the top
+   got its own job (through armor, a slowing whirl) and is a pick now.
+8. The credits name the studio as "Adruvo" and the art as made in code; the owner should
    check the wording before the store pages go up.
 
 ## Also open

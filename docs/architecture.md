@@ -219,7 +219,8 @@ How a run starts and ends is plain data too: `RunRequest` says what the next gam
 plays, `RunStart` turns it and the profile into a sim (and refuses what is not open),
 `DailyRules` the twist and the toy box of a date,
 `RunBook` books a finished run into the save (stars, lists, boards, news, achievements),
-`RunReview` says why a run was lost, `HelpParcel` what the next try gets for it, and
+`RunReview` says why a run was lost, `HelpParcel` what the next try gets for it,
+`EndlessGoal` what an endless run leaves to aim for, and
 `NextStep` works out the one goal the menu and the results offer next.
 
 ### View (`src/game/`)

@@ -45,11 +45,11 @@ SETTINGS_ABOUT,About,O hre
 CREDITS_OPEN,Show,Zobraziť
 CREDITS_TITLE,Credits,Autori
 CREDITS_MADE_BY,Made by,Vytvorili
-CREDITS_MADE_TEXT,"Adruvo: design, code, toys, bugs and sounds.","Adruvo: dizajn, kód, hračky, chrobáky a zvuky."
+CREDITS_MADE_TEXT,Adruvo,Adruvo
 CREDITS_ART,Art and sound,Grafika a zvuk
 CREDITS_ART_TEXT,"Every model, shader and sound is made in code for this game. No stock art, no samples.","Každý model, shader aj zvuk je pre túto hru vytvorený v kóde. Žiadne kúpené obrázky ani nahrávky."
 CREDITS_BUILT_WITH,Built with,Postavené na
-CREDITS_THANKS,"Thank you for playing, and for every bug you popped.","Ďakujeme za hru a za každého chrobáka, ktorého si rozprskol."
+CREDITS_THANKS,Thank you for playing.,Ďakujeme za hru.
 CREDITS_LICENSES,Licenses,Licencie
 SETTINGS_PRESS_KEY,Press a key...,Stlač kláves...
 SETTINGS_RESET_CONTROLS,Reset controls,Obnoviť ovládanie
@@ -225,7 +225,7 @@ TOAST_BELTS,The belts turned around! Check your maze.,Pásy sa otočili! Pozri s
 TOY_TOP,Spinning top,Vĺčik
 TOY_DRUM,Drum,Bubon
 TOY_JACK,Surprise box,Čertík
-TOY_TOP_TEXT,"Spinning top: hits everything right next to it, all the time.",Vĺčik: stále zasahuje všetko hneď vedľa seba.
+TOY_TOP_TEXT,"Spinning top: hits everything right next to it through armor, and bugs in its whirl wobble slower.","Vĺčik: zasahuje všetko hneď vedľa seba cez pancier a chrobáky v jeho víre sa motajú pomalšie."
 TOY_DRUM_TEXT,Drum: does not shoot. Toys around it shoot faster.,Bubon: nestrieľa. Hračky okolo neho strieľajú rýchlejšie.
 TOY_JACK_TEXT,Surprise box: boing! Throws all bugs around it back the way they came.,"Čertík: bŕnk! Odhodí všetkých chrobákov okolo seba späť, odkiaľ prišli."
 BRANCH_SOLDIER_A,Sharpshooter,Ostrostrelec
@@ -291,7 +291,7 @@ STICKER_YELLOW_CRAYON_TEXT,Toys on yellow bricks shoot 40% faster.,Hračky na ž
 UNLOCK_STICKERS_C_NAME,Sticker sheet C,Hárok nálepiek C
 UNLOCK_STICKERS_C_TEXT,"Seven new stickers: firecracker, night light, fly paper, can opener, moving box, treasure map and party hat.","Sedem nových nálepiek: petarda, nočné svetielko, mucholapka, otvárač, sťahovacia krabica, mapa pokladu a párty klobúk."
 UNLOCK_TOY_TOP_NAME,Spinning top,Vĺčik
-UNLOCK_TOY_TOP_TEXT,A new toy for tight corners: hits everything next to it.,Nová hračka do úzkych zákrut: zasahuje všetko vedľa seba.
+UNLOCK_TOY_TOP_TEXT,"A new toy for tight corners: grinds through armor and slows what walks past.","Nová hračka do úzkych zákrut: prebrúsi sa cez pancier a spomalí, čo ide okolo."
 UNLOCK_TOY_DRUM_NAME,Drum,Bubon
 UNLOCK_TOY_DRUM_TEXT,A new toy that makes the toys around it shoot faster.,"Nová hračka, ktorá zrýchli streľbu hračiek okolo seba."
 UNLOCK_TOY_JACK_NAME,Surprise box,Čertík v krabičke
@@ -355,6 +355,11 @@ ROOMS_ENDLESS_LOCK,Win this room once to open the endless run.,Vyhraj túto mies
 RESULT_ENDLESS,The endless run of this room is open!,Táto miestnosť má otvorenú hru bez konca!
 RESULT_ENDLESS_TITLE,Your maze held {waves} waves,Bludisko vydržalo vĺn: {waves}
 RESULT_ENDLESS_SUMMARY,Score {score},Skóre {score}
+RESULT_ENDLESS_BEAT,Best in this room: wave {wave}. Beat it next time.,Najlepšie v tejto miestnosti: vlna {wave}. Prekonaj ju nabudúce.
+RESULT_ENDLESS_NEW_BEST,A new best for this room: wave {wave}!,Nový rekord tejto miestnosti: vlna {wave}!
+RESULT_ENDLESS_NEXT,Next achievement: {name} ({progress}/{goal}),Ďalší úspech: {name} ({progress}/{goal})
+RESULT_ENDLESS_TRY_BOTH,"Try next: {toy} with the sticker {sticker}.","Skús nabudúce: {toy} a nálepku {sticker}."
+RESULT_ENDLESS_TRY_TOY,Try next: {toy}.,Skús nabudúce: {toy}.
 RESULT_ENDLESS_LIST,Your best endless runs,Tvoje najlepšie hry bez konca
 RESULT_ENDLESS_ROW,{place}. wave {wave} - {score},{place}. vlna {wave} - {score}
 RESULT_WORLD,Best players,Najlepší hráči

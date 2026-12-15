@@ -284,6 +284,7 @@ tools\autoplay.cmd 540x960         phone in portrait
 tools\autoplay.cmd 1280x800 smoke  the short walk that CI runs
 tools\autoplay.cmd 540x960 first   the first 15 minutes of a new player, from an empty save
 tools\autoplay.cmd 1920x1080 late  wave 20 of every room: is a full rug still readable?
+tools\autoplay.cmd 1280x800 release  the release checklist: settings, credits, demo end, a boss wave, endless results
 tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
 
@@ -354,9 +355,12 @@ focus` in percent with the toy bought every second time): the plane 72 / 66, the
 pistol 22 / 75, the soldier 31 / 72, the frog 50 / 63, the magnifier 41 / 47, the marble
 cannon 0 / 19 and the spinning top 25 / 16 at the bottom. The marble cannon and the top got
 more damage (the marble A variants by about a fifth, the top base and range); after it the
-marble gives 16 / 38 and the top 31 / 19, the plain run stays 98 / 71. The top stays the
-weakest pick for the bots: it only pays in a tight loop of the path, which the bots do not
-build. `stickers rooms step-3` takes 1 to 8 of each sticker per room and bot; no sticker
+marble gives 16 / 38 and the top 31 / 19, the plain run stays 98 / 71. Bigger numbers alone did not
+make the top a pick, so it got its own job: its hits go through armor and bugs in its whirl
+wobble at 75% speed (`TdAreas.grind`), and the bots now want it against armored waves. With
+that the top as favourite gives `focus` 69% in the kitchen (the soldier 69%), 13% in the
+attic (was 0, flyers), 31 / 22 in the bedroom; without a favourite the bots buy it (30
+upgraded tops in 32 kitchen runs) and the plain bedroom run rose to 98 / 81. `stickers rooms step-3` takes 1 to 8 of each sticker per room and bot; no sticker
 loses in every room, the differences are within that noise.
 
 ## CI
