@@ -22,6 +22,8 @@ static func dealt(enemies: TdEnemies, slot: int, amount: float, pierce: bool) ->
 	if mods.has(StickerCatalog.Sticker.SLINGSHOT):
 		if enemies.elite[slot] != 0 or EnemyCatalog.is_boss(kind):
 			result *= StickerCatalog.SLINGSHOT_MULT
+		elif EnemyCatalog.WIDE[kind]:
+			result *= StickerCatalog.SLINGSHOT_WIDE_MULT
 	if mods.has(StickerCatalog.Sticker.SORE_FEET):
 		var walked: float = float(enemies.tick - enemies.born_tick[slot]) * TdEnemies.DT
 		if walked >= StickerCatalog.SORE_FEET_SECONDS:

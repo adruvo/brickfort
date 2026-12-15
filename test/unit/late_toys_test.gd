@@ -199,7 +199,9 @@ func test_snowball_hourglass_and_yarn() -> void:
 	_mods.apply(StickerCatalog.Sticker.SNOWBALL)
 	for index: int in 10:
 		_enemies.damage(_dummy(Vector2(1.5, 1.5), ANT, 1.0), 10.0, true)
-	assert_float(_combat.damage_of(tower)).is_equal_approx(before * 1.04, 0.01)
+	assert_float(_combat.damage_of(tower)).is_equal_approx(
+		before * (1.0 + 10.0 * StickerCatalog.SNOWBALL_STEP), 0.01
+	)
 	_mods.apply(StickerCatalog.Sticker.HOURGLASS)
 	var far: int = _dummy(Vector2(0.5, 13.5))
 	_combat.wave_ticks = int(StickerCatalog.HOURGLASS_EVERY * 30.0) - 1

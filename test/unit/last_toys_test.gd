@@ -152,6 +152,11 @@ func test_stickers_of_the_last_sheet_that_look_at_the_bugs() -> void:
 	assert_float(TdHurt.dealt(_enemies, boss, 10.0, true)).is_equal_approx(
 		10.0 * StickerCatalog.SLINGSHOT_MULT, 0.001
 	)
+	# The big wide bugs take more, small ones nothing extra.
+	var beetle: int = _dummy(Vector2(4.5, 8.5), EnemyCatalog.Kind.BEETLE)
+	assert_float(TdHurt.dealt(_enemies, beetle, 10.0, true)).is_equal_approx(
+		10.0 * StickerCatalog.SLINGSHOT_WIDE_MULT, 0.001
+	)
 	assert_int(_mods.skip_coins()).is_equal(TdSim.SKIP_COINS)
 	_mods.apply(StickerCatalog.Sticker.SWAP_BOX)
 	assert_int(_mods.skip_coins()).is_equal(StickerCatalog.SWAP_BOX_COINS)

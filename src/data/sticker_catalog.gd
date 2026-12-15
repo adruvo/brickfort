@@ -204,8 +204,9 @@ const RULER_MAX: float = 0.4
 const HOURGLASS_EVERY: float = 15.0
 const HOURGLASS_SECONDS: float = 1.5
 const TWINS_RATE: float = 1.35
-const SNOWBALL_STEP: float = 0.004
-const SNOWBALL_MAX: float = 0.4
+## The snowball is the sticker for crowds: it fills up in a wave of many small bugs.
+const SNOWBALL_STEP: float = 0.01
+const SNOWBALL_MAX: float = 0.35
 const SHINY_STUD_DAMAGE: float = 2.2
 const YARN_MULT: float = 2.0
 const PARTY_HAT_RATE: float = 1.25
@@ -217,7 +218,9 @@ const BROOM_BUGS: int = 6
 const BROOM_KEEP: float = 0.5
 const KNEE_STEP: float = 0.03
 const KNEE_MAX: float = 0.45
+## The slingshot is the sticker for big bugs: bosses and champions, and the wide ones.
 const SLINGSHOT_MULT: float = 2.0
+const SLINGSHOT_WIDE_MULT: float = 1.5
 const ALBUM_STEP: float = 0.03
 const FAVOURITE_RATE: float = 2.0
 const SORE_FEET_SECONDS: float = 20.0

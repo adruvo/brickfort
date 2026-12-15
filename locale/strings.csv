@@ -612,7 +612,7 @@ STICKER_HOURGLASS_TEXT,Every 15 seconds all bugs stop for a moment.,Každých 15
 STICKER_TWINS_NAME,Twins,Dvojičky
 STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 35% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 35 % rýchlejšie.
 STICKER_SNOWBALL_NAME,Snowball,Snehová guľa
-STICKER_SNOWBALL_TEXT,"Every popped bug makes all toys stronger until the wave ends, up to 40%.","Každý prasknutý chrobák posilní všetky hračky do konca vlny, najviac o 40 %."
+STICKER_SNOWBALL_TEXT,"Every popped bug makes all toys 1% stronger until the wave ends, up to 35%. Best against crowds.","Každý prasknutý chrobák posilní všetky hračky o 1 % do konca vlny, najviac o 35 %. Najlepšia proti davom."
 STICKER_SHINY_STUD_NAME,Shiny stud,Lesklý výstupok
 STICKER_SHINY_STUD_TEXT,Boost pads give 120% more damage instead of 35%.,Červené podložky pridajú 120 % sily namiesto 35 %.
 STICKER_YARN_NAME,Ball of wool,Klbko vlny
@@ -713,7 +713,7 @@ STICKER_BROOM_TEXT,The last six bugs of every wave walk at half speed.,Posledný
 STICKER_SCRAPED_KNEE_NAME,Scraped knee,Odreté koleno
 STICKER_SCRAPED_KNEE_TEXT,"Every life you lost makes all toys 3% stronger, up to 45%.","Každý stratený život posilní všetky hračky o 3 %, najviac o 45 %."
 STICKER_SLINGSHOT_NAME,Slingshot,Prak
-STICKER_SLINGSHOT_TEXT,All toys hit bosses and champions twice as hard.,Všetky hračky majú proti bossom a šampiónom dvojnásobnú silu.
+STICKER_SLINGSHOT_TEXT,All toys hit bosses and champions twice as hard and the other big bugs 50% harder.,Všetky hračky majú proti bossom a šampiónom dvojnásobnú silu a proti ostatným veľkým chrobákom o 50 % väčšiu.
 STICKER_ALBUM_NAME,Album,Album
 STICKER_ALBUM_TEXT,Every different kind of toy on the rug makes all toys 3% faster.,Každý iný druh hračky na koberci zrýchli všetky hračky o 3 %.
 STICKER_FAVOURITE_NAME,Favourite toy,Obľúbená hračka
