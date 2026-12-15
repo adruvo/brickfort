@@ -60,7 +60,7 @@ func test_endless_ends_by_pressure() -> void:
 		var sim: TdSim = _endless(1001)
 		assert_bool(TdBot.new(77, style).run(sim)).is_true()
 		assert_int(sim.phase).is_equal(TdSim.Phase.LOST)
-		assert_int(sim.waves_cleared).is_between(5, 24)
+		assert_int(sim.waves_cleared).is_between(5, 32)
 
 
 func test_week_gives_one_help_and_one_or_two_handicaps() -> void:

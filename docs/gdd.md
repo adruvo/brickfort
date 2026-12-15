@@ -49,7 +49,7 @@ The target for the first paid release. All designs, names and art are our own.
 | Difficulty steps per room | 10 | 10 |
 | Puzzle boxes (fixed bricks and toys) | 40 | 40 |
 | Modes | run, endless, daily, weekly, puzzles | all five |
-| Achievements | about 40 | 35 |
+| Achievements | about 40 | 40 |
 
 Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
@@ -281,7 +281,7 @@ go to the board `weekly_<week>`.
 
 ## Achievements
 
-35, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
+40, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
 what it already earned. They are shown on their own page with progress and handed to the
 platform through `Platform.backend`. None of them needs luck or a certain date.
 
@@ -299,7 +299,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Robot | 120 | slow beam through a line, ignores armor | Cross beam: four directions | Shock beam: holds what it hits |
 | Water pistol | 60 | slows | Ice water: every 6th jet freezes | Sprinkler: wets everything around |
 | Planes | 95 | very long range, flyers first | Squadron: 3, later 4 planes at different bugs | Bomber: one huge blast |
-| Marble cannon | 100 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
+| Marble cannon | 90 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, ground only | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
 | Surprise box | 100 | boing! The lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
@@ -405,8 +405,12 @@ what the selected toy has dealt so far.
 
 ## Daily run
 
-One seed and one room per UTC date (the free version always plays the bedroom). Everyone with the same edition gets the same toy set (everything
-for the full game, the starting set for the free one) so scores can be compared. The score
+One seed and one room per UTC date (the free version always plays the bedroom). Everyone with
+the same edition gets the same rules so scores can be compared: one twist of the weekly run
+(`DailyRules`) and, in the full game, a toy box of the day: six of the fourteen toys, always
+the tin soldier, at least two that hit flyers and at most one drum. A different box every day
+asks for a different maze, so the daily run does not turn into the same build. The free
+version plays with its starting toys. The score
 (100 per wave, 1 per bug, 500 and 25 per life for a win) goes to the leaderboard through
 `Platform.backend`.
 

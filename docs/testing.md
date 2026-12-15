@@ -123,6 +123,8 @@ tools\balance.cmd 32 twists              every rule of the weekly run on its own
 tools\balance.cmd 96 novice free rooms   a new player with the starting toys
 tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
 tools\balance.cmd 64 without-jack        is a toy worth its place?
+tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots (bought every second time)
+tools\balance.cmd 64 stickers rooms       random stickers: the share of won runs for each one taken
 ```
 
 Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
@@ -339,6 +341,23 @@ Nothing else ran on the machine. The run before, with other Godot processes at w
 That is far inside the 16.6 ms budget of 60 fps on the desktop. No phone was measured:
 the script cost (1.6 ms here) is the part that scales with a slower CPU, and the draw
 call count does not grow with the number of bugs. Measure on a real phone before release.
+
+`tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
+`FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
+share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,
+6.7 ms busy per 16.7 ms frame (40%), p95 18.4 ms, 231 draw calls; the desktop profile
+uncapped gave 4.1 ms average (245 fps). A phone CPU three times slower would still fit the
+60 fps budget with the busy share under the frame time; the battery saver halves it to 30.
+
+Bot study of 2026-12-15 (`favors step-3`, 32 runs per bot in the bedroom, won `mazer /
+focus` in percent with the toy bought every second time): the plane 72 / 66, the water
+pistol 22 / 75, the soldier 31 / 72, the frog 50 / 63, the magnifier 41 / 47, the marble
+cannon 0 / 19 and the spinning top 25 / 16 at the bottom. The marble cannon and the top got
+more damage (the marble A variants by about a fifth, the top base and range); after it the
+marble gives 16 / 38 and the top 31 / 19, the plain run stays 98 / 71. The top stays the
+weakest pick for the bots: it only pays in a tight loop of the path, which the bots do not
+build. `stickers rooms step-3` takes 1 to 8 of each sticker per room and bot; no sticker
+loses in every room, the differences are within that noise.
 
 ## CI
 
