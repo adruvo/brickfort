@@ -5,12 +5,16 @@ extends Control
 
 signal closed
 
+## Pixels one press of up or down scrolls when no row can take the focus.
+const SCROLL_STEP: int = 130
+
 var _stars: Label = Label.new()
 var _rows: VBoxContainer = VBoxContainer.new()
 var _back: Button = Button.new()
 var _buy_buttons: Dictionary[String, Button] = {}
 var _content: MarginContainer = MarginContainer.new()
 var _icons: ToyIcons = ToyIcons.new()
+var _scroll: ScrollContainer = ScrollContainer.new()
 
 
 func _ready() -> void:
@@ -51,7 +55,7 @@ func _ready() -> void:
 	hint.text = "SHELF_HINT"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(hint)
-	var scroll: ScrollContainer = ScrollContainer.new()
+	var scroll: ScrollContainer = _scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -74,6 +78,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		Audio.play_ui(&"ui_back")
 		close()
+		return
+	# Owned and too dear rows take no focus: up and down then scroll, so a pad reads them too.
+	var step: int = 0
+	if event.is_action_pressed(&"ui_down", true):
+		step = 1
+	elif event.is_action_pressed(&"ui_up", true):
+		step = -1
+	if step != 0:
+		get_viewport().set_input_as_handled()
+		_scroll.scroll_vertical += step * SCROLL_STEP
+
+
+## How far the list is scrolled, for the tests.
+func scrolled() -> int:
+	return _scroll.scroll_vertical
 
 
 func close() -> void:
