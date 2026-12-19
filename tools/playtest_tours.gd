@@ -47,8 +47,9 @@ func _first() -> void:
 	await _key(KEY_ESCAPE)
 	await _wait(0.5)
 	await _shot("pause")
-	await _key(KEY_DOWN)
-	await _key(KEY_DOWN)
+	# Resume, restart, settings, main menu.
+	for step: int in 3:
+		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	await _wait(0.5)
 	await _key(KEY_RIGHT)

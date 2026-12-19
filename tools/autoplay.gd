@@ -1,4 +1,4 @@
-extends PlaytestMoments
+extends PlaytestEndgame
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -14,6 +14,8 @@ extends PlaytestMoments
 ## demo:  the free version from the first start to the point where only the full game is left.
 ## first: the first quarter of an hour on a fresh save, played like a beginner.
 ## late:  the last wave of every room, to judge how readable a full rug is.
+## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
+##        the end of the demo (PlaytestEndgame).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the confetti
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
@@ -57,6 +59,8 @@ func _ready() -> void:
 		await _late()
 	elif argument == "release":
 		await _release()
+	elif argument == "endgame":
+		await _endgame()
 	else:
 		await _smoke()
 	if argument == "play" and not _failed:
@@ -178,8 +182,9 @@ func _smoke() -> void:
 	await _wait(0.5)
 	_expect_node("PauseMenu")
 	await _shot("pause")
-	await _key(KEY_DOWN)
-	await _key(KEY_DOWN)
+	# Resume, restart, settings, main menu.
+	for step: int in 3:
+		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	await _wait(0.5)
 	await _shot("pause_confirm")
