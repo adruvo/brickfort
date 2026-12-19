@@ -341,6 +341,16 @@ func _show_stars() -> void:
 		var star: HudIcon = HudIcon.create(HudIcon.Kind.STAR, 52.0)
 		star.modulate.a = 0.0
 		_star_row.add_child(star)
+	# More stars than fit the row: the rest as a number, so the row matches the line below.
+	if book.stars > shown:
+		var rest: Label = Label.new()
+		rest.name = "MoreStars"
+		rest.theme_type_variation = &"StatLabel"
+		rest.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		rest.text = "+%d" % (book.stars - shown)
+		rest.add_theme_color_override("font_color", Palette.ACCENT_TEXT)
+		rest.modulate.a = 0.0
+		_star_row.add_child(rest)
 	for index: int in shown:
 		await get_tree().create_timer(STAR_DELAY, true, false, true).timeout
 		if not is_inside_tree():
@@ -350,6 +360,11 @@ func _show_stars() -> void:
 		star.pivot_offset = star.size * 0.5
 		Juice.pop(star, 0.2, 0.3)
 		GameSfx.play(&"star", 0.0)
+	var more: Label = _star_row.get_node_or_null(^"MoreStars") as Label
+	if more != null:
+		more.modulate.a = 1.0
+		more.pivot_offset = more.size * 0.5
+		Juice.pop(more, 0.2, 0.3)
 
 
 func _board_line(text: String, header: bool = false) -> void:
