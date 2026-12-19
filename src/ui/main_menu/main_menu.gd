@@ -225,13 +225,9 @@ func _refresh() -> void:
 		_next.show_step(_step.button_key(), _step.sentence(tr))
 	_demo_badge.visible = Platform.entitlements.is_demo()
 	_stars.text = str(MetaProgress.stars(data))
-	var wins: int = MetaProgress.wins(data)
 	# Before the first run only the big card asks for attention.
 	var started: bool = MetaProgress.best_wave(data) > 0
-	var rooms: String = tr("ROOMS_WINS").format({"wins": wins})
-	if wins == 0:
-		rooms = tr("MENU_BEST").format({"wave": MetaProgress.best_wave(data)})
-	_rooms.show_detail(rooms, false)
+	_rooms.show_detail(_rooms_detail(data, full_game), false)
 	var solved: int = MetaProgress.puzzles_solved(data).size()
 	_puzzles.show_detail("%d/%d" % [solved, PuzzleCatalog.count()], started and solved == 0)
 	var now: int = int(Time.get_unix_time_from_system())
@@ -243,6 +239,18 @@ func _refresh() -> void:
 	var buys: int = NextStep.affordable(data, full_game).size()
 	var owned: String = "%d/%d" % [MetaProgress.unlocked(data).size(), MetaCatalog.ids().size()]
 	_shelf.show_detail(owned, buys > 0)
+
+
+## The line under the rooms tile: the best wave before the first win, then the rooms won,
+## and once every room is won the farthest endless wave (a won ladder always says wave 20).
+func _rooms_detail(data: Dictionary, full_game: bool) -> String:
+	var won: Vector2i = MetaProgress.rooms_won(data, full_game)
+	if won.x == 0:
+		return tr("MENU_BEST").format({"wave": MetaProgress.best_wave(data)})
+	var endless: int = MetaProgress.endless_best_wave(data)
+	if won.x < won.y or endless == 0 or not full_game:
+		return tr("MENU_ROOMS_WON").format({"won": won.x, "total": won.y})
+	return tr("MENU_ENDLESS_BEST").format({"wave": endless})
 
 
 ## "Bedroom, wave 7/20", with the kind of run when it is not a normal one.

@@ -137,6 +137,17 @@ func test_rooms_and_ladder_steps_open_by_playing_and_by_the_full_game() -> void:
 	assert_int(MetaProgress.room_wins(data, 9)).is_equal(0)
 
 
+func test_rooms_won_counts_rooms_not_runs_and_only_rooms_of_the_version() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(0, RoomCatalog.COUNT))
+	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.BEDROOM, 0)
+	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.BEDROOM, 1)
+	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.KITCHEN, 0)
+	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(2, RoomCatalog.COUNT))
+	# The free version has the bedroom only.
+	assert_that(MetaProgress.rooms_won(data, false)).is_equal(Vector2i(1, 1))
+
+
 func test_last_choice_is_remembered_and_repaired() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i.ZERO)

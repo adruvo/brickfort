@@ -39,6 +39,18 @@ static func room_wins(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("wins"))
 
 
+## Rooms won at least once (x) of the rooms this version has (y): the free version counts
+## only its own rooms.
+static func rooms_won(data: Dictionary, full_game: bool) -> Vector2i:
+	var result: Vector2i = Vector2i.ZERO
+	for room: int in RoomCatalog.COUNT:
+		if RoomCatalog.needs_full_game(room) and not full_game:
+			continue
+		result.y += 1
+		result.x += 1 if room_wins(data, room) > 0 else 0
+	return result
+
+
 ## Lost normal runs in a room since its last win, see HelpParcel.
 static func room_losses(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("losses"))

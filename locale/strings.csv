@@ -345,6 +345,8 @@ BUG_FRUIT_FLY_TEXT,Fruit flies come in swarms and fly over your bricks. Toys tha
 BUG_SNAIL_TEXT,"A snail shell takes 8 hits, weak or strong. Fast toys crack it!","Ulita vydrží 8 zásahov, slabých aj silných. Rýchle hračky ju rozbijú!"
 BUG_ROACH_KING_TEXT,"The roach king! When he stamps, toys near him fall over.","Kráľ švábov! Keď dupne, hračky blízko neho popadajú."
 MENU_BEST,Best wave: {wave},Najlepšia vlna: {wave}
+MENU_ROOMS_WON,Rooms won: {won}/{total},Vyhrané: {won}/{total}
+MENU_ENDLESS_BEST,Endless: wave {wave},Bez konca: vlna {wave}
 MENU_ROOMS,Rooms,Miestnosti
 MENU_PUZZLES,Puzzles,Hlavolamy
 MENU_PUZZLE,Puzzle box,Hlavolam
