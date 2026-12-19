@@ -75,6 +75,24 @@ func _row(id: String) -> Control:
 	var cup: MenuIcon = MenuIcon.create(MenuIcon.Kind.TROPHY, 70.0)
 	cup.modulate = Color.WHITE if earned else Color(0.35, 0.35, 0.45, 0.35)
 	line.add_child(cup)
+	if earned:
+		# Earned rows have a golden frame and a tick: not the tint of the cup alone.
+		var base: StyleBox = panel.get_theme_stylebox(&"panel", &"RowPanel")
+		var frame: StyleBoxFlat = base.duplicate() as StyleBoxFlat
+		if frame != null:
+			frame.border_color = Palette.STAR
+			frame.set_border_width_all(4)
+			panel.add_theme_stylebox_override(&"panel", frame)
+		var tick: Control = Control.new()
+		tick.name = "Tick"
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		tick.offset_left = -26.0
+		tick.offset_top = -26.0
+		tick.offset_right = 4.0
+		tick.offset_bottom = 4.0
+		tick.draw.connect(_draw_tick.bind(tick))
+		cup.add_child(tick)
 	var texts: VBoxContainer = VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override("separation", 2)
@@ -92,6 +110,19 @@ func _row(id: String) -> Control:
 		count.autowrap_mode = TextServer.AUTOWRAP_OFF
 		line.add_child(count)
 	return panel
+
+
+func _draw_tick(tick: Control) -> void:
+	var middle: Vector2 = tick.size * 0.5
+	var radius: float = minf(tick.size.x, tick.size.y) * 0.5
+	tick.draw_circle(middle, radius, Color.WHITE, true, -1.0, true)
+	tick.draw_circle(middle, radius - 2.5, Palette.positive(), true, -1.0, true)
+	var points: PackedVector2Array = [
+		middle + Vector2(-0.45, 0.0) * radius,
+		middle + Vector2(-0.12, 0.35) * radius,
+		middle + Vector2(0.45, -0.32) * radius
+	]
+	tick.draw_polyline(points, Color.WHITE, 3.5, true)
 
 
 func _draw_bar(bar: Control, share: float) -> void:
