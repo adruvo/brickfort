@@ -10,6 +10,13 @@ const TRIM: Color = Color("f6f1e7")
 const BLANKET: Color = Color("5b7fd6")
 const BLANKET_STRIPE: Color = Color("f4d35e")
 const CHEST: Color = Color("d9342b")
+const DOOR: Color = Color("f2e3c6")
+const DOOR_Z: float = -3.0
+## Names of the gap under the bedroom door and of the shut door that fills it.
+const DOOR_GAP: StringName = &"DoorGap"
+const DOOR_SHUT: StringName = &"DoorShut"
+## The entry of the bedroom that comes through the door.
+const DOOR_ENTRY: int = 1
 
 
 static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
@@ -38,6 +45,15 @@ static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
 	add(parent, _loose_toys(), GameMaterials.plastic())
 	var dark: MeshInstance3D = add(parent, _darkness(), dark_material())
 	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The door stays shut until bugs come through it: a black slot under the top bar read as
+	# an entry before there was one. RoomView opens it with the entry.
+	var gap: MeshInstance3D = add(parent, _door_gap(Color.WHITE), dark_material())
+	gap.name = DOOR_GAP
+	gap.visible = false
+	gap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shut: MeshInstance3D = add(parent, _door_gap(DOOR.darkened(0.12)), GameMaterials.matte())
+	shut.name = DOOR_SHUT
+	shut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func add(parent: Node3D, mesh: Mesh, material: Material) -> MeshInstance3D:
@@ -103,25 +119,31 @@ static func _bed() -> ArrayMesh:
 	return kit.commit()
 
 
-## Shadow under the bed and in the gap under the door.
+## Shadow under the bed.
 static func _darkness() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var front: float = -RUG_HALF.y - 0.95
 	kit.box(Vector3(-2.0, 0.62, front - 4.0), Vector3(15.6, 1.24, 8.0), Color.WHITE)
-	kit.box(Vector3(-RUG_HALF.x - 1.36, 0.14, -3.0), Vector3(0.3, 0.28, 2.3), Color.WHITE)
+	return kit.commit()
+
+
+## The gap under the door: dark while it is open, the color of the door while it is shut.
+static func _door_gap(color: Color) -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	kit.box(Vector3(-RUG_HALF.x - 1.36, 0.14, DOOR_Z), Vector3(0.3, 0.28, 2.3), color)
 	return kit.commit()
 
 
 static func _wall() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var x: float = -RUG_HALF.x - 1.35
-	var door_z: float = -3.0
+	var door_z: float = DOOR_Z
 	# Wall in two parts around the door, baseboards, the door with a gap under it.
 	kit.box(Vector3(x - 0.2, 1.3, door_z - 9.25), Vector3(0.3, 2.6, 16.0), WALL)
 	kit.box(Vector3(x - 0.2, 1.3, door_z + 13.25), Vector3(0.3, 2.6, 24.0), WALL)
 	kit.box(Vector3(x - 0.02, 0.3, door_z - 9.25), Vector3(0.12, 0.6, 16.0), TRIM)
 	kit.box(Vector3(x - 0.02, 0.3, door_z + 13.25), Vector3(0.12, 0.6, 24.0), TRIM)
-	kit.box(Vector3(x - 0.15, 1.6, door_z), Vector3(0.16, 2.6, 2.3), Color("f2e3c6"))
+	kit.box(Vector3(x - 0.15, 1.6, door_z), Vector3(0.16, 2.6, 2.3), DOOR)
 	kit.box(Vector3(x - 0.05, 1.7, door_z - 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
 	kit.box(Vector3(x - 0.05, 1.7, door_z + 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
 	kit.box(Vector3(x - 0.05, 1.45, door_z - 1.25), Vector3(0.2, 2.9, 0.2), TRIM)

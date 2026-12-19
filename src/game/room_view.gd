@@ -142,8 +142,20 @@ func show_current_path() -> void:
 	var entries: Array[int] = _open_entries()
 	path.show_paths(_sim.grid, _sim.grid.dist, entries)
 	doors.sync(_sim.grid, entries, _bound)
+	_open_door(entries.has(RoomDecor.DOOR_ENTRY))
 	if not _sim.grid.stops.is_empty():
 		later.show_paths(_sim.grid, _sim.grid.ahead_dist, entries, _sim.grid.dist)
+
+
+## The bedroom door is shut until bugs come through it.
+func _open_door(open: bool) -> void:
+	if room != RoomCatalog.Room.BEDROOM:
+		return
+	for part: StringName in [RoomDecor.DOOR_GAP, RoomDecor.DOOR_SHUT]:
+		var node: Node = get_node_or_null(NodePath(part))
+		if node is Node3D:
+			var shape: Node3D = node
+			shape.visible = open == (part == RoomDecor.DOOR_GAP)
 
 
 func _open_entries() -> Array[int]:
