@@ -98,3 +98,68 @@ func test_every_toy_bug_and_boss_has_its_own_sound_without_clipping() -> void:
 		var print_of: int = hash(stream.data)
 		assert_bool(seen.has(print_of)).is_false()
 		seen[print_of] = sound
+
+
+func test_the_plain_sounds_do_not_clip_and_end_quietly() -> void:
+	var sounds: Dictionary[StringName, AudioStreamWAV] = GameSfx.basics()
+	for sound: StringName in [&"brick_snap", &"impact", &"leak", &"win", &"lose", &"stomp"]:
+		assert_bool(sounds.has(sound)).is_true()
+	for sound: StringName in sounds:
+		var stream: AudioStreamWAV = sounds[sound]
+		# Two layers summed by mix() stay below full scale: a clipped sample would crackle.
+		assert_int(_peak(stream)).is_between(1500, 26000)
+		assert_int(absi(stream.data.decode_s16(stream.data.size() - 2))).is_less(40)
+
+
+func test_the_gate_keeps_the_gap_of_one_sound() -> void:
+	var gate: SfxGate = SfxGate.new({&"pop_pip": 60, &"shot_soldier": 70})
+	assert_bool(gate.admit(&"pop_pip", 1000)).is_true()
+	assert_bool(gate.admit(&"pop_pip", 1030)).is_false()
+	assert_bool(gate.admit(&"pop_pip", 1200)).is_true()
+	# Sounds without a gap are moments: always admitted and never cut by the fight.
+	assert_bool(gate.admit(&"boss_pop", 1200)).is_true()
+	assert_bool(gate.keeps(&"boss_pop")).is_true()
+	assert_bool(gate.keeps(&"pop_pip")).is_false()
+
+
+func test_the_gate_gives_a_budget_of_starts_and_keeps_room_for_pops() -> void:
+	var gaps: Dictionary[StringName, int] = {}
+	for index: int in 12:
+		gaps[StringName("shot_%d" % index)] = 50
+		gaps[StringName("pop_%d" % index)] = 50
+	var gate: SfxGate = SfxGate.new(gaps)
+	var shots: int = 0
+	for index: int in 12:
+		shots += int(gate.admit(StringName("shot_%d" % index), 0))
+	assert_int(shots).is_equal(SfxGate.SHOT_BUDGET)
+	var pops: int = 0
+	for index: int in 12:
+		pops += int(gate.admit(StringName("pop_%d" % index), 0))
+	assert_int(shots + pops).is_equal(SfxGate.BUDGET)
+	assert_int(pops).is_greater(0)
+	# A new window has the whole budget again; a leak is never refused.
+	assert_bool(gate.admit(&"pop_0", SfxGate.WINDOW_MSEC)).is_true()
+	gate.gaps[&"leak"] = 120
+	for index: int in 8:
+		gate.admit(StringName("pop_%d" % (index + 1)), SfxGate.WINDOW_MSEC)
+	assert_bool(gate.admit(&"leak", SfxGate.WINDOW_MSEC)).is_true()
+
+
+func test_the_crowd_turns_the_fight_down_and_fades() -> void:
+	var gate: SfxGate = SfxGate.new({&"pop_pip": 0})
+	assert_float(gate.volume_db(&"pop_pip", 0)).is_equal(0.0)
+	for index: int in 10:
+		gate.volume_db(&"pop_pip", 0)
+	assert_float(gate.volume_db(&"pop_pip", 0)).is_less(-5.0)
+	assert_float(gate.volume_db(&"boss_pop", 0)).is_equal(0.0)
+	assert_float(gate.volume_db(&"pop_pip", 5000)).is_equal(0.0)
+
+
+func test_a_new_sound_takes_a_free_player_and_spares_a_moment() -> void:
+	var busy: Array[bool] = [true, false, true, true]
+	var kept: Array[bool] = [false, false, true, false]
+	assert_int(SfxGate.pick(busy, kept, 0)).is_equal(1)
+	busy[1] = true
+	assert_int(SfxGate.pick(busy, kept, 2)).is_equal(3)
+	var all_kept: Array[bool] = [true, true, true, true]
+	assert_int(SfxGate.pick(busy, all_kept, 2)).is_equal(2)

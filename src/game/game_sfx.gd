@@ -36,11 +36,6 @@ const GAP_MSEC: Dictionary[StringName, int] = {
 	&"leak": 120,
 	&"coin": 60,
 }
-## The sounds of a fight step back when many play at once: a late wave at double speed must
-## not become a wall of noise. Every one of them adds to the crowd, the crowd fades by itself.
-const CROWD_STEP: float = 0.11
-const CROWD_FADE: float = 1.3
-const CROWD_DB: float = -9.0
 ## What a phone does with its vibrator next to a sound.
 const HAPTICS: Dictionary[StringName, Haptics.Kind] = {
 	&"brick_pick": Haptics.Kind.TICK,
@@ -128,13 +123,12 @@ const KITCHEN_TUNE: PackedInt32Array = [
 const KITCHEN_NOTE_SECONDS: float = 0.23
 
 static var _registered: bool = false
-## How loud it is already, 0 to 1.
-static var _crowd: float = 0.0
-static var _crowd_msec: int = 0
+## The sounds of a fight step back when many play at once: a late wave at double speed must
+## not become a wall of noise.
+static var _gate: SfxGate = SfxGate.new(GAP_MSEC)
 ## The thread that makes the voices, -1 when they are registered.
 static var _voices_task: int = -1
 static var _voices: Dictionary[StringName, AudioStreamWAV] = {}
-static var _last_msec: Dictionary[StringName, int] = {}
 static var _music: Dictionary[int, AudioStreamWAV] = {}
 
 
@@ -144,79 +138,70 @@ static func register() -> void:
 	_registered = true
 	# The voices of toys and bugs take a moment on a phone and nobody needs them in the menu.
 	_voices_task = WorkerThreadPool.add_task(_make_voices)
+	var made: Dictionary[StringName, AudioStreamWAV] = basics()
+	for sound: StringName in made:
+		Audio.register(sound, made[sound])
+
+
+## The plain sounds of building, the fight and the end of a run, name to stream.
+static func basics() -> Dictionary[StringName, AudioStreamWAV]:
+	var to: Dictionary[StringName, AudioStreamWAV] = {}
 	var t: Callable = SfxSynth.tone
-	Audio.register(&"brick_pick", SfxSynth.tone(520.0, 700.0, 0.06, 0.25))
-	Audio.register(&"brick_move", SfxSynth.tone(900.0, 820.0, 0.025, 0.1))
-	Audio.register(&"brick_rotate", SfxSynth.tone(640.0, 880.0, 0.07, 0.22, 0.1))
-	Audio.register(
-		&"brick_snap",
-		mix([t.call(1900.0, 700.0, 0.03, 0.5, 0.55, 3), t.call(210.0, 120.0, 0.11, 0.55)])
+	to[&"brick_pick"] = SfxSynth.tone(520.0, 700.0, 0.06, 0.25)
+	to[&"brick_move"] = SfxSynth.tone(900.0, 820.0, 0.025, 0.1)
+	to[&"brick_rotate"] = SfxSynth.tone(640.0, 880.0, 0.07, 0.22, 0.1)
+	to[&"brick_snap"] = mix(
+		[t.call(1900.0, 700.0, 0.03, 0.5, 0.55, 3), t.call(210.0, 120.0, 0.11, 0.55)]
 	)
-	Audio.register(&"brick_bad", SfxSynth.tone(190.0, 130.0, 0.16, 0.34, 0.2))
-	Audio.register(
-		&"toy_place", mix([t.call(700.0, 1050.0, 0.1, 0.3), t.call(260.0, 180.0, 0.09, 0.4)])
+	to[&"brick_bad"] = SfxSynth.tone(190.0, 130.0, 0.16, 0.34, 0.2)
+	to[&"toy_place"] = mix([t.call(700.0, 1050.0, 0.1, 0.3), t.call(260.0, 180.0, 0.09, 0.4)])
+	to[&"toy_sell"] = SfxSynth.tone(880.0, 440.0, 0.16, 0.26)
+	to[&"splat"] = SfxSynth.tone(280.0, 80.0, 0.13, 0.34, 0.5, 29)
+	to[&"ram"] = SfxSynth.tone(230.0, 90.0, 0.09, 0.3, 0.35, 31)
+	to[&"pipe"] = SfxSynth.tone(260.0, 620.0, 0.12, 0.12, 0.1)
+	to[&"bang"] = SfxSynth.tone(520.0, 70.0, 0.2, 0.42, 0.7, 19)
+	to[&"stomp"] = mix(
+		[t.call(90.0, 38.0, 0.42, 0.6, 0.1), t.call(300.0, 60.0, 0.2, 0.35, 0.8, 23)]
 	)
-	Audio.register(&"toy_sell", SfxSynth.tone(880.0, 440.0, 0.16, 0.26))
-	Audio.register(&"splat", SfxSynth.tone(280.0, 80.0, 0.13, 0.34, 0.5, 29))
-	Audio.register(&"ram", SfxSynth.tone(230.0, 90.0, 0.09, 0.3, 0.35, 31))
-	Audio.register(&"pipe", SfxSynth.tone(260.0, 620.0, 0.12, 0.12, 0.1))
-	Audio.register(&"bang", SfxSynth.tone(520.0, 70.0, 0.2, 0.42, 0.7, 19))
-	Audio.register(
-		&"stomp", mix([t.call(90.0, 38.0, 0.42, 0.6, 0.1), t.call(300.0, 60.0, 0.2, 0.35, 0.8, 23)])
+	to[&"bark"] = chain(
+		[t.call(420.0, 240.0, 0.09, 0.4, 0.3, 25), t.call(460.0, 230.0, 0.12, 0.4, 0.3)]
 	)
-	Audio.register(
-		&"bark",
-		chain([t.call(420.0, 240.0, 0.09, 0.4, 0.3, 25), t.call(460.0, 230.0, 0.12, 0.4, 0.3)])
+	to[&"belts"] = chain(
+		[t.call(330.0, 440.0, 0.12, 0.25, 0.3), t.call(440.0, 330.0, 0.2, 0.25, 0.3)]
 	)
-	Audio.register(
-		&"belts",
-		chain([t.call(330.0, 440.0, 0.12, 0.25, 0.3), t.call(440.0, 330.0, 0.2, 0.25, 0.3)])
+	to[&"impact"] = SfxSynth.tone(160.0, 60.0, 0.16, 0.4, 0.4, 13)
+	to[&"leak"] = SfxSynth.tone(330.0, 150.0, 0.28, 0.4, 0.05)
+	to[&"coin"] = SfxSynth.tone(1320.0, 1980.0, 0.09, 0.2)
+	to[&"wave_start"] = mix([t.call(392.0, 392.0, 0.16, 0.3), t.call(523.0, 523.0, 0.36, 0.3)])
+	to[&"sticker"] = chain([t.call(784.0, 784.0, 0.08, 0.28), t.call(1175.0, 1175.0, 0.26, 0.28)])
+	to[&"star"] = SfxSynth.tone(1047.0, 1568.0, 0.2, 0.3)
+	to[&"win"] = chain(
+		[
+			t.call(523.0, 523.0, 0.14, 0.3),
+			t.call(659.0, 659.0, 0.14, 0.3),
+			t.call(784.0, 784.0, 0.14, 0.3),
+			t.call(1047.0, 1047.0, 0.6, 0.32)
+		]
 	)
-	Audio.register(&"impact", SfxSynth.tone(160.0, 60.0, 0.16, 0.4, 0.4, 13))
-	Audio.register(&"leak", SfxSynth.tone(330.0, 150.0, 0.28, 0.4, 0.05))
-	Audio.register(&"coin", SfxSynth.tone(1320.0, 1980.0, 0.09, 0.2))
-	Audio.register(
-		&"wave_start", mix([t.call(392.0, 392.0, 0.16, 0.3), t.call(523.0, 523.0, 0.36, 0.3)])
+	to[&"lose"] = chain(
+		[
+			t.call(392.0, 370.0, 0.22, 0.3),
+			t.call(311.0, 294.0, 0.22, 0.3),
+			t.call(233.0, 196.0, 0.6, 0.32)
+		]
 	)
-	Audio.register(
-		&"sticker", chain([t.call(784.0, 784.0, 0.08, 0.28), t.call(1175.0, 1175.0, 0.26, 0.28)])
-	)
-	Audio.register(&"star", SfxSynth.tone(1047.0, 1568.0, 0.2, 0.3))
-	Audio.register(
-		&"win",
-		chain(
-			[
-				t.call(523.0, 523.0, 0.14, 0.3),
-				t.call(659.0, 659.0, 0.14, 0.3),
-				t.call(784.0, 784.0, 0.14, 0.3),
-				t.call(1047.0, 1047.0, 0.6, 0.32)
-			]
-		)
-	)
-	Audio.register(
-		&"lose",
-		chain(
-			[
-				t.call(392.0, 370.0, 0.22, 0.3),
-				t.call(311.0, 294.0, 0.22, 0.3),
-				t.call(233.0, 196.0, 0.6, 0.32)
-			]
-		)
-	)
+	return to
 
 
 ## Plays a game sound unless the same one played a moment ago.
 static func play(sound: StringName, pitch_variation: float = 0.05) -> void:
 	register()
 	var now: int = Time.get_ticks_msec()
-	if GAP_MSEC.has(sound):
-		var last: int = _last_msec.get(sound, -1000)
-		if now - last < GAP_MSEC[sound]:
-			return
-		_last_msec[sound] = now
+	if not _gate.admit(sound, now):
+		return
 	if not Audio.has_sound(sound):
 		_take_voices()
-	Audio.play_sfx(sound, pitch_variation, _crowd_volume(sound, now))
+	Audio.play_sfx(sound, pitch_variation, _gate.volume_db(sound, now), _gate.keeps(sound))
 	if HAPTICS.has(sound):
 		Haptics.play(HAPTICS[sound])
 
@@ -234,17 +219,6 @@ static func _take_voices() -> void:
 	for sound: StringName in _voices:
 		Audio.register(sound, _voices[sound])
 	_voices.clear()
-
-
-## Decibels taken off a sound of the fight while the crowd is loud.
-static func _crowd_volume(sound: StringName, now: int) -> float:
-	_crowd = maxf(_crowd - float(now - _crowd_msec) * 0.001 * CROWD_FADE, 0.0)
-	_crowd_msec = now
-	if not GAP_MSEC.has(sound) or sound == &"leak":
-		return 0.0
-	var quieter: float = CROWD_DB * _crowd
-	_crowd = minf(_crowd + CROWD_STEP, 1.0)
-	return quieter
 
 
 static func start_music(room: int = RoomCatalog.Room.BEDROOM) -> void:
@@ -276,12 +250,32 @@ static func mix(parts: Array) -> AudioStreamWAV:
 
 ## Sounds one after another.
 static func chain(parts: Array) -> AudioStreamWAV:
-	var bytes: PackedByteArray = PackedByteArray()
+	# The next note starts when 80% of the one before has played, so its tail rings into the
+	# next one and the last one rings out whole. Cutting each note there clicked.
+	var all: Array[PackedByteArray] = []
+	var starts: PackedInt32Array = PackedInt32Array()
+	var at: int = 0
+	var frames: int = 0
 	for part: Variant in parts:
 		var wave: AudioStreamWAV = part
 		var data: PackedByteArray = _resample(wave.data, 2 if wave.mix_rate > MIX_RATE else 1)
-		# Notes overlap a little so the tail of one rings into the next.
-		bytes.append_array(data.slice(0, int(float(data.size()) * 0.8) & ~1))
+		all.append(data)
+		starts.append(at)
+		@warning_ignore("integer_division")
+		var length: int = data.size() / 2
+		frames = maxi(frames, at + length)
+		at += int(float(length) * 0.8)
+	var sums: PackedInt32Array = PackedInt32Array()
+	sums.resize(frames)
+	for index: int in all.size():
+		var data: PackedByteArray = all[index]
+		@warning_ignore("integer_division")
+		for frame: int in data.size() / 2:
+			sums[starts[index] + frame] += data.decode_s16(frame * 2)
+	var bytes: PackedByteArray = PackedByteArray()
+	bytes.resize(frames * 2)
+	for frame: int in frames:
+		bytes.encode_s16(frame * 2, clampi(sums[frame], -32767, 32767))
 	return _stream(bytes)
 
 

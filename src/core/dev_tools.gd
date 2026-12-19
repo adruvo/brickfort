@@ -3,12 +3,14 @@ extends RefCounted
 ## Starts development tools from user command line arguments (after "--"):
 ##   --autoplay=smoke   scripted visual playtest with screenshots (tools/autoplay.gd)
 ##   --bench=2000       performance bench with N pooled objects (tools/bench.gd)
+##   --sfx-probe        peaks, lengths and a mix of many pops, by numbers (tools/sfx_probe.gd)
 ## The tools folder is not in release exports, so those ignore these arguments.
 ## A debug build on a phone reads the arguments from user://dev_args.txt (tools\android.cmd args).
 
 const TOOLS: Dictionary[String, String] = {
 	"--autoplay": "res://tools/autoplay.gd",
 	"--bench": "res://tools/bench.gd",
+	"--sfx-probe": "res://tools/sfx_probe.gd",
 }
 
 const PHONE_ARGUMENTS: String = "user://dev_args.txt"

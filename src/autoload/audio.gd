@@ -11,6 +11,8 @@ var _streams: Dictionary[StringName, AudioStream] = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _ui_players: Array[AudioStreamPlayer] = []
 var _next_sfx: int = 0
+## Per SFX player: it holds a sound that the fight must not cut off.
+var _sfx_kept: Array[bool] = []
 var _next_ui: int = 0
 var _music: AudioStreamPlayer
 var _ui_quiet_until_msec: int = 0
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_limit(&"Master")
 	for index: int in SFX_PLAYERS:
 		_sfx_players.append(_make_player(&"SFX"))
+		_sfx_kept.append(false)
 	for index: int in UI_PLAYERS:
 		_ui_players.append(_make_player(&"UI"))
 	_music = _make_player(&"Music")
@@ -45,8 +48,18 @@ func has_sound(sound: StringName) -> bool:
 	return _streams.has(sound)
 
 
-func play_sfx(sound: StringName, pitch_variation: float = 0.0, volume_db: float = 0.0) -> void:
-	_next_sfx = _play(_sfx_players, _next_sfx, sound, pitch_variation, volume_db)
+## keep: a moment that a later sound must not cut off. A new sound takes a free player first.
+func play_sfx(
+	sound: StringName, pitch_variation: float = 0.0, volume_db: float = 0.0, keep: bool = false
+) -> void:
+	var busy: Array[bool] = []
+	for index: int in _sfx_players.size():
+		busy.append(_sfx_players[index].playing)
+		_sfx_kept[index] = _sfx_kept[index] and busy[index]
+	var slot: int = SfxGate.pick(busy, _sfx_kept, _next_sfx)
+	if _streams.has(sound):
+		_sfx_kept[slot] = keep
+	_next_sfx = _play(_sfx_players, slot, sound, pitch_variation, volume_db)
 
 
 func play_ui(sound: StringName) -> void:
