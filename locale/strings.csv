@@ -545,10 +545,10 @@ PARCEL_OPEN,Teddy's parcel is in: {gifts}. Tap to play without it.,Mackov balí�
 PARCEL_CLOSED,Teddy's parcel stays at home: {gifts}. Tap to take it.,Mackov balíček ostáva doma: {gifts}. Ťuknutím ho vezmeš.
 RESULT_STARS_WISH,{missing} more and you can get: {item}.,Ešte {missing} a môžeš mať: {item}.
 REVIEW_LEAKS,Got through: {bugs},Prešli: {bugs}
-REVIEW_BOSS,The boss was too strong. Upgrade a few toys fully and let him walk past them twice.,Boss bol prisilný. Vylepši pár hračiek naplno a veď ho okolo nich dvakrát.
-REVIEW_FLYERS,Most of them flew over the maze. Put soldiers and water pistols on the straight line from the door to the toy box.,Väčšina preletela ponad bludisko. Postav vojačikov a vodné pištole na priamu čiaru od dverí k debni.
+REVIEW_BOSS,The boss was too strong. Fully upgrade a few toys and lead him past them twice.,Boss bol prisilný. Vylepši pár hračiek naplno a veď ho okolo nich dvakrát.
+REVIEW_FLYERS,Most flew over the maze. Soldiers and water pistols on the line from the door stop them.,Väčšina preletela ponad bludisko. Zastavia ich vojačiky a pištole na čiare od dverí.
 REVIEW_ARMOR,"Their shells held. A few strong hits beat many weak ones: upgrade, or use marbles and the robot.","Ich panciere vydržali. Pár silných zásahov je viac ako veľa slabých: vylepšuj, alebo skús guľôčky a robota."
-REVIEW_SHORT_PATH,Their way was only {walk} steps long. Watch the number next to the arrows on top: every brick should make it grow.,Ich cesta mala len {walk} krokov. Sleduj hore číslo pri šípkach: každá kocka ho má zväčšiť.
+REVIEW_SHORT_PATH,Their way was only {walk} steps (>>> on top). Every brick should make it longer.,Ich cesta mala len {walk} krokov (>>> hore). Každá kocka ju má predĺžiť.
 REVIEW_SPARE_COINS,"You still had {coins} coins. Spend them before every wave, saved coins do not shoot.","Ostalo ti {coins} mincí. Miň ich pred každou vlnou, ušetrené mince nestrieľajú."
 REVIEW_FEW_UPGRADES,"Many toys, but hardly any upgrades. One finished toy beats three new ones.","Veľa hračiek, ale málo vylepšení. Jedna dokončená hračka je viac ako tri nové."
 REVIEW_FAST,The fast ones slipped through. Slow them with a water pistol where the other toys can see them.,"Prekĺzli tí rýchli. Spomaľ ich vodnou pištoľou tam, kde na nich dosiahnu aj ostatné hračky."
@@ -678,7 +678,7 @@ BUG_DUNG_BEETLE_TEXT,The dung beetle! When he is hurt he kicks the wagon and it 
 TIP_WAGON,The toy box rolls on to the arrow after every third wave. Build where the ways to all three places run together.,"Debna sa po každej tretej vlne presunie k šípke. Stavaj tam, kadiaľ vedú cesty ku všetkým trom miestam."
 TOAST_WAGON,The wagon rolled on! Check your maze.,Vozík sa presunul! Pozri si bludisko.
 HUD_PATH_LATER,After the wagon moves: {from} -> {to},Po presune vozíka: {from} -> {to}
-REVIEW_AHEAD,The earwigs waited at the next place of the wagon. The orange arrows show their way: some toys should stand there too.,Ucholaky čakali na ďalšom mieste vozíka. Ich cestu ukazujú oranžové šípky: aj tam má stáť pár hračiek.
+REVIEW_AHEAD,The earwigs waited at the next stop of the wagon. Put some toys by the orange arrows too.,Ucholaky čakali pri ďalšej zastávke vozíka. Daj pár hračiek aj k oranžovým šípkam.
 TOY_PAINT,Paint pot,Farba
 TOY_PAINT_TEXT,Paint pot: splashes a group with paint. Painted bugs take more damage from all your toys.,Farba: ofarbí celú skupinu. Ofarbené chrobáky utrpia väčšiu škodu od všetkých hračiek.
 TOY_DOLL,Nesting doll,Matrioška
