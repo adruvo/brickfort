@@ -436,3 +436,34 @@ func test_the_lane_shows_news_before_tips_and_never_lies_on_the_rug() -> void:
 	assert_str(label.text).is_equal("Hello")
 	board.end_banner()
 	assert_str(label.text).is_not_equal("Hello")
+
+
+func test_the_portrait_tray_fills_with_cards_and_keeps_the_start_button() -> void:
+	await _portrait_tray(RunRequest.Mode.NEW)
+
+
+func test_the_portrait_tray_of_a_puzzle_box_keeps_the_start_button() -> void:
+	# The box shows hint and clear as well: here big cards once pushed the start row out.
+	RunRequest.puzzle = 0
+	await _portrait_tray(RunRequest.Mode.PUZZLE)
+
+
+func _portrait_tray(mode: RunRequest.Mode) -> void:
+	var runner: GdUnitSceneRunner = await _start(mode)
+	var game: Game = _game(runner)
+	game.hud.layout(true)
+	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
+	var limit: float = GameHud.TRAY_HEIGHT
+	# Building with offers and toys, then a wave, then the build phase again: the cards of the
+	# strip grow into the free height but never push the start row out of the tray.
+	for round: int in 3:
+		game.hud.refresh(game.sim)
+		await runner.simulate_frames(3)
+		assert_float(tray.get_combined_minimum_size().y).is_less_equal(limit)
+		if game.sim.phase == TdSim.Phase.BUILD:
+			assert_bool(game.hud.start_button.is_visible_in_tree()).is_true()
+			assert_int(game.hud.strip.kind_count()).is_greater(0)
+		game.sim.phase = (
+			TdSim.Phase.WAVE if game.sim.phase == TdSim.Phase.BUILD else TdSim.Phase.BUILD
+		)
+	game.sim.phase = TdSim.Phase.BUILD

@@ -3,6 +3,8 @@ extends BoxContainer
 ## What comes next: the bugs of the wave with their counts, and the stickers of the run.
 ## One slim row under the toys while the tray is full, large cards with names when it has
 ## room, and while a wave runs with room to spare big cards of the bugs still left in it.
+## In portrait the HUD says how much height is free and the cards grow to fill it, in the
+## build phase as well, so the tray never shows an empty band under a small row.
 
 const SMALL: float = 58.0
 const LARGE: float = 92.0
@@ -11,6 +13,8 @@ const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0]
 ## The same in portrait, where the tray is wide and has the height of the shop to spare.
 const BIG_TALL: Array[float] = [220.0, 220.0, 210.0, 180.0, 150.0, 124.0]
 const COUNT_EVERY: int = 6
+## Free height under which the portrait strip stays one slim row.
+const ROOM_LARGE: float = 170.0
 
 var _icons: ToyIcons
 var _bugs: HBoxContainer = HBoxContainer.new()
@@ -18,6 +22,7 @@ var _stickers: HBoxContainer = HBoxContainer.new()
 var _title: Label = Label.new()
 var _labels: Dictionary[int, Label] = {}
 var _cards: Dictionary[int, Control] = {}
+var _pictures: Array[Control] = []
 var _shown_key: String = ""
 var _skipped: int = 0
 
@@ -38,14 +43,23 @@ func setup(icons: ToyIcons) -> void:
 
 
 ## roomy: the tray has space for the large cards. stacked: the stickers get their own row.
-func refresh(sim: TdSim, roomy: bool, stacked: bool = false) -> void:
+## room: the free height in portrait (the cards fill it), below 0 when it is not known.
+func refresh(sim: TdSim, roomy: bool, stacked: bool = false, room: float = -1.0) -> void:
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	var large: bool = roomy
-	var shape: int = int(large) + 2 * int(stacked)
-	var key: String = "%d %d %s %d" % [sim.wave, shape, fighting, sim.stickers.size()]
+	var big: bool = fighting and large
+	if room >= 0.0 and not stacked:
+		large = room >= ROOM_LARGE
+		big = large
+	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big)
+	# Steps of 16 pixels, so a frame of layout does not rebuild the cards.
+	var fit: int = int(room / 16.0) if big and room >= 0.0 else -1
+	var key: String = "%d %d %s %d %d" % [sim.wave, shape, fighting, sim.stickers.size(), fit]
 	if key != _shown_key:
 		_shown_key = key
-		_rebuild(sim, large, stacked, fighting and large)
+		_rebuild(sim, large, stacked, big)
+		if fit >= 0:
+			_shrink_to(float(fit) * 16.0)
 		_skipped = COUNT_EVERY
 	if not fighting:
 		return
@@ -79,6 +93,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
 			child.queue_free()
 	_labels.clear()
 	_cards.clear()
+	_pictures.clear()
 	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
 	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_END
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
@@ -98,6 +113,16 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
 		_stickers.add_child(badge)
 
 
+## Makes the pictures smaller until the cards and the stickers fit the free height.
+func _shrink_to(room: float) -> void:
+	var over: float = get_combined_minimum_size().y - room
+	if over <= 0.0:
+		return
+	for picture: Control in _pictures:
+		var side: float = maxf(picture.custom_minimum_size.y - over, SMALL)
+		picture.custom_minimum_size = Vector2(side, side)
+
+
 func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Control:
 	var card: BoxContainer = BoxContainer.new()
 	card.vertical = large
@@ -114,6 +139,7 @@ func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Co
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
+	_pictures.append(picture)
 	if large:
 		var title: Label = Label.new()
 		title.theme_type_variation = &"KeycapLabel"
