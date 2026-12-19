@@ -252,7 +252,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     ToyButton, TowerPanel      a toy in the shop, the toy the player tapped
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
                                way, stickers of the run; in portrait the cards grow to the height
-                               the tray leaves free, in the build phase as well
+                               the tray leaves free; in the build phase they lie on their side
+                               (picture, name and count in a row) to fit the low band
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   StickerPicker / ResultsScreen / PuzzleDoneScreen / StatsScreen / PauseMenu   overlays

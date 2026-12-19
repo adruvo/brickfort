@@ -179,7 +179,8 @@ The rest of the 0.9.3 audit (items 4 to 10), in the order of what they cost a pl
 - Portrait tray: the strip of the next wave had a slim row over an empty band in the build
   phase. In portrait `GameHud` now works out the height the tray leaves free (from the fixed
   tray height, never from the column, which once let big cards push the start button out of a
-  puzzle box) and `WaveStrip` grows its cards to fill it, in the build phase and during a wave.
+  puzzle box) and `WaveStrip` grows its cards to fill it. In the build phase the band is low, so
+  the cards lie on their side there and get the size of the wave cards (about 210 pixels).
 - Pops in a crowd: at 540x960 a full rug cut a pop to one bit and a faint puff, and the hits of
   every toy took the pooled pieces before they were seen. Pops have pools of their own now
   (`FxLayer.pop`), never fall under 70% however full the rug is, and on a phone their pieces

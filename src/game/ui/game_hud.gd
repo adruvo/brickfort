@@ -200,7 +200,7 @@ func refresh(sim: TdSim) -> void:
 	# While a wave runs the lane above shows its progress; the start row would only repeat it
 	# and the bugs left get its room. A puzzle box keeps it: there it is the retry button.
 	start_button.get_parent_control().visible = sim.phase != TdSim.Phase.WAVE or boxed
-	var room: float = _strip_room() if _portrait and not tower.visible else -1.0
+	var room: Vector2 = _strip_room() if _portrait and not tower.visible else Vector2(-1.0, -1.0)
 	strip.refresh(sim, roomy and not tower.visible, not _portrait, room)
 	strip.visible = _portrait or not tower.visible or _toy_rows < 3
 	# The start button stays at the bottom, also without the strip that fills the tray.
@@ -225,14 +225,16 @@ func refresh(sim: TdSim) -> void:
 	board.visible = not tower.visible or board.has_text()
 
 
-## The height the tray leaves to the strip: the column less everything else on show in it.
-func _strip_room() -> float:
+## The width and height the tray leaves to the strip: the column less everything else on show.
+func _strip_room() -> Vector2:
 	var column: Control = strip.get_parent_control()
 	if column == null or not is_inside_tree():
-		return -1.0
+		return Vector2(-1.0, -1.0)
 	# From the fixed height of the tray, never from the column: cards that once overflowed
 	# would grow the column and so keep themselves big, pushing the start button off screen.
-	var room: float = TRAY_HEIGHT - _tray.get_theme_stylebox(&"panel").get_minimum_size().y
+	var frame: Vector2 = _tray.get_theme_stylebox(&"panel").get_minimum_size()
+	var room: float = TRAY_HEIGHT - frame.y
+	var wide: float = size.x - MARGIN * 2.0 - frame.x
 	var gap: float = float(column.get_theme_constant(&"separation"))
 	for child: Node in column.get_children():
 		if child == strip or not child is Control:
@@ -240,7 +242,7 @@ func _strip_room() -> float:
 		var part: Control = child
 		if part.visible:
 			room -= part.get_combined_minimum_size().y + gap
-	return maxf(room, 0.0)
+	return Vector2(maxf(wide, 0.0), maxf(room, 0.0))
 
 
 ## How far the bugs walk, and how far with the brick in hand: what a maze is about.

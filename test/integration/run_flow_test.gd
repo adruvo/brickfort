@@ -463,6 +463,9 @@ func _portrait_tray(mode: RunRequest.Mode) -> void:
 		if game.sim.phase == TdSim.Phase.BUILD:
 			assert_bool(game.hud.start_button.is_visible_in_tree()).is_true()
 			assert_int(game.hud.strip.kind_count()).is_greater(0)
+			if mode == RunRequest.Mode.NEW:
+				# The next wave is shown as big as the bugs left during a wave.
+				assert_float(game.hud.strip.picture_side()).is_greater_equal(150.0)
 		game.sim.phase = (
 			TdSim.Phase.WAVE if game.sim.phase == TdSim.Phase.BUILD else TdSim.Phase.BUILD
 		)

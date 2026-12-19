@@ -3,8 +3,9 @@ extends BoxContainer
 ## What comes next: the bugs of the wave with their counts, and the stickers of the run.
 ## One slim row under the toys while the tray is full, large cards with names when it has
 ## room, and while a wave runs with room to spare big cards of the bugs still left in it.
-## In portrait the HUD says how much height is free and the cards grow to fill it, in the
-## build phase as well, so the tray never shows an empty band under a small row.
+## In portrait the HUD says how much room is free and the cards grow to fill it. In the build
+## phase the band is low (the start row is below it), so the cards lie on their side there:
+## "Next:" on the left, a big picture, the name and a big count beside it.
 
 const SMALL: float = 58.0
 const LARGE: float = 92.0
@@ -15,6 +16,8 @@ const BIG_TALL: Array[float] = [220.0, 220.0, 210.0, 180.0, 150.0, 124.0]
 const COUNT_EVERY: int = 6
 ## Free height under which the portrait strip stays one slim row.
 const ROOM_LARGE: float = 170.0
+## Smallest picture of a card on its side; below it the cards stand up again.
+const WIDE_LEAST: float = 110.0
 
 var _icons: ToyIcons
 var _bugs: HBoxContainer = HBoxContainer.new()
@@ -25,6 +28,7 @@ var _cards: Dictionary[int, Control] = {}
 var _pictures: Array[Control] = []
 var _shown_key: String = ""
 var _skipped: int = 0
+var _wide: bool = false
 
 
 func setup(icons: ToyIcons) -> void:
@@ -43,23 +47,29 @@ func setup(icons: ToyIcons) -> void:
 
 
 ## roomy: the tray has space for the large cards. stacked: the stickers get their own row.
-## room: the free height in portrait (the cards fill it), below 0 when it is not known.
-func refresh(sim: TdSim, roomy: bool, stacked: bool = false, room: float = -1.0) -> void:
+## room: the free width and height in portrait (the cards fill it), negative when not known.
+func refresh(
+	sim: TdSim, roomy: bool, stacked: bool = false, room: Vector2 = Vector2(-1.0, -1.0)
+) -> void:
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	var large: bool = roomy
 	var big: bool = fighting and large
-	if room >= 0.0 and not stacked:
-		large = room >= ROOM_LARGE
+	var known: bool = room.y >= 0.0 and room.x > 0.0 and not stacked
+	if known:
+		large = room.y >= ROOM_LARGE
 		big = large
 	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big)
 	# Steps of 16 pixels, so a frame of layout does not rebuild the cards.
-	var fit: int = int(room / 16.0) if big and room >= 0.0 else -1
-	var key: String = "%d %d %s %d %d" % [sim.wave, shape, fighting, sim.stickers.size(), fit]
+	var fit: Vector2i = Vector2i(room / 16.0) if big and known else Vector2i(-1, -1)
+	var key: String = "%d %d %s %d %s" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit)]
 	if key != _shown_key:
 		_shown_key = key
-		_rebuild(sim, large, stacked, big)
-		if fit >= 0:
-			_shrink_to(float(fit) * 16.0)
+		var space: Vector2 = Vector2(fit) * 16.0
+		_rebuild(sim, large, stacked, big, big and known and not fighting)
+		if _wide and not _fit_wide(space):
+			_rebuild(sim, large, stacked, big, false)
+		if fit.y >= 0:
+			_shrink_to(space.y)
 		_skipped = COUNT_EVERY
 	if not fighting:
 		return
@@ -83,8 +93,17 @@ func sticker_count() -> int:
 	return _stickers.get_child_count()
 
 
-func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
-	vertical = large or stacked
+## The side of the largest bug picture on show, for the tests.
+func picture_side() -> float:
+	var side: float = 0.0
+	for picture: Control in _pictures:
+		side = maxf(side, picture.custom_minimum_size.y)
+	return side
+
+
+func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, wide: bool) -> void:
+	_wide = wide
+	vertical = (large or stacked) and not wide
 	_title.visible = large or not stacked
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	for holder: Control in [_bugs, _stickers]:
@@ -94,8 +113,9 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
 	_labels.clear()
 	_cards.clear()
 	_pictures.clear()
-	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
-	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_END
+	var middle: bool = vertical or wide
+	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if middle else BoxContainer.ALIGNMENT_BEGIN
+	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if middle else BoxContainer.ALIGNMENT_END
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
 	var summary: Array[Vector2i] = sim.plan.summary(sim.wave)
 	var side: float = LARGE
@@ -113,6 +133,23 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool) -> void:
 		_stickers.add_child(badge)
 
 
+## Makes the pictures of the cards on their side smaller until the row fits the free width
+## and height. False when they would get too small: the cards then stand up again.
+func _fit_wide(room: Vector2) -> bool:
+	if _pictures.is_empty():
+		return true
+	var needed: Vector2 = get_combined_minimum_size()
+	var over: float = maxf((needed.x - room.x) / float(_pictures.size()), needed.y - room.y)
+	if over <= 0.0:
+		return true
+	var side: float = _pictures[0].custom_minimum_size.y - over
+	if side < WIDE_LEAST:
+		return false
+	for picture: Control in _pictures:
+		picture.custom_minimum_size = Vector2(side, side)
+	return true
+
+
 ## Makes the pictures smaller until the cards and the stickers fit the free height.
 func _shrink_to(room: float) -> void:
 	var over: float = get_combined_minimum_size().y - room
@@ -125,9 +162,10 @@ func _shrink_to(room: float) -> void:
 
 func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Control:
 	var card: BoxContainer = BoxContainer.new()
-	card.vertical = large
+	card.vertical = large and not _wide
+	card.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_constant_override("separation", -2 if large else 2)
+	card.add_theme_constant_override("separation", -2 if large and not _wide else 2)
 	if large:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var picture: TextureRect = TextureRect.new()
@@ -140,19 +178,26 @@ func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Co
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
 	_pictures.append(picture)
+	# On its side the name and the count stand beside the picture.
+	var words: BoxContainer = card
+	if _wide:
+		words = VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(words)
 	if large:
 		var title: Label = Label.new()
 		title.theme_type_variation = &"KeycapLabel"
 		title.text = "BUG_%s" % EnemyCatalog.IDS[kind].to_upper()
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		card.add_child(title)
+		words.add_child(title)
 	var label: Label = Label.new()
 	label.theme_type_variation = &"StatLabel" if big else &"SmallBoldLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = "x%d" % count
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	card.add_child(label)
+	words.add_child(label)
 	_labels[kind] = label
 	_cards[kind] = card
 	return card
