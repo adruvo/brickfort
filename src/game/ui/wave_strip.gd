@@ -14,6 +14,8 @@ const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0]
 ## The same in portrait, where the tray is wide and has the height of the shop to spare.
 const BIG_TALL: Array[float] = [220.0, 220.0, 210.0, 180.0, 150.0, 124.0]
 const COUNT_EVERY: int = 6
+## Up to this many stickers keep their full size.
+const STICKERS_FULL: int = 10
 ## Free height under which the portrait strip stays one slim row.
 const ROOM_LARGE: float = 170.0
 ## Smallest picture of a card on its side; below it the cards stand up again.
@@ -21,7 +23,9 @@ const WIDE_LEAST: float = 110.0
 
 var _icons: ToyIcons
 var _bugs: HBoxContainer = HBoxContainer.new()
-var _stickers: HBoxContainer = HBoxContainer.new()
+## Stickers wrap into more rows: a long endless run collects more than the tray is wide, and
+## one row of them used to push the tray over the rug.
+var _stickers: HFlowContainer = HFlowContainer.new()
 var _title: Label = Label.new()
 var _labels: Dictionary[int, Label] = {}
 var _cards: Dictionary[int, Control] = {}
@@ -38,7 +42,9 @@ func setup(icons: ToyIcons) -> void:
 	add_theme_constant_override("separation", 8)
 	_bugs.add_theme_constant_override("separation", 14)
 	_bugs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stickers.add_theme_constant_override("separation", 4)
+	_stickers.add_theme_constant_override("h_separation", 4)
+	_stickers.add_theme_constant_override("v_separation", 4)
+	_stickers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.theme_type_variation = &"DimLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_title)
@@ -115,7 +121,11 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, wide: bool) -> 
 	_pictures.clear()
 	var middle: bool = vertical or wide
 	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if middle else BoxContainer.ALIGNMENT_BEGIN
-	_stickers.alignment = BoxContainer.ALIGNMENT_CENTER if middle else BoxContainer.ALIGNMENT_END
+	_stickers.alignment = (
+		FlowContainer.ALIGNMENT_CENTER if middle else FlowContainer.ALIGNMENT_END
+	)
+	# With many stickers each one gets smaller before a third row is needed.
+	var badge_side: float = 50.0 if sim.stickers.size() <= STICKERS_FULL else 42.0
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
 	var summary: Array[Vector2i] = sim.plan.summary(sim.wave)
 	var side: float = LARGE
@@ -129,7 +139,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, wide: bool) -> 
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
-		badge.custom_minimum_size = Vector2(50.0, 50.0)
+		badge.custom_minimum_size = Vector2(badge_side, badge_side)
 		_stickers.add_child(badge)
 
 

@@ -363,3 +363,17 @@ func test_wave_message_shows_in_the_bubble_then_the_tip_returns() -> void:
 	assert_str(game.hud.tip_key()).is_equal("Hello")
 	await runner.simulate_frames(20)
 	assert_str(game.hud.tip_key()).is_equal("TIP_START")
+
+
+## A long endless run collects more stickers than one row of the tray holds: they wrap, and
+## the tray keeps its width instead of growing over the rug.
+func test_many_stickers_keep_the_tray_off_the_rug() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	game.hud.layout(false)
+	for sticker: int in 20:
+		game.sim.stickers.append(sticker)
+	game.build.update_view()
+	await runner.simulate_frames(3)
+	assert_int(game.hud.strip.sticker_count()).is_equal(20)
+	assert_float(game.hud.tray_width()).is_less_equal(GameHud.TRAY_WIDTH + 1.0)

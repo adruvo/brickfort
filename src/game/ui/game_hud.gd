@@ -136,6 +136,12 @@ func is_portrait() -> bool:
 	return _portrait
 
 
+## The width the tray takes on screen; in landscape never more than TRAY_WIDTH, or it covers
+## the rug that free_rect() gave the room.
+func tray_width() -> float:
+	return _tray.size.x
+
+
 ## The part of the screen the room may use, as fractions.
 func free_rect() -> Rect2:
 	var full: Vector2 = get_viewport_rect().size
