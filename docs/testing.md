@@ -385,6 +385,12 @@ On 2026-12-19 for 0.9.4 (pop pools, door, portrait strip), 0.9.3 / 0.9.4 on the 
 other agents' processes running: desktop 3.23 / 3.36 ms average, p95 4.73 / 5.14; phone profile
 4.28 / 4.28 ms busy per 16.7 ms frame, 229 / 231 draw calls (desktop 244 / 239).
 
+On 2026-12-19 for 0.9.5 (wrapping stickers, pause line, demo end pictures), 0.9.4 / 0.9.5 on the
+same PC with other agents' processes running, two runs each: desktop 2.90, 2.82 / 2.79, 2.86 ms
+average, p95 4.29, 4.02 / 4.02, 4.12; phone profile 3.85 / 3.93 ms busy per 16.7 ms frame,
+231 / 230 draw calls (desktop 238 / 240). A first pair gave 2.65 / 3.25 on the desktop; the
+repeat in the other order showed it was the load of the PC.
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
 share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,

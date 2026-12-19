@@ -161,7 +161,7 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
-`--autoplay=smoke|play|demo|looks|moments` (scripted playtest with screenshots; `moments` runs with
+`--autoplay=smoke|play|demo|looks|moments|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
 `--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
 starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
 bench with N bugs) and `--sfx-probe` (every sound by numbers and an offline mix of many pops,
@@ -253,10 +253,13 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
                                way, stickers of the run; in portrait the cards grow to the height
                                the tray leaves free; in the build phase they lie on their side
-                               (picture, name and count in a row) to fit the low band
+                               (picture, name and count in a row) to fit the low band; the stickers wrap into rows,
+                               so the tray never grows over the rug
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   StickerPicker / ResultsScreen / PuzzleDoneScreen / StatsScreen / PauseMenu   overlays
+                               (the pause names room, kind of run and wave, Game.where_line(), and restarts
+                               a run after asking)
 
 MainMenu                       NextCard (the next goal), four MenuTile, three icon buttons
   RoomSelectScreen / ShelfScreen / UpsellScreen

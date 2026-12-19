@@ -24,6 +24,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5d. Polish 0.9.2 | moments checked frame by frame, dressed rooms, slingshot and snowball roles, top guards the box | done |
 | 5e. Polish 0.9.3 | fresh-eyes audit of the first 30 minutes: marked entries, a wave bar, portrait rooms dressed | done |
 | 5f. Polish 0.9.4 | the rest of the audit: a filled portrait tray, pops that read in a crowd, sounds measured and de-spammed, a shut door, short reasons | done |
+| 5g. Polish 0.9.5 | audit of the late game and the pages around it: stickers that wrap, a shelf a pad can read, a demo end with pictures, a pause that says where you are and restarts | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -204,6 +205,42 @@ Recorded before / after at 1920x1080, 1280x800 and 540x960 (`first`), the pops i
 motion (`moments` records `<room>_crowd_pops` now) at 540x960 and 1920x1080. Bench on the same
 PC, before / after: desktop 3.23 / 3.36 ms average, phone profile 4.28 / 4.28 ms busy per
 16.7 ms frame, 244 / 239 draw calls on the desktop.
+
+## Done in 0.9.5
+
+A fresh audit of what the earlier ones skipped: the late game (the garden boss and its ending,
+a weekly run, endless past wave 30), the pages of a long-played save (rooms, challenges with
+the toy box of the day, shelf, achievements, puzzles), the pause and its settings, and the end
+of the demo with the store button before a store page exists. New walk:
+`tools\autoplay.cmd WxH endgame` (`tools/playtest_endgame.gd`), with the garden boss arriving
+and the endless crowd recorded in motion. The ten worst things, worst first:
+
+1. In an endless run the stickers stood in one row; at 16 stickers the row pushed the tray over
+   a third of the rug (an entry marker and the right side of the maze hidden, at 1920x1080 and
+   1280x800). **Fixed:** the stickers wrap into rows and get smaller past ten; the tray keeps its
+   width (`GameHud.tray_width()`, tested with 20 stickers).
+2. With everything owned (or too dear) the shelf rows take no focus, so keyboard and pad could
+   not scroll the list at all. **Fixed:** up and down scroll when no row takes the focus.
+3. The end of the demo was a wall of text. **Fixed:** the full game screen shows the four
+   locked rooms as real pictures with their names.
+4. The pause said "Paused" and nothing else, and a run could only be started over through the
+   menu. **Fixed:** a line with room, kind of run, step and wave, and "Restart run" (asks first;
+   not in puzzle boxes, which have their retry).
+5. Earned and open achievements differed only by the tint of the cup. **Fixed:** earned rows
+   have a golden frame and a green tick.
+6. The results showed at most 14 stars while the line under them said +18 or +30. **Fixed:** the
+   rest stands beside the row as "+4".
+7. The room cards changed size when switching between 20 waves and Endless. **Fixed:** the
+   ladder and the endless box have one height; the endless list has its heading. The names of
+   the attic and the garden still sit 5 pixels higher (their rule is a line longer).
+8. Behind the results the tray still shows the next wave and a grey "Bugs left: 0". Dimmed, not
+   changed.
+9. The menu tile of the rooms says "Best wave: 20" for a player who won everything. Not changed.
+10. The store button of the demo shows a note until `GameConfig.FULL_GAME_APP_ID` or
+    `STORE_URL` is set. Waits for the owner.
+
+The garden boss, the weekly twists in the tray and the pause, and endless wave 31 with about
+100 bugs read well; nothing changed there.
 
 ## Known weak points (most important first)
 
