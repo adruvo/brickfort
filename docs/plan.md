@@ -23,6 +23,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5c. Polish 0.9.1 | stickers balanced on 2200 bot runs, the top against flyers, readable building, rewarding moments | done |
 | 5d. Polish 0.9.2 | moments checked frame by frame, dressed rooms, slingshot and snowball roles, top guards the box | done |
 | 5e. Polish 0.9.3 | fresh-eyes audit of the first 30 minutes: marked entries, a wave bar, portrait rooms dressed | done |
+| 5f. Polish 0.9.4 | the rest of the audit: a filled portrait tray, pops that read in a crowd, sounds measured and de-spammed, a shut door, short reasons | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -152,21 +153,56 @@ of 32 novice bots: first win median run 3, 80% by run 4) and the veteran run wit
    **Fixed:** each room has a portrait set of small things (blocks, a car, crayons, apples, a
    shampoo bottle, buttons, mushrooms...) in the two strips beside the rug, |x| above 6.7, so no
    cell and no part of the rug border is covered.
-4. The gap under the bedroom door is a black slot under the top bar until the door opens. It
-   reads as an entry now that the door gets its marker once it is in use.
+4. The gap under the bedroom door is a black slot under the top bar until the door opens.
+   **Fixed in 0.9.4:** the door is shut (the gap has its color) until bugs come through it.
 5. "Bugs now" counted the bugs still to come as well; it is now "Left in this wave" (fixed with 2).
 6. In portrait the tray had an empty band with a small bug card during a wave; the big cards
-   fill it now (with 2). In the build phase of the first waves it is still roomy.
+   fill it now (with 2). **Fixed in 0.9.4:** the build phase too; the cards grow to the height the
+   tray leaves free.
 7. A lost first run shows four stars and a score; it reads as a reward, which is intended,
-   but the reason line is long.
+   but the reason line is long. **Fixed in 0.9.4:** one line at 1280x800 (four reasons shortened).
 8. Effects of a kill in a crowd are small at 540x960 (the calm factor lowers them on purpose).
+   **Fixed in 0.9.4:** see below.
 9. The pace of the first room is fine by the numbers (first win in run 3); nobody has felt it.
-10. Sounds were not judged by ear (see weak point 2 below).
+   **Measured in 0.9.4,** not changed: see below.
+10. Sounds were not judged by ear (see weak point 2 below). **Measured and fixed in 0.9.4.**
 
 Each change was recorded in motion (`moments` now also saves the entry marker while building
 and as the wave starts) and compared before / after at 1920x1080, 1280x800 and 540x960. Bench
 on the same PC, before / after: desktop 4.56 / 3.21 ms average, phone profile 5.56 / 4.98 ms busy
 per 16.7 ms frame, 234 / 242 draw calls on the desktop (two markers, the portrait set).
+
+## Done in 0.9.4
+
+The rest of the 0.9.3 audit (items 4 to 10), in the order of what they cost a player:
+
+- Portrait tray: the strip of the next wave had a slim row over an empty band in the build
+  phase. In portrait `GameHud` now works out the height the tray leaves free (from the fixed
+  tray height, never from the column, which once let big cards push the start button out of a
+  puzzle box) and `WaveStrip` grows its cards to fill it, in the build phase and during a wave.
+- Pops in a crowd: at 540x960 a full rug cut a pop to one bit and a faint puff, and the hits of
+  every toy took the pooled pieces before they were seen. Pops have pools of their own now
+  (`FxLayer.pop`), never fall under 70% however full the rug is, and on a phone their pieces
+  are bigger and the puff wider and brighter. The hits around them stay calm.
+- Sounds by numbers (`-- --sfx-probe`): no sound clips (loudest 0.74, the mix of 50 pops stays
+  under -4.7 dB, nothing reaches the -1 dB limiter), but a busy second at 3x asked for 304
+  sounds, started 103 (14 in the busiest 100 ms) and the eight players cut 55 of them off
+  early, the pop of a boss too. `SfxGate` now gives the fight five starts per 100 ms (at most
+  three for shots and hits, so pops find room) and `Audio` takes a free player first and never
+  cuts a moment: 45 starts, at most 5 per 100 ms, nothing cut off. Chained sounds (win, lose,
+  sticker, bark, belts) ended on a cut note; their notes now overlap and the last rings out.
+- The bedroom door is shut until bugs come through it; the black slot under the top bar read as
+  an entry from the first wave on.
+- The reasons of a lost run are shorter (way, boss, flyers, earwigs): one line at 1280x800.
+- Pace of the first room (`tools/pace.gd`, 16 novice runs at 1x): waves 1 to 4 last 12 to 15
+  seconds, the first pop comes after 5 to 8 seconds (the walk to the first toys), the longest
+  stretch without a pop is 5 to 7 seconds; waves 9 and 10 last 41 and 55 seconds. Nothing
+  drags long enough to change the catalogs for it; it waits for a person to feel it.
+
+Recorded before / after at 1920x1080, 1280x800 and 540x960 (`first`), the pops in a crowd in
+motion (`moments` records `<room>_crowd_pops` now) at 540x960 and 1920x1080. Bench on the same
+PC, before / after: desktop 3.23 / 3.36 ms average, phone profile 4.28 / 4.28 ms busy per
+16.7 ms frame, 244 / 239 draw calls on the desktop.
 
 ## Known weak points (most important first)
 
@@ -175,7 +211,7 @@ per 16.7 ms frame, 234 / 242 draw calls on the desktop (two markers, the portrai
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
 2. Nobody has judged the sounds by ear on a phone speaker. Tests check peak, silence at the end
-   and that all of them differ.
+   and that all of them differ; `--sfx-probe` measures the mix of a busy fight.
 3. The garden asks for planning that the bots do only roughly: a person may find it much easier
    or much harder than the numbers say.
 4. No real phone was measured, only an emulator (debug build).

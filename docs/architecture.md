@@ -12,7 +12,7 @@ game rules testable and keeping store and platform code out of the game.
 src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
 src/data/       Plain data and file formats: GameConfig, save store + migrations, settings data.
 src/core/       Engine helpers without game rules: object pool, juice, screen shake, hit-stop,
-                input glyphs, procedural sounds, dev tool hook.
+                input glyphs, procedural sounds, the gate of the fight sounds, dev tool hook.
 src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter),
                 PlatformLobby with LocalLobby (ENet on localhost) and SteamLobby (co-op).
 src/store/      Entitlements and the IapBackend interface (NullIap, PlatformInventoryIap, PlayBillingIap).
@@ -163,8 +163,9 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
 `--autoplay=smoke|play|demo|looks|moments` (scripted playtest with screenshots; `moments` runs with
 `--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
-starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) and `--bench=N` (performance
-bench with N bugs).
+starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
+bench with N bugs) and `--sfx-probe` (every sound by numbers and an offline mix of many pops,
+`tools/sfx_probe.gd`). The `moments` run also records pops in a crowd.
 The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from exports.
 
 ## Brickfort
@@ -231,6 +232,7 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking
     RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
+                               (the bedroom door stays shut until bugs come through it)
     RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story;
                                a smaller set for portrait in the two strips beside the rug (`orient`)
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
@@ -240,7 +242,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     ToyLayer                   toy nodes: turning heads, recoil, wobble, range ring, cursor
     EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health bars
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
-                               effects on a beat (`later`)
+                               effects on a beat (`later`); pops have pools of their own and a floor
+                               on their size, so a crowd and its hits do not swallow them
     PathLayer x2               marching chevrons: current path and the preview
     EntryLayer                 a red ring and an arrow where the bugs of the wave come in
   GameHud (Control)            top bar, tray (offers, toys, undo, start), hints
@@ -248,7 +251,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                left in the wave under way
     ToyButton, TowerPanel      a toy in the shop, the toy the player tapped
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
-                               way, stickers of the run
+                               way, stickers of the run; in portrait the cards grow to the height
+                               the tray leaves free, in the build phase as well
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   StickerPicker / ResultsScreen / PuzzleDoneScreen / StatsScreen / PauseMenu   overlays
@@ -267,8 +271,10 @@ darkens the corners of the room view). `calm.gdshaderinc` holds the global value
 `calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds and the music box loop are
 synthesized: `SfxVoice` builds one sound from layers with a fixed peak, `ToyRoomSounds` holds the
 voices of toys, bugs and bosses and the big moments (an upgrade, a boss at the door, a
-cleared wave, the windows of the house), `GameSfx` registers and plays them, keeps the gaps and turns the
-crowd down when many play at once. The master bus has a limiter.
+cleared wave, the windows of the house), `GameSfx` registers and plays them. `SfxGate` keeps
+the gap of each sound, gives the fight five starts per 100 ms (three of them at most for shots
+and hits, so pops find room) and turns the crowd down; `Audio` gives a new sound a free player
+first and never cuts a moment (a sound without a gap) for one of the fight. The master bus has a limiter.
 
 ### Orientation
 

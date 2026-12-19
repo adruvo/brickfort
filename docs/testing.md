@@ -319,6 +319,31 @@ The screenshots are for looking at. After any visible change open them and check
 clipped or overlapping at 1280x800 and in portrait, focus ring visible, text readable,
 bugs and toys readable against the rug. `out/` is ignored by git and by Godot.
 
+## Sounds by numbers
+
+```
+godot --headless --path . -- --sfx-probe
+```
+
+`tools/sfx_probe.gd` prints peak, clipped samples, length and the last sample of every sound,
+then mixes three busy moments offline the way the game plays them (the gate of `SfxGate`, eight
+players that take a free one first and never cut a moment): 50 pops in one tick after a
+firecracker, 50 pops over a second at 3x with eight toys firing, a boss popping among 20 bugs
+before the wave is cleared. It prints starts, refused sounds, the most starts in 100 ms, the peak
+of the mix and the sounds cut off early. On 2026-12-19 (0.9.4): loudest sound 0.74, mix peaks
+0.50 / 0.56 / 0.58, nothing over the -1 dB limiter, at most 5 starts per 100 ms, nothing cut off
+(before the gate: 14 starts per 100 ms and 55 sounds cut off, the boss pop among them).
+
+## Pace of the first run
+
+```
+godot --headless --path . -s res://tools/pace.gd -- 16 bedroom
+```
+
+Novice runs on a fresh profile, seconds at 1x per wave: length, time to the first pop and the
+longest stretch without a pop. Bedroom, 2026-12-19: waves 1 to 4 last 12 to 15 s with the first
+pop after 5 to 8 s; waves 9 and 10 last 41 and 55 s.
+
 ## Performance bench
 
 ```
@@ -355,6 +380,10 @@ profile 6.64 / 6.05 ms busy per 16.7 ms frame, 229 / 232 draw calls (desktop 224
 On 2026-12-15 for 0.9.3 (entry markers, wave bar, portrait dressing), 0.9.2 / 0.9.3 on the same
 PC with other agents' processes running: desktop 4.56 / 3.21 ms average, p95 6.44 / 4.51; phone
 profile 5.56 / 4.98 ms busy per 16.7 ms frame, 224 / 229 draw calls (desktop 234 / 242).
+
+On 2026-12-19 for 0.9.4 (pop pools, door, portrait strip), 0.9.3 / 0.9.4 on the same PC with
+other agents' processes running: desktop 3.23 / 3.36 ms average, p95 4.73 / 5.14; phone profile
+4.28 / 4.28 ms busy per 16.7 ms frame, 229 / 231 draw calls (desktop 244 / 239).
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
