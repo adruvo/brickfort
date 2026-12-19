@@ -259,6 +259,17 @@ func _layout() -> void:
 	var high: float = (full.y - edge.y - edge.w - others) / rows
 	for button: RoomCard in _cards:
 		button.custom_minimum_size = Vector2(wide, clampf(high, 250.0, 480.0))
+	_even_cards.call_deferred()
+
+
+## A longer text took height from its picture and lifted the name of the room above the
+## others: every card keeps room for the lines of the longest text instead.
+func _even_cards() -> void:
+	var lines: int = 0
+	for button: RoomCard in _cards:
+		lines = maxi(lines, button.text_lines())
+	for button: RoomCard in _cards:
+		button.hold_lines(lines)
 
 
 func _side_insets() -> float:

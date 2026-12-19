@@ -3,6 +3,10 @@ extends Button
 ## One room on the room select screen: its picture, the best run there and the rule of the
 ## room, or what opens the door when it is still closed.
 
+## The shortest the text under the picture may be; RoomSelectScreen raises it to the lines
+## of the longest text, so every picture gets the same height and every name the same line.
+const TEXT_HEIGHT: float = 136.0
+
 var id: int = 0
 var open: bool = false
 ## Draws the frame of the chosen room.
@@ -10,6 +14,8 @@ var chosen: bool = false:
 	set(value):
 		chosen = value
 		queue_redraw()
+
+var _text: Label = Label.new()
 
 
 static func create(room: int, is_open: bool) -> RoomCard:
@@ -66,13 +72,27 @@ func _ready() -> void:
 	if MetaProgress.room_rung(Save.data, id) >= LadderCatalog.GOLD:
 		progress.text += "  -  " + tr("ROOMS_GOLD")
 		progress.add_theme_color_override("font_color", Palette.STAR)
-	var text: Label = Label.new()
+	var text: Label = _text
 	text.theme_type_variation = &"DimLabel"
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.text = tr(RoomCatalog.text_key(id)) if open else _lock_text()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size = Vector2(0.0, 136.0)
+	text.custom_minimum_size = Vector2(0.0, TEXT_HEIGHT)
 	column.add_child(text)
+
+
+## Lines the text under the picture takes at the width the card has now.
+func text_lines() -> int:
+	return _text.get_line_count()
+
+
+## Keeps room for this many lines of text, so the picture above stays as high as its
+## neighbours'.
+func hold_lines(lines: int) -> void:
+	var line: float = float(_text.get_line_height())
+	var spacing: float = float(_text.get_theme_constant(&"line_spacing"))
+	var high: float = maxf(TEXT_HEIGHT, line * lines + spacing * maxi(lines - 1, 0))
+	_text.custom_minimum_size = Vector2(0.0, ceilf(high))
 
 
 func _draw() -> void:
