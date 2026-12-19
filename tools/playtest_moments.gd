@@ -13,6 +13,8 @@ const SHEET_TILE: Vector2i = Vector2i(480, 270)
 ## The part of the screen a contact sheet cuts out, as a share of the screen height.
 const SHEET_SPAN: float = 0.42
 const MOMENT_ROOMS: Array[int] = [RoomCatalog.Room.BEDROOM, RoomCatalog.Room.ATTIC]
+## Bugs on the rug before the pops in a crowd are recorded.
+const CROWD: int = 12
 
 
 func _moments() -> void:
@@ -67,6 +69,12 @@ func _moments_in(room: int) -> void:
 	await _record("%s_entry_build" % id, 1.0, game, door)
 	game.start_wave()
 	await _record("%s_entry_wave" % id, 1.6, game, door)
+	# Pops in a crowd: once a dozen bugs walk, watch where the most of them are.
+	var waited: float = 12.0
+	while game.sim.enemies.alive_count < CROWD and waited > 0.0:
+		await get_tree().process_frame
+		waited -= 1.0 / 60.0
+	await _record("%s_crowd_pops" % id, 2.0, game, _crowd(game))
 	# Wait for the boss at the door, then watch it come in.
 	var boss: int = -1
 	var left: float = 30.0
@@ -146,6 +154,20 @@ func _box(game: Game) -> Vector3:
 
 func _bug_at(game: Game, slot: int) -> Vector3:
 	return RoomSpace.world(game.sim.enemies.x[slot], game.sim.enemies.y[slot], 0.0)
+
+
+## The middle of the bugs on the rug.
+func _crowd(game: Game) -> Vector3:
+	var enemies: TdEnemies = game.sim.enemies
+	var sum: Vector2 = Vector2.ZERO
+	var count: int = 0
+	for slot: int in enemies.count:
+		if enemies.alive[slot] != 0:
+			sum += Vector2(enemies.x[slot], enemies.y[slot])
+			count += 1
+	if count == 0:
+		return _box(game)
+	return RoomSpace.world(sum.x / count, sum.y / count, 0.0)
 
 
 func _boss_slot(game: Game) -> int:

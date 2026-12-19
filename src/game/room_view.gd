@@ -10,6 +10,10 @@ const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
+## Share of the effects in landscape without a crowd (calm()).
+const CALM_LANDSCAPE: float = 0.75
+## A pop never gets weaker than this share, however full the rug is.
+const POP_FLOOR: float = 0.7
 ## Colors of the confetti for a cleared wave, a felled boss and an upgrade.
 const CONFETTI: Array[Color] = [
 	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
@@ -226,11 +230,20 @@ func play_event(events: TdEvents, index: int) -> void:
 			var kind: int = int(a)
 			var height: float = EnemyModels.DRAW_HEIGHT[kind] + 0.2
 			var boss: bool = EnemyCatalog.is_boss(kind)
-			var bits: int = 22 if boss else roundi(6.0 * full)
-			fx.burst(RoomSpace.world(x, y, height), GameColors.bug(kind), bits, 2.6)
-			# A light puff where it stood, so a pop reads even in a crowd.
-			var puff: Color = Color("fff6df", 0.55 * full)
-			fx.ring(RoomSpace.world(x, y, 0.05), 0.55 if not boss else 2.2, puff, 0.28)
+			# A pop is the reward of a hit: the crowd calms the hits around it but not the pop
+			# itself, and on a phone its pieces are bigger so they read on a small rug.
+			var strength: float = maxf(full / CALM_LANDSCAPE, POP_FLOOR)
+			var bits: int = 22 if boss else roundi(10.0 * strength)
+			var size: float = (1.7 if _aspect < 1.0 else 1.2) * (1.0 if not boss else 1.3)
+			var puff: Color = Color("fffaf0", 0.85 * strength)
+			fx.pop(
+				RoomSpace.world(x, y, height),
+				GameColors.bug(kind),
+				bits,
+				size,
+				(1.0 if _aspect < 1.0 else 0.8) if not boss else 2.2,
+				puff
+			)
 			if boss:
 				fx.confetti(RoomSpace.world(x, y, height + 0.4), CONFETTI, 60, 7.0)
 				fx.ring(RoomSpace.world(x, y, 0.06), 3.4, GameColors.GOLD, 0.8)
@@ -395,7 +408,7 @@ func _projected_bounds() -> Rect2:
 ## stay the loudest thing on the rug. 1 is everything.
 func calm() -> float:
 	var crowd: float = clampf(1.15 - float(_sim.enemies.alive_count) / 110.0, 0.4, 1.0)
-	return crowd * (0.6 if _aspect < 1.0 else 0.75)
+	return crowd * (0.6 if _aspect < 1.0 else CALM_LANDSCAPE)
 
 
 func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:

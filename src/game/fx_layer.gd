@@ -6,6 +6,9 @@ extends Node3D
 const STREAKS: int = 48
 const RINGS: int = 24
 const BURSTS: int = 14
+## Pops have pools of their own: in a crowd the hits of every toy would take the pieces and
+## the puff of a pop before they were seen.
+const POPS: int = 16
 ## Paper confetti: few emitters, each throws one whole cloud of cards.
 const CONFETTI: int = 6
 const CONFETTI_SECONDS: float = 2.0
@@ -26,6 +29,7 @@ var _ring_materials: Array[ShaderMaterial] = []
 var _next_ring: int = 0
 var _bursts: Array[CPUParticles3D] = []
 var _next_burst: int = 0
+var _next_pop: int = 0
 var _confetti: Array[CPUParticles3D] = []
 var _next_confetti: int = 0
 ## Effects that wait for a beat (the second drum of a boss): seconds left and what to do.
@@ -61,7 +65,7 @@ func _ready() -> void:
 		_streak_total.append(1.0)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
-	for index: int in RINGS:
+	for index: int in RINGS + POPS:
 		var ring: MeshInstance3D = MeshInstance3D.new()
 		var material: ShaderMaterial = GameMaterials.ring(Color.WHITE, 0.25)
 		ring.mesh = plane
@@ -73,7 +77,7 @@ func _ready() -> void:
 		_ring_materials.append(material)
 		_ring_life.append(0.0)
 		_ring_size.append(1.0)
-	for index: int in BURSTS:
+	for index: int in BURSTS + POPS:
 		var burst: CPUParticles3D = _make_burst()
 		add_child(burst)
 		_bursts.append(burst)
@@ -124,8 +128,19 @@ func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: flo
 
 ## A ring on the floor that grows to radius and fades.
 func ring(at: Vector3, radius: float, color: Color, seconds: float = 0.35) -> void:
-	var index: int = _next_ring
+	_ring_in(_next_ring, at, radius, color, seconds)
 	_next_ring = (_next_ring + 1) % RINGS
+
+
+## A bug that pops: bits of its color fly off and a light puff grows where it stood. From
+## pools of their own, so the hits around it cannot take them away.
+func pop(at: Vector3, color: Color, bits: int, size: float, puff: float, puff_color: Color) -> void:
+	_ring_in(RINGS + _next_pop, Vector3(at.x, 0.05, at.z), puff, puff_color, 0.4)
+	_burst_in(BURSTS + _next_pop, at, color, bits, 2.6, size)
+	_next_pop = (_next_pop + 1) % POPS
+
+
+func _ring_in(index: int, at: Vector3, radius: float, color: Color, seconds: float) -> void:
 	var node: MeshInstance3D = _rings[index]
 	node.visible = true
 	node.position = at
@@ -154,10 +169,16 @@ func number(at: Vector3, text: String, color: Color, big: bool = false) -> void:
 func burst(
 	at: Vector3, color: Color, amount: int = 10, speed: float = 2.2, size: float = 1.0
 ) -> void:
+	_burst_in(_next_burst, at, color, amount, speed, size)
+	_next_burst = (_next_burst + 1) % BURSTS
+
+
+func _burst_in(
+	index: int, at: Vector3, color: Color, amount: int, speed: float, size: float
+) -> void:
 	if Juice.reduced_motion:
 		amount = mini(amount, 4)
-	var emitter: CPUParticles3D = _bursts[_next_burst]
-	_next_burst = (_next_burst + 1) % BURSTS
+	var emitter: CPUParticles3D = _bursts[index]
 	emitter.position = at
 	emitter.amount = maxi(amount, 1)
 	emitter.color = color
@@ -214,7 +235,7 @@ func update(combat: TdCombat, alpha: float, delta: float) -> void:
 		else:
 			var fade: float = _streak_life[index] / _streak_total[index]
 			_streak_materials[index].set_shader_parameter("fade", fade)
-	for index: int in RINGS:
+	for index: int in _rings.size():
 		if _ring_life[index] <= 0.0:
 			continue
 		_ring_life[index] -= delta
