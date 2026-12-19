@@ -246,7 +246,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                on their size, so a crowd and its hits do not swallow them
     PathLayer x2               marching chevrons: current path and the preview
     EntryLayer                 a red ring and an arrow where the bugs of the wave come in
-  GameHud (Control)            top bar, tray (offers, toys, undo, start), hints
+  GameHud (Control)            top bar, tray (offers, toys, undo, start), hints; the tray fades
+                               away when the run is over, so it never shows through the results
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyButton, TowerPanel      a toy in the shop, the toy the player tapped
@@ -263,7 +264,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
 
 MainMenu                       NextCard (the next goal), four MenuTile, three icon buttons
   RoomSelectScreen / ShelfScreen / UpsellScreen
-  RoomCard, ShelfPicture       one room, the picture of one unlock
+  RoomCard, ShelfPicture       one room (every card keeps room for the longest rule, so the
+                               pictures and names line up), the picture of one unlock
   MenuPage                     base of PuzzleScreen, ChallengesScreen and AchievementsScreen
 ```
 

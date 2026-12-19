@@ -25,6 +25,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5e. Polish 0.9.3 | fresh-eyes audit of the first 30 minutes: marked entries, a wave bar, portrait rooms dressed | done |
 | 5f. Polish 0.9.4 | the rest of the audit: a filled portrait tray, pops that read in a crowd, sounds measured and de-spammed, a shut door, short reasons | done |
 | 5g. Polish 0.9.5 | audit of the late game and the pages around it: stickers that wrap, a shelf a pad can read, a demo end with pictures, a pause that says where you are and restarts | done |
+| 5h. Polish 0.9.6 | the leftovers of the 0.9.5 audit: no tray behind the results, a rooms tile that counts rooms, room names on one line | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -232,15 +233,33 @@ and the endless crowd recorded in motion. The ten worst things, worst first:
    rest stands beside the row as "+4".
 7. The room cards changed size when switching between 20 waves and Endless. **Fixed:** the
    ladder and the endless box have one height; the endless list has its heading. The names of
-   the attic and the garden still sit 5 pixels higher (their rule is a line longer).
-8. Behind the results the tray still shows the next wave and a grey "Bugs left: 0". Dimmed, not
-   changed.
-9. The menu tile of the rooms says "Best wave: 20" for a player who won everything. Not changed.
+   the attic and the garden still sat 5 pixels higher (their rule is a line longer). **Fixed in
+   0.9.6.**
+8. Behind the results the tray still shows the next wave and a grey "Bugs left: 0". **Fixed in
+   0.9.6.**
+9. The menu tile of the rooms says "Best wave: 20" for a player who won everything. **Fixed in
+   0.9.6.**
 10. The store button of the demo shows a note until `GameConfig.FULL_GAME_APP_ID` or
     `STORE_URL` is set. Waits for the owner.
 
 The garden boss, the weekly twists in the tray and the pause, and endless wave 31 with about
 100 bugs read well; nothing changed there.
+
+## Done in 0.9.6
+
+The three small things the 0.9.5 audit left open, checked in the `endgame` walk at 1920x1080,
+1280x800 and 540x960 before and after:
+
+- The tray of a finished run (the next wave, "Bugs left: 0", the shop) showed through the dimmed
+  results. It fades away when the run ends (`GameHud.close_tray()`), for the house, the results
+  and a solved puzzle box; the top bar stays as the score of the run.
+- The rooms tile of the menu said "Best wave: 20" to a player who had won every room, the same
+  number after every won ladder. It says "Best wave: N" until the first win, then "Rooms won:
+  3/5" (the demo counts its own room only, `MetaProgress.rooms_won`), and once every room is won
+  the farthest endless wave ("Endless: wave 26").
+- A longer rule under a room took height from its picture, so the names of the attic and the
+  garden stood higher than the others. Every card keeps room for the lines of the longest rule
+  (`RoomCard.hold_lines`), so pictures and names line up at every size.
 
 ## Known weak points (most important first)
 
