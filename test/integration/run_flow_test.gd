@@ -139,6 +139,8 @@ func test_lost_run_shows_results_books_stars_and_clears_the_save() -> void:
 	var results: ResultsScreen = game.results()
 	assert_object(results).is_not_null()
 	assert_bool(results.book.won).is_false()
+	# The tray of the run does not show through the results.
+	assert_bool(game.hud.is_tray_open()).is_false()
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(results.again_button())
 	assert_bool(MetaProgress.has_saved_run(Save.data)).is_false()
 	assert_int(SaveProfile.runs(Save.data)).is_equal(1)

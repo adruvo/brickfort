@@ -82,6 +82,7 @@ var _shown_toys: int = -1
 var _toy_rows: int = 1
 ## The most bugs seen in the wave under way, for its bar in the lane.
 var _wave_total: int = 0
+var _tray_closed: bool = false
 
 
 func _ready() -> void:
@@ -123,13 +124,27 @@ func layout(portrait: bool) -> void:
 		_tray.offset_right = -MARGIN
 		_tray.offset_top = MARGIN
 		_tray.offset_bottom = -MARGIN
-	_hint_panel.visible = not portrait
+	_hint_panel.visible = not portrait and not _tray_closed
 	_hint_panel.set_anchors_and_offsets_preset(
 		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE
 	)
 	_hint_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_hint_panel.offset_left = MARGIN
 	_hint_panel.offset_bottom = -MARGIN
+
+
+## The run is over: the tray (next wave, "Bugs left: 0", the shop) has nothing left to say
+## and would show through the results, so it fades away. The top bar stays as the score.
+func close_tray() -> void:
+	_hint_panel.visible = false
+	if _tray_closed:
+		return
+	_tray_closed = true
+	Juice.fade_out(_tray, 0.2).finished.connect(_tray.hide)
+
+
+func is_tray_open() -> bool:
+	return not _tray_closed
 
 
 func is_portrait() -> bool:

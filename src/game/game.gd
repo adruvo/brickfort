@@ -401,6 +401,7 @@ func _finish() -> void:
 	build.reset()
 	build.blocked = true
 	hud.refresh(sim)
+	hud.close_tray()
 	var full_game: bool = Platform.entitlements.is_full_game()
 	var now: int = int(Time.get_unix_time_from_system())
 	var book: RunBook = RunBook.finish(Save.data, start, full_game, now)
@@ -435,6 +436,7 @@ func _finish_puzzle() -> void:
 		puzzle.lost()
 		return
 	build.blocked = true
+	hud.close_tray()
 	var id: String = PuzzleCatalog.ids()[puzzle.index]
 	var stars: int = MetaProgress.record_puzzle(Save.data, id, puzzle.hints_used > 0)
 	var fresh: PackedStringArray = AchievementBook.collect(Save.data)
