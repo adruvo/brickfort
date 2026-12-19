@@ -13,6 +13,9 @@ const PANEL_EDGES: float = 160.0
 ## The same left and right, with the gap between two cards.
 const PANEL_SIDES: float = 170.0
 const CARD_GAP: float = 14.0
+## The ladder and the endless box take turns under the cards: the same height for both, so
+## the cards keep their size when the tab changes.
+const TURN_HEIGHT: float = 176.0
 
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
@@ -163,7 +166,7 @@ func _tab(row: Control, button: Button, node_name: String, text: String, is_endl
 
 func _endless_box() -> Control:
 	_endless_panel.theme_type_variation = &"RowPanel"
-	_endless_panel.custom_minimum_size = Vector2(0.0, 176.0)
+	_endless_panel.custom_minimum_size = Vector2(0.0, TURN_HEIGHT)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	_endless_panel.add_child(row)
@@ -183,6 +186,7 @@ func _endless_box() -> Control:
 func _ladder() -> Control:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"RowPanel"
+	panel.custom_minimum_size = Vector2(0.0, TURN_HEIGHT)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	panel.add_child(row)
@@ -311,7 +315,10 @@ func _refresh_endless() -> void:
 		var values: Dictionary = row.duplicate()
 		values["place"] = lines.size() + 1
 		lines.append(tr("RESULT_ENDLESS_ROW").format(values))
-	_endless_list.text = "\n".join(lines) if not lines.is_empty() else tr("RESULT_NO_SCORES")
+	if lines.is_empty():
+		_endless_list.text = tr("RESULT_NO_SCORES")
+	else:
+		_endless_list.text = tr("RESULT_ENDLESS_LIST") + "\n" + "\n".join(lines)
 
 
 func _draw_pip(pip: Control, step: int) -> void:
