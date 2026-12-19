@@ -470,3 +470,10 @@ func _portrait_tray(mode: RunRequest.Mode) -> void:
 			TdSim.Phase.WAVE if game.sim.phase == TdSim.Phase.BUILD else TdSim.Phase.BUILD
 		)
 	game.sim.phase = TdSim.Phase.BUILD
+
+
+func test_the_pause_names_the_room_and_the_wave() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	assert_str(game.where_line()).contains("Bedroom")
+	assert_str(game.where_line()).contains("Wave 1/20")

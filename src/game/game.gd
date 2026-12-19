@@ -194,8 +194,10 @@ func open_pause() -> void:
 	if not sim.plan.twists.is_empty():
 		_pause_menu.note = _twist_line()
 	_pause_menu.keeps_run = not sim.plan.is_puzzle()
+	_pause_menu.where = where_line()
 	_pause_menu.resumed.connect(_on_resumed)
 	_pause_menu.menu_requested.connect(_on_menu_requested)
+	_pause_menu.restart_requested.connect(_on_again)
 	UiOverlay.open(hud, _pause_menu, self)
 
 
@@ -206,6 +208,24 @@ func fast_forward(ticks: int) -> void:
 			return
 		sim.step()
 		_play_events()
+
+
+## Where the run stands, for the pause: the room, the kind of run and the wave.
+func where_line() -> String:
+	var parts: PackedStringArray = [tr(RoomCatalog.name_key(sim.room))]
+	if not start.daily_key.is_empty():
+		parts.append(tr("CHALLENGE_DAILY"))
+	elif not start.week.is_empty():
+		parts.append(tr("CHALLENGE_WEEKLY"))
+	elif sim.plan.endless:
+		parts.append(tr("ROOMS_ENDLESS"))
+	elif sim.rung > 0:
+		parts.append(tr("PAUSE_STEP").format({"step": sim.rung}))
+	if sim.plan.is_puzzle():
+		return "  -  ".join(parts)
+	var values: Dictionary[String, int] = {"wave": sim.wave, "count": WaveTable.COUNT}
+	parts.append(tr("HUD_WAVE_ENDLESS" if sim.plan.endless else "HUD_WAVE").format(values))
+	return "  -  ".join(parts)
 
 
 ## The rules of this week, one per line.

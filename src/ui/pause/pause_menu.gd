@@ -4,9 +4,12 @@ extends Control
 
 signal resumed
 signal menu_requested
+signal restart_requested
 
 const SETTINGS_SCENE: PackedScene = preload("res://src/ui/settings/settings_screen.tscn")
 
+## Where the run stands: room, mode and wave, under the title.
+var where: String = ""
 ## Extra text under the title, the rules of a weekly run.
 var note: String = ""
 ## False when leaving gives the try up (puzzle boxes are not saved).
@@ -39,6 +42,14 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = "PAUSE_TITLE"
 	column.add_child(title)
+	if not where.is_empty():
+		var place: Label = Label.new()
+		place.name = "Where"
+		place.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		place.theme_type_variation = &"SmallBoldLabel"
+		place.text = where
+		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(place)
 	if not note.is_empty():
 		var rules: Label = Label.new()
 		rules.name = "Note"
@@ -54,6 +65,10 @@ func _ready() -> void:
 	column.add_child(gap)
 	_resume = _button(column, "PAUSE_RESUME", true)
 	_resume.pressed.connect(resume)
+	if keeps_run:
+		var again: Button = _button(column, "PAUSE_RESTART", false)
+		again.name = "Restart"
+		again.pressed.connect(_on_restart)
 	_button(column, "MENU_SETTINGS", false).pressed.connect(_on_settings)
 	_button(column, "PAUSE_TO_MENU", false).pressed.connect(_on_menu)
 	var gap2: Control = Control.new()
@@ -114,6 +129,20 @@ func _on_menu() -> void:
 	)
 	UiOverlay.open(_content, dialog, self)
 	dialog.finished.connect(_on_menu_answer)
+
+
+## Starting over loses the bricks of this run, so it asks first.
+func _on_restart() -> void:
+	var dialog: ConfirmDialog = ConfirmDialog.create(
+		"PAUSE_RESTART_TITLE", "PAUSE_RESTART_TEXT", "PAUSE_RESTART_CONFIRM"
+	)
+	UiOverlay.open(_content, dialog, self)
+	dialog.finished.connect(_on_restart_answer)
+
+
+func _on_restart_answer(confirmed: bool) -> void:
+	if confirmed:
+		restart_requested.emit()
 
 
 func _on_menu_answer(confirmed: bool) -> void:

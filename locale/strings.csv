@@ -70,6 +70,11 @@ PAUSE_TO_MENU,Main menu,Hlavné menu
 PAUSE_TO_MENU_TITLE,Return to the main menu?,Vrátiť sa do hlavného menu?
 PAUSE_TO_MENU_TEXT,The run is saved at the last building phase. You can continue it from the menu.,Hra je uložená v poslednej fáze stavania. Z menu v nej môžeš pokračovať.
 PAUSE_TO_MENU_CONFIRM,To the menu,Do menu
+PAUSE_RESTART,Restart run,Začať odznova
+PAUSE_RESTART_TITLE,Start this run over?,Začať túto hru odznova?
+PAUSE_RESTART_TEXT,"The bricks and toys of this run are lost. The new run has the same room, step and rules.","Kocky a hračky tejto hry sa stratia. Nová hra má rovnakú miestnosť, stupeň a pravidlá."
+PAUSE_RESTART_CONFIRM,Start over,Odznova
+PAUSE_STEP,Step {step},Stupeň {step}
 TOAST_NEW_BEST,New best score!,Nové najlepšie skóre!
 TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
