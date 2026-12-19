@@ -6,6 +6,8 @@ extends Control
 
 signal closed
 
+const ROOM_PICTURE: Vector2 = Vector2(196.0, 122.0)
+
 var _buy: Button = Button.new()
 var _later: Button = Button.new()
 var _restore: Button = Button.new()
@@ -39,6 +41,7 @@ func _ready() -> void:
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(text)
+	column.add_child(_rooms())
 	for key: String in ["UPSELL_POINT_TOYS", "UPSELL_POINT_BRICKS", "UPSELL_POINT_STICKERS"]:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
@@ -95,6 +98,38 @@ func close() -> void:
 		return
 	UiOverlay.close(self)
 	closed.emit()
+
+
+## The rooms of the full game as pictures with their names: what waits behind the door is
+## shown, not only listed.
+func _rooms() -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Rooms"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	for room: int in range(RoomCatalog.Room.KITCHEN, RoomCatalog.COUNT):
+		var card: VBoxContainer = VBoxContainer.new()
+		card.add_theme_constant_override("separation", 2)
+		row.add_child(card)
+		var viewport: RoomPicture = RoomPicture.create(room)
+		card.add_child(viewport)
+		var picture: TextureRect = TextureRect.new()
+		picture.texture = viewport.get_texture()
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		picture.custom_minimum_size = ROOM_PICTURE
+		card.add_child(picture)
+		var title: Label = Label.new()
+		title.theme_type_variation = &"SmallBoldLabel"
+		title.text = RoomCatalog.name_key(room)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(title)
+	return row
+
+
+func room_count() -> int:
+	var row: Node = find_child("Rooms", true, false)
+	return row.get_child_count() if row != null else 0
 
 
 func buy_button() -> Button:
