@@ -2,6 +2,7 @@ class_name PuzzleTile
 extends Button
 ## The lid of one puzzle box: number, floor plan, name and the stars it earned.
 
+const SMALLEST_NAME: int = 16
 ## Floor of each room.
 const GROUND: Array[Color] = [
 	Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4"), Color("dcc48c")
@@ -41,6 +42,7 @@ static func create(puzzle_index: int) -> PuzzleTile:
 	tile._name.offset_right = -10.0
 	tile._name.offset_bottom = -10.0
 	tile.set_narrow(false)
+	tile.resized.connect(tile._fit_name)
 	return tile
 
 
@@ -51,7 +53,24 @@ func set_narrow(narrow: bool) -> void:
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.add_theme_constant_override("line_spacing", -5)
 	_name.offset_top = 20.0 - _foot
+	_fit_name()
 	queue_redraw()
+
+
+## A long name on one line gets a smaller font before it would lose letters.
+func _fit_name() -> void:
+	_name.remove_theme_font_size_override("font_size")
+	var wide: float = size.x - 20.0
+	if _name.autowrap_mode != TextServer.AUTOWRAP_OFF or wide <= 0.0:
+		return
+	var font: Font = _name.get_theme_font(&"font")
+	var font_size: int = _name.get_theme_font_size(&"font_size")
+	var needed: float = (
+		font.get_string_size(tr(_name.text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	)
+	if needed > wide - 2.0:
+		font_size = maxi(int(float(font_size) * (wide - 2.0) / needed), SMALLEST_NAME)
+		_name.add_theme_font_size_override("font_size", font_size)
 
 
 func _draw() -> void:

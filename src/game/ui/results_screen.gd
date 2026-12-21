@@ -348,7 +348,7 @@ func _show_stars() -> void:
 		rest.theme_type_variation = &"StatLabel"
 		rest.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		rest.text = "+%d" % (book.stars - shown)
-		rest.add_theme_color_override("font_color", Palette.ACCENT_TEXT)
+		rest.add_theme_color_override("font_color", Palette.TEXT)
 		rest.modulate.a = 0.0
 		_star_row.add_child(rest)
 	for index: int in shown:
