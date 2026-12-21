@@ -1,4 +1,4 @@
-extends PlaytestEndgame
+extends PlaytestHands
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -16,6 +16,8 @@ extends PlaytestEndgame
 ## late:  the last wave of every room, to judge how readable a full rug is.
 ## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
 ##        the end of the demo (PlaytestEndgame).
+## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
+##        (PlaytestHands).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the confetti
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
@@ -42,6 +44,7 @@ func _ready() -> void:
 			DirAccess.remove_absolute(path)
 	Settings.use_path(SETTINGS_PATH)
 	_language = "sk" if argument.ends_with("-sk") else "en"
+	_scan_text = _language == "sk"
 	argument = argument.trim_suffix("-sk")
 	Settings.set_language(_language)
 	Save.use_path(SAVE_PATH)
@@ -61,6 +64,10 @@ func _ready() -> void:
 		await _release()
 	elif argument == "endgame":
 		await _endgame()
+	elif argument == "touch":
+		await _touch_walk()
+	elif argument == "pad":
+		await _pad_walk()
 	else:
 		await _smoke()
 	if argument == "play" and not _failed:

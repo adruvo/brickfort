@@ -7,6 +7,8 @@ const OUT_DIR: String = "res://out/autoplay"
 
 var _shot_index: int = 0
 var _failed: bool = false
+## Set for the walks in Slovak: every picture also lists the texts that do not fit their box.
+var _scan_text: bool = false
 
 
 func _game() -> Game:
@@ -116,6 +118,38 @@ func _shot(label: String) -> void:
 	var error: Error = image.save_png(ProjectSettings.globalize_path(file))
 	if error != OK:
 		_fail("cannot save %s" % file)
+	if _scan_text:
+		_scan_overflow(get_tree().root, label)
+
+
+## Prints every button and one-line label on show whose text is wider than its box, so the
+## pictures of a long language are checked for cut text by numbers too.
+func _scan_overflow(node: Node, label: String) -> void:
+	for child: Node in node.get_children():
+		_scan_overflow(child, label)
+	var control: Control = node as Control
+	if control == null or not control.is_visible_in_tree():
+		return
+	var text: String = ""
+	var box: Control = control
+	if control is Button:
+		var button: Button = control
+		text = button.text if button.autowrap_mode == TextServer.AUTOWRAP_OFF else ""
+	elif control is Label:
+		var line: Label = control
+		var single: bool = line.autowrap_mode == TextServer.AUTOWRAP_OFF
+		text = line.text if single else ""
+	if text.is_empty() or box.size.x < 4.0:
+		return
+	var font: Font = box.get_theme_font(&"font")
+	var size: int = box.get_theme_font_size(&"font_size")
+	var room: float = box.size.x
+	if box is Button:
+		room -= box.get_theme_stylebox(&"normal").get_minimum_size().x
+	for part: String in tr(text).split("\n"):
+		var wide: float = font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		if wide > room + 1.0:
+			print("TEXT OVERFLOW %s: %s '%s' %.0f > %.0f" % [label, box.name, part, wide, room])
 
 
 func _expect(condition: bool, what: String) -> void:
