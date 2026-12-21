@@ -14,6 +14,7 @@ const POOR_PRICE: Color = Color("b3261e")
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
 const POOR: Color = Color(1.0, 1.0, 1.0, 0.45)
+const POOR_FOCUSED: Color = Color(1.0, 1.0, 1.0, 0.8)
 
 var toy: int = 0
 var locked: bool = false
@@ -27,7 +28,6 @@ var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, COIN_SIDE)
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	clip_contents = true
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -61,7 +61,9 @@ func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left
 	_price.add_theme_color_override("font_color", Palette.TEXT if affordable else POOR_PRICE)
 	_picture.modulate = Color.WHITE if affordable else Color(0.82, 0.8, 0.86, 0.75)
 	_name.modulate.a = 1.0 if affordable else 0.75
-	self_modulate = Color.WHITE if affordable or is_armed else POOR
+	# The focus ring pales with the tile, so a tile in focus pales less.
+	var pale: Color = POOR_FOCUSED if has_focus() else POOR
+	self_modulate = Color.WHITE if affordable or is_armed else pale
 	queue_redraw()
 
 
@@ -116,6 +118,9 @@ func _name_size(wanted: int) -> int:
 
 func _draw() -> void:
 	if armed:
+		var fill: StyleBoxFlat = StyleBoxFlat.new()
+		fill.bg_color = Color(Palette.STAR, 0.3)
+		fill.set_corner_radius_all(ThemeBuilder.RADIUS)
+		draw_style_box(fill, Rect2(Vector2.ZERO, size))
 		var ring: StyleBox = get_theme_stylebox(&"focus", &"Button")
 		draw_style_box(ring, Rect2(Vector2.ZERO, size))
-		draw_rect(Rect2(Vector2(6.0, 6.0), size - Vector2(12.0, 12.0)), Color(Palette.FOCUS, 0.14))

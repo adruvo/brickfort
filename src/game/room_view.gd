@@ -6,6 +6,7 @@ extends Node3D
 
 const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
+const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
@@ -372,7 +373,7 @@ func screen_fraction(point: Vector3) -> Vector2:
 
 ## The cell under a screen point. Brick tops win over the floor behind them.
 ## Returns (-1, -1) outside the rug.
-func pick_cell(fraction: Vector2, brick_tops: bool = true) -> Vector2i:
+func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vector2i:
 	var half: float = tan(deg_to_rad(FOV) * 0.5)
 	var local: Vector3 = Vector3(
 		(fraction.x - 0.5) * 2.0 * half * _aspect, (0.5 - fraction.y) * 2.0 * half, -1.0
@@ -387,6 +388,8 @@ func pick_cell(fraction: Vector2, brick_tops: bool = true) -> Vector2i:
 	for height: float in heights:
 		var point: Vector3 = origin + direction * ((height - origin.y) / direction.y)
 		var cell: Vector2i = RoomSpace.cell_of_world(point)
+		if RUG_CELLS.grow(edge).has_point(cell):
+			cell = cell.clamp(Vector2i.ZERO, RUG_CELLS.size - Vector2i.ONE)
 		if not TdGrid.in_bounds(cell):
 			continue
 		if height == 0.0 or (_sim != null and _sim.grid.is_brick(cell)):

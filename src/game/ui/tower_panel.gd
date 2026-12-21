@@ -8,6 +8,8 @@ var branch_a: BranchCard = BranchCard.new()
 var branch_b: BranchCard = BranchCard.new()
 var sell_button: Button = Button.new()
 var close_button: Button = Button.new()
+## Set by BuildInput after a first press on Sell that would lose coins: the button asks.
+var sell_asks: bool = false
 
 var _title: Label = Label.new()
 var _branches: BoxContainer = BoxContainer.new()
@@ -81,7 +83,8 @@ func show_tower(sim: TdSim, tower: TdTower) -> void:
 		var first: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.A
 		branch_a.show_branch(toy, first, tower.level, price, affordable)
 		branch_b.show_branch(toy, ToyCatalog.Branch.B, tower.level, price, affordable)
-	sell_button.text = "%s\n+%d" % [tr("HUD_SELL"), sim.sell_value(tower)]
+	var sell_key: String = "HUD_SELL_SURE" if sell_asks else "HUD_SELL"
+	sell_button.text = "%s\n+%d" % [tr(sell_key), sim.sell_value(tower)]
 	if sim.plan.is_puzzle():
 		# No coins and no upgrades here: the toy is as it came out of the box.
 		_top_level.visible = false

@@ -75,6 +75,22 @@ func tower_at(cell: Vector2i) -> TdTower:
 	return _by_cell.get(TdGrid.index_of(cell))
 
 
+## The brick without a toy that lies closest to a cell (steps along the grid), or the cell
+## itself when there is none. Where a keyboard or pad cursor starts with a toy in hand.
+func free_brick_near(from: Vector2i) -> Vector2i:
+	var best: Vector2i = from
+	var best_distance: int = 9999
+	for index: int in TdGrid.SIZE:
+		var cell: Vector2i = TdGrid.cell_of(index)
+		if _grid.brick[index] == 0 or tower_at(cell) != null:
+			continue
+		var distance: int = absi(cell.x - from.x) + absi(cell.y - from.y)
+		if distance < best_distance:
+			best_distance = distance
+			best = cell
+	return best
+
+
 func add(tower: TdTower) -> void:
 	if tower.row < 0 or tower.row >= stats.toy.size():
 		tower.row = stats.add_row(tower.toy)

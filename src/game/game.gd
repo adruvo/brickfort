@@ -153,6 +153,8 @@ func start_wave() -> void:
 	_play_events()
 	if not sim.plan.is_puzzle():
 		_announce_bug(sim.plan.new_kind(sim.wave))
+	hud.refresh(sim)
+	keep_focus()
 
 
 func _mark_seen() -> void:
@@ -470,6 +472,22 @@ func _on_resumed() -> void:
 	build.blocked = _picker != null
 	get_tree().paused = false
 	Events.pause_changed.emit(false)
+	# The button that had the focus may have gone while the pause was open.
+	keep_focus.call_deferred()
+
+
+## Keys and pads always have something to act on: when the focus is nowhere or on a control that
+## was hidden (the start row as a wave begins), it goes to the first control on show.
+func keep_focus() -> void:
+	if build.blocked or build.mode != BuildInput.Mode.IDLE or not hud.is_tray_open():
+		return
+	if _pause_menu != null or _picker != null or results() != null:
+		return
+	if InputHints.device == InputGlyphs.Device.TOUCH:
+		return
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	if owner == null or not owner.is_visible_in_tree():
+		UiOverlay.focus(hud.first_focus())
 
 
 func _on_start() -> void:

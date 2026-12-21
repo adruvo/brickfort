@@ -474,6 +474,24 @@ func _portrait_tray(mode: RunRequest.Mode) -> void:
 	game.sim.phase = TdSim.Phase.BUILD
 
 
+## Six stickers fit one row of the portrait tray: they do not shrink the bugs of the wave.
+func test_stickers_leave_the_bugs_of_a_wave_big_in_portrait() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	game.hud.layout(true)
+	for sticker: int in 6:
+		game.sim.stickers.append(sticker)
+	game.sim.wave = 19
+	game.sim.phase = TdSim.Phase.WAVE
+	game.hud.refresh(game.sim)
+	await runner.simulate_frames(3)
+	assert_int(game.hud.strip.kind_count()).is_greater(2)
+	assert_float(game.hud.strip.picture_side()).is_greater_equal(100.0)
+	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
+	assert_float(tray.get_combined_minimum_size().y).is_less_equal(GameHud.TRAY_HEIGHT)
+	game.sim.phase = TdSim.Phase.BUILD
+
+
 func test_the_pause_names_the_room_and_the_wave() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)

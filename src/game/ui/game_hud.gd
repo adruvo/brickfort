@@ -23,6 +23,8 @@ signal clear_pressed
 const TRAY_WIDTH: float = 580.0
 const TRAY_HEIGHT: float = 780.0
 const MARGIN: float = 16.0
+## How long the lane tells about a tapped bug or sticker.
+const INFO_SECONDS: float = 5.0
 ## Tile heights of the shop by the number of rows.
 const TILE_PORTRAIT: Array[float] = [0.0, 124.0, 108.0, 84.0]
 const TILE_LANDSCAPE: Array[float] = [0.0, 132.0, 116.0, 108.0, 102.0, 86.0]
@@ -60,6 +62,8 @@ var strip: WaveStrip = WaveStrip.new()
 var board: TrayBoard = TrayBoard.new()
 
 var _portrait: bool = true
+## What was held when a bug or sticker was asked about; empty while nothing is told.
+var _told_during: Array = []
 var _top: PanelContainer = PanelContainer.new()
 var _tray: PanelContainer = PanelContainer.new()
 var _lives: Label = Label.new()
@@ -240,6 +244,9 @@ func refresh(sim: TdSim) -> void:
 		start_button.text = tr("HUD_BUGS_LEFT").format({"count": left})
 	if selected != null:
 		tower.show_tower(sim, selected)
+	if not _told_during.is_empty() and _told_during != _held():
+		_told_during = []
+		board.end_banner()
 	board.show_status(status_text, status_bad)
 	_refresh_boss(sim)
 	_refresh_wave(sim)
@@ -327,8 +334,20 @@ func fit_shop(count: int) -> void:
 
 ## Shows a short message in the lane of the tray; the tip comes back after it.
 func banner(text: String, seconds: float = 2.4) -> void:
+	_told_during = []
 	board.announce(text, seconds)
 	board.visible = true
+
+
+## Tells about a tapped bug or sticker until the player does something else.
+func tell(text: String) -> void:
+	banner(text, INFO_SECONDS)
+	_told_during = _held()
+
+
+## What the player holds or has open, to notice when it changes.
+func _held() -> Array:
+	return [placing, armed_toy, selected]
 
 
 ## Takes a banner away early, so that the tip under it can be read.
@@ -350,7 +369,13 @@ func first_focus() -> Control:
 		return cards[0]
 	if tower.visible:
 		return tower.first_focus()
-	return start_button if not start_button.disabled else toy_buttons[0]
+	if start_button.get_parent_control().visible and not start_button.disabled:
+		return start_button
+	# During a wave the start row is hidden: the shop is what a pad can still use.
+	for button: ToyButton in toy_buttons:
+		if button.visible and not button.disabled:
+			return button
+	return pause_button
 
 
 func toy_stats(sim: TdSim, toy: int) -> String:
@@ -462,6 +487,7 @@ func _build_tray() -> void:
 	column.add_child(_puzzle_row)
 	strip.setup(_icons)
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	strip.asked.connect(tell)
 	column.add_child(strip)
 	var start_row: HBoxContainer = HBoxContainer.new()
 	start_row.add_theme_constant_override("separation", 12)

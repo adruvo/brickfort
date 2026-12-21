@@ -78,6 +78,20 @@ func test_buy_upgrade_and_sell_toys() -> void:
 	assert_bool(sim.upgrade_toy(cell)).is_false()
 
 
+func test_free_brick_near_skips_cells_with_toys() -> void:
+	var sim: TdSim = _sim()
+	assert_that(sim.combat.free_brick_near(Vector2i(5, 5))).is_equal(Vector2i(5, 5))
+	sim.place_brick(0, 0, Vector2i(1, 2))
+	var cells: Array[Vector2i] = []
+	for index: int in TdGrid.SIZE:
+		if sim.grid.brick[index] != 0:
+			cells.append(TdGrid.cell_of(index))
+	var near: Vector2i = sim.combat.free_brick_near(Vector2i(10, 14))
+	assert_bool(cells.has(near)).is_true()
+	assert_bool(sim.buy_toy(ToyCatalog.Toy.SOLDIER, near)).is_true()
+	assert_that(sim.combat.free_brick_near(Vector2i(10, 14))).is_not_equal(near)
+
+
 func test_locked_toys_cannot_be_bought() -> void:
 	var sim: TdSim = TdSim.new(3)
 	sim.place_brick(0, 0, Vector2i(1, 2))

@@ -7,6 +7,9 @@ extends BoxContainer
 ## phase the band is low (the start row is below it), so the cards lie on their side there:
 ## "Next:" on the left, a big picture, the name and a big count beside it.
 
+## A bug or a sticker was tapped: what it does, for the lane of the tray.
+signal asked(text: String)
+
 const SMALL: float = 58.0
 const LARGE: float = 92.0
 ## Picture sizes of the big cards during a wave, by the number of bug kinds (1 to 5).
@@ -16,6 +19,7 @@ const BIG_TALL: Array[float] = [220.0, 220.0, 210.0, 180.0, 150.0, 124.0]
 const COUNT_EVERY: int = 6
 ## Up to this many stickers keep their full size.
 const STICKERS_FULL: int = 10
+const STICKER_GAP: float = 4.0
 ## Free height under which the portrait strip stays one slim row.
 const ROOM_LARGE: float = 170.0
 ## Smallest picture of a card on its side; below it the cards stand up again.
@@ -42,8 +46,8 @@ func setup(icons: ToyIcons) -> void:
 	add_theme_constant_override("separation", 8)
 	_bugs.add_theme_constant_override("separation", 14)
 	_bugs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stickers.add_theme_constant_override("h_separation", 4)
-	_stickers.add_theme_constant_override("v_separation", 4)
+	_stickers.add_theme_constant_override("h_separation", int(STICKER_GAP))
+	_stickers.add_theme_constant_override("v_separation", int(STICKER_GAP))
 	_stickers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.theme_type_variation = &"DimLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -75,7 +79,7 @@ func refresh(
 		if _wide and not _fit_wide(space):
 			_rebuild(sim, large, stacked, big, false)
 		if fit.y >= 0:
-			_shrink_to(space.y)
+			_shrink_to(space)
 		_skipped = COUNT_EVERY
 	if not fighting:
 		return
@@ -140,6 +144,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, wide: bool) -> 
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
 		badge.custom_minimum_size = Vector2(badge_side, badge_side)
+		_tells(badge, _sticker_text.bind(sticker))
 		_stickers.add_child(badge)
 
 
@@ -149,6 +154,10 @@ func _fit_wide(room: Vector2) -> bool:
 	if _pictures.is_empty():
 		return true
 	var needed: Vector2 = get_combined_minimum_size()
+	var badges: Vector2 = _stickers.get_combined_minimum_size()
+	needed.y = maxf(
+		_bugs.get_combined_minimum_size().y, _stickers_height(room.x - needed.x + badges.x)
+	)
 	var over: float = maxf((needed.x - room.x) / float(_pictures.size()), needed.y - room.y)
 	if over <= 0.0:
 		return true
@@ -161,13 +170,29 @@ func _fit_wide(room: Vector2) -> bool:
 
 
 ## Makes the pictures smaller until the cards and the stickers fit the free height.
-func _shrink_to(room: float) -> void:
-	var over: float = get_combined_minimum_size().y - room
+func _shrink_to(room: Vector2) -> void:
+	var needed: float = get_combined_minimum_size().y
+	if vertical:
+		needed += _stickers_height(room.x) - _stickers.get_combined_minimum_size().y
+	var over: float = needed - room.y
 	if over <= 0.0:
 		return
 	for picture: Control in _pictures:
 		var side: float = maxf(picture.custom_minimum_size.y - over, SMALL)
 		picture.custom_minimum_size = Vector2(side, side)
+
+
+## The height of the sticker rows at a width. A fresh flow container does not know its width
+## yet and asks for one row per sticker, which used to shrink the bugs to nothing.
+func _stickers_height(width: float) -> float:
+	var count: int = _stickers.get_child_count()
+	if count == 0:
+		return 0.0
+	var badge: Control = _stickers.get_child(0)
+	var side: float = badge.custom_minimum_size.y
+	var in_row: int = maxi(int((width + STICKER_GAP) / (side + STICKER_GAP)), 1)
+	var rows: int = ceili(float(count) / float(in_row))
+	return float(rows) * (side + STICKER_GAP) - STICKER_GAP
 
 
 func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Control:
@@ -210,4 +235,28 @@ func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Co
 	words.add_child(label)
 	_labels[kind] = label
 	_cards[kind] = card
+	_tells(card, _bug_text.bind(kind))
 	return card
+
+
+## A tap or click on the control asks for its text in the lane of the tray.
+func _tells(control: Control, text: Callable) -> void:
+	control.mouse_filter = Control.MOUSE_FILTER_STOP
+	control.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var button: InputEventMouseButton = event as InputEventMouseButton
+			if button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+				return
+			Audio.play_ui(&"ui_click")
+			var line: String = text.call()
+			asked.emit(line)
+	)
+
+
+func _sticker_text(sticker: int) -> String:
+	var name_text: String = tr(StickerCatalog.name_key(sticker))
+	return "%s: %s" % [name_text, tr(StickerCatalog.text_key(sticker))]
+
+
+func _bug_text(kind: int) -> String:
+	return tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper())

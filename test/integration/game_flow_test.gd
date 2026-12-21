@@ -229,6 +229,53 @@ func test_gamepad_cursor_selects_a_toy_on_the_rug() -> void:
 	assert_int(game.build.mode).is_equal(BuildInput.Mode.IDLE)
 
 
+func test_selling_a_toy_at_a_loss_asks_first() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	assert_bool(_place_any(game)).is_true()
+	var cell: Vector2i = _first_free_brick(game)
+	assert_bool(game.sim.buy_toy(ToyCatalog.Toy.SOLDIER, cell)).is_true()
+	game.sim.combat.tower_at(cell).fresh = false
+	game.build.changed.emit()
+	game.build.tap_cell(cell)
+	game.hud.tower.sell_button.pressed.emit()
+	assert_int(game.sim.combat.towers.size()).is_equal(1)
+	assert_str(game.hud.tower.sell_button.text).contains(tr("HUD_SELL_SURE"))
+	# Closing forgets the question.
+	game.build.cancel()
+	game.build.tap_cell(cell)
+	assert_str(game.hud.tower.sell_button.text).contains(tr("HUD_SELL"))
+	assert_str(game.hud.tower.sell_button.text).not_contains(tr("HUD_SELL_SURE"))
+	game.hud.tower.sell_button.pressed.emit()
+	game.hud.tower.sell_button.pressed.emit()
+	assert_int(game.sim.combat.towers.size()).is_equal(0)
+
+
+func test_a_wave_start_keeps_the_focus_on_something_shown() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	InputHints.set_device(InputGlyphs.Device.GAMEPAD)
+	game.hud.skip_button.pressed.emit()
+	game.hud.skip_button.pressed.emit()
+	await runner.simulate_frames(2)
+	game.hud.start_button.grab_focus()
+	game.start_wave()
+	await runner.simulate_frames(2)
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	assert_object(owner).is_not_null()
+	assert_bool(owner.is_visible_in_tree()).is_true()
+	assert_object(owner).is_instanceof(ToyButton)
+	InputHints.set_device(InputGlyphs.Device.KEYBOARD)
+
+
+func test_tips_name_the_pad_buttons_for_a_pad() -> void:
+	assert_str(BuildTips.worded("TIP_PLACE", false)).is_equal("TIP_PLACE")
+	assert_str(BuildTips.worded("TIP_START", true)).is_equal("TIP_START")
+	var pad: String = BuildTips.worded("TIP_PLACE", true)
+	assert_str(pad).is_not_equal("TIP_PLACE")
+	assert_str(pad).not_contains("{")
+
+
 func test_start_button_runs_a_wave_and_pays_for_clearing_it() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
@@ -352,6 +399,60 @@ func test_hud_fits_portrait_and_landscape() -> void:
 	var corner: Vector2 = game.room.screen_fraction(RoomSpace.cell_center(Vector2i(0, 0)))
 	assert_bool(wide.grow(0.02).has_point(corner)).is_true()
 	assert_that(game.room.pick_cell(corner, false)).is_equal(Vector2i(0, 0))
+	# A drag slides along the edge a little off the rug, a tap there is outside.
+	var off: Vector3 = RoomSpace.cell_center(Vector2i(-2, 4))
+	var beside: Vector2 = game.room.screen_fraction(off)
+	assert_that(game.room.pick_cell(beside, false)).is_equal(Vector2i(-1, -1))
+	assert_that(game.room.pick_cell(beside, false, 2)).is_equal(Vector2i(0, 4))
+	assert_that(game.room.pick_cell(beside, false, 1)).is_equal(Vector2i(-1, -1))
+
+
+func test_a_tap_on_a_sticker_or_bug_tells_what_it_does() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	game.sim.stickers.append(StickerCatalog.Sticker.GOLD_STAR)
+	game.build.update_view()
+	var badge: Node = game.hud.strip.find_children("*", "StickerBadge", true, false)[0]
+	assert_object(badge).is_instanceof(StickerBadge)
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	badge.emit_signal(&"gui_input", press)
+	assert_str(game.hud.tip_key()).contains(tr("STICKER_GOLD_STAR_TEXT"))
+	# The next thing the player does has the lane again.
+	game.build.pick_piece(0)
+	assert_str(game.hud.tip_key()).not_contains(tr("STICKER_GOLD_STAR_TEXT"))
+
+
+func test_a_jittering_tap_turns_the_ghost_and_never_moves_it() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	game.build.pick_piece(0)
+	game.build.move_piece_to(Vector2i(5, 7))
+	var origin: Vector2i = game.build.origin
+	var cell: Vector2i = game.sim.brick_offer[0].cells_at(0, origin)[0]
+	var screen: Vector2 = game.hud.get_viewport_rect().size
+	# The press lies just inside the cell; the finger rolls over its edge.
+	var inside: Vector3 = RoomSpace.cell_center(cell) + Vector3(0.47, 0.0, 0.0)
+	var over: Vector3 = RoomSpace.cell_center(cell) + Vector3(0.55, 0.0, 0.0)
+	var down: InputEventMouseButton = InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.device = InputEvent.DEVICE_ID_EMULATION
+	down.position = game.room.screen_fraction(inside) * screen
+	game.build.handle_input(down)
+	game.build.handle_room_input(down)
+	var roll: InputEventMouseMotion = InputEventMouseMotion.new()
+	roll.device = InputEvent.DEVICE_ID_EMULATION
+	roll.position = game.room.screen_fraction(over) * screen
+	roll.relative = roll.position - down.position
+	assert_float(roll.relative.length()).is_less(BuildInput.TAP_PIXELS)
+	game.build.handle_input(roll)
+	assert_that(game.build.origin).is_equal(origin)
+	var up: InputEventMouseButton = down.duplicate()
+	up.pressed = false
+	game.build.handle_input(up)
+	assert_int(game.build.rotation).is_equal(1)
 
 
 func test_wave_message_shows_in_the_bubble_then_the_tip_returns() -> void:

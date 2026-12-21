@@ -3,6 +3,11 @@ extends RefCounted
 ## The onboarding tips of a run and the sentences for a spot where a brick cannot lie.
 ## Every tip is shown until the player did the thing once (MetaProgress.mark_hint).
 
+## Tips that say "tap" or "drag": with a pad in the hand they name its buttons instead.
+const PAD_WORDED: Array[String] = [
+	"TIP_BRICK", "TIP_PLACE", "TIP_TOY_PLACE", "TIP_UPGRADE", "HUD_NEEDS_BRICK"
+]
+
 
 ## The tip that fits the moment, "" when none.
 static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
@@ -31,6 +36,69 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 	if not seen("door") and sim.entry_active(1):
 		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
 	return ""
+
+
+## The tip as the player should read it: the key itself, or for a pad the version with its
+## buttons ("X turns it, A places it").
+static func worded(key: String, pad: bool) -> String:
+	if not pad or not key in PAD_WORDED:
+		return key
+	var buttons: Dictionary[String, String] = {
+		"accept": InputHints.glyph(&"ui_accept"),
+		"turn": InputHints.glyph(&"action_secondary"),
+	}
+	return _tr(key + "_PAD").format(buttons)
+
+
+## The status line of the tray when nothing is held: what the armed toy does, or what to do now.
+static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) -> String:
+	if armed_toy >= 0:
+		var text: String = _tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
+		return text + "\n" + hud.toy_stats(sim, armed_toy)
+	if selected != null or sim.is_over() or sim.needs_sticker():
+		return ""
+	if sim.phase == TdSim.Phase.WAVE:
+		if sim.plan.is_puzzle():
+			return _tr("PUZZLE_DEFEND")
+		return _tr("HUD_DEFEND") if sim.coins >= sim.toy_price(ToyCatalog.Toy.SOLDIER) else ""
+	if sim.plan.is_puzzle():
+		return _tr("PUZZLE_BUILD").format({"steps": sim.path_now()})
+	if sim.can_place_bricks():
+		if sim.brick_picks > 1:
+			return _tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
+		return _tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
+	return _tr("HUD_READY")
+
+
+## The button hints under the room for what the player holds (keyboard and pad).
+static func button_hints(hud: GameHud, mode: BuildInput.Mode, toy_open: bool) -> void:
+	match mode:
+		BuildInput.Mode.PIECE:
+			hud.hints.set_hints(
+				[InputGlyphs.MOVE, &"action_secondary", &"ui_accept", &"ui_cancel"],
+				["HINT_MOVE", "HINT_ROTATE", "HINT_PLACE", "HINT_BACK"]
+			)
+		BuildInput.Mode.TOY, BuildInput.Mode.CURSOR:
+			var act: String = "HINT_PLACE" if mode == BuildInput.Mode.TOY else "HINT_SELECT"
+			hud.hints.set_hints(
+				[InputGlyphs.MOVE, &"ui_accept", &"ui_cancel"], ["HINT_MOVE", act, "HINT_BACK"]
+			)
+		_:
+			if toy_open:
+				# Not the pause: on a keyboard it is Escape too, one key with two meanings.
+				hud.hints.set_hints(
+					[&"ui_accept", &"ui_cancel", &"game_speed"],
+					["HINT_SELECT", "HINT_BACK", "HINT_SPEED"]
+				)
+			else:
+				hud.hints.set_hints(
+					[&"ui_accept", &"action_secondary", &"game_speed", &"pause"],
+					["HINT_SELECT", "HINT_CURSOR", "HINT_SPEED", "HINT_PAUSE"]
+				)
+
+
+static func _tr(key: String) -> String:
+	return TranslationServer.translate(key)
 
 
 ## Is this the first wave of the run that can fly?

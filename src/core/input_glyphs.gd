@@ -8,6 +8,9 @@ enum Device { KEYBOARD, GAMEPAD, TOUCH }
 ## place (A is the bottom one), the labels differ by maker.
 enum Pad { XBOX, PLAYSTATION, NINTENDO, STEAM_DECK }
 
+## Not an action of the input map: the four directions as one hint.
+const MOVE: StringName = &"move"
+const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 const STICK_DEADZONE: float = 0.5
 const PHONE_KEYS: Array[Key] = [KEY_BACK, KEY_MENU, KEY_VOLUMEDOWN, KEY_VOLUMEUP, KEY_VOLUMEMUTE]
 const PAD_BUTTONS: Dictionary[int, String] = {
@@ -143,6 +146,8 @@ static func event_text(event: InputEvent) -> String:
 ## Glyph of the first binding of an action that matches the device. Empty for touch or
 ## when nothing is bound.
 static func action_text(action: StringName, device: int) -> String:
+	if action == MOVE:
+		return _move_text(device)
 	if device == Device.TOUCH or not InputMap.has_action(action):
 		return ""
 	for event: InputEvent in InputMap.action_get_events(action):
@@ -152,3 +157,17 @@ static func action_text(action: StringName, device: int) -> String:
 		if device == Device.KEYBOARD and event is InputEventKey:
 			return event_text(event)
 	return ""
+
+
+## "D-Pad" on a gamepad, the four keys on a keyboard ("WASD", or "Up/Left/..." for long names).
+static func _move_text(device: int) -> String:
+	if device == Device.GAMEPAD:
+		return "D-Pad"
+	var keys: PackedStringArray = PackedStringArray()
+	var longest: int = 0
+	for action: StringName in MOVE_ACTIONS:
+		var key: String = action_text(action, device)
+		if not key.is_empty():
+			keys.append(key)
+			longest = maxi(longest, key.length())
+	return ("" if longest <= 1 else "/").join(keys)

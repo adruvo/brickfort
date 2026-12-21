@@ -9,8 +9,12 @@ signal changed
 
 enum Mode { IDLE, PIECE, TOY, CURSOR }
 
+## How far above the finger a dragged piece floats, measured to its lowest row on screen, so
+## the finger never covers any of it (a 4-long brick too).
 const TOUCH_LIFT: float = 150.0
 const TAP_PIXELS: float = 16.0
+## A dragged piece slides along the edge while the pointer is this many cells off the rug.
+const EDGE_CELLS: int = 2
 const NO_HINT: Vector4i = Vector4i(-1, 0, 0, 0)
 
 var sim: TdSim
@@ -35,6 +39,13 @@ var _dragging: bool = false
 var _from_card: bool = false
 var _press_on_ghost: bool = false
 var _grab: Vector2i = Vector2i.ZERO
+## Screen distance between the finger and the cell it holds the piece by; 0 for the mouse and
+## for a ghost picked up where it lies, so a piece never jumps when it is touched.
+var _lift: float = 0.0
+## Where a finger came down off the ghost: a tap moves the piece there, a drag lifts it.
+var _press_cell: Vector2i = Vector2i(-1, -1)
+## Sell was pressed once on a toy that gives back less than it cost; the second sells.
+var _sell_armed: bool = false
 var _moved: float = 0.0
 var _touch: bool = false
 var _keys: bool = false
@@ -77,7 +88,8 @@ func pick_piece(index: int, by_pointer: bool = false) -> void:
 	var hinted: BrickPiece = _hinted_piece()
 	if hinted != null and sim.brick_offer[offer] == hinted:
 		rotation = hint_brick.y
-	_grab = _center_offset()
+	_grab = _held_by()
+	_lift = TOUCH_LIFT if by_pointer and _touch else 0.0
 	origin = _clamped(cursor - _grab)
 	if hinted != null and sim.brick_offer[offer] == hinted:
 		origin = Vector2i(hint_brick.z, hint_brick.w)
@@ -166,7 +178,7 @@ func arm_toy(toy: int) -> void:
 	armed_toy = toy
 	_keys = not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch
 	if _keys:
-		cursor = _nearest_free_brick(cursor)
+		cursor = sim.combat.free_brick_near(cursor)
 		get_viewport().gui_release_focus()
 	update_view()
 
@@ -194,14 +206,24 @@ func tap_cell(cell: Vector2i) -> void:
 
 func upgrade_selected(branch: int = ToyCatalog.Branch.A) -> void:
 	if selected != null and sim.upgrade_toy(selected.cell, branch):
+		_sell_armed = false
 		GameSfx.play(&"toy_upgrade")
 		changed.emit()
 		update_view()
 		_refocus()
 
 
+## Sells the open toy. One that would give back less than was spent on it asks first: the
+## button says so, and a second press sells. A slip from Close costs nothing.
 func sell_selected() -> void:
-	if selected != null and sim.sell_toy(selected.cell):
+	if selected == null:
+		return
+	if not _sell_armed and sim.sell_value(selected) < selected.spent:
+		_sell_armed = true
+		Audio.play_ui(&"ui_click")
+		update_view()
+		return
+	if sim.sell_toy(selected.cell):
 		GameSfx.play(&"toy_sell")
 		_reset()
 		changed.emit()
@@ -254,6 +276,10 @@ func handle_room_input(event: InputEvent) -> void:
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	_keys = false
+	if mode == Mode.TOY and button.pressed and _touch:
+		# A finger shows the toy and its reach while it is down; lifting it buys.
+		_hover_toy(room.pick_cell(_fraction(button.position)))
+		return
 	if mode == Mode.PIECE:
 		if button.pressed:
 			_press_piece(room.pick_cell(_fraction(button.position), false))
@@ -268,18 +294,23 @@ func _pointer_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
 		_moved += motion.relative.length()
+		if not _from_card and _moved < TAP_PIXELS:
+			return
 		var at: Vector2 = motion.position
-		if _touch:
-			at.y -= TOUCH_LIFT
-		var cell: Vector2i = room.pick_cell(_fraction(at), false)
+		at.y -= _lift
+		var cell: Vector2i = room.pick_cell(_fraction(at), false, EDGE_CELLS)
 		if TdGrid.in_bounds(cell):
 			_set_origin(cell - _grab)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
 		if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
 			_dragging = false
-			if not _from_card and _press_on_ghost and _moved < TAP_PIXELS:
-				rotate_piece()
+			if not _from_card and _moved < TAP_PIXELS:
+				if _press_on_ghost:
+					rotate_piece()
+				elif TdGrid.in_bounds(_press_cell):
+					_set_origin(_press_cell - _center_offset())
+			_press_cell = Vector2i(-1, -1)
 			update_view()
 
 
@@ -290,8 +321,15 @@ func _press_piece(cell: Vector2i) -> void:
 	_from_card = false
 	_moved = 0.0
 	_press_on_ghost = sim.brick_offer[offer].cells_at(rotation, origin).has(cell)
+	_press_cell = Vector2i(-1, -1)
+	_lift = 0.0
 	if _press_on_ghost:
 		_grab = cell - origin
+	elif _touch:
+		# Wait: a tap puts the piece here, a drag lifts it above the finger.
+		_press_cell = cell
+		_grab = _held_by()
+		_lift = TOUCH_LIFT
 	else:
 		_grab = _center_offset()
 		_set_origin(cell - _grab)
@@ -402,18 +440,20 @@ func update_view() -> void:
 	hud.walk_after = walk_after
 	_draw_toy_previews()
 	if status.is_empty():
-		status = _idle_status()
+		status = BuildTips.status(sim, hud, armed_toy, selected)
 	hud.placing = mode == Mode.PIECE
+	hud.tower.sell_asks = _sell_armed
 	hud.armed_toy = armed_toy
 	hud.selected = selected
 	hud.status_text = status
 	hud.status_bad = bad
 	hud.refresh(sim)
-	var tip: String = "" if blocked else puzzle_tip
+	var tip: String = "" if blocked or sim.phase == TdSim.Phase.WAVE else puzzle_tip
 	if tip.is_empty() and not blocked:
 		tip = BuildTips.tip(sim, mode == Mode.PIECE, mode == Mode.TOY)
+		tip = BuildTips.worded(tip, InputHints.device == InputGlyphs.Device.GAMEPAD)
 	hud.show_tip(tip)
-	_update_hints()
+	BuildTips.button_hints(hud, mode, selected != null)
 
 
 ## The outline of the brick a puzzle hint asks for, or nothing.
@@ -489,48 +529,11 @@ func _buy_at(cell: Vector2i) -> void:
 		GameSfx.play(&"brick_bad")
 		_note_bad = true
 		if not sim.grid.is_brick(cell):
-			_note = tr("HUD_NEEDS_BRICK")
+			var pad: bool = InputHints.device == InputGlyphs.Device.GAMEPAD
+			_note = tr(BuildTips.worded("HUD_NEEDS_BRICK", pad))
 		else:
 			_note = tr("HUD_NONE_LEFT" if sim.plan.is_puzzle() else "HUD_NO_COINS")
 	update_view()
-
-
-func _idle_status() -> String:
-	if mode == Mode.TOY:
-		var text: String = tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
-		return text + "\n" + hud.toy_stats(sim, armed_toy)
-	if selected != null or sim.is_over() or sim.needs_sticker():
-		return ""
-	if sim.phase == TdSim.Phase.WAVE:
-		if sim.plan.is_puzzle():
-			return tr("PUZZLE_DEFEND")
-		return tr("HUD_DEFEND") if sim.coins >= sim.toy_price(ToyCatalog.Toy.SOLDIER) else ""
-	if sim.plan.is_puzzle():
-		return tr("PUZZLE_BUILD").format({"steps": sim.path_now()})
-	if sim.can_place_bricks():
-		if sim.brick_picks > 1:
-			return tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
-		return tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
-	return tr("HUD_READY")
-
-
-func _update_hints() -> void:
-	match mode:
-		Mode.PIECE:
-			hud.hints.set_hints(
-				[&"move_left", &"move_right", &"action_secondary", &"ui_accept", &"ui_cancel"],
-				["HINT_LEFT", "HINT_RIGHT", "HINT_ROTATE", "HINT_PLACE", "HINT_BACK"]
-			)
-		Mode.TOY, Mode.CURSOR:
-			hud.hints.set_hints(
-				[&"move_left", &"move_right", &"ui_accept", &"ui_cancel"],
-				["HINT_LEFT", "HINT_RIGHT", "HINT_SELECT", "HINT_BACK"]
-			)
-		_:
-			hud.hints.set_hints(
-				[&"ui_accept", &"action_secondary", &"pause"],
-				["HINT_SELECT", "HINT_CURSOR", "HINT_PAUSE"]
-			)
 
 
 # Helpers
@@ -542,6 +545,8 @@ func _reset() -> void:
 	armed_toy = -1
 	selected = null
 	_dragging = false
+	_press_cell = Vector2i(-1, -1)
+	_sell_armed = false
 	_note = ""
 	_note_bad = false
 
@@ -563,25 +568,24 @@ func _center_offset() -> Vector2i:
 	return Vector2i((extent.x - 1) / 2, (extent.y - 1) / 2)
 
 
+## The cell of the piece a finger holds: the middle of its lowest row on screen, so the piece
+## floats whole above the finger. The mouse and the keys hold it by the middle.
+func _held_by() -> Vector2i:
+	var middle: Vector2i = _center_offset()
+	if not _touch or offer < 0 or offer >= sim.brick_offer.size():
+		return middle
+	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
+	# In landscape the room is seen from the side: down on screen is +x on the grid.
+	if hud.is_portrait():
+		return Vector2i(middle.x, extent.y - 1)
+	return Vector2i(extent.x - 1, middle.y)
+
+
 func _clamped(wanted: Vector2i) -> Vector2i:
 	if offer < 0 or offer >= sim.brick_offer.size():
 		return wanted
 	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
 	return wanted.clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH, TdGrid.HEIGHT) - extent)
-
-
-func _nearest_free_brick(from: Vector2i) -> Vector2i:
-	var best: Vector2i = from
-	var best_distance: int = 9999
-	for index: int in TdGrid.SIZE:
-		var cell: Vector2i = TdGrid.cell_of(index)
-		if sim.grid.brick[index] == 0 or sim.combat.tower_at(cell) != null:
-			continue
-		var distance: int = absi(cell.x - from.x) + absi(cell.y - from.y)
-		if distance < best_distance:
-			best_distance = distance
-			best = cell
-	return best
 
 
 func _fraction(point: Vector2) -> Vector2:

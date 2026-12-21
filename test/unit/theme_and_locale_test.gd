@@ -196,8 +196,6 @@ func test_catalog_built_keys_are_translated() -> void:
 	for step: int in LadderCatalog.MAX + 1:
 		var step_key: String = LadderCatalog.text_key(step)
 		assert_bool(keys.has(step_key)).override_failure_message(step_key).is_true()
-	for kind: int in range(1, EnemyCatalog.COUNT):
-		if kind == EnemyCatalog.Kind.DUSTLING:
-			continue
+	for kind: int in EnemyCatalog.COUNT:
 		var bug_key: String = "BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()
 		assert_bool(keys.has(bug_key)).override_failure_message(bug_key).is_true()

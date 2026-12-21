@@ -67,6 +67,13 @@ func test_action_text_by_device() -> void:
 	assert_str(InputGlyphs.action_text(&"ui_cancel", InputGlyphs.Device.GAMEPAD)).is_equal("B")
 	assert_str(InputGlyphs.action_text(&"pause", InputGlyphs.Device.GAMEPAD)).is_equal("Start")
 	assert_str(InputGlyphs.action_text(&"ui_accept", InputGlyphs.Device.TOUCH)).is_equal("")
+	assert_str(InputGlyphs.action_text(InputGlyphs.MOVE, InputGlyphs.Device.KEYBOARD)).is_equal(
+		"WASD"
+	)
+	assert_str(InputGlyphs.action_text(InputGlyphs.MOVE, InputGlyphs.Device.GAMEPAD)).is_equal(
+		"D-Pad"
+	)
+	assert_str(InputGlyphs.action_text(InputGlyphs.MOVE, InputGlyphs.Device.TOUCH)).is_equal("")
 	assert_str(InputGlyphs.action_text(&"no_such_action", InputGlyphs.Device.KEYBOARD)).is_equal("")
 
 
