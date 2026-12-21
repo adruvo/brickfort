@@ -147,9 +147,11 @@ are stored as `InputEvent` objects in the config file, only for actions the play
   to `src/ui/theme/main_theme.tres`, the project default theme. Font: Fredoka (OFL).
 - Every screen works with keyboard, gamepad, mouse and touch: a first focus is set on
   open, focus states are visible, `UiOverlay` locks the screen below a modal and gives the
-  focus back on close.
+  focus back on close. In a run `Game.keep_focus()` hands the focus to the first control on
+  show when it is nowhere or on a hidden one (the start row as a wave begins, after the pause).
 - `ui_accept` and `ui_cancel` are overridden in `project.godot` to add gamepad A and B.
   Godot's defaults have no gamepad button for them.
+- `InputGlyphs.MOVE` is one hint for the four directions ("D-Pad", "WASD").
 - Gamepad prompts follow the pad that was used last (`InputGlyphs.pad_for`): Xbox labels,
   PlayStation (Cross, Circle, L1), Nintendo (the bottom button is B) and Steam Deck (View,
   Menu, L1). Steam sets `SteamDeck=1` on the Deck, which wins over the name of the pad.
@@ -256,7 +258,12 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                the tray leaves free; in the build phase they lie on their side
                                (picture, name and count in a row) to fit the low band; the stickers wrap into rows,
                                so the tray never grows over the rug
-  BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls
+  BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls; a finger holds a
+                               brick by its lowest row above the finger, Sell at a loss asks twice
+  WaveStrip taps               a tapped bug or sticker says what it does in the lane (GameHud.tell),
+                               until the player does the next thing
+  BuildTips                    onboarding tips, the status line and the button hints; tips that say
+                               "tap" name the pad buttons when a pad is in the hand (`worded`)
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   StickerPicker / ResultsScreen / PuzzleDoneScreen / StatsScreen / PauseMenu   overlays
                                (the pause names room, kind of run and wave, Game.where_line(), and restarts

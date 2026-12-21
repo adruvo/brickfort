@@ -35,7 +35,7 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments]  scripted playtest, screenshots in out\autoplay
+tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|touch|pad]  scripted playtest, out\autoplay
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default
 tools\balance.cmd 48 [rooms] [ladder|step-N|endless|twists] [free] [novice]  bot runs, see the file

@@ -16,6 +16,23 @@ without signing and was never started on a device.
 | No keyboard hints, no focus frames, no window or key settings on touch; larger rows | `input_glyphs.gd`, `ui_overlay.gd`, `settings_screen.gd` |
 | One purchase that unlocks the full game, restore, pending payments | `src/store/play_billing_iap.gd` |
 
+### Touch rules of the run (checked with `tools\autoplay.cmd 540x960 touch`)
+
+- A brick dragged by a finger floats above it, held by its lowest row on screen
+  (`BuildInput._held_by`, `TOUCH_LIFT` 150 units), so no cell of a 4-long brick is under the
+  finger. A ghost picked up where it lies keeps its place under the finger and never jumps.
+- A tap off the ghost moves the brick there; a drag from the same spot lifts it. A tap on the
+  ghost turns it, and a finger that rolls less than `TAP_PIXELS` while tapping never moves it.
+  Place and Undo are buttons in the tray.
+- A dragged brick slides along the edge of the rug while the finger is up to two cells beside it.
+- With a toy in hand, a finger shows the toy and its reach while it is down; lifting it buys.
+  A fresh toy sells for its full price until the wave starts, so a wrong spot costs nothing.
+- Sell asks a second tap ("Sell it?") when the toy would give back less than it cost, because
+  Sell sits next to Close.
+- No pinch or zoom: the rug always fits the screen. Info is a tap: a toy in the shop, a bug of
+  the next wave and a sticker of the run say in the lane what they do, a toy on the rug opens its
+  panel. Nothing needs a long press.
+
 Rules for new screens: give the content (not the background) to `SafeArea.keep(control)`;
 layouts computed by hand use `SafeArea.insets(self)` and follow
 `Events.safe_area_changed`. Never open a node directly from an application notification: the

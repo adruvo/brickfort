@@ -285,6 +285,8 @@ tools\autoplay.cmd 1280x800 smoke  the short walk that CI runs
 tools\autoplay.cmd 540x960 first   the first 15 minutes of a new player, from an empty save
 tools\autoplay.cmd 1920x1080 late  wave 20 of every room: is a full rug still readable?
 tools\autoplay.cmd 1280x800 release  the release checklist: settings, credits, demo end, a boss wave, endless results
+tools\autoplay.cmd 540x960 touch   fingers only: drag, turn, undo, toys, sell, a wave, the pause
+tools\autoplay.cmd 1280x800 pad    a gamepad only: every menu page, a run, pause, results
 tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
 
@@ -295,7 +297,22 @@ after each step and saves a PNG with `get_viewport().get_texture().get_image()` 
 own settings and save files and always runs with `NO_STEAM=1`. Exit code 0 and the line
 `AUTOPLAY OK` mean every step saw what it expected.
 
-Add `-sk` to a scenario (`play-sk`) to walk it in Slovak.
+Add `-sk` to a scenario (`play-sk`) to walk it in Slovak. In Slovak every picture also prints
+`TEXT OVERFLOW <picture>: <node> '<text>'` for each button or one-line label on show whose text
+is wider than its box, so cut text is found by numbers as well as by eye.
+
+- `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey
+  disc in the pictures is the finger (about 10 mm on a phone). It drags bricks from the tray to
+  a goal cell the way a player aims the ghost, checks that no cell of the held piece is under
+  the finger, turns the ghost by a tap, moves it by a tap, places, undoes, asks what the next
+  bug does, buys a toy, slips with a toy in hand, opens a toy, taps Sell once, starts a wave
+  and pauses. Run it in `540x960` and as a tall phone in `540x1200` (1080x2400 at half size).
+- `pad`: gamepad buttons only, at 1280x800 (set `SteamDeck=1` for the labels of the Deck).
+  Walks the focus with the d-pad to every menu page and back, the settings down to the credits,
+  the quit dialog, a puzzle box (hint, a failed try), then plays a brick, a toy, the rug cursor, a
+  wave, the pause with its restart dialog and settings, the sticker choice, the results and the
+  statistics. After every step it fails if nothing has the focus (and the cursor is not on the
+  rug) or the focus sits on a hidden control.
 
 - `smoke`: menu, toy shelf, settings (also in Slovak), a brick dragged with the mouse and
   turned by a tap, a brick placed with the keyboard, toys bought with the mouse, a wave,
@@ -390,6 +407,11 @@ same PC with other agents' processes running, two runs each: desktop 2.90, 2.82 
 average, p95 4.29, 4.02 / 4.02, 4.12; phone profile 3.85 / 3.93 ms busy per 16.7 ms frame,
 231 / 230 draw calls (desktop 238 / 240). A first pair gave 2.65 / 3.25 on the desktop; the
 repeat in the other order showed it was the load of the PC.
+
+On 2026-12-22 for 0.9.7 (input audit, Slovak), 0.9.6 / 0.9.7 on the same PC with other agents'
+processes running, two runs each in turns: desktop 3.60, 3.09 / 3.16, 3.62 ms average, p95 5.59,
+4.44 / 4.52, 5.66; phone profile 4.65, 4.54 / 4.23, 4.76 ms busy per 16.7 ms frame, 231 / 231
+draw calls. The two versions differ less than two runs of the same one.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its

@@ -26,6 +26,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5f. Polish 0.9.4 | the rest of the audit: a filled portrait tray, pops that read in a crowd, sounds measured and de-spammed, a shut door, short reasons | done |
 | 5g. Polish 0.9.5 | audit of the late game and the pages around it: stickers that wrap, a shelf a pad can read, a demo end with pictures, a pause that says where you are and restarts | done |
 | 5h. Polish 0.9.6 | the leftovers of the 0.9.5 audit: no tray behind the results, a rooms tile that counts rooms, room names on one line | done |
+| 5i. Polish 0.9.7 | one kind of hand at a time: fingers only in portrait, a gamepad only on the Deck, every page in Slovak | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -261,6 +262,40 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
 
+## Done in 0.9.7
+
+An input audit, one kind of hand at a time, with two new walks (`touch` and `pad`,
+`tools/playtest_hands.gd`), and the whole game in Slovak.
+
+Fingers only (540x960 and 540x1200):
+
+- The finger covered the lower half of a long brick. A dragged brick now floats whole above the
+  finger, a ghost that is picked up where it lies does not jump, a tap elsewhere moves it.
+- A tap that rolled a little moved the ghost and turned it. Under `TAP_PIXELS` it only turns.
+- A brick dragged past the edge of the rug froze; it now slides along the edge.
+- Sell sits next to Close and sold at a loss with one slip: it asks for a second tap then.
+- After picking it nobody could read what a sticker does, nor what a coming bug does. A tap on it
+  tells in the lane.
+
+A gamepad only (1280x800, labels of the Steam Deck):
+
+- The focus was lost when a wave started and after the pause. It goes to the first control on show.
+- The focus ring of the toys in the shop was cut off (only four blue corners were left), and a
+  toy in hand was a gray square. The ring is whole and the toy in hand is golden.
+- Tips that said "tap" name the buttons of the pad. The hints say "D-Pad Move" and "Place" instead
+  of Left, Right and Select, and name the speed button.
+- A hint of a puzzle box stayed in the lane during the wave.
+
+Slovak: clumsy sentences and wrong cases rewritten, the wave bar and the title of a toy shortened
+to one line, long names of puzzle boxes get a smaller font before they lose letters.
+
+Found on the way: from four stickers on the bugs of the wave shrank to 58 pixels in the portrait
+tray although half of it was empty (they fill it again), and the "+5" behind the row of stars on
+the results was white on cream.
+
+Open: with a pad or the keyboard the text of a sticker or a bug in the tray cannot be asked for
+(tap and click only).
+
 ## Known weak points (most important first)
 
 1. **Nobody has played a whole run by hand.** The scripted playtest drives the first bricks
@@ -273,8 +308,8 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
    or much harder than the numbers say.
 4. No real phone was measured, only an emulator (debug build).
 5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
-6. No real gamepad or Steam Deck was held: the pad labels follow the name the driver
-   reports, tested with names only.
+6. The `touch` and `pad` walks send the events of a finger and a pad, but no real gamepad or
+   Steam Deck was held: the pad labels follow the name the driver reports, tested with names only.
 7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`). The top as a
    favourite still costs the spreading bot some bedroom wins (53% against about 70%). All
    stickers are within about 14 points of each other, the noise of the study.
