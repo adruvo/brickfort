@@ -383,6 +383,30 @@ func _held() -> Array:
 	return [placing, armed_toy, selected]
 
 
+## A ribbon over the room for a big moment. In landscape it runs over the wall behind the rug, in
+## portrait over the half of the rug the moment is not in (low).
+func show_moment(
+	title: String, line: String, tone: Color, picture: Texture2D, seconds: float, low: bool
+) -> void:
+	var old: Node = get_node_or_null(^"MomentCard")
+	if old != null:
+		remove_child(old)
+		old.queue_free()
+	var full: Vector2 = get_viewport_rect().size
+	var free: Rect2 = free_rect()
+	var place: Rect2 = Rect2(free.position * full, free.size * full).grow_individual(-30, 0, -30, 0)
+	place.position.y += place.size.y - MomentCard.HIGH - 40.0 if _portrait and low else 70.0
+	if not _portrait:
+		place = place.grow_individual(-120.0, 0.0, -120.0, 0.0)
+	var card: MomentCard = MomentCard.create(place, title, line, tone, picture)
+	add_child(card)
+	card.play(seconds)
+
+
+func bug_picture(kind: int) -> Texture2D:
+	return _icons.bug_texture(kind)
+
+
 ## Takes a banner away early, so that the tip under it can be read.
 func end_banner() -> void:
 	board.end_banner()

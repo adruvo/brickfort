@@ -76,12 +76,6 @@ func _moments_in(room: int) -> void:
 	await _record("%s_entry_build" % id, 1.0, game, door)
 	game.start_wave()
 	await _record("%s_entry_wave" % id, 1.6, game, door)
-	# Pops in a crowd: once a dozen bugs walk, watch where the most of them are.
-	var waited: float = 12.0
-	while game.sim.enemies.alive_count < CROWD and waited > 0.0:
-		await get_tree().process_frame
-		waited -= 1.0 / 60.0
-	await _record("%s_crowd_pops" % id, 2.0, game, _crowd(game))
 	# Wait for the boss at the door, then watch it come in.
 	var boss: int = -1
 	var left: float = 30.0
@@ -92,14 +86,15 @@ func _moments_in(room: int) -> void:
 	if boss < 0:
 		_fail("no boss walked in in the %s" % id)
 		return
-	await _record("%s_boss_arrive" % id, 2.0, game, _bug_at(game, boss))
+	await _record("%s_boss_arrive" % id, 2.8, game, _bug_at(game, boss))
+	await _record("%s_crowd_pops" % id, 2.0, game, _crowd(game))
 	# The next hit is its last one.
 	game.time_boost = 3
 	while game.sim.enemies.alive[boss] != 0 and game.sim.phase == TdSim.Phase.WAVE:
 		game.sim.enemies.hp[boss] = minf(game.sim.enemies.hp[boss], 1.0)
 		await get_tree().process_frame
 	game.time_boost = 1
-	await _record("%s_boss_down" % id, 2.0, game, _bug_at(game, boss))
+	await _record("%s_boss_down" % id, 2.8, game, _bug_at(game, boss))
 	# The rest of the wave, then the confetti over the toy box.
 	game.time_boost = 4
 	while game.sim.phase == TdSim.Phase.WAVE:
@@ -108,7 +103,7 @@ func _moments_in(room: int) -> void:
 	await _record("%s_wave_clear_boss" % id, 2.0, game, _box(game))
 	await _wait(0.5)
 	if game.sticker_picker() != null:
-		game.sticker_picker().picked.emit(0)
+		game.sticker_picker().button(0).pressed.emit()
 		await _wait(0.4)
 	bot.play_build(game.sim)
 	game.build.reset()
@@ -119,6 +114,29 @@ func _moments_in(room: int) -> void:
 		await get_tree().process_frame
 	game.time_boost = 1
 	await _record("%s_wave_clear" % id, 2.0, game, _box(game))
+	await _record_the_end(id, game, room == RoomCatalog.Room.BEDROOM)
+
+
+## The end of the run: won in one room, lost in the other.
+func _record_the_end(id: String, game: Game, won: bool) -> void:
+	await _wait(1.0)
+	if game.sticker_picker() != null:
+		game.sticker_picker().button(0).pressed.emit()
+		await _wait(0.4)
+	if won:
+		game.sim.wave = WaveTable.COUNT
+	else:
+		game.sim.lives = 1
+	game.start_wave()
+	game.time_boost = 6
+	while game.sim.phase == TdSim.Phase.WAVE:
+		for slot: int in game.sim.enemies.count if won else 0:
+			game.sim.enemies.hp[slot] = minf(game.sim.enemies.hp[slot], 1.0)
+		if not won:
+			game.sim.enemies.hp_mult = 50.0
+		await get_tree().process_frame
+	game.time_boost = 1
+	await _record("%s_run_%s" % [id, "won" if won else "lost"], 3.4, game, _box(game))
 
 
 ## Saves every second frame for this long, and a contact sheet around the point.

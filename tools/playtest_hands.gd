@@ -457,7 +457,7 @@ func _pad_sticker(game: Game) -> void:
 		game.time_boost = 8
 		await _until(func() -> bool: return game.sim.phase != TdSim.Phase.WAVE, 90.0)
 		game.time_boost = 1
-		await _wait(0.8)
+		await _wait(Game.STICKER_WAIT + 0.6)
 		if game.sticker_picker() != null:
 			break
 	_expect(game.sticker_picker() != null, "a sticker choice in the first waves")

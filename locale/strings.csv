@@ -200,6 +200,7 @@ UPSELL_PENDING,Waiting for the payment. The full game unlocks when it arrives.,"
 UPSELL_NOTHING,No earlier purchase was found.,Nenašli sme žiadny skorší nákup.
 UPSELL_NO_STORE,The store cannot be reached right now.,Obchod teraz nie je dostupný.
 UPSELL_SHORT,Full game,Plná hra
+BOSS_DOWN,{name} is beaten!,Boss porazený: {name}!
 RESULT_WON,The toy box is safe!,Debna je v bezpečí!
 RESULT_LOST,The bugs are in the toy box!,Chrobáky sú v debni!
 RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}

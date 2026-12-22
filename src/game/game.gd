@@ -5,6 +5,14 @@ extends Control
 ## phase and books the result at the end. All rules are in src/sim.
 
 const SPEEDS: Array[int] = [1, 2, 3]
+## How long the end of a run is shown in the room before the results. A press skips it, and with
+## reduced motion the results come at once.
+const OUTRO_WON: float = 2.9
+const OUTRO_LOST: float = 2.3
+## Seconds between a cleared wave and the choice of a sticker, for the confetti.
+const STICKER_WAIT: float = 0.9
+const BOSS_TONE: Color = Color("8f1a2a")
+const WON_TONE: Color = Color("b06a00")
 
 ## The speed the player chose last, kept between runs.
 static var chosen_speed: int = 1
@@ -30,6 +38,9 @@ var _results: ResultsScreen
 var _leaving: bool = false
 ## The run is in the save data, only its screens are left.
 var _booked: bool = false
+## Seconds left of the end of the run, and what comes after it.
+var _outro_left: float = 0.0
+var _after_outro: Callable
 
 
 func _ready() -> void:
@@ -87,11 +98,19 @@ func _process(delta: float) -> void:
 	var still: bool = Juice.reduced_motion
 	_shake.strength = 0.0 if still else Settings.data.screen_shake
 	room.frame(alpha, delta, _shake.update(delta))
+	if _outro_left > 0.0:
+		_outro_left -= delta
+		if _outro_left <= 0.0:
+			_after_outro.call()
 	if ticks > 0:
 		hud.refresh(sim)
 
 
 func _input(event: InputEvent) -> void:
+	if _outro_left > 0.0 and event.is_pressed() and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_outro_left = 0.001
+		return
 	if InputHints.guard.blocks(event) or build.handle_input(event):
 		get_viewport().set_input_as_handled()
 
@@ -252,9 +271,15 @@ func _play_events() -> void:
 				var bug: int = int(events.value(index, 0))
 				GameSfx.play(ToyRoomSounds.pop_of(bug), 0.12)
 				if EnemyCatalog.is_boss(bug):
+					_boss_down(bug, events.value(index, 2))
 					_shake.add_trauma(0.8)
 					if not Juice.reduced_motion:
-						HitStop.trigger(get_tree(), 0.22, 0.08)
+						HitStop.trigger(get_tree(), 0.3, 0.08)
+				elif _is_last_bug():
+					room.moments.last_bug(
+						RoomSpace.world(events.value(index, 1), events.value(index, 2))
+					)
+					HitStop.trigger(get_tree(), 0.2, 0.22)
 			TdEvents.Kind.LEAKED:
 				GameSfx.play(&"leak")
 				_shake.add_trauma(0.4)
@@ -263,6 +288,7 @@ func _play_events() -> void:
 				GameSfx.play(ToyRoomSounds.call_of(int(events.value(index, 0))), 0.0)
 				GameSfx.play(&"boss_arrive", 0.0)
 				_shake.add_trauma(0.7)
+				_boss_in(int(events.value(index, 0)), events.value(index, 2))
 			TdEvents.Kind.WAVE_STARTED:
 				GameSfx.play(&"wave_start", 0.0)
 			TdEvents.Kind.WAVE_CLEARED:
@@ -310,13 +336,42 @@ func _play_events() -> void:
 func _on_wave_cleared(wave: int, bonus: int) -> void:
 	var boss: bool = _had_boss(wave)
 	GameSfx.play(&"boss_clear" if boss else &"wave_clear", 0.0)
-	room.celebrate(boss)
+	room.moments.celebrate(room.toy_box(), boss)
 	if boss:
 		_shake.add_trauma(0.35)
 	if sim.plan.is_puzzle():
 		return
 	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
 	_after_wave.call_deferred()
+
+
+## Nobody is left on the rug and nobody comes any more.
+func _is_last_bug() -> bool:
+	return sim.enemies.alive_count == 0 and sim.enemies_waiting() == 0
+
+
+## The name of a boss as it steps in. y: its row on the grid, for the free half in portrait.
+func _boss_in(kind: int, y: float) -> void:
+	var id: String = EnemyCatalog.IDS[kind].to_upper()
+	(
+		hud
+		. show_moment(
+			tr("BUG_%s" % id),
+			# Its name is the title: "The stag beetle! It lowers its horns" starts at "It".
+			tr("BUG_%s_TEXT" % id).get_slice("! ", 1),
+			BOSS_TONE,
+			hud.bug_picture(kind),
+			2.0,
+			y < TdGrid.HEIGHT * 0.5
+		)
+	)
+
+
+func _boss_down(kind: int, y: float) -> void:
+	var title: String = tr("BOSS_DOWN").format(
+		{"name": tr("BUG_%s" % EnemyCatalog.IDS[kind].to_upper())}
+	)
+	hud.show_moment(title, "", WON_TONE, null, 1.7, y < TdGrid.HEIGHT * 0.5)
 
 
 ## Did a boss walk in this wave?
@@ -339,6 +394,15 @@ func _after_wave() -> void:
 	if sim.plan.box_just_moved(sim.wave):
 		hud.banner(tr("TOAST_WAGON"), 4.5)
 		GameSfx.play(&"wagon", 0.0)
+	if sim.needs_sticker() and not Juice.reduced_motion:
+		# The confetti first, then the choice.
+		build.blocked = true
+		create_tween().tween_callback(_offer_sticker).set_delay(STICKER_WAIT)
+		return
+	_offer_sticker()
+
+
+func _offer_sticker() -> void:
 	_check_sticker()
 	if _picker == null:
 		UiOverlay.focus(hud.first_focus())
@@ -403,6 +467,21 @@ func _finish() -> void:
 	Platform.backend.store_stats()
 	Save.save_game()
 	GameSfx.play(&"win" if book.won else &"lose", 0.0)
+	_after_outro = _show_end.bind(book)
+	var seconds: float = OUTRO_WON if book.won else OUTRO_LOST
+	room.moments.run_over(room.toy_box(), book.won, seconds)
+	if Juice.reduced_motion:
+		_show_end(book)
+		return
+	room.toys.run_over(book.won)
+	var title: String = tr("RESULT_WON" if book.won else "RESULT_LOST")
+	hud.show_moment(title, "", WON_TONE if book.won else BOSS_TONE, null, seconds - 0.7, false)
+	if not book.won:
+		_shake.add_trauma(0.8)
+	_outro_left = seconds
+
+
+func _show_end(book: RunBook) -> void:
 	var house: HouseScreen = HouseScreen.for_book(book, Save.data, tr)
 	if house != null:
 		house.closed.connect(_show_results.bind(book))

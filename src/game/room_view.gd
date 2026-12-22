@@ -23,15 +23,8 @@ const NUMBER_FROM_COINS: float = 10.0
 const CALM_LANDSCAPE: float = 0.75
 ## A pop never gets weaker than this share, however full the rug is.
 const POP_FLOOR: float = 0.7
-const CONFETTI: Array[Color] = [
-	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
-]
 ## Golden sparks of an upgrade.
 const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
-const BOSS_RED: Color = Color("ff3d2e")
-const BOSS_DRUM_GAP: float = 0.42
-const PUNCH_DEGREES: float = 2.6
-const PUNCH_FADE: float = 2.4
 ## Bugs closer to the toy box than this many cells make it glow red.
 const ALARM_CELLS: float = 7.0
 const ALARM: Color = Color("ff3d2e")
@@ -55,6 +48,7 @@ var preview: PathLayer = PathLayer.new(Color("1d6fe0"), 0.95)
 ## Where the bugs come in.
 var doors: EntryLayer = EntryLayer.new()
 var camera: Camera3D = Camera3D.new()
+var moments: RoomMoments = RoomMoments.new(fx)
 
 var _sim: TdSim
 ## False until the first bind, so the markers of a loaded run do not pop in.
@@ -64,11 +58,11 @@ var _pitch: float = PITCH
 var _fov: float = FOV
 var _target: Vector3 = Vector3.ZERO
 var _distance: float = 30.0
+## Where the camera stands when nothing special happens.
+var _home: Vector3 = Vector3.ZERO
 var _aspect: float = 1.0
 ## 0 while building, 1 while a wave runs.
 var _calm: float = 0.0
-## 1 right after a punch, back to 0 over a moment.
-var _punch: float = 0.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 var _environment: Environment = Environment.new()
 ## A pulsing ring around the toy box while bugs come close.
@@ -270,36 +264,6 @@ func _upgraded(cell: Vector2i) -> void:
 	fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)
 
 
-## Confetti and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
-func celebrate(big: bool) -> void:
-	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
-	fx.ring(box + Vector3(0.0, 0.06, 0.0), 2.6 if big else 1.8, GameColors.GOLD, 0.7)
-	fx.confetti(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 70 if big else 40, 7.5 if big else 6.0)
-	if big:
-		fx.ring(box + Vector3(0.0, 0.08, 0.0), 4.0, Color("fff3c4"), 1.0)
-		var again: Callable = fx.confetti.bind(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 50, 8.5)
-		fx.later(0.36, again)
-		punch(0.7)
-
-
-func boss_arrives(door: Vector3) -> void:
-	_drum(door, 1.0)
-	fx.later(BOSS_DRUM_GAP, _drum.bind(door, 1.3))
-
-
-func _drum(door: Vector3, strength: float) -> void:
-	fx.ring(door, 2.2 * strength, BOSS_RED, 0.75)
-	fx.ring(door, 1.3 * strength, Color("ffe0a0"), 0.5)
-	fx.burst(door + Vector3(0.0, 0.3, 0.0), Color("7a6650"), 18, 4.2, 2.2)
-	punch(strength * 0.8)
-
-
-func punch(strength: float) -> void:
-	if Juice.reduced_motion:
-		return
-	_punch = maxf(_punch, strength)
-
-
 ## Path the bugs would take with these extra bricks. Empty list hides the preview.
 func show_preview_path(cells: Array[Vector2i]) -> void:
 	if cells.is_empty():
@@ -341,13 +305,17 @@ func play_event(events: TdEvents, index: int) -> void:
 			if boss and not Juice.reduced_motion:
 				# It swells and shakes first (EnemyLayer.gone), then it goes off.
 				fx.later(EnemyLayer.BOSS_GONE_SECONDS, _pop_bug.bind(kind, Vector2(x, y), full))
-				punch(0.7)
+				moments.boss_swells(RoomSpace.world(x, y, 0.07), EnemyLayer.BOSS_GONE_SECONDS)
 			else:
 				_pop_bug(kind, Vector2(x, y), full)
 			if d >= NUMBER_FROM_COINS:
-				var coins: String = "+%d" % int(d)
 				var at: Vector3 = RoomSpace.world(x, y, height + 0.7)
-				fx.number(at, coins, GameColors.GOLD, EnemyCatalog.is_boss(kind))
+				var pay: Callable = fx.number.bind(at, "+%d" % int(d), GameColors.GOLD, boss)
+				# The pay of a boss comes with the bang, or it would hide its face.
+				if boss and not Juice.reduced_motion:
+					fx.later(EnemyLayer.BOSS_GONE_SECONDS, pay)
+				else:
+					pay.call()
 		TdEvents.Kind.LEAKED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.3, Color("ff5a5a"), 0.45)
 			fx.number(RoomSpace.world(x, y, 1.5), "-%d" % int(d), Color("ff6b6b"), true)
@@ -391,7 +359,7 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.GULP:
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), roundi(6.0 * full), 1.6)
 		TdEvents.Kind.BOSS_IN:
-			boss_arrives(RoomSpace.world(x, y, 0.08))
+			moments.boss_arrives(RoomSpace.world(x, y, 0.08))
 
 
 ## A pop is the reward of a hit: the crowd calms the hits around it but not the pop itself, and
@@ -407,16 +375,13 @@ func _pop_bug(kind: int, at: Vector2, full: float) -> void:
 		fx.pop(high, color, roundi(10.0 * strength), size, 0.62 + 0.12 * strength, puff)
 		return
 	fx.pop(high, color, 26, size * 1.4, 2.2, puff)
-	fx.hit(high, 2.6, GameColors.GOLD, FxLayer.Hit.SPARKS, 0.45)
-	fx.confetti(high + Vector3(0.0, 0.2, 0.0), CONFETTI, 60, 7.0)
-	fx.ring(RoomSpace.world(at.x, at.y, 0.06), 3.4, GameColors.GOLD, 0.8)
-	punch(1.0)
+	moments.boss_bursts(high)
 
 
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	toys.update(_sim.combat, _sim.enemies, _yaw, delta)
 	wagon.update(delta)
-	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
+	var box: Vector3 = toy_box()
 	_watch_box(box, delta)
 	trophy.position = box + Vector3(0.0, 0.5, 0.0)
 	if not Juice.reduced_motion:
@@ -426,9 +391,17 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	ground.update(_sim.combat, alpha)
 	camera.h_offset = shake.x * SHAKE_SCALE
 	camera.v_offset = shake.y * SHAKE_SCALE
-	if _punch > 0.0:
-		_punch = maxf(_punch - delta * PUNCH_FADE, 0.0)
-		camera.fov = _fov - PUNCH_DEGREES * _punch * _punch
+	var closer: Vector2 = moments.update(delta)
+	camera.fov = _fov * (1.0 - closer.x) - closer.y
+	camera.position = _home + moments.look_shift(_target)
+	var bright: float = moments.light_share()
+	_sun.light_energy = RoomLight.SUN_ENERGY[room] * bright
+	_environment.ambient_light_energy = RoomLight.SKY_ENERGY[room] * lerpf(1.0, bright, 0.8)
+
+
+## Where the toy box stands now, also on its wagon.
+func toy_box() -> Vector3:
+	return wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
 
 
 ## Bricks, toys and the floor step back while a wave runs, and come back after it.
@@ -545,6 +518,7 @@ func _apply_camera() -> void:
 	camera.fov = _fov
 	camera.position = _target + back * _distance
 	camera.look_at(_target, Vector3.UP)
+	_home = camera.position
 	fx.eye = back
 	enemies.eye = back
 	fx.portrait = _aspect < 1.0

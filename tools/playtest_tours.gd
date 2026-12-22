@@ -89,7 +89,7 @@ func _beginner_run(label: String, last_wave: int) -> void:
 	var bot: TdBot = TdBot.new(FIRST_BOT_SEED, TdBot.Style.NOVICE)
 	while game.results() == null and game.sim.wave <= last_wave and not _failed:
 		var wave: int = game.sim.wave
-		await _wait(0.5)
+		await _wait(Game.STICKER_WAIT + 0.4)
 		if game.sticker_picker() != null:
 			await _shot("%s_w%02d_sticker" % [label, wave])
 			await _key(KEY_ENTER)
