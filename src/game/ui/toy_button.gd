@@ -1,34 +1,41 @@
 class_name ToyButton
 extends Button
-## One toy in the shop: a big picture, a big price and the small name. A toy the coins do not
-## reach keeps its picture and price readable on a pale tile, in a quiet color. Toys that are
-## not unlocked yet are not in the shop at all (GameHud).
+## One toy in the shop: a niche in the furniture with the toy in it and a price tag on the edge of
+## the board below. Light falls into the niches the coins reach, the others lie in the dark. With
+## many toys on sale the niches are narrow and leave the name to the lane above (GameHud). Toys
+## that are not unlocked yet are not in the shop at all.
 
-const GAP: float = 8.0
-## From this width on the name stands above the price, not under the picture.
-const WIDE: float = 210.0
-## From this height on the picture stands above the price and the name.
-const TALL: float = 150.0
+## The board the toy stands on; the name or the price is pinned to it.
+const BOARD: float = 34.0
+## Under this width a niche shows picture and price only.
+const NARROW: float = 160.0
+## From this height on the picture stands above the price, over the whole width.
+const TALL: float = 140.0
+## A tile wider than this many times its height has the price beside the toy, not under it.
+const WIDE: float = 1.35
 const COIN_SIDE: float = 26.0
-const NAME_HIGH: float = 30.0
 const SMALLEST_NAME: int = 18
-const POOR_PRICE: Color = Color("766c70")
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
-const POOR: Color = Color(1.0, 1.0, 1.0, 0.45)
-const POOR_FOCUSED: Color = Color(1.0, 1.0, 1.0, 0.8)
+const SHADE: Color = Color("20141c")
+const POOR_TAG: Color = Color("c2a98a")
+const POOR_PICTURE: Color = Color(0.8, 0.76, 0.82)
 
 var toy: int = 0
 var locked: bool = false
 var armed: bool = false
+var look: TrayLook = TrayLook.of(RoomCatalog.Room.BEDROOM)
 
 var _picture: TextureRect = TextureRect.new()
 var _name: Label = Label.new()
 var _price: Label = Label.new()
 var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, COIN_SIDE)
+var _rich: bool = true
+var _tag: Rect2 = Rect2()
 
 
 func _init() -> void:
+	theme_type_variation = &"NicheButton"
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -38,6 +45,7 @@ func _init() -> void:
 	_name.clip_text = true
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_name)
 	add_child(_coin)
 	_price.theme_type_variation = &"StatLabel"
@@ -58,74 +66,76 @@ func setup(toy_id: int, picture: Texture2D) -> void:
 func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left: int = -1) -> void:
 	locked = is_locked
 	armed = is_armed
+	_rich = affordable
 	_coin.visible = left < 0
-	_price.text = str(price) if left < 0 else "x%d" % left
-	_price.add_theme_color_override("font_color", Palette.TEXT if affordable else POOR_PRICE)
-	_picture.modulate = Color.WHITE if affordable else Color(0.86, 0.84, 0.86, 0.8)
-	_name.modulate.a = 1.0 if affordable else 0.78
-	_coin.modulate = Color.WHITE if affordable else Color(0.8, 0.78, 0.8, 0.7)
-	# The focus ring pales with the tile, so a tile in focus pales less.
-	var pale: Color = POOR_FOCUSED if has_focus() else POOR
-	self_modulate = Color.WHITE if affordable or is_armed else pale
+	var text: String = str(price) if left < 0 else "x%d" % left
+	if text != _price.text:
+		_price.text = text
+		_place()
+	_picture.modulate = Color.WHITE if affordable or is_armed else POOR_PICTURE
+	_coin.modulate = Color.WHITE if affordable else Color(0.8, 0.76, 0.76, 0.9)
+	_paint_price()
 	queue_redraw()
 
 
+## Without its name the lane has to tell what the toy is.
+func is_narrow() -> bool:
+	return size.x < NARROW
+
+
+## The price stands on the tag of a narrow niche, else on the back of the niche.
+func _paint_price() -> void:
+	var on_back: bool = not is_narrow()
+	var light: bool = on_back and not _rich and not armed
+	_price.add_theme_color_override("font_color", TrayLook.CREAM if light else Palette.TEXT)
+	_price.modulate.a = 0.86 if light else 1.0
+
+
 func _place() -> void:
-	var inner: Rect2 = Rect2(Vector2.ZERO, size).grow(-GAP)
-	inner.size.y -= 2.0
-	var wide: bool = size.x >= WIDE
-	var high: float = inner.size.y if wide else inner.size.y - NAME_HIGH + 4.0
-	var side: float = minf(high, inner.size.x * (0.4 if wide else 0.48))
-	var spill: float = side * (OVERSCAN - 1.0)
-	_picture.position = (
-		inner.position + Vector2(-spill * 0.5, (high - side) * 0.5 - spill * (0.5 if wide else 1.0))
-	)
-	_picture.size = Vector2(side + spill, side + spill)
-	var left: float = inner.position.x + side + 6.0
-	var price_top: float = inner.position.y
-	var price_high: float = high
-	if wide:
-		var middle: float = inner.get_center().y
-		_name.position = Vector2(left, middle - NAME_HIGH - 4.0)
-		_name.size = Vector2(inner.end.x - left, NAME_HIGH)
-		price_top = middle - 4.0
-		price_high = 38.0
-	else:
-		_name.position = Vector2(inner.position.x, inner.end.y - NAME_HIGH)
-		_name.size = Vector2(inner.size.x, NAME_HIGH)
-	_name.horizontal_alignment = (
-		HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
-	)
-	_name.add_theme_font_size_override("font_size", _name_size(25))
-	_price.add_theme_font_size_override("font_size", 30)
-	_coin.size = Vector2(COIN_SIDE, COIN_SIDE)
-	if not wide and size.y >= TALL:
-		_place_tall(inner)
+	if size.x < 20.0:
 		return
-	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_coin.position = Vector2(left, price_top + (price_high - COIN_SIDE) * 0.5)
-	var text_left: float = left + (COIN_SIDE + 4.0 if _coin.visible else 0.0)
-	_price.position = Vector2(text_left, price_top)
-	_price.size = Vector2(inner.end.x - text_left, price_high)
-
-
-## Few toys on sale have tall tiles: the picture over the whole width, the price, the name.
-func _place_tall(inner: Rect2) -> void:
-	var high: float = 40.0
-	var top: float = inner.size.y - NAME_HIGH - high
-	var side: float = minf(top * OVERSCAN, inner.size.x)
-	_picture.position = Vector2(
-		inner.get_center().x - side * 0.5, inner.position.y + (top - side) * 0.5
-	)
-	_picture.size = Vector2(side, side)
-	var middle: float = inner.get_center().x
+	var narrow: bool = is_narrow()
+	var tall: bool = not narrow and size.y >= TALL and size.x < size.y * WIDE
+	var niche: Rect2 = Rect2(Vector2(5.0, 6.0), size - Vector2(10.0, BOARD + 4.0))
+	_name.visible = not narrow
+	_tag = Rect2(6.0, size.y - BOARD, size.x - 12.0, BOARD - 4.0)
+	_price.add_theme_font_size_override("font_size", 28 if narrow else 31)
+	var wide: float = _price.get_combined_minimum_size().x
 	var coin: float = COIN_SIDE + 4.0 if _coin.visible else 0.0
-	var text: float = 54.0
-	var left: float = middle - (coin + text) * 0.5
-	_coin.position = Vector2(left, inner.position.y + top + (high - COIN_SIDE) * 0.5)
-	_price.position = Vector2(left + coin, inner.position.y + top)
-	_price.size = Vector2(text, high)
-	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var picture: Rect2 = niche
+	var price: Rect2
+	if narrow:
+		var tag: float = minf(coin + wide + 18.0, size.x - 6.0)
+		_tag = Rect2((size.x - tag) * 0.5, size.y - BOARD, tag, BOARD - 3.0)
+		price = Rect2(_tag.position.x + 9.0, _tag.position.y, coin + wide, _tag.size.y)
+	elif tall:
+		picture.size.y -= 54.0
+		price = Rect2(
+			niche.get_center().x - (coin + wide) * 0.5, niche.end.y - 38.0, coin + wide, 36.0
+		)
+	else:
+		picture.size.x = minf(niche.size.x * 0.5, niche.size.y * 1.2)
+		var left: float = picture.end.x + 2.0
+		price = Rect2(
+			left + maxf((niche.end.x - left - coin - wide) * 0.5, 0.0),
+			niche.position.y,
+			coin + wide,
+			niche.size.y
+		)
+	var side: float = minf(picture.size.x, picture.size.y) * (1.08 if tall else OVERSCAN)
+	_picture.size = Vector2(side, side)
+	_picture.position = Vector2(
+		picture.get_center().x - side * 0.5, picture.end.y - side * (1.0 - (OVERSCAN - 1.0) * 0.3)
+	)
+	_coin.size = Vector2(COIN_SIDE, COIN_SIDE)
+	_coin.position = Vector2(price.position.x, price.get_center().y - COIN_SIDE * 0.5)
+	_price.position = Vector2(price.position.x + coin, price.position.y)
+	_price.size = Vector2(wide, price.size.y)
+	_name.position = _tag.position + Vector2(4.0, 0.0)
+	_name.size = _tag.size - Vector2(8.0, 0.0)
+	_name.add_theme_font_size_override("font_size", _name_size(25))
+	_paint_price()
+	queue_redraw()
 
 
 ## A long name gets a smaller font before it would lose letters.
@@ -143,10 +153,39 @@ func _name_size(wanted: int) -> int:
 
 
 func _draw() -> void:
+	var hot: bool = is_hovered() or button_pressed
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.set_corner_radius_all(8)
+	box.bg_color = look.lit if _rich else look.dark.lerp(look.lit, 0.24)
 	if armed:
-		var fill: StyleBoxFlat = StyleBoxFlat.new()
-		fill.bg_color = Color(Palette.STAR, 0.3)
-		fill.set_corner_radius_all(ThemeBuilder.RADIUS)
-		draw_style_box(fill, Rect2(Vector2.ZERO, size))
-		var ring: StyleBox = get_theme_stylebox(&"focus", &"Button")
-		draw_style_box(ring, Rect2(Vector2.ZERO, size))
+		box.bg_color = Color("ffd24a")
+	elif hot:
+		box.bg_color = box.bg_color.lightened(0.14)
+	var niche: Rect2 = Rect2(Vector2.ZERO, Vector2(size.x, size.y - BOARD * 0.5))
+	draw_style_box(box, niche)
+	# The shade of the board above and of the left wall.
+	for step: int in 4:
+		var deep: float = 5.0 + 5.0 * float(step)
+		draw_rect(Rect2(3.0, 0.0, size.x - 6.0, deep), Color(SHADE, 0.11))
+		draw_rect(Rect2(0.0, 4.0, deep * 0.6, niche.size.y - 4.0), Color(SHADE, 0.05))
+	# Where the toy stands.
+	var foot: Vector2 = Vector2(_picture.position.x + _picture.size.x * 0.5, size.y - BOARD - 1.0)
+	draw_set_transform(foot, 0.0, Vector2(1.0, 0.24))
+	draw_circle(Vector2.ZERO, _picture.size.x * 0.34, Color(SHADE, 0.28), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+	# The board with its lit upper edge.
+	var board: Rect2 = Rect2(0.0, size.y - BOARD + 1.0, size.x, BOARD - 1.0)
+	box.bg_color = look.body
+	box.set_corner_radius_all(4)
+	draw_style_box(box, board)
+	draw_rect(Rect2(0.0, board.position.y, size.x, 4.0), look.body.lightened(0.3))
+	draw_rect(Rect2(0.0, size.y - 4.0, size.x, 4.0), look.body.darkened(0.4))
+	# The tag pinned to it.
+	box.bg_color = TrayLook.PAPER if _rich or armed else POOR_TAG
+	box.set_corner_radius_all(7)
+	box.shadow_color = Color(SHADE, 0.35)
+	box.shadow_size = 2
+	box.shadow_offset = Vector2(0.0, 2.0)
+	draw_style_box(box, _tag)
+	if armed:
+		draw_style_box(get_theme_stylebox(&"focus", &"Button"), Rect2(Vector2.ZERO, size))

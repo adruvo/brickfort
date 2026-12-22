@@ -6,6 +6,8 @@ enum Kind { HEART, COIN, STAR, FLAG, LOCK, PATH, PAUSE, LADDER }
 
 var kind: Kind = Kind.HEART
 var tint: Color = Color.WHITE
+## The dark parts: poles, arrows and bars. Light on the wood of the tray.
+var ink: Color = Palette.TEXT
 
 
 static func create(icon_kind: Kind, size_px: float = 44.0) -> HudIcon:
@@ -18,14 +20,20 @@ static func create(icon_kind: Kind, size_px: float = 44.0) -> HudIcon:
 
 
 func _draw() -> void:
-	paint(self, kind, Rect2(Vector2.ZERO, size), tint)
+	paint(self, kind, Rect2(Vector2.ZERO, size), tint, ink)
 
 
 ## Draws an icon into any canvas item (cards and buttons reuse it).
-static func paint(canvas: CanvasItem, icon_kind: Kind, rect: Rect2, modulate_color: Color) -> void:
+static func paint(
+	canvas: CanvasItem,
+	icon_kind: Kind,
+	rect: Rect2,
+	modulate_color: Color,
+	dark: Color = Palette.TEXT
+) -> void:
 	var center: Vector2 = rect.get_center()
 	var unit: float = minf(rect.size.x, rect.size.y) * 0.5
-	var ink: Color = Palette.TEXT * modulate_color
+	var ink: Color = dark * modulate_color
 	match icon_kind:
 		Kind.HEART:
 			var red: Color = Color("e5383b") * modulate_color

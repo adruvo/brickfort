@@ -19,6 +19,8 @@ var _top_level: Label = Label.new()
 func _init() -> void:
 	name = "Tower"
 	add_theme_constant_override("separation", 8)
+	var paper: StyleBoxFlat = TrayLook.paper()
+	draw.connect(func() -> void: draw_style_box(paper, Rect2(Vector2.ZERO, size)))
 	_title.theme_type_variation = &"SmallBoldLabel"
 	_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

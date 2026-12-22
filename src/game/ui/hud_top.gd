@@ -1,59 +1,59 @@
 class_name HudTop
 extends Control
-## The top of the HUD: lives, coins, wave, the length of the walk, speed and pause. One bar in
-## portrait. In landscape the numbers and the two buttons are cards of their own in the corners,
-## so that the wall and the window of the room show between them.
+## The numbers of a run (lives, coins, wave, the length of the walk) and the two buttons for speed
+## and pause. The numbers are painted on the top board of the tray (stats, GameHud puts them
+## there), so nothing but two small buttons lies over the room.
 
 const MARGIN: float = 16.0
+const ICON: float = 44.0
+const LETTERS: int = 38
+const LETTERS_LEAST: int = 26
+const STATS_HIGH: float = 56.0
+const SHADE: Color = Color("2a1a1c")
 
 var speed_button: Button = Button.new()
 var pause_button: Button = Button.new()
+## The row of numbers, a child of the tray.
+var stats: HBoxContainer = HBoxContainer.new()
+## How wide the row may get.
+var limit: float = 1000.0
 
-var _bar: PanelContainer = PanelContainer.new()
-var _row: HBoxContainer = HBoxContainer.new()
-var _keys: PanelContainer = PanelContainer.new()
 var _keys_row: HBoxContainer = HBoxContainer.new()
 var _lives: Label = Label.new()
 var _coins: Label = Label.new()
 var _wave: Label = Label.new()
 var _walk: Label = Label.new()
 var _step: Label = Label.new()
-var _step_icon: HudIcon = HudIcon.create(HudIcon.Kind.LADDER, 46.0)
+var _step_icon: HudIcon = HudIcon.create(HudIcon.Kind.LADDER, ICON)
 var _run_stats: Array[Control] = []
+var _numbers: Array[Label] = []
 var _portrait: bool = true
 var _walk_now: int = -1
 var _shown_lives: int = -1
 var _shown_coins: int = -1
+var _measured: String = ""
 
 
 func _init() -> void:
 	name = "Top"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_bar.theme_type_variation = &"HudPanel"
-	add_child(_bar)
-	_keys.theme_type_variation = &"HudPanel"
-	add_child(_keys)
-	_row.add_theme_constant_override("separation", 10)
-	_bar.add_child(_row)
-	_stat(HudIcon.Kind.HEART, _lives)
-	_gap(14.0)
-	_stat(HudIcon.Kind.COIN, _coins)
-	_gap(14.0)
-	_run_stats.assign(_row.get_children())
-	_stat(HudIcon.Kind.FLAG, _wave)
-	_gap(8.0)
-	_stat(HudIcon.Kind.PATH, _walk)
-	_row.add_child(_step_icon)
+	stats.name = "Stats"
+	stats.custom_minimum_size.y = STATS_HIGH
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.add_theme_constant_override("separation", 6)
+	_stat(HudIcon.create(HudIcon.Kind.HEART, ICON), _lives)
+	_stretch()
+	_stat(HudIcon.create(HudIcon.Kind.COIN, ICON), _coins)
+	_stretch()
+	_run_stats.assign(stats.get_children())
+	_stat(HudIcon.create(HudIcon.Kind.FLAG, ICON), _wave)
+	_stretch()
+	_stat(HudIcon.create(HudIcon.Kind.PATH, ICON), _walk)
 	_step.name = "Step"
-	_step.theme_type_variation = &"StatLabel"
-	_step.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_row.add_child(_step)
-	var spacer: Control = Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_row.add_child(spacer)
+	_stat(_step_icon, _step)
 	_keys_row.add_theme_constant_override("separation", 10)
-	_row.add_child(_keys_row)
+	add_child(_keys_row)
 	speed_button.name = "Speed"
 	speed_button.custom_minimum_size = Vector2(108.0, 88.0)
 	speed_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -71,28 +71,11 @@ func _init() -> void:
 ## right: how much of the right side belongs to the tray.
 func layout(portrait: bool, right: float) -> void:
 	_portrait = portrait
-	var home: Control = _row if portrait else _keys
-	if _keys_row.get_parent() != home:
-		_keys_row.get_parent().remove_child(_keys_row)
-		home.add_child(_keys_row)
-	_keys.visible = not portrait
-	# Both cards are equally high in landscape.
-	_bar.custom_minimum_size.y = 0.0 if portrait else _keys.get_combined_minimum_size().y
-	if portrait:
-		_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE)
-		_bar.offset_right = -MARGIN
-	else:
-		_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE)
-		_keys.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
-		_keys.offset_right = -right
-		_keys.offset_left = -right - _keys.get_combined_minimum_size().x
-		_keys.offset_top = MARGIN
-	_bar.offset_left = MARGIN
-	_bar.offset_top = MARGIN
-
-
-func bar_height() -> float:
-	return _bar.size.y
+	_keys_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	_keys_row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_keys_row.offset_right = -right - MARGIN
+	_keys_row.offset_left = _keys_row.offset_right - _keys_row.get_combined_minimum_size().x
+	_keys_row.offset_top = MARGIN
 
 
 ## walk_after: the walk with the brick in hand, -1 without one. title: the name of a puzzle box.
@@ -111,15 +94,12 @@ func refresh(sim: TdSim, placing: bool, walk_after: int, title: String) -> void:
 	if title.is_empty():
 		_wave.text = (str(sim.wave) if sim.plan.endless else "%d/%d" % [sim.wave, WaveTable.COUNT])
 	_refresh_walk(sim, placing, walk_after)
-	_step.visible = sim.rung > 0 and not (_portrait and placing)
+	_step.visible = sim.rung > 0 and not placing
 	_step_icon.visible = _step.visible
 	_step.text = str(sim.rung)
 	for part: Control in _run_stats:
 		part.visible = not sim.plan.is_puzzle()
-	var wide: float = _bar.get_combined_minimum_size().x
-	if not _portrait and not is_equal_approx(_bar.size.x, wide):
-		# A shorter number gives its room back to the wall.
-		_bar.size.x = wide
+	_fit()
 
 
 ## How far the bugs walk, and how far with the brick in hand: what a maze is about.
@@ -130,24 +110,50 @@ func _refresh_walk(sim: TdSim, placing: bool, walk_after: int) -> void:
 	if not placing and sim.grid.walk_ahead() >= 0:
 		# The way once the wagon rolled on.
 		_walk.text += " (%d)" % sim.grid.walk_ahead()
-	var tone: Color = Palette.TEXT
+	var tone: Color = TrayLook.CREAM
 	if placing and walk_after >= 0 and walk_after != _walk_now:
 		_walk.text += " > %d" % walk_after
 		tone = Palette.positive() if walk_after > _walk_now else Palette.negative()
+		tone = tone.lightened(0.55)
 	_walk.add_theme_color_override("font_color", tone)
 
 
-func _stat(kind: HudIcon.Kind, label: Label) -> void:
-	_row.add_child(HudIcon.create(kind, 50.0))
+## Long numbers and the names of puzzle boxes get smaller letters before the row grows too wide.
+func _fit() -> void:
+	var key: String = "%d" % int(limit)
+	for label: Label in _numbers:
+		if label.visible:
+			key += "|" + label.text
+	if key == _measured or not is_inside_tree():
+		return
+	_measured = key
+	var letters: int = LETTERS
+	while letters >= LETTERS_LEAST:
+		for label: Label in _numbers:
+			label.add_theme_font_size_override("font_size", letters)
+		if stats.get_combined_minimum_size().x <= limit:
+			break
+		letters -= 2
+
+
+func _stat(icon: HudIcon, label: Label) -> void:
+	icon.ink = TrayLook.CREAM
+	stats.add_child(icon)
 	label.theme_type_variation = &"StatLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_row.add_child(label)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", TrayLook.CREAM)
+	label.add_theme_color_override("font_outline_color", SHADE)
+	label.add_theme_constant_override("outline_size", 8)
+	stats.add_child(label)
+	_numbers.append(label)
 
 
-func _gap(width: float) -> void:
+func _stretch() -> void:
 	var gap: Control = Control.new()
-	gap.custom_minimum_size = Vector2(width, 0.0)
-	_row.add_child(gap)
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats.add_child(gap)
 
 
 func _punch(label: Label) -> void:

@@ -28,6 +28,7 @@ const SKY: Shader = preload("res://src/game/shaders/sky.gdshader")
 const BRICK: Shader = preload("res://src/game/shaders/brick.gdshader")
 const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
 const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
+const TRAY: Shader = preload("res://src/game/shaders/tray.gdshader")
 ## The even light of icons and of the house at the end.
 const NO_ROOM: int = -1
 ## How much closer toys count when a bug overlaps them (nearer in plastic.gdshader).

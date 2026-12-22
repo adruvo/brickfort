@@ -1,23 +1,24 @@
 class_name TrayBoard
 extends PanelContainer
 ## The message lane on top of the tray: every announcement, tip and status is written here,
-## so that nothing ever covers the rug. News are light on dark, the status is plain text, while
-## a boss is on the rug the lane shows how much of it is left, and otherwise during a wave how
-## many of its bugs are still about.
+## so that nothing ever covers the rug. It is a slate: news stand in a bright rim, the status is
+## plain, while a boss is on the rug the lane shows how much of it is left, and otherwise during a
+## wave how many of its bugs are still about. A tile under the pointer or in focus is explained
+## here as long as it is looked at (peek).
 
-const TALL: float = 112.0
-const LOW: float = 84.0
+const TALL: float = 92.0
+const LOW: float = 74.0
 const FONT_SIZES: Array[int] = [28, 26, 24, 22, 20, 18]
 
 var _label: Label = Label.new()
 var _banner: String = ""
 var _banner_left: float = 0.0
 var _tip: String = ""
+var _peek: String = ""
 var _status: String = ""
 var _bad: bool = false
 var _boss: String = ""
 var _boss_share: float = 0.0
-var _plate: bool = false
 var _wave: String = ""
 var _wave_share: float = 0.0
 ## The bar under the text: 0 none, 1 the boss, 2 the wave.
@@ -62,6 +63,13 @@ func show_tip(key: String) -> void:
 	if key != _tip:
 		_tip = key
 		_paint()
+
+
+## What the pointer or the focus rests on. "" when it is nothing.
+func peek(text: String) -> void:
+	if text != _peek:
+		_peek = text
+		_paint(false)
 
 
 func show_status(text: String, bad: bool) -> void:
@@ -113,24 +121,27 @@ func _paint(pop: bool = true) -> void:
 	# A short banner wins, then a bad status, the boss and the wave under way; an onboarding
 	# tip or a plain status only when neither a boss nor a wave needs the lane.
 	var banner: bool = _banner_left > 0.0
-	var boss: bool = not banner and not _bad and not _boss.is_empty()
-	var wave: bool = not banner and not _bad and not boss and not _wave.is_empty()
+	var peeks: bool = not banner and not _bad and not _peek.is_empty()
+	var free: bool = not banner and not _bad and not peeks
+	var boss: bool = free and not _boss.is_empty()
+	var wave: bool = free and not boss and not _wave.is_empty()
 	var text: String = news()
-	if boss:
+	if peeks:
+		text = _peek
+	elif boss:
 		text = _boss
 	elif wave:
 		text = _wave
 	elif text.is_empty():
 		text = _status
-	var fresh: bool = not boss and not wave and not news().is_empty()
+	var fresh: bool = not peeks and not boss and not wave and not news().is_empty()
 	_bar = 1 if boss else (2 if wave else 0)
-	_plate = fresh or _bar > 0
-	theme_type_variation = &"BoardPlate" if _plate else &"BoardPlain"
-	_label.theme_type_variation = &"LightLabel" if _plate else &"SmallBoldLabel"
+	theme_type_variation = &"BoardPlate" if fresh or _bad else &"BoardPlain"
+	_label.theme_type_variation = &"LightLabel"
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP if _bar > 0 else VERTICAL_ALIGNMENT_CENTER
 	_label.remove_theme_color_override("font_color")
-	if _bad and not _plate:
-		_label.add_theme_color_override("font_color", Palette.negative())
+	if _bad and not banner:
+		_label.add_theme_color_override("font_color", Palette.negative().lightened(0.6))
 	_label.text = text
 	_fit()
 	queue_redraw()
@@ -162,9 +173,9 @@ func _draw() -> void:
 		return
 	var share: float = _boss_share if _bar == 1 else _wave_share
 	var tint: Color = Palette.ACCENT_BRIGHT if _bar == 1 else Palette.STAR
-	var bar: Rect2 = Rect2(24.0, size.y - 42.0, size.x - 48.0, 24.0)
+	var bar: Rect2 = Rect2(24.0, size.y - 32.0, size.x - 48.0, 20.0)
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.set_corner_radius_all(12)
+	box.set_corner_radius_all(10)
 	box.bg_color = Color(Palette.SURFACE, 0.2)
 	draw_style_box(box, bar)
 	box.bg_color = tint

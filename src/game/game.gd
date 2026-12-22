@@ -56,6 +56,8 @@ func _ready() -> void:
 	add_child(_lens)
 	add_child(hud)
 	add_child(build)
+	hud.furnish(sim.room)
+	hud.tray_changed.connect(_layout_room)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
 	room.bind(sim)
 	build.bind(sim, room, hud)
@@ -250,10 +252,15 @@ func _twist_line() -> String:
 
 
 func _layout() -> void:
+	hud.layout(get_viewport_rect().size.aspect() < 1.0)
+	# A new layout sizes the tray for its toys first, or the room would be framed twice.
+	hud.refresh(sim)
+	_layout_room()
+
+
+func _layout_room() -> void:
 	var full: Vector2 = get_viewport_rect().size
-	var portrait: bool = full.y > full.x
-	hud.layout(portrait)
-	room.fit(hud.free_rect(), full.x / full.y, not portrait)
+	room.fit(hud.free_rect(), full.x / full.y, full.y <= full.x)
 
 
 func _play_events() -> void:
@@ -355,18 +362,10 @@ func _is_last_bug() -> bool:
 ## The name of a boss as it steps in. y: its row on the grid, for the free half in portrait.
 func _boss_in(kind: int, y: float) -> void:
 	var id: String = EnemyCatalog.IDS[kind].to_upper()
-	(
-		hud
-		. show_moment(
-			tr("BUG_%s" % id),
-			# Its name is the title: "The stag beetle! It lowers its horns" starts at "It".
-			tr("BUG_%s_TEXT" % id).get_slice("! ", 1),
-			BOSS_TONE,
-			hud.bug_picture(kind),
-			2.0,
-			y < TdGrid.HEIGHT * 0.5
-		)
-	)
+	# Its name is the title: "The stag beetle! It lowers its horns" starts at "It".
+	var line: String = tr("BUG_%s_TEXT" % id).get_slice("! ", 1)
+	var low: bool = y < TdGrid.HEIGHT * 0.5
+	hud.show_moment(tr("BUG_%s" % id), line, BOSS_TONE, hud.bug_picture(kind), 2.0, low)
 
 
 func _boss_down(kind: int, y: float) -> void:

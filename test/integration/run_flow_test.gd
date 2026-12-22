@@ -411,14 +411,14 @@ func test_fourteen_toys_would_fit_beside_the_rug_too() -> void:
 	game.hud.refresh(game.sim)
 	var grid: GridContainer = game.hud.toy_buttons[0].get_parent()
 	var count: int = game.hud.toy_buttons.size()
-	game.hud.fit_shop(14)
+	game.hud.shop.fit(14)
 	while count < 14:
 		var more: Control = Control.new()
 		more.custom_minimum_size = game.hud.toy_buttons[0].custom_minimum_size
 		grid.add_child(more)
 		count += 1
 	await runner.simulate_frames(2)
-	assert_int(grid.columns).is_equal(3)
+	assert_int(grid.columns).is_equal(5)
 	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
 	assert_float(tray.get_combined_minimum_size().y).is_less_equal(1200.0 - 2.0 * GameHud.MARGIN)
 

@@ -8,6 +8,7 @@ var rotation_steps: int = 0
 
 
 func _init() -> void:
+	theme_type_variation = &"DrawerButton"
 	custom_minimum_size = Vector2(110.0, 150.0)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
@@ -21,7 +22,7 @@ func show_piece(offered: BrickPiece) -> void:
 func _draw() -> void:
 	if piece == null:
 		return
-	paint(self, piece, rotation_steps, Rect2(Vector2(10.0, 10.0), size - Vector2(20.0, 26.0)))
+	paint(self, piece, rotation_steps, Rect2(Vector2(12.0, 16.0), size - Vector2(24.0, 30.0)))
 
 
 ## The sign of a special stud: an arrow up for strength, a snowflake, a coin.

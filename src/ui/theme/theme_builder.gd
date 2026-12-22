@@ -10,6 +10,8 @@ const FONT_SIZE_BUTTON: int = 32
 const FONT_SIZE_HEADER: int = 60
 const FONT_SIZE_TITLE: int = 132
 const RADIUS: int = 16
+## Boards of the tray, see TrayBody. Named here: this file must not need any scene code.
+const TRAY_FRAME: float = 20.0
 
 
 static func build() -> Theme:
@@ -97,6 +99,27 @@ static func _buttons(theme: Theme, font: Font) -> void:
 	theme.set_stylebox("pressed", "PrimaryButton", primary_pressed)
 	theme.set_stylebox("focus", "PrimaryButton", _focus_ring(Palette.FOCUS))
 
+	# The bricks on offer lie in open drawers.
+	theme.set_type_variation("DrawerButton", "Button")
+	var drawer: StyleBoxFlat = _box(Color("ffeec8"), Color("6d4634"), 3)
+	drawer.set_corner_radius_all(12)
+	drawer.border_width_top = 7
+	drawer.border_width_bottom = 3
+	drawer.border_blend = false
+	theme.set_stylebox("normal", "DrawerButton", drawer)
+	var drawer_hover: StyleBoxFlat = drawer.duplicate()
+	drawer_hover.bg_color = Color("fff8e6")
+	theme.set_stylebox("hover", "DrawerButton", drawer_hover)
+	var drawer_pressed: StyleBoxFlat = drawer.duplicate()
+	drawer_pressed.bg_color = Color("ffd97a")
+	theme.set_stylebox("pressed", "DrawerButton", drawer_pressed)
+	theme.set_color("font_pressed_color", "DrawerButton", Palette.TEXT)
+	theme.set_color("font_hover_pressed_color", "DrawerButton", Palette.TEXT)
+	# A niche of the shop draws itself (ToyButton).
+	theme.set_type_variation("NicheButton", "Button")
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		theme.set_stylebox(state, "NicheButton", StyleBoxEmpty.new())
+
 	theme.set_type_variation("SmallButton", "Button")
 	theme.set_font_size("font_size", "SmallButton", FONT_SIZE_SMALL)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
@@ -145,15 +168,22 @@ static func _panels(theme: Theme) -> void:
 	bubble.content_margin_bottom = 14.0
 	theme.set_type_variation("BubblePanel", "PanelContainer")
 	theme.set_stylebox("panel", "BubblePanel", bubble)
-	var plate: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.BACKGROUND_DEEP, 0)
-	plate.set_corner_radius_all(16)
-	plate.set_content_margin_all(10.0)
+	var plate: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.STAR, 3)
+	plate.border_width_bottom = 3
+	plate.set_corner_radius_all(12)
+	plate.set_content_margin_all(8.0)
 	theme.set_type_variation("BoardPlate", "PanelContainer")
 	theme.set_stylebox("panel", "BoardPlate", plate)
-	var plain: StyleBoxEmpty = StyleBoxEmpty.new()
-	plain.set_content_margin_all(10.0)
+	var plain: StyleBoxFlat = plate.duplicate()
+	plain.bg_color = Color("332b3c")
+	plain.border_color = Color("594a4c")
 	theme.set_type_variation("BoardPlain", "PanelContainer")
 	theme.set_stylebox("panel", "BoardPlain", plain)
+	# The tray is a piece of furniture (TrayBody): only the room inside its frame is given here.
+	var tray: StyleBoxEmpty = StyleBoxEmpty.new()
+	tray.set_content_margin_all(TRAY_FRAME)
+	theme.set_type_variation("TrayPanel", "PanelContainer")
+	theme.set_stylebox("panel", "TrayPanel", tray)
 	var hint: StyleBoxFlat = _box(Color(Palette.SURFACE, 0.92), Palette.OUTLINE, 2)
 	hint.set_corner_radius_all(18)
 	hint.content_margin_left = 16.0
