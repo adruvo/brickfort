@@ -416,6 +416,10 @@ func show_moment(
 	card.play(seconds)
 
 
+func icons() -> ToyIcons:
+	return _icons
+
+
 func bug_picture(kind: int) -> Texture2D:
 	return _icons.bug_texture(kind)
 

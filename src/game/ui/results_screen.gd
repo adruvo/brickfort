@@ -13,15 +13,20 @@ const EARNED_SHOWN: int = 5
 ## With the endless goal box above them fewer fit on a low screen.
 const EARNED_SHOWN_ENDLESS: int = 3
 const STARS_SHOWN: int = 14
+## The head of the screen after a loss: dusk, no alarm.
+const LOST_TONE: Color = Color("5a4b86")
 const LIST_ROWS: int = 5
 const ONLINE_ROWS: int = 3
 
 var book: RunBook
+## Pictures of toys and bugs, null for a screen without them.
+var icons: ToyIcons
 ## Statistics of the run, null hides the button.
 var stats: RunStats
 
 var _room: int = 0
 var _rung: int = 0
+var _boss: int = 0
 var _content: CenterContainer = CenterContainer.new()
 var _again: Button = Button.new()
 var _next: NextCard = NextCard.new()
@@ -43,6 +48,7 @@ static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 	screen.stats = sim.combat.stats
 	screen._room = sim.room
 	screen._rung = sim.rung
+	screen._boss = WaveTable.boss_of(sim.room)
 	if run_book.endless:
 		screen._goal = EndlessGoal.of(Save.data, sim, run_book.new_best)
 	return screen
@@ -64,7 +70,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.7)
+	# The room stays in sight: the confetti after a win, the night after a loss.
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.34)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	SafeArea.keep(_content)
@@ -73,8 +80,7 @@ func _ready() -> void:
 	panel.name = "Panel"
 	# Low and wide in landscape, narrow and tall in portrait.
 	var wide: bool = not ScreenFit.is_portrait(get_viewport_rect().size)
-	# The free version has a fifth small button.
-	var landscape_width: float = 1080.0 if Platform.entitlements.is_full_game() else 1340.0
+	var landscape_width: float = 1480.0
 	panel.custom_minimum_size = Vector2(landscape_width if wide else 860.0, 0.0)
 	_content.add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
@@ -83,33 +89,54 @@ func _ready() -> void:
 	var values: Dictionary[String, int] = {
 		"waves": book.waves, "count": WaveTable.COUNT, "score": book.score
 	}
+	var title: String = tr("RESULT_WON" if book.won else "RESULT_LOST")
+	var summary: String = tr("RESULT_SUMMARY").format(values)
+	var tone: Color = BrickHeader.GREEN if book.won else LOST_TONE
 	if book.endless:
-		_line(column, tr("RESULT_ENDLESS_TITLE").format(values), &"HeaderLabel")
-		_line(column, tr("RESULT_ENDLESS_SUMMARY").format(values), &"")
-		if _goal != null:
-			column.add_child(_goal_box())
-	else:
-		_line(column, tr("RESULT_WON" if book.won else "RESULT_LOST"), &"HeaderLabel")
-		_line(column, tr("RESULT_SUMMARY").format(values), &"")
+		title = tr("RESULT_ENDLESS_TITLE").format(values)
+		summary = tr("RESULT_ENDLESS_SUMMARY").format(values)
+		tone = BrickHeader.ORANGE
+	BrickHeader.dress(panel, _line(column, title, &"HeaderLabel"), tone)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_theme_constant_override("separation", 8)
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_stretch_ratio = 3.2
+	_line(middle, summary, &"")
 	_star_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_star_row.add_theme_constant_override("separation", 6)
 	_star_row.custom_minimum_size = Vector2(0.0, 64.0)
-	column.add_child(_star_row)
-	_stars_label = _line(column, _stars_line(), &"SmallBoldLabel")
+	middle.add_child(_star_row)
+	_stars_label = _line(middle, _stars_line(), &"SmallBoldLabel")
+	_build_heroes(column, middle, wide)
+	if _goal != null:
+		column.add_child(_goal_box())
 	if book.review != null:
 		column.add_child(_review_box())
+	var news: HFlowContainer = HFlowContainer.new()
+	news.alignment = FlowContainer.ALIGNMENT_CENTER
+	news.add_theme_constant_override("h_separation", 12)
+	news.add_theme_constant_override("v_separation", 8)
+	news.visible = not book.news.is_empty()
+	column.add_child(news)
 	for opened: Dictionary in book.news:
 		var opened_key: String = opened["key"]
 		var opened_values: Dictionary = opened["values"]
 		if opened_values.has("room"):
 			opened_values = {"room": tr(str(opened_values["room"]))}
-		_line(column, tr(opened_key).format(opened_values), &"AccentLabel").name = "News"
-	# Two even columns: a good run earns many at once, and the screen is low in landscape.
+		var note: PanelContainer = PanelContainer.new()
+		note.theme_type_variation = &"RowPanel"
+		news.add_child(note)
+		var words: Label = _line(note, tr(opened_key).format(opened_values), &"SmallBoldLabel")
+		words.name = "News"
+		words.autowrap_mode = TextServer.AUTOWRAP_OFF
+		words.add_theme_color_override("font_color", Palette.ACCENT)
+	# Even columns: a good run earns many at once, and the screen is low in landscape.
 	var cap: int = EARNED_SHOWN if _goal == null else EARNED_SHOWN_ENDLESS
 	var shown: PackedStringArray = book.achievements.slice(0, cap)
 	var earned: GridContainer = GridContainer.new()
 	earned.name = "Earned"
-	earned.columns = 2 if wide and shown.size() > 1 else 1
+	earned.columns = clampi(shown.size(), 1, 3) if wide else 1
 	earned.add_theme_constant_override("h_separation", 40)
 	earned.add_theme_constant_override("v_separation", 6)
 	var holder: CenterContainer = CenterContainer.new()
@@ -152,6 +179,53 @@ func _ready() -> void:
 	UiOverlay.focus(_again if not _next.visible else _next)
 	Juice.fade_in(self, 0.25)
 	_show_stars()
+
+
+## The bug and the toy of the run: beside the stars on a wide screen, under them on a tall one.
+func _build_heroes(column: Control, middle: Control, wide: bool) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Heroes"
+	row.add_theme_constant_override("separation", 14)
+	if not wide:
+		column.add_child(middle)
+	column.add_child(row)
+	var bug: ResultsHero = _bug_card()
+	var toy: ResultsHero = _toy_card()
+	if bug != null:
+		row.add_child(bug)
+	if wide:
+		row.add_child(middle)
+	if toy != null:
+		row.add_child(toy)
+	row.visible = row.get_child_count() > 0
+
+
+## Won: the boss that did not get through. Lost: the bug that cost the most lives.
+func _bug_card() -> ResultsHero:
+	var kind: int = _boss
+	var text: String = tr("RESULT_HERO_POPPED")
+	var tone: Color = BrickHeader.GREEN
+	if not book.won:
+		if book.review == null or book.review.leaks.is_empty():
+			return null
+		kind = book.review.leaks[0].x
+		text = tr("RESULT_HERO_IN").format({"count": book.review.leaks[0].y})
+		tone = Palette.ACCENT
+	var picture: Texture2D = icons.bug_texture(kind) if icons != null else null
+	var head: String = tr("BUG_%s" % EnemyCatalog.IDS[kind].to_upper())
+	return ResultsHero.create(picture, head, text, tone, book.won)
+
+
+func _toy_card() -> ResultsHero:
+	var best: Array[Dictionary] = []
+	if stats != null:
+		best = stats.by_toy()
+	if best.is_empty():
+		return null
+	var toy: int = best[0]["toy"]
+	var picture: Texture2D = icons.texture(toy) if icons != null else null
+	var text: String = tr("RESULT_HERO_TOY")
+	return ResultsHero.create(picture, tr(ToyCatalog.name_key(toy)), text, BrickHeader.BLUE)
 
 
 func _fit_row() -> void:
@@ -259,7 +333,7 @@ func _line(column: Control, text: String, style: StringName) -> Label:
 ## The next goal as the big button. When it is this run again, "Play again" says so and
 ## stays the only big one.
 func _build_next(column: Control, wide: bool) -> void:
-	_step = NextStep.of(Save.data, Platform.entitlements.is_full_game())
+	_step = _find_step()
 	var goal: String = _step.sentence(tr)
 	var same_run: bool = (
 		not book.endless and book.board.is_empty() and _step.is_run_in(_room, _rung)
@@ -282,6 +356,11 @@ func _build_next(column: Control, wide: bool) -> void:
 	# In landscape "Play again" joins the row of small buttons when it is not the big one.
 	if not wide or same_run:
 		column.add_child(_again)
+
+
+## Right after a win the player wants to see the next room, a puzzle box can wait.
+func _find_step() -> NextStep:
+	return NextStep.of(Save.data, Platform.entitlements.is_full_game(), book.won)
 
 
 func _on_next() -> void:
@@ -400,7 +479,7 @@ func _on_shelf_closed() -> void:
 	_stars_label.text = _stars_line()
 	if not _next.visible:
 		return
-	_step = NextStep.of(Save.data, Platform.entitlements.is_full_game())
+	_step = _find_step()
 	_next.show_step(_step.button_key(), _step.sentence(tr))
 	# The big button may now offer this very run.
 	_again.visible = not _step.is_run_in(_room, _rung)

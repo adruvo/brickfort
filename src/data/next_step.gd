@@ -29,7 +29,8 @@ var have: int = 0
 var need: int = 0
 
 
-static func of(data: Dictionary, full_game: bool) -> NextStep:
+## won: this very moment a run was won, so an open room without a win goes before a puzzle box.
+static func of(data: Dictionary, full_game: bool, won: bool = false) -> NextStep:
 	var bedroom: int = RoomCatalog.Room.BEDROOM
 	var best: int = MetaProgress.room_best_wave(data, bedroom)
 	var solved: Array = MetaProgress.puzzles_solved(data)
@@ -47,7 +48,7 @@ static func of(data: Dictionary, full_game: bool) -> NextStep:
 		return _make(Kind.WIN_ROOM, bedroom, 0, best, WaveTable.COUNT)
 	var next_room: NextStep = _next_room(data, full_game)
 	var second: bool = next_room != null and next_room.room == RoomCatalog.Room.KITCHEN
-	if solved.is_empty() and open_puzzle >= 0 and not second:
+	if solved.is_empty() and open_puzzle >= 0 and not second and not (won and next_room != null):
 		return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
 	if next_room != null:
 		return next_room

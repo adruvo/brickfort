@@ -206,6 +206,9 @@ RESULT_LOST,The bugs are in the toy box!,Chrobáky sú v debni!
 RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}
 RESULT_STARS_ONLY,Stars: +{stars} (you have {total}).,Hviezdy: +{stars} (máš {total}).
 RESULT_STARS,Stars: +{stars} (you have {total}). Spend them on the toy shelf.,Hviezdy: +{stars} (máš {total}). Miň ich na polici s hračkami.
+RESULT_HERO_POPPED,Popped!,Puk!
+RESULT_HERO_IN,Got in: {count}x,V debni: {count}x
+RESULT_HERO_TOY,Toy of the run,Hračka hry
 RESULT_DAILY,Daily run {date},Denná výzva {date}
 RESULT_NO_SCORES,No scores yet.,Zatiaľ žiadne skóre.
 RESULT_AGAIN,Play again,Hrať znova
@@ -563,7 +566,7 @@ REVIEW_LEAKS,Got through: {bugs},Prešli: {bugs}
 REVIEW_BOSS,The boss was too strong. Fully upgrade a few toys and lead him past them twice.,Boss bol prisilný. Vylepši pár hračiek naplno a veď ho okolo nich dvakrát.
 REVIEW_FLYERS,Most flew over the maze. Soldiers and water pistols on the line from the door stop them.,Väčšina preletela ponad bludisko. Zastavia ich vojačiky a pištole na čiare od dverí.
 REVIEW_ARMOR,"Their shells held. A few strong hits beat many weak ones: upgrade, or use marbles and the robot.","Ich panciere vydržali. Pár silných zásahov je viac ako veľa slabých: vylepšuj, alebo skús guľôčky a robota."
-REVIEW_SHORT_PATH,Their way was only {walk} steps (>>> on top). Every brick should make it longer.,Ich cesta mala len {walk} krokov (>>> hore). Každá kocka ju má predĺžiť.
+REVIEW_SHORT_PATH,Their way was only {walk} steps (>>>). Every brick should make it longer.,Ich cesta mala len {walk} krokov (>>>). Každá kocka ju má predĺžiť.
 REVIEW_SPARE_COINS,"You still had {coins} coins. Spend them before every wave, saved coins do not shoot.","Ostalo ti {coins} mincí. Miň ich pred každou vlnou, ušetrené mince nestrieľajú."
 REVIEW_FEW_UPGRADES,"Many toys, but hardly any upgrades. One finished toy beats three new ones.","Veľa hračiek, ale málo vylepšení. Jedna dokončená hračka je viac ako tri nové."
 REVIEW_FAST,The fast ones slipped through. Slow them with a water pistol where the other toys can see them.,"Prekĺzli tí rýchli. Spomaľ ich vodnou pištoľou tam, kde na nich dosiahnu aj ostatné hračky."

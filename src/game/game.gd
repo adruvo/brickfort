@@ -493,6 +493,7 @@ func _show_end(book: RunBook) -> void:
 
 func _show_results(book: RunBook) -> void:
 	_results = ResultsScreen.create(book, sim)
+	_results.icons = hud.icons()
 	_results.again_pressed.connect(_on_again)
 	_results.next_pressed.connect(_on_next)
 	_results.menu_pressed.connect(_on_menu_requested)

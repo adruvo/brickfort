@@ -177,6 +177,16 @@ func test_next_step_at_the_end_of_everything() -> void:
 	assert_int(step.need).is_equal(12)
 
 
+## Right after a win the next room comes first, later the menu offers a puzzle box in between.
+func test_right_after_a_win_the_next_room_goes_before_a_puzzle_box() -> void:
+	var data: Dictionary = _data(20, 1, 0)
+	data["rooms"]["kitchen"] = {"best_wave": 20, "wins": 1, "rung": 0}
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_PUZZLE)
+	var step: NextStep = NextStep.of(data, true, true)
+	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
+	assert_int(step.room).is_equal(RoomCatalog.Room.BATHROOM)
+
+
 func test_next_step_of_the_free_version_ends_at_the_full_game() -> void:
 	var data: Dictionary = _data(20, 3, LadderCatalog.FREE_MAX)
 	data["unlocked"] = Array(MetaCatalog.ids())
