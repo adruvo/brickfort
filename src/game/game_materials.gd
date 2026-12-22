@@ -94,16 +94,19 @@ static func matte() -> ShaderMaterial:
 	return _shared("matte", PLASTIC, {"roughness": 0.85, "coat": 0.0, "rim_power": 0.08})
 
 
-## The bugs with their dark rim and a hint of light around it, so they stand out from dark and
-## from bright ground. Bosses are built big, so their rim is thinner, and it glows red.
-static func enemy(boss: bool = false) -> ShaderMaterial:
+## The bugs with their dark rim. Dark ones have a hint of light around it, so they stand out from
+## dark ground, too. Bosses are built big, so their rim is thinner, and it glows red.
+static func enemy(boss: bool = false, dark: bool = false) -> ShaderMaterial:
+	var name_key: String = "boss" if boss else ("enemy_dark" if dark else "enemy")
 	var material: ShaderMaterial = _shared(
-		"boss" if boss else "enemy", ENEMY, {"head_from": 0.4 if boss else 0.12}
+		name_key, ENEMY, {"head_from": 0.4 if boss else 0.12, "pair": 0.0 if boss else 0.26}
 	)
 	if material.next_pass == null:
-		var key: String = "boss_outline" if boss else "outline"
+		var key: String = name_key + "_outline"
 		var rim: ShaderMaterial = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
 		material.next_pass = rim
+		if not boss and not dark:
+			return material
 		var paper: Dictionary = {
 			"width": 0.014 if boss else 0.026,
 			"spread": 0.026 if boss else 0.013,

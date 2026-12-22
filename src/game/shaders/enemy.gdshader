@@ -1,10 +1,12 @@
 // Bugs and dust bunnies in one MultiMesh. Legs and wings move in the vertex shader.
-// INSTANCE_CUSTOM: x = phase, y = hit flash, z = walk speed, w = slowed, plus 2 for a champion and 4 for wet paint.
+// INSTANCE_CUSTOM: x = phase (its fraction says light or dark), y = hit flash, z = walk speed, w = slowed, plus 2 for a champion and 4 for wet paint.
 shader_type spatial;
 
 // From here on (model z) it is the head: lighter than the body, so a row of bugs is a row of
 // heads. Bosses are built bigger.
 uniform float head_from = 0.12;
+// How different neighbours in a crowd are.
+uniform float pair = 0.2;
 
 varying float flash;
 varying float chilled;
@@ -21,8 +23,8 @@ void vertex() {
 	champion = step(1.9, mod(INSTANCE_CUSTOM.w, 4.0));
 	painted = step(3.9, INSTANCE_CUSTOM.w);
 	spot = VERTEX;
-	// Every third bug is darker and every third lighter; phase is the slot times 1.7.
-	tone = 0.76 + 0.25 * mod(floor(phase / 1.7 + 0.5), 3.0);
+	// In a crowd light and dark bugs take turns (EnemyLayer._phase).
+	tone = fract(phase) > 0.5 ? 1.0 + pair : 1.0 - pair;
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
 	if (abs(weight) > 1.5) {

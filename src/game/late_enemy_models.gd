@@ -4,30 +4,25 @@ extends RefCounted
 ## floor, see EnemyModels.
 
 
+## A drop of silver: one smooth body in one tone, two eyes and a forked tail. Plates, stripes and
+## long feelers turned a row of them into a zip.
 static func silverfish(kit: MeshKit) -> void:
 	var tone: Color = GameColors.SILVERFISH
-	var dark: Color = tone.darkened(0.25)
-	# Plates with dark gaps between them behind a big pale head: a row of them stays countable.
-	kit.ball(Vector3(0.0, 0.07, -0.05), Vector3(0.055, 0.05, 0.2), tone.darkened(0.6), 8, 5)
-	for part: int in 5:
-		var t: float = float(part) / 4.0
-		var size: float = lerpf(0.13, 0.05, t)
-		kit.ball(
-			Vector3(0.0, 0.08 + size * 0.3, 0.07 - t * 0.33),
-			Vector3(size, size * 0.62, 0.036),
-			tone.lightened(0.1) if part % 2 == 0 else tone.darkened(0.3),
-			10,
-			5
-		)
-	kit.ball(Vector3(0.0, 0.12, 0.2), Vector3(0.115, 0.085, 0.085), tone.lightened(0.45), 12, 7)
+	kit.ball(Vector3(0.0, 0.1, 0.03), Vector3(0.13, 0.1, 0.16), tone, 12, 7)
+	kit.ball(Vector3(0.0, 0.09, -0.12), Vector3(0.08, 0.065, 0.14), tone, 10, 6)
+	kit.ball(Vector3(0.0, 0.17, 0.03), Vector3(0.06, 0.04, 0.09), tone.lightened(0.3), 8, 5)
+	# Hardly darker rings: they show on the big picture and vanish in a crowd.
+	for ring: int in 3:
+		var wide: float = 0.118 - 0.018 * float(ring)
+		var at: Vector3 = Vector3(0.0, 0.098, -0.03 - 0.06 * float(ring))
+		kit.ball(at, Vector3(wide, wide * 0.84, 0.014), tone.darkened(0.16), 12, 6)
 	for side: float in [-1.0, 1.0]:
-		kit.ball(Vector3(side * 0.06, 0.13, 0.25), Vector3.ONE * 0.026, GameColors.INK, 6, 4)
-		var feeler: Basis = Basis(Vector3.UP, side * 0.4)
-		kit.box(Vector3(side * 0.09, 0.12, 0.37), Vector3(0.012, 0.012, 0.26), dark, feeler)
-		var bristle: Basis = Basis(Vector3.UP, side * -0.35)
-		kit.box(Vector3(side * 0.06, 0.08, -0.31), Vector3(0.012, 0.012, 0.14), dark, bristle)
-	kit.box(Vector3(0.0, 0.08, -0.33), Vector3(0.012, 0.012, 0.16), dark)
-	EnemyModels.legs(kit, 3, 0.15, 0.05, 0.09)
+		kit.ball(Vector3(side * 0.06, 0.165, 0.14), Vector3.ONE * 0.04, Color.WHITE, 8, 5)
+		kit.ball(Vector3(side * 0.064, 0.17, 0.17), Vector3.ONE * 0.02, GameColors.INK, 6, 4)
+		var feeler: Basis = Basis(Vector3.UP, side * 0.7)
+		kit.box(Vector3(side * 0.09, 0.09, 0.22), Vector3(0.012, 0.012, 0.1), tone, feeler)
+		var bristle: Basis = Basis(Vector3.UP, side * -0.4)
+		kit.box(Vector3(side * 0.035, 0.07, -0.27), Vector3(0.026, 0.026, 0.1), tone, bristle)
 
 
 static func woodlouse(kit: MeshKit) -> void:

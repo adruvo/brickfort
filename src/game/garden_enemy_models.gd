@@ -4,33 +4,20 @@ extends RefCounted
 ## EnemyModels.
 
 
-## Long and flat, with a big pair of pincers at the end.
+## One dark body, a head in the same red and two pincers behind: no plates and no long feelers, so
+## every one in a row is a shape of its own.
 static func earwig(kit: MeshKit) -> void:
 	var tone: Color = GameColors.EARWIG
-	kit.ball(Vector3(0.0, 0.09, -0.08), Vector3(0.055, 0.06, 0.2), tone.darkened(0.6), 8, 5)
-	for part: int in 4:
-		var t: float = float(part) / 3.0
-		var size: float = lerpf(0.12, 0.085, t)
-		kit.ball(
-			Vector3(0.0, 0.11, 0.05 - t * 0.29),
-			Vector3(size, 0.085, 0.042),
-			tone.lightened(0.14) if part % 2 == 0 else tone.darkened(0.25),
-			10,
-			6
-		)
-	kit.ball(Vector3(0.0, 0.14, 0.19), Vector3(0.12, 0.1, 0.1), Color("e8853c"), 12, 7)
+	kit.ball(Vector3(0.0, 0.11, -0.02), Vector3(0.12, 0.1, 0.16), tone, 12, 7)
+	kit.ball(Vector3(0.0, 0.18, -0.02), Vector3(0.06, 0.04, 0.09), tone.lightened(0.28), 8, 5)
+	kit.ball(Vector3(0.0, 0.13, 0.13), Vector3(0.1, 0.09, 0.08), tone.lightened(0.1), 12, 7)
 	for side: float in [-1.0, 1.0]:
-		kit.ball(Vector3(side * 0.06, 0.19, 0.26), Vector3.ONE * 0.034, Color.WHITE, 8, 5)
-		kit.ball(Vector3(side * 0.06, 0.19, 0.288), Vector3.ONE * 0.017, GameColors.INK, 6, 4)
-		var feeler: Basis = Basis(Vector3.UP, side * 0.5)
-		kit.box(Vector3(side * 0.1, 0.18, 0.38), Vector3(0.016, 0.016, 0.22), tone, feeler)
-		# The pincers: out and in again.
-		for piece: int in 5:
-			var t: float = float(piece) / 4.0
-			var out: float = side * (0.03 + 0.11 * sin(t * PI))
-			var at: Vector3 = Vector3(out, 0.12, -0.27 - t * 0.17)
-			kit.ball(at, Vector3.ONE * lerpf(0.042, 0.02, t), Color("ffb347"), 8, 5)
-	EnemyModels.legs(kit, 3, 0.18, 0.06, 0.11)
+		kit.ball(Vector3(side * 0.05, 0.175, 0.17), Vector3.ONE * 0.04, Color.WHITE, 8, 5)
+		kit.ball(Vector3(side * 0.052, 0.18, 0.2), Vector3.ONE * 0.02, GameColors.INK, 6, 4)
+		for piece: int in 7:
+			var t: float = float(piece) / 6.0
+			var at: Vector3 = Vector3(side * (0.03 + 0.05 * sin(t * PI)), 0.11, -0.18 - t * 0.13)
+			kit.ball(at, Vector3.ONE * lerpf(0.034, 0.018, t), Color("e79a3a"), 6, 4)
 
 
 ## Five green cushions on stubby feet.
