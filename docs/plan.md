@@ -30,6 +30,8 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5j. Look 0.10.0 | the visual round: readable crowds, materials and light, rooms with walls, living toys, menus made of bricks | done |
 | 5k. Look 0.11.0 | the play view gets the room of the menu, bugs that stay apart, moments to remember, a tray without blank paper, a run won by gamepad | done |
 | 5l. Look 0.12.0 | portrait shows the room, the tray is furniture of the room, bugs in a row are single bugs, night after a loss, results with pictures | done |
+| 5m. Calm 0.12.1 | no screen shake, the camera stands still while a wave runs | done |
+| 5n. Look 0.13.0 | toys with names and a card before a coin is spent, bugs told apart on a phone, a lost room that shows what went wrong, a wave note that helps | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -264,6 +266,40 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.13.0
+
+The fourth visual round: clarity on a phone. No rule, number, puzzle or save changed.
+
+Played as a buyer from the first start to the ending and an endless run, and as a beginner, the ten
+worst things were:
+
+1. With all fourteen toys the shop was pictures and prices, nobody knew what a coin buys. **Fixed.**
+2. Long-legs were a black tangle, woodlice a ribbon, a late kitchen corner a clump. **Fixed.**
+3. A lost room on a phone was too dark to read, with bare floor below it. **Fixed.**
+4. The note of the wave was mostly blank paper in portrait. **Fixed.**
+5. After a lost room the big button led to a puzzle box, not to another try. **Fixed.**
+6. Tiles of the shop were narrower than 44 px on a phone in landscape. Fixed on the way.
+7. In a late fight toys and shots still lie over the bugs on the busiest corner.
+8. In landscape the note of the next wave is still pictures and counts only.
+9. The tray of a puzzle box is mostly bare wood while its wave runs.
+10. The cards of the menus still look alike.
+
+- Shop: names under the toys on tall phones. Everywhere the first tap, the pointer or the focus of
+  a pad opens a card with the name, the price, what the toy does, its numbers and the next step.
+- Crowds: long-legs have a pale body and steep legs, a woodlouse is one dome. Bugs that would stand
+  in each other are drawn beside each other; the places in the sim are the same.
+- A loss: moonlight instead of black. The way of the bug that got in glows, the ribbon shows the bug
+  and the rug slides into the room the tray left.
+- The wave note in portrait says what is special about each bug and which toys of the player help.
+- Speed: the sim walks and hits its bugs with fewer reads, with the same result to the last bit.
+
+The worst thing of all is not in this list, the owner found it: the screen shake, gone since 0.12.1.
+Still pictures do not show it, so a heavy wave is filmed from now on (`film` in `docs/testing.md`).
+
+Against Emberward, Kingdom Rush and Bad North: their towers are told apart by outline alone and
+their enemies walk on calm ground. Here the bricks are as loud as the bugs, which is the look of
+the game but costs clarity in the last waves.
 
 ## Done in 0.12.1
 

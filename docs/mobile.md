@@ -26,6 +26,8 @@ without signing and was never started on a device.
   ghost turns it, and a finger that rolls less than `TAP_PIXELS` while tapping never moves it.
   Place and Undo are buttons in the tray.
 - A dragged brick slides along the edge of the rug while the finger is up to two cells beside it.
+- The first tap on a toy in the shop buys nothing: it opens a card with the name, the price and what
+  the toy does (`ToyCard`). Tiles are at least 44 px wide and high in portrait and landscape.
 - With a toy in hand, a finger shows the toy and its reach while it is down; lifting it buys.
   A fresh toy sells for its full price until the wave starts, so a wrong spot costs nothing.
 - Sell asks a second tap ("Sell it?") when the toy would give back less than it cost, because

@@ -289,6 +289,8 @@ tools\autoplay.cmd 540x960 touch   fingers only: drag, turn, undo, toys, sell, a
 tools\autoplay.cmd 1920x1080 gallery  21 fixed moments for before and after pictures
 tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
 tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, offers, a fight, its loss; a boss and a win
+tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
+tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
 tools\autoplay.cmd 540x960 moments-still  any walk with reduced motion (also together with -sk)
@@ -453,6 +455,22 @@ on a busy PC (34 to 74% CPU load at the start of a run, 6 to 10 Godot processes 
 One phone round of 0.12.0 is over the goal of 5 ms, the mean of the three is 4.92. The gain comes
 from `EnemyLayer.update`, which took 1.6 ms for 332 bugs and takes 0.86 since it reads the arrays of
 the sim through local names.
+
+On 2026-12-22 for 0.13.0 (the clarity round), 0.12.0 / 0.13.0 in turns, three rounds, uncapped,
+on a busy PC (18 to 57% CPU load at the start of a run, 2 to 4 Godot processes of other agents):
+
+| Profile | Average ms | p95 ms | Worst frame ms | Draw calls |
+|---|---|---|---|---|
+| desktop 0.12.0 | 3.36, 2.71, 3.62 | 4.97, 3.86, 5.49 | 9.5, 8.1, 12.8 | 309 to 326 |
+| desktop 0.13.0 | 2.52, 2.89, 3.45 | 3.52, 4.03, 4.98 | 5.0, 9.2, 10.5 | 309 to 339 |
+| phone 0.12.0 | 4.72, 4.55, 5.88 | 6.39, 5.98, 7.79 | 11.6, 13.9, 13.6 | 348 |
+| phone 0.13.0 | 3.62, 4.12, 4.59 | 4.70, 5.76, 5.89 | 10.2, 11.1, 13.9 | 347 |
+
+All three phone rounds are under the goal of 5 ms. An hour earlier, with more going on, three rounds
+of the same code gave 4.28, 5.41 and 4.53, and 0.12.0 gave 5.13, 4.84 and 5.11: a busy PC can still
+push one round over. The gain comes from the loops of the sim, which read their arrays through local
+names, and from toys and bugs that are posed every other frame. Fifteen seeded runs (five rooms,
+three bots, up to wave 20) gave the same places, health, coins and events in both versions.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms

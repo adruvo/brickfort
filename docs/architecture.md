@@ -186,7 +186,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdGrid` | 11 x 15 floor of one room (holes, toy box, conveyor belts, the pipe and the stops of the wagon from `RoomCatalog`), bricks and studs, breadth-first distance field to the toy box, placement check (`OK`, `OCCUPIED`, `RESERVED`, `BELT`, `PIPE`, `BLOCKS_PATH`), path of every entry |
 | `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, stuns and pushes, shells, roach sprints, champions, guards and tails of the bosses |
 | `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train, paint, dolls, frog) |
-| `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot |
+| `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot, and the damage of a beam or a bullet along a line |
 | `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
@@ -261,15 +261,17 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health
                                bars. In a crowd bugs are drawn smaller, in two files, light and dark in
                                turns like a chess board; bugs that come in rows (`SWARM`) are one
-                               solid shape and keep their files always; the first bug keeps its size and is drawn in front. Only the
-                               picture: the places in the sim are the same
+                               solid shape and keep their files always; the first bug keeps its size and is drawn in front.
+                               Bugs that would stand in each other are pushed apart (`_push_apart`), and
+                               every second bug is posed anew in a frame. Only the picture: the places
+                               in the sim are the same
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
                                effects on a beat (`later`); pops have pools of their own and a floor
                                on their size, so a crowd and its hits do not swallow them
     PathLayer x2               marching chevrons: current path and the preview
     EntryLayer                 a red ring and an arrow where the bugs of the wave come in
   RoomLens (ColorRect)         darker corners, and with high quality a blur at the near and far edge; `dim()` lets
-                               the night fall but for a pool of light around the toy box
+                               the moonlight fall but for a pool of light around the toy box
   MomentCard                   the ribbon with the name of a boss, a boss that fell, the end of a run
   GameHud (Control)            the tray (numbers of the run, offers, toys, undo, start), two small
                                buttons (`HudTop`), hints; the tray fades
@@ -283,8 +285,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
-                               when room is short. A narrow niche shows no name, the lane tells it
-                               under the pointer or in focus
+                               when room is short. Tall phones show the names; `peeked` says which
+                               toy is under the pointer, the finger or the focus
+    ToyCard                    name, price, effect, numbers and the next step of that toy, before a
+                               coin is spent
     TowerPanel                 the toy the player tapped
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
                                way, stickers of the run, on a paper note; in portrait the cards grow to
@@ -292,7 +296,9 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                stands beside the start button (`low`); the stickers wrap into rows,
                                so the tray never grows over the rug. Beside the rug a `BugPortrait`
                                fills the free height: the new or most common bug and its trait,
-                               with the words beside the picture where the height is short
+                               with the words beside the picture where the height is short. In
+                               portrait `BugFacts` says for each bug its trait and the toys of the
+                               player that help (`BugCounsel` in src/data, read from the catalogs)
   TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a
                                finger is down (`InputHints.guard`); it used to cancel taps on buttons
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls; a finger holds a
