@@ -144,6 +144,11 @@ func set_battery_saver(on: bool) -> void:
 	_changed(&"battery_saver")
 
 
+func set_high_quality(on: bool) -> void:
+	data.high_quality = on
+	_changed(&"high_quality")
+
+
 func set_haptics(on: bool) -> void:
 	data.haptics = on
 	Haptics.enabled = on

@@ -29,6 +29,8 @@ var flashes: bool = true
 var haptics: bool = true
 ## Phones only: 30 frames per second instead of 60.
 var battery_saver: bool = false
+## Glow, soft corners in the shade and the lens blur. Off for weak machines; phones start without.
+var high_quality: bool = not OS.has_feature("mobile")
 ## Action name to Array[InputEvent]. Only actions the player changed are stored.
 var input_bindings: Dictionary[String, Array] = {}
 
@@ -48,6 +50,7 @@ func reset() -> void:
 	flashes = fresh.flashes
 	haptics = fresh.haptics
 	battery_saver = fresh.battery_saver
+	high_quality = fresh.high_quality
 	input_bindings = {}
 
 
@@ -83,6 +86,9 @@ func read_config(config: ConfigFile) -> void:
 	flashes = _bool(config.get_value(SECTION_GAME, "flashes", true), true)
 	haptics = _bool(config.get_value(SECTION_GAME, "haptics", haptics), true)
 	battery_saver = _bool(config.get_value(SECTION_VIDEO, "battery_saver", false), false)
+	high_quality = _bool(
+		config.get_value(SECTION_VIDEO, "high_quality", high_quality), high_quality
+	)
 	input_bindings = {}
 	if config.has_section(SECTION_INPUT):
 		for action: String in config.get_section_keys(SECTION_INPUT):
@@ -106,6 +112,7 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_GAME, "flashes", flashes)
 	config.set_value(SECTION_GAME, "haptics", haptics)
 	config.set_value(SECTION_VIDEO, "battery_saver", battery_saver)
+	config.set_value(SECTION_VIDEO, "high_quality", high_quality)
 	for action: String in input_bindings:
 		config.set_value(SECTION_INPUT, action, input_bindings[action])
 	return config

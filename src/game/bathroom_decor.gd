@@ -6,8 +6,6 @@ extends RefCounted
 
 const HALF: Vector2 = RoomDecor.RUG_HALF
 const WHITE: Color = Color("f4f6f4")
-const WALL: Color = Color("f2b8a8")
-const TILE_LINE: Color = Color("fbe3d8")
 const WOOD: Color = Color("e0b27a")
 const STEEL: Color = Color("cfd6df")
 const WATER: Color = Color("9fdcf0")
@@ -84,8 +82,8 @@ static func _back_row() -> ArrayMesh:
 			10,
 			6
 		)
-	_duck(kit, Vector3(tub + 2.4, 2.35, front - 0.9), 1.25, 0.4)
-	_duck(kit, Vector3(tub - 2.6, 2.3, front - 1.3), 0.95, -0.5)
+	duck(kit, Vector3(tub + 2.4, 2.35, front - 0.9), 1.25, 0.4)
+	duck(kit, Vector3(tub - 2.6, 2.3, front - 1.3), 0.95, -0.5)
 	kit.box(Vector3(tub, 1.1, front + 0.03), Vector3(9.8, 0.12, 0.06), Color("53b9ff"))
 	# A stool with towels to the right and the wall.
 	var stool: float = x + 5.2
@@ -96,13 +94,6 @@ static func _back_row() -> ArrayMesh:
 	for index: int in towels.size():
 		var y: float = 1.62 + float(index) * 0.4
 		kit.bevel_box(Vector3(stool, y, front - 1.4), Vector3(2.3, 0.38, 1.7), 0.12, towels[index])
-	kit.box(Vector3(0.0, 2.6, front - 4.9), Vector3(52.0, 5.2, 0.3), WALL)
-	for line: int in 12:
-		kit.box(
-			Vector3(-22.0 + float(line) * 4.0, 2.6, front - 4.72),
-			Vector3(0.08, 5.2, 0.04),
-			TILE_LINE
-		)
 	return kit.commit()
 
 
@@ -152,17 +143,10 @@ static func _side_row() -> ArrayMesh:
 			5,
 			lean
 		)
-	kit.box(Vector3(x - depth - 0.1, 2.6, 0.0), Vector3(0.3, 5.2, 52.0), WALL)
-	for line: int in 12:
-		kit.box(
-			Vector3(x - depth + 0.08, 2.6, -22.0 + float(line) * 4.0),
-			Vector3(0.04, 5.2, 0.08),
-			TILE_LINE
-		)
 	return kit.commit()
 
 
-static func _duck(kit: MeshKit, at: Vector3, s: float, turn: float) -> void:
+static func duck(kit: MeshKit, at: Vector3, s: float, turn: float) -> void:
 	var way: Basis = Basis(Vector3.UP, turn)
 	kit.ball(at, Vector3(0.42, 0.32, 0.55) * s, DUCK, 14, 8, way)
 	kit.ball(at + way * Vector3(0.0, 0.45, 0.3) * s, Vector3.ONE * 0.28 * s, DUCK, 12, 7)
@@ -236,7 +220,7 @@ static func _basket() -> ArrayMesh:
 		Color("3dba5c"),
 		Basis(Vector3.UP, 0.5)
 	)
-	_duck(kit, center + Vector3(-0.5, 0.68, 0.15), 0.5, PI + 0.4)
+	duck(kit, center + Vector3(-0.5, 0.68, 0.15), 0.5, PI + 0.4)
 	return kit.commit()
 
 
@@ -261,8 +245,8 @@ static func _things() -> ArrayMesh:
 			Vector3(0.08, 0.02, 0.9 - 0.2 * absf(float(slot) - 2.0)),
 			GameColors.INK
 		)
-	_duck(kit, Vector3(8.5, 0.34, -6.0), 1.0, -0.9)
-	_duck(kit, Vector3(7.5, 0.22, -7.4), 0.65, -0.3)
+	duck(kit, Vector3(8.5, 0.34, -6.0), 1.0, -0.9)
+	duck(kit, Vector3(7.5, 0.22, -7.4), 0.65, -0.3)
 	# A bar of soap, the tooth paste, a sponge and a roll that ran away.
 	kit.bevel_box(Vector3(8.2, 0.22, 1.6), Vector3(0.9, 0.44, 1.4), 0.14, Color("ff8fa8"))
 	for bubble: int in 4:
@@ -296,5 +280,5 @@ static func _things() -> ArrayMesh:
 	kit.bevel_box(Vector3(8.0, 0.25, 8.2), Vector3(1.4, 0.5, 0.9), 0.1, Color("ffd65a"))
 	_roll(kit, Vector3(-7.4, 0.5, 9.6), 0.5, Basis(Vector3.BACK, PI * 0.5))
 	kit.box(Vector3(-6.2, 0.02, 10.2), Vector3(2.4, 0.02, 0.85), WHITE, Basis(Vector3.UP, 0.3))
-	_duck(kit, Vector3(3.4, 0.3, 10.3), 0.85, 0.5)
+	duck(kit, Vector3(3.4, 0.3, 10.3), 0.85, 0.5)
 	return kit.commit()

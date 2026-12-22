@@ -10,7 +10,6 @@ const DOOR: Color = Color("8fc1b5")
 const COUNTER: Color = Color("b97a48")
 const FRIDGE: Color = Color("f25f4c")
 const STEEL: Color = Color("cfd6df")
-const WALL: Color = Color("f7dfa8")
 
 
 static func build(parent: Node3D) -> void:
@@ -96,7 +95,6 @@ static func _back_row() -> ArrayMesh:
 	kit.cylinder(Vector3(oven, 2.6, front - 1.2), 0.75, 0.7, Color("2f7fe6"), 16)
 	kit.cylinder(Vector3(oven, 2.98, front - 1.2), 0.78, 0.08, STEEL, 16, 0.5)
 	_cupboard(kit, Vector3(oven + 6.1, 0.0, front), 9.0, 4)
-	kit.box(Vector3(0.0, 2.2, front - 4.3), Vector3(46.0, 4.4, 0.3), WALL)
 	return kit.commit()
 
 
@@ -143,7 +141,6 @@ static func _side_row() -> ArrayMesh:
 			12,
 			7
 		)
-	kit.box(Vector3(x - depth - 0.1, 2.2, middle), Vector3(0.3, 4.4, total + 12.0), WALL)
 	return kit.commit()
 
 

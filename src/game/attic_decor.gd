@@ -10,7 +10,10 @@ const WALL: Color = Color("9a7458")
 const CARD: Color = Color("c99b63")
 const LEATHER: Color = Color("a4532f")
 const BRASS: Color = Color("f0c24a")
-const NIGHT: Color = Color("ffd98a")
+const NIGHT: Color = Color("ffc266")
+## The round window in the gable.
+const WINDOW_Y: float = 6.2
+const WINDOW_R: float = 2.5
 
 
 static func build(parent: Node3D) -> void:
@@ -51,7 +54,9 @@ static func _darkness() -> ArrayMesh:
 static func _lights() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var front: float = -HALF.y - 1.0
-	kit.cylinder(Vector3(0.0, 4.1, front + 0.06), 1.25, 0.1, NIGHT, 28, -1.0, ToyModels.FORWARD)
+	kit.cylinder(
+		Vector3(0.0, WINDOW_Y, front + 0.06), WINDOW_R, 0.1, NIGHT, 36, -1.0, ToyModels.FORWARD
+	)
 	for bulb: int in 15:
 		var t: float = float(bulb) / 14.0
 		var sag: float = 0.55 * absf(sin(t * PI * 3.0))
@@ -88,16 +93,17 @@ static func _gable() -> ArrayMesh:
 			Basis(Vector3.BACK, angle - PI * 0.5 + 0.25 * sin(float(splinter) * 3.0))
 		)
 	# Frame and cross of the round window.
-	for piece: int in 20:
-		var angle: float = TAU * float(piece) / 20.0
+	for piece: int in 32:
+		var angle: float = TAU * float(piece) / 32.0
+		var out: float = WINDOW_R + 0.1
 		kit.box(
-			Vector3(cos(angle) * 1.32, 4.1 + sin(angle) * 1.32, front + 0.08),
-			Vector3(0.22, 0.44, 0.24),
+			Vector3(cos(angle) * out, WINDOW_Y + sin(angle) * out, front + 0.08),
+			Vector3(0.4, 0.56, 0.4),
 			BEAM,
 			Basis(Vector3.BACK, angle)
 		)
-	kit.box(Vector3(0.0, 4.1, front + 0.14), Vector3(0.12, 2.6, 0.08), BEAM)
-	kit.box(Vector3(0.0, 4.1, front + 0.14), Vector3(2.6, 0.12, 0.08), BEAM)
+	kit.box(Vector3(0.0, WINDOW_Y, front + 0.14), Vector3(0.2, WINDOW_R * 2.0, 0.12), BEAM)
+	kit.box(Vector3(0.0, WINDOW_Y, front + 0.14), Vector3(WINDOW_R * 2.0, 0.2, 0.12), BEAM)
 	for x: float in [-11.0, -5.2, 5.2, 11.0]:
 		kit.box(Vector3(x, 2.2, front + 0.05), Vector3(0.5, 4.6, 0.5), BEAM)
 	_carton(kit, Vector3(-3.4, 0.0, front + 0.35), Vector3(2.0, 1.2, 1.2), 0.1, Color("3f7fc0"))

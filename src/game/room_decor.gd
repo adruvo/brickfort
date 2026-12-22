@@ -5,7 +5,6 @@ extends RefCounted
 ## box they are after and loose toys.
 
 const RUG_HALF: Vector2 = Vector2(6.45, 8.45)
-const WALL: Color = Color("b9d6cf")
 const TRIM: Color = Color("f6f1e7")
 const BLANKET: Color = Color("5b7fd6")
 const BLANKET_STRIPE: Color = Color("f4d35e")
@@ -21,6 +20,7 @@ const DOOR_ENTRY: int = 1
 
 static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
 	RoomDressing.add(parent, room)
+	RoomBackdrop.build(parent, room)
 	match room:
 		RoomCatalog.Room.KITCHEN:
 			KitchenDecor.build(parent)
@@ -83,6 +83,7 @@ static func dark_material() -> StandardMaterial3D:
 static func _fringe() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var cream: Color = Color("efe2c4")
+	kit.finish(MeshKit.Finish.CLOTH)
 	var count: int = 44
 	for index: int in count:
 		var x: float = lerpf(-RUG_HALF.x + 0.1, RUG_HALF.x - 0.1, float(index) / float(count - 1))
@@ -98,24 +99,41 @@ static func _fringe() -> ArrayMesh:
 
 static func _bed() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	var wood: Color = Color("8a5a36")
+	var wood: Color = Color("94603a")
 	var front: float = -RUG_HALF.y - 0.75
 	var depth: float = 9.0
 	var mid_z: float = front - depth * 0.5
+	kit.finish(MeshKit.Finish.WOOD)
 	for x: float in [-9.6, 5.6]:
-		kit.box(Vector3(x, 0.65, front - 0.25), Vector3(0.5, 1.3, 0.5), wood)
+		kit.cylinder(Vector3(x, 0.65, front - 0.25), 0.34, 1.3, wood, 14, 0.42)
 	kit.box(Vector3(-2.0, 1.45, mid_z), Vector3(16.2, 0.4, depth), wood)
-	kit.box(Vector3(-2.0, 2.0, mid_z), Vector3(15.8, 0.8, depth - 0.2), Color("f4efe4"))
-	kit.box(Vector3(-2.0, 2.3, mid_z + 0.1), Vector3(16.3, 0.5, depth), BLANKET)
-	# The blanket hangs over the edge, leaving a dark gap where the ants march out.
-	var hang_y: float = 1.55
-	kit.box(Vector3(-6.2, hang_y, front + 0.05), Vector3(7.9, 1.5, 0.14), BLANKET)
-	kit.box(Vector3(3.7, hang_y, front + 0.05), Vector3(4.9, 1.5, 0.14), BLANKET)
-	kit.box(Vector3(-0.5, 2.05, front + 0.05), Vector3(3.6, 0.5, 0.14), BLANKET)
-	for x: float in [-9.0, -6.6, -4.2, 3.1, 5.3]:
-		kit.box(Vector3(x, hang_y, front + 0.13), Vector3(0.5, 1.5, 0.03), BLANKET_STRIPE)
-	kit.box(Vector3(-6.2, 0.86, front + 0.06), Vector3(7.9, 0.14, 0.16), BLANKET_STRIPE)
-	kit.box(Vector3(3.7, 0.86, front + 0.06), Vector3(4.9, 0.14, 0.16), BLANKET_STRIPE)
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.box(Vector3(-2.0, 2.0, mid_z), Vector3(15.8, 0.8, depth - 0.2), Color("fdf6ea"))
+	# The blanket lies in soft hills and falls over the edge in folds. In the middle it is
+	# pulled up: there the ants march out of the dark.
+	var shape: Callable = func(u: float, v: float) -> Vector3:
+		var x: float = lerpf(-10.2, 6.3, u)
+		var lifted: float = smoothstep(2.6, 1.5, absf(x + 0.5))
+		var low: float = lerpf(0.72 + 0.09 * sin(x * 1.7), 1.86, lifted)
+		var fold: float = 0.14 * sin(x * 2.9) + 0.06 * sin(x * 6.1 + 1.0)
+		if v < 0.6:
+			var way: float = v / 0.6
+			var hill: float = 0.16 * sin(x * 0.8 + way * 5.0) * sin(way * 7.0 + x * 0.3)
+			return Vector3(x, 2.68 + hill * (1.0 - way * way), lerpf(front - 6.4, front - 0.3, way))
+		var fall: float = (v - 0.6) / 0.4
+		var bend: float = minf(fall * 3.0, 1.0)
+		var out: float = front - 0.3 + 0.5 * sin(bend * PI * 0.5) + fold * fall
+		return Vector3(
+			x, 2.68 - 0.4 * bend * bend - (2.28 - low) * maxf(fall - 0.12, 0.0) / 0.88, out
+		)
+	var paint: Callable = func(u: float, v: float) -> Color:
+		if v > 0.955:
+			return BLANKET_STRIPE
+		var patch: int = int(floorf(u * 11.0)) + int(floorf(v * 6.0))
+		var tone: Color = BLANKET if patch % 2 == 0 else BLANKET.lightened(0.16)
+		return tone.lerp(Color("e8735a"), 0.75) if patch % 5 == 3 else tone
+	kit.sheet(99, 44, Vector3(0.0, 0.7, 0.7), shape, paint)
+	kit.box(Vector3(-2.0, 2.74, front - 6.7), Vector3(16.3, 0.34, 1.3), Color("fdf6ea"))
 	return kit.commit()
 
 
@@ -134,22 +152,27 @@ static func _door_gap(color: Color) -> ArrayMesh:
 	return kit.commit()
 
 
+## The foot of the wall and the door, as high as a house for a toy. The gap under it is where
+## bugs come in. The wall itself is in RoomBackdrop.
 static func _wall() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var x: float = -RUG_HALF.x - 1.35
 	var door_z: float = DOOR_Z
-	# Wall in two parts around the door, baseboards, the door with a gap under it.
-	kit.box(Vector3(x - 0.2, 1.3, door_z - 9.25), Vector3(0.3, 2.6, 16.0), WALL)
-	kit.box(Vector3(x - 0.2, 1.3, door_z + 13.25), Vector3(0.3, 2.6, 24.0), WALL)
-	kit.box(Vector3(x - 0.02, 0.3, door_z - 9.25), Vector3(0.12, 0.6, 16.0), TRIM)
-	kit.box(Vector3(x - 0.02, 0.3, door_z + 13.25), Vector3(0.12, 0.6, 24.0), TRIM)
-	kit.box(Vector3(x - 0.15, 1.6, door_z), Vector3(0.16, 2.6, 2.3), DOOR)
-	kit.box(Vector3(x - 0.05, 1.7, door_z - 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
-	kit.box(Vector3(x - 0.05, 1.7, door_z + 0.55), Vector3(0.06, 1.8, 0.8), Color("e4d2b0"))
-	kit.box(Vector3(x - 0.05, 1.45, door_z - 1.25), Vector3(0.2, 2.9, 0.2), TRIM)
-	kit.box(Vector3(x - 0.05, 1.45, door_z + 1.25), Vector3(0.2, 2.9, 0.2), TRIM)
-	# Back wall behind the bed.
-	kit.box(Vector3(-2.0, 1.3, -RUG_HALF.y - 10.0), Vector3(40.0, 2.6, 0.3), WALL)
+	kit.box(Vector3(x - 0.02, 0.35, door_z - 9.1), Vector3(0.16, 0.7, 15.4), TRIM)
+	kit.box(Vector3(x - 0.02, 0.35, door_z + 13.1), Vector3(0.16, 0.7, 23.4), TRIM)
+	kit.box(Vector3(x - 0.15, 4.0, door_z), Vector3(0.16, 7.4, 2.4), DOOR)
+	for row: int in 2:
+		for side: float in [-0.52, 0.52]:
+			var high: float = 2.2 if row == 0 else 2.9
+			var y: float = 1.75 if row == 0 else 4.75
+			var middle: Vector3 = Vector3(x - 0.06, y, door_z + side)
+			kit.box(middle, Vector3(0.06, high, 0.8), Color("e4d2b0"))
+			kit.box(middle + Vector3(0.03, 0.0, 0.0), Vector3(0.05, high - 0.3, 0.52), DOOR)
+	for side: float in [-1.36, 1.36]:
+		kit.box(Vector3(x - 0.05, 3.95, door_z + side), Vector3(0.26, 7.9, 0.32), TRIM)
+	kit.box(Vector3(x - 0.05, 7.9, door_z), Vector3(0.3, 0.4, 3.3), TRIM)
+	kit.finish(MeshKit.Finish.TIN)
+	kit.ball(Vector3(x + 0.12, 3.55, door_z + 0.95), Vector3.ONE * 0.2, GameColors.GOLD, 12, 8)
 	return kit.commit()
 
 

@@ -7,6 +7,8 @@ extends Node3D
 const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
 const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
+## Toys are drawn bigger on the small rug of a phone.
+const PORTRAIT_TOYS: float = 1.12
 const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
@@ -27,14 +29,9 @@ const BOSS_DRUM_GAP: float = 0.42
 ## A punch narrows the view by this many degrees and lets it go again.
 const PUNCH_DEGREES: float = 2.6
 const PUNCH_FADE: float = 2.4
-## Color and strength of the sun and the color of the shade, per room.
-const SUN: Array[Color] = [
-	Color("fff0d6"), Color("fff8ee"), Color("f4fbff"), Color("ffd9a8"), Color("fff6e0")
-]
-const SUN_ENERGY: PackedFloat32Array = [0.95, 0.9, 0.9, 0.95, 0.88]
-const SHADE: Array[Color] = [
-	Color("aab4d8"), Color("c3cfd8"), Color("c6d6e0"), Color("a59cc8"), Color("b4cfe0")
-]
+## Bugs closer to the toy box than this many cells make it glow red.
+const ALARM_CELLS: float = 7.0
+const ALARM: Color = Color("ff3d2e")
 
 ## RoomCatalog.Room to build; set it before the view enters the tree.
 var room: int = RoomCatalog.Room.BEDROOM
@@ -46,7 +43,7 @@ var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
-var path: PathLayer = PathLayer.new(Color("5a3a22"), 0.5)
+var path: PathLayer = PathLayer.new(Color("5a3f34"), 0.55, 1.0)
 ## The way once the wagon with the toy box rolled on.
 var later: PathLayer = PathLayer.new(Color("e0631a"), 0.42)
 ## A golden star at the toy box, for a house full of golden windows.
@@ -60,6 +57,7 @@ var _sim: TdSim
 ## False until the first bind, so the markers of a loaded run do not pop in.
 var _bound: bool = false
 var _yaw: float = 0.0
+var _pitch: float = PITCH
 var _target: Vector3 = Vector3.ZERO
 var _distance: float = 30.0
 var _aspect: float = 1.0
@@ -68,9 +66,17 @@ var _calm: float = 0.0
 ## 1 right after a punch, back to 0 over a moment.
 var _punch: float = 0.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
+var _environment: Environment = Environment.new()
+## A pulsing ring around the toy box while bugs come close.
+var _alarm: MeshInstance3D = MeshInstance3D.new()
+var _alarm_material: ShaderMaterial = GameMaterials.ring(ALARM, 0.3)
+var _alarm_level: float = 0.0
+var _time: float = 0.0
+var _map: Image = GameMaterials.empty_map()
 
 
 func _ready() -> void:
+	GameMaterials.use(room)
 	hush(1.0, false)
 	RoomDecor.build(self, room)
 	for layer: Node3D in [
@@ -78,7 +84,7 @@ func _ready() -> void:
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
-	trophy.material_override = GameMaterials.plastic()
+	trophy.material_override = GameMaterials.icon()
 	trophy.visible = false
 	add_child(trophy)
 	preview.position.y = 0.01
@@ -88,31 +94,85 @@ func _ready() -> void:
 	camera.far = 140.0
 	add_child(camera)
 	camera.make_current()
-	_sun.rotation = Vector3(deg_to_rad(-40.0), deg_to_rad(-128.0), 0.0)
-	_sun.light_color = SUN[room]
-	_sun.light_energy = SUN_ENERGY[room]
+	_sun.rotation = Vector3(
+		deg_to_rad(RoomLight.SUN_PITCH[room]), deg_to_rad(RoomLight.SUN_YAW[room]), 0.0
+	)
+	_sun.light_color = RoomLight.SUN[room]
+	_sun.light_energy = RoomLight.SUN_ENERGY[room]
 	_sun.shadow_enabled = true
-	_sun.shadow_blur = 1.6
+	_sun.shadow_opacity = 0.72
+	_sun.shadow_blur = 2.2
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_sun.directional_shadow_max_distance = 60.0
 	add_child(_sun)
 	var world: WorldEnvironment = WorldEnvironment.new()
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("2a2238")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = SHADE[room]
-	environment.ambient_light_energy = 0.5
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.tonemap_white = 2.2
-	world.environment = environment
+	_environment.background_mode = Environment.BG_COLOR
+	_environment.background_color = RoomLight.DEPTH[room]
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_color = RoomLight.SKY[room]
+	_environment.ambient_light_energy = RoomLight.SKY_ENERGY[room]
+	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_environment.tonemap_white = 2.4
+	world.environment = _environment
 	add_child(world)
-	add_child(_dust_motes())
+	_add_alarm()
+	set_quality(Settings.data.high_quality)
+	Events.setting_changed.connect(_on_setting)
+	add_child(RoomAir.motes())
 	_apply_camera()
+
+
+## The ring around the toy box, hidden while nothing is near.
+func _add_alarm() -> void:
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(2.0, 2.0)
+	_alarm.mesh = plane
+	_alarm.material_override = _alarm_material
+	_alarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_alarm.visible = false
+	add_child(_alarm)
+
+
+## The closer the first bug is to the toy box, the faster and redder its ring beats.
+func _watch_box(box: Vector3, delta: float) -> void:
+	var near: float = ALARM_CELLS
+	var enemies: TdEnemies = _sim.enemies
+	for slot: int in enemies.count:
+		if enemies.alive[slot] == 0:
+			continue
+		var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
+		if TdGrid.in_bounds(cell):
+			var left: float = float(_sim.grid.dist[TdGrid.index_of(cell)])
+			if left >= 0.0:
+				near = minf(near, left)
+	var wanted: float = 1.0 - near / ALARM_CELLS
+	_alarm_level = move_toward(_alarm_level, wanted, delta * 2.0)
+	_alarm.visible = _alarm_level > 0.02
+	if not _alarm.visible:
+		return
+	_time += delta * (4.0 + 5.0 * _alarm_level)
+	var beat: float = 0.5 if Juice.reduced_motion else 0.5 + 0.5 * sin(_time)
+	var size: float = 1.35 + 0.2 * beat
+	_alarm.position = box + Vector3(0.0, 0.045, 0.0)
+	_alarm.scale = Vector3(size, 1.0, size)
+	_alarm_material.set_shader_parameter("fade", _alarm_level * (0.55 + 0.45 * beat))
+
+
+## Writes where bricks and toys stand, for the soft dark around their feet.
+func _draw_map() -> void:
+	_map.fill(Color(0.0, 0.0, 0.0, 1.0))
+	for index: int in TdGrid.SIZE:
+		if _sim.grid.brick[index] != 0:
+			_map.set_pixelv(TdGrid.cell_of(index), Color(1.0, 0.0, 0.0, 1.0))
+	for tower: TdTower in _sim.combat.towers:
+		_map.set_pixelv(tower.cell, Color(1.0, 1.0, 0.0, 1.0))
+	GameMaterials.show_map(room, _map)
 
 
 func bind(sim: TdSim) -> void:
 	_sim = sim
+	GameMaterials.use(room)
+	_draw_map()
 	belts.sync(sim.grid)
 	pipes.sync(sim.grid)
 	bricks.sync(sim.grid, false)
@@ -125,10 +185,14 @@ func bind(sim: TdSim) -> void:
 ## Redraws bricks and toys after the sim changed. New bricks get a dust puff.
 ## Returns how many brick cells and toys are new, as Vector2i(bricks, toys).
 func refresh() -> Vector2i:
+	GameMaterials.use(room)
+	_draw_map()
 	belts.sync(_sim.grid)
 	var fresh: Array[Vector2i] = bricks.sync(_sim.grid)
 	for cell: Vector2i in fresh:
 		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("e9dcc0"), 7, 2.0)
+	if not fresh.is_empty():
+		_snapped(fresh)
 	var changed: Array[Vector2i] = toys.sync(_sim.combat)
 	for cell: Vector2i in changed:
 		fx.burst(RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.3), GameColors.GOLD, 8, 2.6)
@@ -169,6 +233,22 @@ func _open_entries() -> Array[int]:
 
 ## An upgraded toy: a golden ring on its brick and golden sparks that rise around it. A
 ## beam of light was tried: the side view of landscape lays it flat across the bricks.
+## The piece hits the floor: a flat ring runs out from it, sparks fly and it clicks into place.
+func _snapped(cells: Array[Vector2i]) -> void:
+	var middle: Vector3 = Vector3.ZERO
+	for cell: Vector2i in cells:
+		middle += RoomSpace.cell_center(cell, 0.07) / float(cells.size())
+	var wide: float = minf(0.8 + 0.22 * float(cells.size()), 2.0)
+	fx.later(
+		BrickLayer.DROP_SECONDS * 0.45,
+		func() -> void:
+			fx.ring(middle, wide, Color(Color("fff6dc"), 0.6 * calm()), 0.3)
+			for cell: Vector2i in cells:
+				var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.12)
+				fx.hit(top, 0.36 * calm(), Color("fff3c4"), FxLayer.Hit.SPARKS, 0.26)
+	)
+
+
 func _upgraded(cell: Vector2i) -> void:
 	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
 	fx.ring(top, 1.4, GameColors.GOLD, 0.7)
@@ -227,40 +307,33 @@ func play_event(events: TdEvents, index: int) -> void:
 	var full: float = calm()
 	match events.kind_at(index):
 		TdEvents.Kind.FIRE:
-			_play_fire(int(a), x, y, d > 0.5)
+			ToyShots.play(self, _sim, int(a), Vector2(x, y), d > 0.5)
 		TdEvents.Kind.IMPACT:
 			var shot: int = int(a)
 			var marble: bool = shot == TdCombat.Shot.MARBLE or shot == TdCombat.Shot.JAM
-			var color: Color = Color("9db8ff") if marble else Color("fff3c4")
+			var color: Color = Color("5f86ff") if marble else Color("ffe28a")
 			if shot == TdCombat.Shot.JAM:
 				color = Color("ff4d7a")
 			elif shot == TdCombat.Shot.BOMBER:
 				color = Color("ff9d3c")
 			color.a = full
-			fx.ring(RoomSpace.world(x, y, 0.06 if marble else 1.3), d, color)
-			fx.burst(RoomSpace.world(x, y, 0.2 if marble else 1.3), color, roundi(6.0 * full), 2.4)
+			var at: Vector3 = RoomSpace.world(x, y, 0.3 if marble else 1.3)
+			var kind: FxLayer.Hit = FxLayer.Hit.STAR
+			if shot == TdCombat.Shot.JAM:
+				kind = FxLayer.Hit.SPLAT
+			fx.ring(RoomSpace.world(x, y, 0.06 if marble else 1.3), d, Color(color, 0.6 * full))
+			fx.hit(at, clampf(d * 0.6, 0.4, 0.9), color, kind, 0.24)
 		TdEvents.Kind.DIED:
 			var kind: int = int(a)
 			var height: float = EnemyModels.DRAW_HEIGHT[kind] + 0.2
 			var boss: bool = EnemyCatalog.is_boss(kind)
-			# A pop is the reward of a hit: the crowd calms the hits around it but not the pop
-			# itself, and on a phone its pieces are bigger so they read on a small rug.
-			var strength: float = maxf(full / CALM_LANDSCAPE, POP_FLOOR)
-			var bits: int = 22 if boss else roundi(10.0 * strength)
-			var size: float = (1.7 if _aspect < 1.0 else 1.2) * (1.0 if not boss else 1.3)
-			var puff: Color = Color("fffaf0", 0.85 * strength)
-			fx.pop(
-				RoomSpace.world(x, y, height),
-				GameColors.bug(kind),
-				bits,
-				size,
-				(1.0 if _aspect < 1.0 else 0.8) if not boss else 2.2,
-				puff
-			)
-			if boss:
-				fx.confetti(RoomSpace.world(x, y, height + 0.4), CONFETTI, 60, 7.0)
-				fx.ring(RoomSpace.world(x, y, 0.06), 3.4, GameColors.GOLD, 0.8)
-				punch(1.0)
+			enemies.gone(kind, RoomSpace.world(x, y))
+			if boss and not Juice.reduced_motion:
+				# It swells and shakes first (EnemyLayer.gone), then it goes off.
+				fx.later(EnemyLayer.BOSS_GONE_SECONDS, _pop_bug.bind(kind, Vector2(x, y), full))
+				punch(0.7)
+			else:
+				_pop_bug(kind, Vector2(x, y), full)
 			if d >= NUMBER_FROM_COINS:
 				var coins: String = "+%d" % int(d)
 				var at: Vector3 = RoomSpace.world(x, y, height + 0.7)
@@ -304,17 +377,37 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.SPLAT:
 			var wet: Color = GameColors.GOLD if int(a) == ToyCatalog.Branch.B else Color("ff3f9a")
 			fx.ring(RoomSpace.world(x, y, 0.07), d, Color(wet, full), 0.4)
-			fx.burst(RoomSpace.world(x, y, 0.4), wet, roundi(10.0 * full), 2.6)
+			fx.hit(RoomSpace.world(x, y, 0.4), 0.7, wet, FxLayer.Hit.SPLAT, 0.3)
 		TdEvents.Kind.GULP:
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), roundi(6.0 * full), 1.6)
 		TdEvents.Kind.BOSS_IN:
 			boss_arrives(RoomSpace.world(x, y, 0.08))
 
 
+## A pop is the reward of a hit: the crowd calms the hits around it but not the pop itself, and
+## on a phone its pieces are bigger so they read on a small rug.
+func _pop_bug(kind: int, at: Vector2, full: float) -> void:
+	var boss: bool = EnemyCatalog.is_boss(kind)
+	var high: Vector3 = RoomSpace.world(at.x, at.y, EnemyModels.DRAW_HEIGHT[kind] + 0.2)
+	var strength: float = maxf(full / CALM_LANDSCAPE, POP_FLOOR)
+	var size: float = 1.7 if _aspect < 1.0 else 1.2
+	var color: Color = GameColors.bug(kind)
+	var puff: Color = Color("fff4e2").lerp(color, 0.12)
+	if not boss:
+		fx.pop(high, color, roundi(10.0 * strength), size, 0.62 + 0.12 * strength, puff)
+		return
+	fx.pop(high, color, 26, size * 1.4, 2.2, puff)
+	fx.hit(high, 2.6, GameColors.GOLD, FxLayer.Hit.SPARKS, 0.45)
+	fx.confetti(high + Vector3(0.0, 0.2, 0.0), CONFETTI, 60, 7.0)
+	fx.ring(RoomSpace.world(at.x, at.y, 0.06), 3.4, GameColors.GOLD, 0.8)
+	punch(1.0)
+
+
 func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	toys.update(_sim.combat, _sim.enemies, _yaw, delta)
 	wagon.update(delta)
 	var box: Vector3 = wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
+	_watch_box(box, delta)
 	trophy.position = box + Vector3(0.0, 0.5, 0.0)
 	if not Juice.reduced_motion:
 		trophy.rotation.y += delta * 1.2
@@ -340,6 +433,7 @@ func hush(delta: float, fighting: bool) -> void:
 func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_aspect = aspect
 	_yaw = PI * 0.5 if sideways else 0.0
+	_pitch = PITCH
 	RoomDressing.orient(self, not sideways)
 	_target = Vector3.ZERO
 	_distance = 30.0
@@ -397,10 +491,41 @@ func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vec
 	return Vector2i(-1, -1)
 
 
+## The view of the menu: low over the rug, with the big room behind it.
+func stage(portrait: bool, aspect: float) -> void:
+	_aspect = aspect
+	RoomDressing.orient(self, not portrait)
+	_pitch = deg_to_rad(31.0 if portrait else 29.0)
+	_yaw = 0.16 if portrait else PI * 0.5 - 0.42
+	_target = Vector3(-0.6, 1.0, -1.4) if portrait else Vector3(-3.0, 2.5, 2.6)
+	_distance = 39.0 if portrait else 31.0
+	_sun.directional_shadow_max_distance = _distance + 20.0
+	_apply_camera()
+
+
+func _on_setting(_key: StringName) -> void:
+	set_quality(Settings.data.high_quality)
+
+
+## Costly extras only where the quality setting asks for them.
+func set_quality(high: bool) -> void:
+	_environment.glow_enabled = high
+	_environment.glow_intensity = 0.55
+	_environment.glow_bloom = 0.04
+	_environment.glow_hdr_threshold = 0.95
+	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	_environment.ssao_enabled = high
+	_environment.ssao_radius = 0.7
+	_environment.ssao_intensity = 1.6
+
+
 func _apply_camera() -> void:
-	var back: Vector3 = Vector3(sin(_yaw) * cos(PITCH), sin(PITCH), cos(_yaw) * cos(PITCH))
+	var back: Vector3 = Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
 	camera.position = _target + back * _distance
 	camera.look_at(_target, Vector3.UP)
+	fx.eye = back
+	fx.portrait = _aspect < 1.0
+	toys.size = PORTRAIT_TOYS if _aspect < 1.0 else 1.0
 
 
 func _projected_bounds() -> Rect2:
@@ -424,133 +549,6 @@ func _projected_bounds() -> Rect2:
 func calm() -> float:
 	var crowd: float = clampf(1.15 - float(_sim.enemies.alive_count) / 110.0, 0.4, 1.0)
 	return crowd * (0.6 if _aspect < 1.0 else CALM_LANDSCAPE)
-
-
-func _play_fire(tower_index: int, x: float, y: float, special: bool) -> void:
-	if tower_index < 0 or tower_index >= _sim.combat.towers.size():
-		return
-	var tower: TdTower = _sim.combat.towers[tower_index]
-	toys.fire(tower)
-	var branch: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.NONE
-	var first: bool = branch == ToyCatalog.Branch.A
-	var second: bool = branch == ToyCatalog.Branch.B
-	var full: float = calm()
-	var reach: float = _sim.combat.reach_of(tower)
-	var from: Vector3 = RoomSpace.cell_center(tower.cell, RoomSpace.BRICK_HEIGHT + 0.6)
-	var to: Vector3 = RoomSpace.world(x, y, 0.2)
-	var muzzle: Vector3 = from + (to - from).normalized() * 0.45
-	var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
-	var floor_at: Vector3 = Vector3(from.x, RoomSpace.BRICK_HEIGHT + 0.12, from.z)
-	if special:
-		fx.burst(muzzle, Color("ffe14d"), roundi(8.0 * full), 2.6)
-	match tower.toy:
-		ToyCatalog.Toy.SOLDIER:
-			if first:
-				var end: Vector3 = Vector3(from.x, 0.3, from.z) + flat * reach
-				fx.streak(muzzle, end, Color("bfe9ff"), 0.075, 0.16)
-			else:
-				var color: Color = Color("ff9d3c") if second else Color("fff3a8")
-				fx.streak(muzzle, to, color, 0.05 * (0.6 + 0.4 * full), 0.08)
-		ToyCatalog.Toy.ROBOT:
-			var high: Vector3 = muzzle + Vector3(0.0, 0.15, 0.0)
-			if second:
-				_lightning(from + Vector3(0.0, 0.6, 0.0), flat * reach)
-				return
-			for turn: int in 4 if first else 1:
-				var way: Vector3 = flat.rotated(Vector3.UP, float(turn) * PI * 0.5)
-				var start: Vector3 = from + way * 0.4 if first else high
-				var end: Vector3 = Vector3(from.x, 0.25, from.z) + way * reach
-				fx.streak(start, end, Color("ff4d4d"), 0.2 * (0.5 + 0.5 * full), 0.22)
-				fx.streak(start, end, Color("ffd6d6"), 0.07, 0.22)
-		ToyCatalog.Toy.WATER:
-			if second:
-				fx.ring(floor_at, reach, Color(Color("63c4ff"), full), 0.4)
-			else:
-				var color: Color = Color("d8f6ff") if first else Color("7fd0ff")
-				fx.streak(muzzle - Vector3(0.0, 0.15, 0.0), to, color, 0.08, 0.12)
-		ToyCatalog.Toy.TOP:
-			var tone: Color = Color("ff8a3c") if second else Color("ff9ac4")
-			fx.ring(floor_at, reach, Color(tone, 0.55 * full), 0.3)
-		ToyCatalog.Toy.DRUM:
-			fx.ring(floor_at, reach, Color(Color("ffd23e"), full), 0.5)
-			fx.ring(floor_at, reach * 0.6, Color(Color("ff8a1f"), full), 0.4)
-		ToyCatalog.Toy.CLAY:
-			fx.streak(from, to, GameColors.TOYS[ToyCatalog.Toy.CLAY], 0.14, 0.16)
-		ToyCatalog.Toy.TRAIN:
-			fx.burst(Vector3(to.x, 0.5, to.z), Color("f2f2f2"), roundi(8.0 * calm()), 1.8)
-		ToyCatalog.Toy.LENS:
-			pass
-		ToyCatalog.Toy.PAINT:
-			var wet: Color = GameColors.GOLD if second else Color("ff3f9a")
-			fx.streak(from + Vector3(0.0, 0.2, 0.0), to, wet, 0.1, 0.14)
-		ToyCatalog.Toy.DOLL:
-			fx.streak(muzzle, to, Color("ffb36b"), 0.1, 0.12)
-		ToyCatalog.Toy.FROG:
-			fx.streak(from - Vector3(0.0, 0.1, 0.0), to, Color("ff5f9e"), 0.1, 0.2)
-		ToyCatalog.Toy.JACK:
-			fx.burst(from + Vector3(0.0, 0.4, 0.0), Color("ffe27a"), 8, 3.0)
-			if second:
-				for tint: Color in [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a")]:
-					fx.burst(from + Vector3(0.0, 0.6, 0.0), tint, roundi(8.0 * full), 3.4)
-
-
-## A jagged blue beam for the shock robot.
-func _lightning(from: Vector3, way: Vector3) -> void:
-	var side: Vector3 = way.cross(Vector3.UP).normalized()
-	var last: Vector3 = from
-	var pieces: int = 5
-	for piece: int in range(1, pieces + 1):
-		var t: float = float(piece) / float(pieces)
-		var next: Vector3 = from + way * t
-		next.y = lerpf(from.y, 0.3, t)
-		if piece < pieces:
-			next += side * (0.3 if piece % 2 == 0 else -0.3)
-		fx.streak(last, next, Color("6fdcff"), 0.13, 0.2)
-		last = next
-
-
-func _dust_motes() -> CPUParticles3D:
-	var motes: CPUParticles3D = CPUParticles3D.new()
-	motes.amount = 46
-	motes.lifetime = 9.0
-	motes.preprocess = 9.0
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(6.0, 1.6, 8.0)
-	motes.position = Vector3(0.0, 2.6, 0.0)
-	motes.gravity = Vector3(0.05, -0.03, 0.04)
-	motes.initial_velocity_min = 0.02
-	motes.initial_velocity_max = 0.1
-	motes.spread = 180.0
-	motes.scale_amount_min = 0.5
-	motes.scale_amount_max = 1.3
-	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, Color(1.0, 1.0, 1.0, 0.0))
-	gradient.add_point(0.3, Color(1.0, 0.96, 0.82, 0.5))
-	gradient.set_color(2, Color(1.0, 1.0, 1.0, 0.0))
-	motes.color_ramp = gradient
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.09, 0.09)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.vertex_color_use_as_albedo = true
-	var dot: GradientTexture2D = GradientTexture2D.new()
-	var falloff: Gradient = Gradient.new()
-	falloff.set_color(0, Color.WHITE)
-	falloff.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-	dot.gradient = falloff
-	dot.fill = GradientTexture2D.FILL_RADIAL
-	dot.fill_from = Vector2(0.5, 0.5)
-	dot.fill_to = Vector2(1.0, 0.5)
-	dot.width = 32
-	dot.height = 32
-	material.albedo_texture = dot
-	quad.material = material
-	motes.mesh = quad
-	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return motes
 
 
 ## What happens on the way of the bugs: the pipe, clay, fireflies, the stag and trains.

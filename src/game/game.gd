@@ -41,7 +41,7 @@ func _ready() -> void:
 	GameSfx.start_music(sim.room)
 	room.room = sim.room
 	add_child(room)
-	add_child(_vignette())
+	add_child(RoomLens.create())
 	add_child(hud)
 	add_child(build)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
@@ -69,18 +69,6 @@ func _ready() -> void:
 	elif sim.plan.gifts > 0 and sim.wave == 1:
 		var gifts: String = HelpParcel.line(sim.plan.gifts, tr)
 		hud.banner(tr("PARCEL_HERE").format({"gifts": gifts}), 5.0)
-
-
-## Darker corners over the room and under the HUD.
-static func _vignette() -> ColorRect:
-	var shade: ColorRect = ColorRect.new()
-	shade.name = "Vignette"
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = GameMaterials.VIGNETTE
-	shade.material = material
-	return shade
 
 
 func _process(delta: float) -> void:

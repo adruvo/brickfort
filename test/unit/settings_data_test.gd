@@ -26,6 +26,7 @@ func test_defaults() -> void:
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.flashes).is_true()
 	assert_bool(data.battery_saver).is_false()
+	assert_bool(data.high_quality).is_true()
 	assert_int(data.window_mode).is_equal(SettingsData.WindowMode.WINDOWED)
 
 
@@ -49,6 +50,7 @@ func test_round_trip_of_every_value() -> void:
 	data.color_safe_palette = true
 	data.flashes = false
 	data.battery_saver = true
+	data.high_quality = false
 	assert_int(data.save_to(_path)).is_equal(OK)
 	var loaded: SettingsData = SettingsData.new()
 	assert_int(loaded.load_from(_path)).is_equal(OK)
@@ -64,6 +66,7 @@ func test_round_trip_of_every_value() -> void:
 	assert_bool(loaded.color_safe_palette).is_true()
 	assert_bool(loaded.flashes).is_false()
 	assert_bool(loaded.battery_saver).is_true()
+	assert_bool(loaded.high_quality).is_false()
 
 
 func test_input_bindings_are_saved_as_events() -> void:

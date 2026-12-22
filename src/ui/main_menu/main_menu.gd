@@ -35,6 +35,7 @@ func _ready() -> void:
 	if MetaCatalog.room_open(Save.data, last, _full_game()):
 		_room.room.room = last
 	add_child(_room)
+	add_child(RoomLens.create(Vector2(0.04, 0.8)))
 	_content.name = "Content"
 	SafeArea.keep(_content)
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -180,7 +181,7 @@ func _layout() -> void:
 		_panel.offset_left = 40.0
 		_panel.offset_right = -40.0
 		_panel.offset_bottom = -70.0
-		_room.room.fit(Rect2(0.04, 0.16, 0.92, 0.52), full.x / full.y, false)
+		_room.room.stage(true, full.x / full.y)
 	else:
 		var left: float = 90.0
 		_title_box.set_anchors_and_offsets_preset(
@@ -196,8 +197,7 @@ func _layout() -> void:
 		_panel.offset_left = left
 		_panel.offset_right = left + PANEL_WIDTH
 		_panel.offset_bottom = -90.0
-		var start: float = (left + PANEL_WIDTH + 40.0) / full.x
-		_room.room.fit(Rect2(start, 0.05, 0.985 - start, 0.9), full.x / full.y, true)
+		_room.room.stage(false, full.x / full.y)
 	_version.set_anchors_and_offsets_preset(
 		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE
 	)
