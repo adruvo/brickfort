@@ -128,7 +128,7 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, add
 `SettingsData` holds the values; `Settings` applies them: master / music / SFX volume (the
 UI bus follows SFX), window mode, vsync, text and interface size (`content_scale_factor`),
 language, reduced motion, screen shake amount, color-safe palette flag, flashing effects,
-battery saver (phones) and input bindings. The color-safe flag also reaches the shaders as the
+battery saver (phones), glow and soft focus (`high_quality`, off on phones at first) and input bindings. The color-safe flag also reaches the shaders as the
 global value `color_safe` (health bars go from orange to blue instead of red to green), the
 flash setting scales the white hit flash of the bugs (`FramePacing.flash`). `FramePacing`
 decides the frame cap: none on desktops (vsync), 60 on phones, 30 with the battery saver and on
@@ -163,7 +163,7 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
-`--autoplay=smoke|play|demo|looks|moments|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
+`--autoplay=smoke|play|demo|looks|moments|gallery|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
 `--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
 starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
 bench with N bugs) and `--sfx-probe` (every sound by numbers and an offline mix of many pops,
@@ -232,7 +232,11 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 
 ```
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
-  RoomView (Node3D)            camera fit for portrait / landscape, light, picking
+  RoomView (Node3D)            camera fit for portrait / landscape, light, picking; `stage()` is the low
+                               view of the menu, `set_quality()` the glow and the ambient occlusion
+    RoomLight, RoomAir         the sun and the time of day of each room, dust in the light
+    RoomBackdrop, WallKit      the walls as big as a house and what hangs on them: windows with a sky,
+                               curtains, shelves; in the garden hedges, trees and the family house
     RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
                                (the bedroom door stays shut until bugs come through it)
     RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story;
@@ -241,13 +245,15 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
     BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
-    ToyLayer                   toy nodes: turning heads, recoil, wobble, range ring, cursor
+    ToyLayer                   toy nodes: turning heads, recoil, breathing, looking around, range ring, cursor
+    ToyShots                   the shape and color of the shot of every toy
     EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health bars
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
                                effects on a beat (`later`); pops have pools of their own and a floor
                                on their size, so a crowd and its hits do not swallow them
     PathLayer x2               marching chevrons: current path and the preview
     EntryLayer                 a red ring and an arrow where the bugs of the wave come in
+  RoomLens (ColorRect)         darker corners, and with high quality a blur at the near and far edge
   GameHud (Control)            top bar, tray (offers, toys, undo, start), hints; the tray fades
                                away when the run is over, so it never shows through the results
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
@@ -274,13 +280,20 @@ MainMenu                       NextCard (the next goal), four MenuTile, three ic
   RoomCard, ShelfPicture       one room (every card keeps room for the longest rule, so the
                                pictures and names line up), the picture of one unlock
   MenuPage                     base of PuzzleScreen, ChallengesScreen and AchievementsScreen
+  BrickHeader                  the head of every panel as a toy brick in the color of the page (`dress`)
+                               and the headings inside a page (`section`)
 ```
 
 All meshes are generated by `MeshKit` (vertex colors, no textures); shaders are in
 `src/game/shaders/` (glossy opaque plastic with a fresnel rim, its see-through twin for ghosts, woven rug, bath mat, quilt, wood boards, animated
 bug legs and wings driven by per instance data, range circles with a dark rim and turning
 dashes, path chevrons with a dark edge, soft shadows under shots in flight, a vignette that
-darkens the corners of the room view). `calm.gdshaderinc` holds the global value
+darkens the corners of the room view). `MeshKit.finish()` says what a part is made of (plastic, tin,
+wood, cloth, lamp): it is stored in the alpha of the vertex color and read by `plastic.gdshader`.
+`room.gdshaderinc` holds what all surfaces of a room share: the patch of sunlight on the floor, the
+tint of sun and shade, and a map of the bricks and toys for contact shadows (`GameMaterials.show_map`).
+Room materials are made per room: call `GameMaterials.use(room)` first. Shots are ribbons
+(`streak.gdshader`) and hits are flat pictures (`flash.gdshader`), each with a style per toy. `calm.gdshaderinc` holds the global value
 `calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds and the music box loop are
 synthesized: `SfxVoice` builds one sound from layers with a fixed peak, `ToyRoomSounds` holds the
 voices of toys, bugs and bosses and the big moments (an upgrade, a boss at the door, a
@@ -303,7 +316,8 @@ screen. `BuildInput` turns direction keys accordingly.
 The project uses the Compatibility renderer (OpenGL ES 3) on every platform. Reasons:
 it runs on the widest range of phones (including ones without Vulkan), it is what CI can
 run under a virtual display, and the look needs nothing Compatibility lacks: one
-directional light with a shadow, unshaded and simple lit shaders, no post effects. MSAA is
+directional light with a shadow, unshaded and simple lit shaders. Glow, ambient occlusion and the
+lens blur are extras of the quality setting; nothing depends on them. MSAA is
 4x on desktop and 2x on mobile. Cost is kept flat by drawing bricks and bugs as MultiMeshes
 (about 160 draw calls with 300 bugs, shadows included). Measured numbers are in `docs/testing.md`.
 

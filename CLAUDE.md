@@ -35,7 +35,7 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|touch|pad]  scripted playtest, out\autoplay
+tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|gallery|touch|pad]  scripted playtest, out\autoplay
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default
 tools\balance.cmd 48 [rooms] [ladder|step-N|endless|twists] [free] [novice]  bot runs, see the file
@@ -82,6 +82,8 @@ tools\steam_check.cmd                check the Steam adapter against the running
   No imported textures or audio files.
 - Both orientations always: `GameHud.layout(portrait)` and `RoomView.fit()`. Check a change
   in `540x960` and in `1920x1080`.
+- Materials of a room: `GameMaterials.use(room)` before creating them. What a part is made of:
+  `kit.finish(MeshKit.Finish.TIN)`. New panel: `BrickHeader.dress(panel, title, color)`.
 - `plastic.gdshader` stays opaque. Writing `ALPHA` there puts bricks and toys in the
   transparent pass and toys vanish behind the bricks; see-through things use `ghost.gdshader`.
 - `SteamBackend` writes nothing while the app id is 480 (`can_write()`). Keep that guard.

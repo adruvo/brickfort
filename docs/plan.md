@@ -27,6 +27,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5g. Polish 0.9.5 | audit of the late game and the pages around it: stickers that wrap, a shelf a pad can read, a demo end with pictures, a pause that says where you are and restarts | done |
 | 5h. Polish 0.9.6 | the leftovers of the 0.9.5 audit: no tray behind the results, a rooms tile that counts rooms, room names on one line | done |
 | 5i. Polish 0.9.7 | one kind of hand at a time: fingers only in portrait, a gamepad only on the Deck, every page in Slovak | done |
+| 5j. Look 0.10.0 | the visual round: readable crowds, materials and light, rooms with walls, living toys, menus made of bricks | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -261,6 +262,23 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.10.0
+
+A visual round. No rule, number, puzzle or save changed. Compared at the same moments
+(`gallery`) in four sizes.
+
+- Fights: calm floor, bricks of one piece without seams, toys on white feet, thin outlines. Health
+  bars only after a hit on a hurt bug. Every toy has a shape and a color of shot. The way of the
+  bugs gets redder toward the toy box and the box sounds the alarm with a ring.
+- Materials: plastic, tin, wood, cloth and lamps shine differently; contact shadows, sun patches.
+- Rooms: walls as big as a house, windows with a sky, curtains, shelves, a hedge and a house in the
+  garden, each room at its own time of day. The menu looks across the rug at them.
+- Motion: toys breathe, look around and are squeezed by a shot; bricks fall, squash and snap;
+  pops leave a squashed body for a moment; bosses drop in and swell before they burst.
+- Menus: every page has a brick for a head, headings and its own color; panels pop in. The shop has
+  bigger pictures and names; what is too expensive is gray, not red.
+- Setting "Glow and soft focus" for weak machines, off on phones at first.
 
 ## Done in 0.9.7
 

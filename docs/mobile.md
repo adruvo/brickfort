@@ -11,6 +11,7 @@ without signing and was never started on a device.
 | Android back button acts as Escape: close, cancel, pause; in the main menu it asks before quitting | `src/autoload/mobile.gd` |
 | The app pauses and saves when it goes to the background, so a killed process loses nothing saved | `game.gd`, `save.gd`, `settings.gd` |
 | Controls stay clear of notches and system bars, backgrounds fill the screen | `src/core/safe_area.gd` |
+| Glow, ambient occlusion and the lens blur start switched off | `settings_data.gd` |
 | Vibration with a switch in the settings | `src/core/haptics.gd` |
 | 60 frames a second at most, 30 with the battery saver or while paused | `src/core/frame_pacing.gd` |
 | No keyboard hints, no focus frames, no window or key settings on touch; larger rows | `input_glyphs.gd`, `ui_overlay.gd`, `settings_screen.gd` |

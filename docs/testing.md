@@ -286,6 +286,7 @@ tools\autoplay.cmd 540x960 first   the first 15 minutes of a new player, from an
 tools\autoplay.cmd 1920x1080 late  wave 20 of every room: is a full rug still readable?
 tools\autoplay.cmd 1280x800 release  the release checklist: settings, credits, demo end, a boss wave, endless results
 tools\autoplay.cmd 540x960 touch   fingers only: drag, turn, undo, toys, sell, a wave, the pause
+tools\autoplay.cmd 1920x1080 gallery  21 fixed moments for before and after pictures
 tools\autoplay.cmd 1280x800 pad    a gamepad only: every menu page, a run, pause, results
 tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
@@ -328,6 +329,10 @@ is wider than its box, so cut text is found by numbers as well as by eye.
   asks for the full game, a win with the demo toys, and what the menu offers after it.
 - `looks`: every room, all 70 toy variants side by side and every bug (normal, champion,
   hurt). For a quick look while working on the art.
+
+- `gallery`: the menu, its pages, the first build phase and every room built and at its busiest
+  (`tools/playtest_gallery.gd`). Fixed seeds and a fixed frame time, so that pictures of two
+  versions show the same moment.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
 dialogs are driven by input events like a player's.
@@ -412,6 +417,12 @@ On 2026-12-22 for 0.9.7 (input audit, Slovak), 0.9.6 / 0.9.7 on the same PC with
 processes running, two runs each in turns: desktop 3.60, 3.09 / 3.16, 3.62 ms average, p95 5.59,
 4.44 / 4.52, 5.66; phone profile 4.65, 4.54 / 4.23, 4.76 ms busy per 16.7 ms frame, 231 / 231
 draw calls. The two versions differ less than two runs of the same one.
+
+On 2026-12-22 for 0.10.0 (the visual round), 0.9.7 / 0.10.0 on the same PC with other agents'
+processes running, three runs each in turns: desktop 3.20, 3.32, 3.52 / 4.12, 3.95, 4.62 ms
+average, p95 4.39, 4.93, 5.16 / 6.04, 5.80, 6.57, 233 to 244 / 330 to 349 draw calls. Phone
+profile (without glow and lens blur), two runs each at different times: 4.23, 4.25 / 5.13, 5.08 ms
+busy per 16.7 ms frame, p95 of the frame 17.6 / 18.1, 230 to 238 / 329 draw calls.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
 `FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
