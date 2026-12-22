@@ -409,7 +409,8 @@ func frame(alpha: float, delta: float) -> void:
 	ground.update(_sim.combat, alpha)
 	moments.update(delta)
 	camera.fov = _fov * (1.0 - moments.closer())
-	camera.position = _home + moments.look_shift(_target)
+	camera.position = _home + moments.look_shift(_target) + moments.slide_shift()
+	path.burn(moments.night_share())
 	var bright: float = moments.light_share()
 	_sun.light_energy = RoomLight.SUN_ENERGY[room] * bright
 	_environment.ambient_light_energy = RoomLight.SKY_ENERGY[room] * lerpf(1.0, bright, 0.8)
@@ -434,6 +435,7 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_yaw = PI * 0.5 if sideways else 0.0
 	_pitch = PITCH_WIDE if sideways else PITCH_TALL
 	_fov = FOV_WIDE if sideways else FOV_TALL
+	moments.reach = 1.0 if sideways else 0.4
 	RoomDressing.orient(self, not sideways)
 	RoomBackdrop.sink(self, room, sideways)
 	var headroom: float = HEADROOM if sideways else HEADROOM_TALL
@@ -459,6 +461,13 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_distance /= zoom
 	_sun.directional_shadow_max_distance = _distance + 14.0
 	_apply_camera()
+
+
+## The tray is gone and the room has the whole screen: slides to the new framing.
+func reframe(free: Rect2, aspect: float, sideways: bool) -> void:
+	var before: Vector3 = _home
+	fit(free, aspect, sideways)
+	moments.slide(before - _home)
 
 
 ## Where a world point lands on the screen, as fractions (0 to 1).

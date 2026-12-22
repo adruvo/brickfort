@@ -172,7 +172,7 @@ func test_the_camera_comes_closer_only_when_the_run_is_over() -> void:
 		part.call(Vector3.ONE)
 		moments.update(0.2)
 		assert_float(moments.closer()).is_equal(0.0)
-	moments.run_over(Vector3.ONE, false)
+	moments.run_over(Vector3.ONE, true)
 	moments.update(0.1)
 	assert_float(moments.closer()).is_between(0.0001, 0.05)
 	moments.update(2.0)

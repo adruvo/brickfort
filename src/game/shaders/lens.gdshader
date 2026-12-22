@@ -33,7 +33,8 @@ void fragment() {
 	if (dusk > 0.0) {
 		vec2 way = (UV - box_at) * (aspect > 1.0 ? vec2(aspect, 1.0) : vec2(1.0, 1.0 / aspect));
 		float far = smoothstep(0.08, 0.5, length(way));
-		vec3 night = mix(color, vec3(dot(color, vec3(0.3, 0.59, 0.11))), 0.65) * vec3(0.17, 0.19, 0.34);
+		// Moonlight, not darkness: every brick and bug of the lost board stays readable.
+		vec3 night = mix(color, vec3(dot(color, vec3(0.3, 0.59, 0.11))), 0.42) * vec3(0.46, 0.52, 0.84);
 		vec3 pool = color * vec3(1.12, 0.98, 0.86);
 		color = mix(color, mix(pool, night, far), dusk);
 	}

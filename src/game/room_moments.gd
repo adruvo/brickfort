@@ -17,18 +17,26 @@ const DRUM_GAP: float = 0.42
 const LOOK_ZOOM: float = 0.24
 const LOOK_SHIFT: float = 0.5
 const LOOK_SECONDS: float = 1.4
+## The camera takes this long to a new framing.
+const SLIDE_SECONDS: float = 1.2
 ## Light of the room while a boss steps in, after a win and after a loss (1 is as always).
 const DUSK_BOSS: float = 0.62
-const DUSK_LOST: float = 0.6
+const DUSK_LOST: float = 0.9
 const DAWN_WON: float = 1.14
 const LIGHT_SPEED: float = 0.8
 ## Night falls over a lost room in this many seconds.
 const NIGHT_SECONDS: float = 0.9
 
+## How far the camera leans at the end. Less on a tall screen: the rug fills its width there.
+var reach: float = 1.0
+
 var _fx: FxLayer
 var _look_at: Vector3 = Vector3.ZERO
 var _look_power: float = 0.0
 var _look_time: float = 0.0
+## How far the camera still is from a new framing at the start, and the share of the way left.
+var _slide: Vector3 = Vector3.ZERO
+var _slide_left: float = 0.0
 var _light: float = 1.0
 var _light_wanted: float = 1.0
 var _light_left: float = 0.0
@@ -58,6 +66,7 @@ func light(share: float, seconds: float) -> void:
 func update(delta: float) -> void:
 	_look_time += delta
 	_light_left -= delta
+	_slide_left = maxf(_slide_left - delta / SLIDE_SECONDS, 0.0)
 	if _light_left <= 0.0:
 		_light_wanted = 1.0
 	_light = move_toward(_light, _light_wanted, delta * LIGHT_SPEED)
@@ -71,12 +80,23 @@ func closer() -> float:
 
 ## How far the camera leans now, 0 to the power of the look.
 func look_weight() -> float:
-	return _look_power * smoothstep(0.0, LOOK_SECONDS, _look_time)
+	return _look_power * reach * smoothstep(0.0, LOOK_SECONDS, _look_time)
 
 
 ## Where the camera moves from its place, given what it looks at.
 func look_shift(target: Vector3) -> Vector3:
 	return (_look_at - target) * Vector3(1.0, 0.0, 1.0) * LOOK_SHIFT * look_weight()
+
+
+## The room was framed anew: the camera slides there from this far away instead of jumping.
+func slide(from: Vector3) -> void:
+	if not Juice.reduced_motion:
+		_slide = from
+		_slide_left = 1.0
+
+
+func slide_shift() -> Vector3:
+	return _slide * smoothstep(0.0, 1.0, _slide_left)
 
 
 func light_share() -> float:
@@ -152,7 +172,8 @@ func last_bug(at: Vector3) -> void:
 func run_over(box: Vector3, won: bool) -> void:
 	light(DAWN_WON if won else DUSK_LOST, 0.0)
 	_night_wanted = 0.0 if won else 1.0
-	look(box, 0.7 if won else 1.15)
+	# After a loss the whole board stays in view: it shows what went wrong.
+	look(box, 0.7 if won else 0.3)
 	if won:
 		for cloud: int in 6:
 			var spot: Vector3 = Vector3(

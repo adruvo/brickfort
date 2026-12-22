@@ -57,5 +57,11 @@ func show_paths(
 	multimesh.visible_instance_count = slot
 
 
+## After a loss the way they came lights up red, 0 to 1.
+func burn(share: float) -> void:
+	var material: ShaderMaterial = material_override
+	material.set_shader_parameter("alarm", share)
+
+
 func hide_paths() -> void:
 	multimesh.visible_instance_count = 0

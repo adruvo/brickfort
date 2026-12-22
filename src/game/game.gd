@@ -8,7 +8,7 @@ const SPEEDS: Array[int] = [1, 2, 3]
 ## How long the end of a run is shown in the room before the results. A press skips it, and with
 ## reduced motion the results come at once.
 const OUTRO_WON: float = 2.9
-const OUTRO_LOST: float = 2.3
+const OUTRO_LOST: float = 3.2
 ## Seconds between a cleared wave and the choice of a sticker, for the confetti.
 const STICKER_WAIT: float = 0.9
 const BOSS_TONE: Color = Color("8f1a2a")
@@ -56,7 +56,7 @@ func _ready() -> void:
 	add_child(hud)
 	add_child(build)
 	hud.furnish(sim.room)
-	hud.tray_changed.connect(_layout_room)
+	hud.tray_changed.connect(_reframe)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
 	room.bind(sim)
 	build.bind(sim, room, hud)
@@ -235,6 +235,13 @@ func _layout() -> void:
 func _layout_room() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	room.fit(hud.free_rect(), full.x / full.y, full.y <= full.x)
+	room.moments.slide(Vector3.ZERO)
+
+
+## The tray takes more or less room than before: the camera slides there, it never jumps.
+func _reframe() -> void:
+	var full: Vector2 = get_viewport_rect().size
+	room.reframe(hud.free_rect(), full.x / full.y, full.y <= full.x)
 
 
 func _play_events() -> void:
@@ -439,9 +446,22 @@ func _finish() -> void:
 		_show_end(book)
 		return
 	room.toys.run_over(book.won)
-	var title: String = tr("RESULT_WON" if book.won else "RESULT_LOST")
-	hud.show_moment(title, "", WON_TONE if book.won else BOSS_TONE, null, seconds - 0.7, false)
+	_reframe()
+	_show_outcome(book.won, seconds - 0.7)
 	_outro_left = seconds
+
+
+## The ribbon at the end of a run. After a loss it names the bugs that got in, with a picture of the
+## one that cost the most.
+func _show_outcome(won: bool, seconds: float) -> void:
+	if won:
+		hud.show_moment(tr("RESULT_WON"), "", WON_TONE, null, seconds, false)
+		return
+	var review: RunReview = RunReview.of(sim)
+	var culprit: Texture2D = null
+	if not review.leaks.is_empty():
+		culprit = hud.bug_picture(review.leaks[0].x)
+	hud.show_moment(tr("RESULT_LOST"), review.leak_line(tr), BOSS_TONE, culprit, seconds, false)
 
 
 func _show_end(book: RunBook) -> void:

@@ -12,6 +12,9 @@ uniform float speed = 1.2;
 // How much of the danger color this lane takes on.
 uniform float threat = 0.0;
 
+// 1 after a loss: the whole way they came burns red.
+uniform float alarm = 0.0;
+
 varying float near_box;
 
 void vertex() {
@@ -30,8 +33,9 @@ void fragment() {
 	float core = chevron(uv, 0.0);
 	float halo = chevron(uv, 0.05);
 	float heat = threat * near_box * near_box * (0.35 + 0.65 * calm);
-	vec3 tone = mix(color, danger, heat);
+	vec3 tone = mix(mix(color, danger, heat), vec3(1.0, 0.22, 0.12), alarm);
 	float lane = (1.0 - smoothstep(0.3, 0.46, abs(uv.x))) * threat * (0.08 + 0.2 * heat);
 	ALBEDO = mix(tone * 0.4, tone, max(core, step(halo, 0.01)));
-	ALPHA = max(max(core, halo * 0.45) * strength * (1.0 + 0.35 * heat), lane);
+	lane = max(lane, (1.0 - smoothstep(0.3, 0.46, abs(uv.x))) * 0.3 * alarm);
+	ALPHA = max(max(core, halo * 0.45) * mix(strength, 1.0, alarm) * (1.0 + 0.35 * heat), lane);
 }
