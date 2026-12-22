@@ -59,6 +59,8 @@ func _ready() -> void:
 	var viewport: Viewport = get_viewport()
 	if _phone:
 		viewport.msaa_3d = Viewport.MSAA_2X
+		# What a phone starts with.
+		Settings.data.high_quality = false
 	RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
 	_sim = TdSim.new(1003, RunSetup.everything(), RoomCatalog.Room.BATHROOM)
 	_room.room = RoomCatalog.Room.BATHROOM
@@ -75,6 +77,7 @@ func _ready() -> void:
 	_sim.start_wave()
 	_sim.enemies.hp_mult = 400.0
 	add_child(_room)
+	add_child(RoomLens.create())
 	_room.bind(_sim)
 	var full: Vector2 = get_viewport().get_visible_rect().size
 	var portrait: bool = full.y > full.x

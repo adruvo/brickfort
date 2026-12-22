@@ -1,4 +1,4 @@
-extends PlaytestHands
+extends PlaytestGallery
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -64,6 +64,8 @@ func _ready() -> void:
 		await _release()
 	elif argument == "endgame":
 		await _endgame()
+	elif argument == "gallery":
+		await _gallery()
 	elif argument == "touch":
 		await _touch_walk()
 	elif argument == "pad":
@@ -96,7 +98,7 @@ func _smoke() -> void:
 	await _wait(0.5)
 	_expect_node("SettingsScreen")
 	await _shot("settings")
-	for step: int in 9:
+	for step: int in 10:
 		await _key(KEY_DOWN)
 	await _key(KEY_RIGHT)
 	await _wait(0.3)
