@@ -35,7 +35,7 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|gallery|touch|pad|padwin]  scripted playtest, out\autoplay
+tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|gallery|film|filmlong|touch|pad|padwin]  scripted playtest, out\autoplay
                                      add -sk for Slovak, -still for reduced motion
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default

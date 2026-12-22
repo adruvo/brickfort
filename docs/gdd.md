@@ -442,15 +442,22 @@ a placement is refused.
   time of the wave and get them back after it (the global shader value `calm`). Bugs keep their
   colors and are cut out like stickers: a dark line and a cream rim, champions with a golden
   line, bosses with a red rim and their health in the tray.
-  Bugs on one cell share one health bar, and effects get smaller and fainter the more bugs
-  are on the rug.
+  A bug in a crowd has no health bar (champions and bosses always have theirs), and effects get
+  smaller and fainter the more bugs are on the rug.
+- **No bug walks unseen.** A bug behind a toy or a brick shines through it as a flat sticker with a
+  dark edge (`xray.gdshader`). Over every door stands how many bugs still come through it, before a
+  wave all of the next one; the door fades when nobody comes any more.
 - Palette: cream paper UI, ink plum text, brick red for the main action, toy primaries on
   the rug. Font: Fredoka.
 - A brick drops, squashes, puffs dust and clicks. Toys turn, recoil and wobble. Bugs move
-  their legs and wings, flash when hit and pop into bits.
+  their legs and wings, get a little lighter when hit and pop into bits.
 - The picture never shakes. While a wave runs the camera stands still: a hit is shown by the thing
-  that is hit (recoil, squash, dust, a ring), small and in its place. Time slows only for the fall
-  of a boss and the last bug of a wave. With thirty toys on the rug the picture has to feel calm.
+  that is hit (recoil, dust, a ring), small and in its place. Time slows only for the fall of a
+  boss. With thirty toys on the rug the picture has to feel calm.
+- Nothing large pumps, blinks or runs without a reason. What stands still while a wave runs: the
+  chevrons of the way, the foot of every toy, the rings at the doors and at the toy box. What
+  changes slowly: the light of the room and of the niches in the shop, the colors of bricks and floor.
+  Belts run only while bugs are about. Small hits come at most seven times a second in one cell.
 - The big moments are marked: an upgraded toy hops and turns once around under a beam of
   gold and three rising glass notes; a boss arrives with two deep drum hits, a red ring and
   dust at its door; a felled boss stops time for a fifth of
@@ -459,12 +466,9 @@ a placement is refused.
   note as it lights, golden ones sparkle, fireflies drift over the lawn and the camera comes
   slowly closer.
 - While building, the way of the bugs is drawn as chevrons with a dark edge, the way with the
-  held brick in blue over it, and the reach of a toy as a circle with a dark rim and slowly
-  turning dashes, so both read on the light rugs. Marbles and planes in flight cast a soft
+  held brick in blue over it, and the reach of a toy as a circle with a dark rim and 
+  dashes, so both read on the light rugs. Marbles and planes in flight cast a soft
   spot on the floor. The corners of the room view are a little darker.
-- Toys that stand in front of a bug, seen from the camera, duck to half their height until it
-  has passed, so a dense block of toys in the attic hides nobody (`ToyLayer`). Nothing becomes
-  see-through: the plastic stays opaque.
 - Sound is synthesized (`SfxVoice`: tones, struck tin, glass and wood, filtered noise). Every toy
   has its own material: a cork, tin beeps, a paper flutter, a glass marble on wood, a spring, a
   whistle, a croak. Bugs pop by family (pip, tick, puff, crack, buzz, squish, zip), every boss

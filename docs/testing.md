@@ -292,6 +292,7 @@ tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, off
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
+tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
 tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
 tools\autoplay.cmd 540x960 moments-still  any walk with reduced motion (also together with -sk)
 tools\autoplay.cmd 1280x800 pad    a gamepad only: every menu page, a run, pause, results
@@ -471,6 +472,21 @@ of the same code gave 4.28, 5.41 and 4.53, and 0.12.0 gave 5.13, 4.84 and 5.11: 
 push one round over. The gain comes from the loops of the sim, which read their arrays through local
 names, and from toys and bugs that are posed every other frame. Fifteen seeded runs (five rooms,
 three bots, up to wave 20) gave the same places, health, coins and events in both versions.
+
+On 2026-12-22 for 0.14.0 (calm and names), 0.13.0 / 0.14.0 in turns, ten rounds, uncapped, on a very
+busy PC (18 to 100% CPU load at the start of a run, 4 to 16 Godot processes of other agents):
+
+| Profile | Average ms, ten rounds | Median | p95 ms, median | Worst frame ms, median and most | Draw calls |
+|---|---|---|---|---|---|
+| desktop 0.13.0 | 3.50, 3.87, 4.05, 4.54, 4.38, 3.41, 3.48, 2.84, 8.30, 4.12 | 3.96 | 5.71 | 12.2, 28.0 | 304 to 341 |
+| desktop 0.14.0 | 4.10, 3.65, 7.43, 4.67, 3.34, 3.19, 5.79, 3.77, 3.88, 3.81 | 3.84 | 5.86 | 8.9, 23.2 | 317 to 347 |
+| phone 0.13.0 | 5.64, 6.31, 8.08, 6.98, 6.78, 5.02, 5.18, 7.45, 5.55, 5.99 | 6.15 | 8.00 | 17.3, 26.6 | 345 to 347 |
+| phone 0.14.0 | 5.85, 5.66, 5.73, 6.06, 5.48, 4.72, 5.18, 5.10, 8.47, 5.04 | 5.57 | 7.14 | 15.4, 30.0 | 338 to 340 |
+
+Only one of the ten phone rounds is under the goal of 5 ms: the goal is not met on a PC this busy, and
+0.13.0 did not meet it in any round of the same hours. The new version is not slower than the old one.
+`EnemyLayer.update` is the largest part of the view with 1.1 ms for 332 bugs. Fifteen seeded runs (five
+rooms, three bots, 20 waves) gave the same places, health, coins and events in both versions.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms

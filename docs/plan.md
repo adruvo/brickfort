@@ -32,6 +32,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5l. Look 0.12.0 | portrait shows the room, the tray is furniture of the room, bugs in a row are single bugs, night after a loss, results with pictures | done |
 | 5m. Calm 0.12.1 | no screen shake, the camera stands still while a wave runs | done |
 | 5n. Look 0.13.0 | toys with names and a card before a coin is spent, bugs told apart on a phone, a lost room that shows what went wrong, a wave note that helps | done |
+| 5o. Calm and names 0.14.0 | the side tray names every toy and says what helps against a bug, no bug walks unseen, nothing large moves without a reason | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -266,6 +267,40 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.14.0
+
+The fifth visual round, for a PC with a mouse. No rule, number, puzzle or save changed.
+
+Played at 1920x1080 from the first start through all five rooms to the ending, then endless, and
+filmed at 1x and 3x. The ten worst things were:
+
+1. Beside the rug the fourteen toys were pictures and prices without a name. **Fixed.**
+2. The note of the wave beside the rug had pictures and counts, no trait and no help. **Fixed.**
+3. In the busiest corner toys, bricks and shots hid the bugs, and no door said how many come. **Fixed.**
+4. Too much moved that did not have to: marching chevrons, belts between waves, toys that duck, feet
+   that jump with every shot, rings that beat, bugs that flash white, a stop of time after every wave,
+   half the shop lighting up at once. **Fixed.**
+5. The trays of the puzzle boxes were bare, and the cards of the menus looked alike. **Fixed.**
+6. In the first hour the toys shrank to thumbnails as soon as bricks were on offer, with half the tray
+   empty. Fixed on the way.
+7. In the last waves thirty toys, their shots and the paper scraps are still one loud pile.
+8. The first waves are slow: six ants walk over an empty rug and the player has nothing to do.
+9. The page of the puzzle boxes is a wall of locks for a new player.
+10. A late fight sounds like one long crackle, a champion or a leak hardly stands out of it.
+
+- Side tray: every niche has a paper label with the name on two lines, in letters of one size, and the
+  price in its corner. The note is a list: picture, name, count, trait and the toys that help. During a
+  wave the speed is a wide button where the start button was.
+- Bugs: what hides behind a toy or a brick shines through as a flat sticker. Every door shows how many
+  bugs still come. Bugs in a crowd carry no health bars.
+- Calm: see "Nothing large pumps" in `docs/gdd.md`; `calm_view_test.gd` guards it, `filmlong` films it.
+- Menus: every tile, room and challenge has its own color, the boxes of a room their own lid.
+
+Against Emberward, Kingdom Rush and Bad North: Kingdom Rush keeps one plain road under its enemies and
+Bad North an almost empty island, so a glance is enough there. Emberward burns brighter than this game
+in its last waves and leaves the player to find out what helps. Brickfort now explains more than all
+three and is still the one with the most color on the ground.
 
 ## Done in 0.13.0
 
