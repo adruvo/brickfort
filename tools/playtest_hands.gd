@@ -20,12 +20,12 @@ func _touch_walk() -> void:
 	await _wait(1.5)
 	_finger = _FingerDisc.new()
 	get_tree().root.add_child.call_deferred(_finger)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("touch_menu")
 	RunRequest.forced_seed = HANDS_SEED
 	await _tap(_center(_find("Next")))
 	await _wait(1.4)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -244,7 +244,7 @@ func _show_finger(point: Vector2) -> void:
 ## Gamepad only: the menu, every page, a run, the pause and the results.
 func _pad_walk() -> void:
 	await _wait(1.5)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	await _pad(JOY_BUTTON_DPAD_UP)
 	_focus_kept("menu")
@@ -277,7 +277,7 @@ func _pad_walk() -> void:
 	await _pad_to("Next")
 	await _pad(JOY_BUTTON_A)
 	await _wait(1.5)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -387,7 +387,7 @@ func _pad_walk() -> void:
 	await _pad_to_control(game.results().menu_button())
 	await _pad(JOY_BUTTON_A)
 	await _wait(1.6)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	_focus_kept("menu after the run")
 	await _shot("pad_menu_after_run")
 
@@ -442,7 +442,7 @@ func _pad_puzzle() -> void:
 	await _pad_to_control(_button_with_text(_find("PauseMenu"), "PAUSE_TO_MENU"))
 	await _pad(JOY_BUTTON_A)
 	await _wait(1.6)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	_focus_kept("menu after the puzzle")
 

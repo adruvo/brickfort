@@ -24,7 +24,7 @@ func _pad_win() -> void:
 	await _pad_to("Next")
 	await _pad(JOY_BUTTON_A)
 	await _wait(1.6)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -73,7 +73,7 @@ func _pad_win() -> void:
 	await _pad_to_control(game.results().menu_button())
 	await _pad(JOY_BUTTON_A)
 	await _wait(1.6)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 
 
 ## The pad walks onto a bug or a sticker, and the lane of the tray tells about it.

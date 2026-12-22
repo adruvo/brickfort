@@ -14,6 +14,7 @@ extends PlaytestPadWin
 ## demo:  the free version from the first start to the point where only the full game is left.
 ## first: the first quarter of an hour on a fresh save, played like a beginner.
 ## late:  the last wave of every room, to judge how readable a full rug is.
+## modes: the second half of play: the daily, an endless and a weekly run, the puzzle boxes.
 ## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
 ##        the end of the demo (PlaytestEndgame).
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
@@ -64,6 +65,8 @@ func _ready() -> void:
 		await _late()
 	elif argument == "release":
 		await _release()
+	elif argument == "modes":
+		await _modes_only()
 	elif argument == "endgame":
 		await _endgame()
 	elif argument == "gallery":
@@ -99,7 +102,7 @@ func _ready() -> void:
 
 func _smoke() -> void:
 	await _wait(1.5)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu")
 	await _key(KEY_DOWN)
 	await _pad(JOY_BUTTON_DPAD_DOWN)
@@ -125,7 +128,7 @@ func _smoke() -> void:
 	_expect_node_gone("SettingsScreen")
 	await _press("Next")
 	await _wait(1.2)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -216,7 +219,7 @@ func _smoke() -> void:
 	await _key(KEY_RIGHT)
 	await _key(KEY_ENTER)
 	await _wait(1.5)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu_with_saved_run")
 
 
@@ -230,7 +233,7 @@ func _play() -> void:
 	)
 	await _key(KEY_ENTER)
 	await _wait(1.2)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -281,7 +284,7 @@ func _play() -> void:
 	RunRequest.forced_seed = WIN_SEED
 	await _play_again(game.results())
 	await _wait(1.5)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	game = _game()
 	if game == null:
 		return
@@ -292,20 +295,34 @@ func _play() -> void:
 	await _shot("results_won")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu_after_win")
 	await _room_select()
-	if _failed:
-		return
-	# The daily run.
+	if not _failed:
+		await _daily()
+
+
+## The second half of play from a save that has won every room.
+func _modes_only() -> void:
+	await _wait(1.0)
+	_veteran_save()
+	Save.data["puzzles"] = {}
+	get_tree().reload_current_scene()
+	await _wait(1.5)
+	await _daily()
+	if not _failed:
+		await _modes()
+
+
+func _daily() -> void:
 	await _press("Challenges")
 	await _wait(0.5)
 	_expect_node("ChallengesScreen")
 	await _shot("challenges")
 	await _press("Daily")
 	await _wait(1.5)
-	_expect_scene("Game")
-	game = _game()
+	await _expect_scene("Game")
+	var game: Game = _game()
 	if game == null:
 		return
 	_expect(not game.start.daily_key.is_empty(), "daily run has a date")
@@ -356,7 +373,7 @@ func _room_run(room: int) -> void:
 	RunRequest.forced_seed = ROOM_SEED
 	await _click(_center(rooms.start_button()))
 	await _wait(1.6)
-	_expect_scene("Game")
+	await _expect_scene("Game")
 	var game: Game = _game()
 	if game == null:
 		return
@@ -380,7 +397,7 @@ func _room_run(room: int) -> void:
 	entry["best_wave"] = wave
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
-	_expect_scene("MainMenu")
+	await _expect_scene("MainMenu")
 	await _shot("menu_%s" % id)
 
 

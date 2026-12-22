@@ -292,6 +292,7 @@ tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, off
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
+tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
 tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
 tools\autoplay.cmd 540x960 moments-still  any walk with reduced motion (also together with -sk)

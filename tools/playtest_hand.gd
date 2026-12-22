@@ -157,7 +157,12 @@ func _expect(condition: bool, what: String) -> void:
 		_fail("expected: %s" % what)
 
 
+## Waits for a scene that is still loading: on a busy PC a room takes some seconds.
 func _expect_scene(scene_name: String) -> void:
+	for turn: int in 40:
+		if get_tree().current_scene != null and get_tree().current_scene.name == scene_name:
+			break
+		await _wait(0.2)
 	var scene: Node = get_tree().current_scene
 	if scene == null or scene.name != scene_name:
 		_fail("expected scene %s, got %s" % [scene_name, scene.name if scene != null else "null"])
