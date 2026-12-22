@@ -507,6 +507,7 @@ func _pad_to(node_name: String) -> void:
 ## the other one when the focus did not move.
 func _pad_to_control(target: Control) -> void:
 	var stuck: bool = false
+	var been: Array[Control] = []
 	for step: int in 16:
 		var owner: Control = get_viewport().gui_get_focus_owner()
 		if owner == target:
@@ -516,8 +517,10 @@ func _pad_to_control(target: Control) -> void:
 			continue
 		var off: Vector2 = _center(target) - _center(owner)
 		var across: bool = absf(off.x) > absf(off.y)
-		if stuck:
+		# Back where it was: the other direction, as a person would try.
+		if stuck or owner in been:
 			across = not across
+		been.append(owner)
 		var button: JoyButton = JOY_BUTTON_DPAD_DOWN if off.y > 0.0 else JOY_BUTTON_DPAD_UP
 		if across:
 			button = JOY_BUTTON_DPAD_RIGHT if off.x > 0.0 else JOY_BUTTON_DPAD_LEFT

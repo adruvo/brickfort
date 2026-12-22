@@ -5,6 +5,7 @@ extends PlaytestHands
 ## a fixed frame time, so two runs of the same rules show the same bugs at the same places.
 ##
 ##   tools\autoplay.cmd 1920x1080 gallery
+##   tools\autoplay.cmd 1920x1080 galleryrooms    only the rooms, for a quick look
 
 const GALLERY_WAVE: int = 18
 ## The picture is taken once this many bugs walk, or after this many ticks.
@@ -14,7 +15,11 @@ const GALLERY_TICKS: int = 1500
 const GALLERY_TOUGH: float = 5.0
 
 
-func _gallery() -> void:
+func _gallery(only_rooms: bool = false) -> void:
+	if only_rooms:
+		Save.data["unlocked"] = Array(MetaCatalog.ids())
+		await _gallery_rooms()
+		return
 	await _wait(4.0)
 	await _shot("menu")
 	for page: String in ["Settings", "Shelf"]:
@@ -36,16 +41,9 @@ func _gallery() -> void:
 	await _shot("pause")
 	await _key(KEY_ESCAPE)
 	await _wait(0.6)
-	for hint: String in [
-		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door"
-	]:
-		MetaProgress.mark_hint(Save.data, hint)
-	for id: String in RoomCatalog.IDS:
-		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
-	for room: int in RoomCatalog.COUNT:
-		await _gallery_room(room)
-		if _failed:
-			return
+	await _gallery_rooms()
+	if _failed:
+		return
 	SceneRouter.go_to_menu()
 	await _wait(4.0)
 	await _shot("menu_veteran")
@@ -58,6 +56,19 @@ func _gallery() -> void:
 		SceneRouter.go_to_menu()
 		await _wait(3.0)
 		await _shot("menu_%s" % RoomCatalog.IDS[room])
+
+
+func _gallery_rooms() -> void:
+	for hint: String in [
+		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door"
+	]:
+		MetaProgress.mark_hint(Save.data, hint)
+	for id: String in RoomCatalog.IDS:
+		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
+	for room: int in RoomCatalog.COUNT:
+		await _gallery_room(room)
+		if _failed:
+			return
 
 
 func _gallery_credits() -> void:

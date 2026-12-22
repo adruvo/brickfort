@@ -1,4 +1,4 @@
-extends PlaytestGallery
+extends PlaytestPadWin
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -6,7 +6,7 @@ extends PlaytestGallery
 ##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks|first|late]
 ##   godot --path . --resolution 540x960 -- --autoplay=play
 ##
-## Every scenario with "-sk" at the end walks in Slovak.
+## Every scenario with "-sk" at the end walks in Slovak, with "-still" in reduced motion.
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the toy shelf and
 ##        win a whole run with the bot building at 8x speed, then the other rooms, the daily,
@@ -17,7 +17,7 @@ extends PlaytestGallery
 ## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
 ##        the end of the demo (PlaytestEndgame).
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
-##        (PlaytestHands).
+##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the confetti
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
@@ -43,6 +43,8 @@ func _ready() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	Settings.use_path(SETTINGS_PATH)
+	Settings.set_reduced_motion(argument.contains("-still"))
+	argument = argument.replace("-still", "")
 	_language = "sk" if argument.ends_with("-sk") else "en"
 	_scan_text = _language == "sk"
 	argument = argument.trim_suffix("-sk")
@@ -66,8 +68,12 @@ func _ready() -> void:
 		await _endgame()
 	elif argument == "gallery":
 		await _gallery()
+	elif argument == "galleryrooms":
+		await _gallery(true)
 	elif argument == "touch":
 		await _touch_walk()
+	elif argument == "padwin":
+		await _pad_win()
 	elif argument == "pad":
 		await _pad_walk()
 	else:

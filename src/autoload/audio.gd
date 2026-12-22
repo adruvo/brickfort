@@ -133,7 +133,9 @@ func _limit(bus: StringName) -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton:
+	# A button that only moved to another parent has its sounds already.
+	if node is BaseButton and not node.has_meta(&"ui_sounds"):
+		node.set_meta(&"ui_sounds", true)
 		var button: BaseButton = node
 		button.focus_entered.connect(play_ui.bind(&"ui_hover"))
 		button.mouse_entered.connect(play_ui.bind(&"ui_hover"))
