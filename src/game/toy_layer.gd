@@ -40,6 +40,8 @@ var _hiding: Dictionary[int, float] = {}
 var _ducked: Dictionary[int, float] = {}
 ## Cells with a bug on the floor.
 var _busy: PackedByteArray = PackedByteArray()
+## A toy at rest only breathes: it is posed in every second frame, one half of them each time.
+var _half: int = 0
 var _time: float = 0.0
 ## After the run: 1 the toys jump for joy, -1 they fall over one after the other, 0 before.
 var _ending: int = 0
@@ -52,6 +54,7 @@ var _cursor: MeshInstance3D = MeshInstance3D.new()
 
 
 func _ready() -> void:
+	_busy.resize(TdGrid.SIZE)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_ring.mesh = plane
@@ -163,20 +166,27 @@ func run_over(won: bool) -> void:
 func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: float) -> void:
 	_time += delta
 	_ending_time += delta
-	_look_for_bugs(enemies)
+	_half = 1 - _half
+	if _half == 0 or enemies.alive_count == 0:
+		_look_for_bugs(enemies)
 	var behind: Vector2i = Vector2i(-roundi(sin(camera_yaw)), -roundi(cos(camera_yaw)))
 	var still: bool = Juice.reduced_motion
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
 		if not _nodes.has(key):
 			continue
+		var before: float = _recoil[key] if _recoil.has(key) else 0.0
+		var step: float = delta
+		if before <= 0.0 and _ending == 0 and not (_pop.has(key) or _twirl.has(key)):
+			if (key + tower.cell.y) % 2 == _half and _ducked.has(key):
+				continue
+			step = delta * 2.0
 		var node: Node3D = _nodes[key]
 		var head: Node3D = node.get_child(1)
 		var to_aim: Vector2 = tower.aim - tower.center()
 		var wanted: float = atan2(to_aim.x, to_aim.y)
-		var yaw: float = lerp_angle(_yaw[key], wanted, minf(delta * TURN_SPEED, 1.0))
+		var yaw: float = lerp_angle(_yaw[key], wanted, minf(step * TURN_SPEED, 1.0))
 		_yaw[key] = yaw
-		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var recoil: float = maxf(before - delta * 6.0, 0.0)
 		_recoil[key] = recoil
 		var wobble: float = 0.0 if still else sin(_time * 1.6 + float(key)) * 0.02
@@ -185,12 +195,12 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 			wanted = (
 				sin(_time * 0.3 + float(key) * 1.7) * 0.6 + sin(_time * 0.17 + float(key)) * 0.5
 			)
-			yaw = lerp_angle(_yaw[key], wanted, minf(delta * 2.0, 1.0))
+			yaw = lerp_angle(_yaw[key], wanted, minf(step * 2.0, 1.0))
 			_yaw[key] = yaw
-		_pose_head(tower, head, key, recoil, wobble, delta)
+		_pose_head(tower, head, key, recoil, wobble, step)
 		# A toy the roach king knocked over lies on its side.
 		var tilt: float = _lying.get(key, 0.0)
-		var lying: float = move_toward(tilt, 1.0 if _falls(tower, key) else 0.0, delta * 5.0)
+		var lying: float = move_toward(tilt, 1.0 if _falls(tower, key) else 0.0, step * 5.0)
 		_lying[key] = lying
 		node.rotation.z = lying * 1.35
 		var scale_now: float = (0.94 + float(tower.level) * 0.06) * DRAW_SIZE * size * _room[key]
@@ -213,7 +223,7 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		if not still:
 			squash += sin(_time * 1.8 + float(key) * 0.9) * 0.008
 		var wide: float = scale_now * (1.0 + squash * 0.6)
-		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, delta)
+		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, step)
 		node.scale = Vector3(wide, high, wide)
 
 
@@ -238,7 +248,6 @@ func _turn_once(node: Node3D, key: int, delta: float) -> void:
 
 
 func _look_for_bugs(enemies: TdEnemies) -> void:
-	_busy.resize(TdGrid.SIZE)
 	_busy.fill(0)
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0 or enemies.air[slot] != 0:

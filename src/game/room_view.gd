@@ -72,6 +72,8 @@ var _environment: Environment = Environment.new()
 var _alarm: MeshInstance3D = MeshInstance3D.new()
 var _alarm_material: ShaderMaterial = GameMaterials.ring(ALARM, 0.3)
 var _alarm_level: float = 0.0
+var _alarm_wanted: float = 0.0
+var _watch_turn: int = 0
 var _time: float = 0.0
 ## Light that falls through the windows, only on high quality.
 var _shafts: Node3D
@@ -138,9 +140,9 @@ func _add_alarm() -> void:
 	add_child(_alarm)
 
 
-## The closer the first bug is to the toy box, the faster and redder its ring beats.
-func _watch_box(box: Vector3, delta: float) -> void:
-	var near: float = ALARM_CELLS
+## Who is closest to the toy box, and how close, 0 far to 1 there. Asked every fourth frame: it
+## goes through all bugs and hardly changes from one frame to the next.
+func _find_front() -> float:
 	var least: float = INF
 	self.enemies.front = -1
 	var enemies: TdEnemies = _sim.enemies
@@ -159,9 +161,15 @@ func _watch_box(box: Vector3, delta: float) -> void:
 		if left >= 0.0 and left < least:
 			least = left
 			self.enemies.front = slot
-	near = minf(near, least)
-	var wanted: float = 1.0 - near / ALARM_CELLS
-	_alarm_level = move_toward(_alarm_level, wanted, delta * 2.0)
+	return 1.0 - minf(ALARM_CELLS, least) / ALARM_CELLS
+
+
+## The closer the first bug is to the toy box, the faster and redder its ring beats.
+func _watch_box(box: Vector3, delta: float) -> void:
+	_watch_turn = (_watch_turn + 1) % 4
+	if _watch_turn == 1:
+		_alarm_wanted = _find_front()
+	_alarm_level = move_toward(_alarm_level, _alarm_wanted, delta * 2.0)
 	_alarm.visible = _alarm_level > 0.02
 	if not _alarm.visible:
 		return
