@@ -1,12 +1,15 @@
 class_name BeltLayer
 extends MultiMeshInstance3D
 ## The conveyor belts on the kitchen floor: one quad per belt tile, turned to the way it
-## runs.
+## runs. They stand still until bugs are about.
 
 const HEIGHT: float = 0.02
 const CAPACITY: int = 64
+## Cells a second: what a bug on the belt gains.
+const PACE: float = 0.8
 
 var _shown: PackedByteArray = PackedByteArray()
+var _run: float = 0.0
 
 
 func _init() -> void:
@@ -37,6 +40,15 @@ func sync(grid: TdGrid) -> bool:
 		slot += 1
 	multimesh.visible_instance_count = slot
 	return true
+
+
+## moving: 0 stands, 1 runs.
+func run(delta: float, moving: float) -> void:
+	if moving <= 0.0 or multimesh.visible_instance_count == 0:
+		return
+	_run = fposmod(_run + delta * PACE * moving, 1.0)
+	var material: ShaderMaterial = material_override
+	material.set_shader_parameter("run", _run)
 
 
 func tile_count() -> int:

@@ -19,7 +19,9 @@ const HEADROOM_TALL: float = 0.12
 const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 ## Toys are drawn bigger on the small rug of a phone.
 const PORTRAIT_TOYS: float = 1.04
-const HUSH_SPEED: float = 2.0
+## The whole picture gets quieter with a wave and louder after it: slowly, or it would blink twice
+## a wave.
+const HUSH_SPEED: float = 0.7
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
 ## Share of the effects in landscape without a crowd (calm()).
@@ -28,9 +30,6 @@ const CALM_LANDSCAPE: float = 0.75
 const POP_FLOOR: float = 0.7
 ## Golden sparks of an upgrade.
 const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
-## Bugs closer to the toy box than this many cells make it glow red.
-const ALARM_CELLS: float = 7.0
-const ALARM: Color = Color("ff3d2e")
 
 ## RoomCatalog.Room to build; set it before the view enters the tree.
 var room: int = RoomCatalog.Room.BEDROOM
@@ -40,6 +39,7 @@ var ground: GroundLayer = GroundLayer.new()
 var wagon: WagonLayer = WagonLayer.new()
 var bricks: BrickLayer = BrickLayer.new()
 var toys: ToyLayer = ToyLayer.new()
+var alarm: BoxAlarm = BoxAlarm.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
 var path: PathLayer = PathLayer.new(Color("5a3f34"), 0.55, 1.0)
@@ -68,13 +68,9 @@ var _aspect: float = 1.0
 var _calm: float = 0.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 var _environment: Environment = Environment.new()
-## A pulsing ring around the toy box while bugs come close.
-var _alarm: MeshInstance3D = MeshInstance3D.new()
-var _alarm_material: ShaderMaterial = GameMaterials.ring(ALARM, 0.3)
-var _alarm_level: float = 0.0
-var _alarm_wanted: float = 0.0
 var _watch_turn: int = 0
-var _time: float = 0.0
+## The wave whose first BOING was shouted: a word at every jump of every box would cover the bugs.
+var _shouted: int = 0
 ## Light that falls through the windows, only on high quality.
 var _shafts: Node3D
 var _map: Image = GameMaterials.empty_map()
@@ -120,24 +116,13 @@ func _ready() -> void:
 	_environment.tonemap_white = 2.4
 	world.environment = _environment
 	add_child(world)
-	_add_alarm()
+	add_child(alarm)
 	_shafts = RoomAir.shafts(room)
 	set_quality(Settings.data.high_quality)
 	Events.setting_changed.connect(_on_setting)
 	add_child(RoomAir.motes())
 	add_child(_shafts)
 	_apply_camera()
-
-
-## The ring around the toy box, hidden while nothing is near.
-func _add_alarm() -> void:
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(2.0, 2.0)
-	_alarm.mesh = plane
-	_alarm.material_override = _alarm_material
-	_alarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_alarm.visible = false
-	add_child(_alarm)
 
 
 ## Who is closest to the toy box, and how close, 0 far to 1 there. Asked every fourth frame: it
@@ -161,24 +146,15 @@ func _find_front() -> float:
 		if left >= 0.0 and left < least:
 			least = left
 			self.enemies.front = slot
-	return 1.0 - minf(ALARM_CELLS, least) / ALARM_CELLS
+	return 1.0 - minf(BoxAlarm.CELLS, least) / BoxAlarm.CELLS
 
 
-## The closer the first bug is to the toy box, the faster and redder its ring beats.
+## Looks for the first bug now and then; the ring around the box shows how close it is.
 func _watch_box(box: Vector3, delta: float) -> void:
 	_watch_turn = (_watch_turn + 1) % 4
 	if _watch_turn == 1:
-		_alarm_wanted = _find_front()
-	_alarm_level = move_toward(_alarm_level, _alarm_wanted, delta * 2.0)
-	_alarm.visible = _alarm_level > 0.02
-	if not _alarm.visible:
-		return
-	_time += delta * (4.0 + 5.0 * _alarm_level)
-	var beat: float = 0.5 if Juice.reduced_motion else 0.5 + 0.5 * sin(_time)
-	var size: float = 1.35 + 0.2 * beat
-	_alarm.position = box + Vector3(0.0, 0.045, 0.0)
-	_alarm.scale = Vector3(size, 1.0, size)
-	_alarm_material.set_shader_parameter("fade", _alarm_level * (0.55 + 0.45 * beat))
+		alarm.wanted = _find_front()
+	alarm.update(box, delta)
 
 
 ## Writes where bricks and toys stand, for the soft dark around their feet.
@@ -352,7 +328,9 @@ func play_event(events: TdEvents, index: int) -> void:
 				fx.burst(RoomSpace.world(x, y, 0.4), Color("ff8a1f"), roundi(12.0 * full), 3.4)
 		TdEvents.Kind.BOING:
 			fx.ring(RoomSpace.world(x, y, 0.08), d, Color("ff6b6b"), 0.45)
-			fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("ffb13c"))
+			if _shouted != _sim.wave:
+				_shouted = _sim.wave
+				fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("ffb13c"))
 		TdEvents.Kind.PIPE, TdEvents.Kind.LUMP, TdEvents.Kind.GLOW:
 			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.CHARGE, TdEvents.Kind.CURL, TdEvents.Kind.RAM:
@@ -387,8 +365,10 @@ func _pop_bug(kind: int, at: Vector2, full: float) -> void:
 	var size: float = 1.7 if _aspect < 1.0 else 1.2
 	var color: Color = GameColors.bug(kind)
 	var puff: Color = Color("fff4e2").lerp(color, 0.12)
+	# In a crowd the cloud is small and thin: the bugs behind it walk on.
+	puff.a = lerpf(0.45, 1.0, clampf(full / CALM_LANDSCAPE, 0.0, 1.0))
 	if not boss:
-		fx.pop(high, color, roundi(10.0 * strength), size, 0.62 + 0.12 * strength, puff)
+		fx.pop(high, color, roundi(10.0 * strength), size, 0.3 + 0.44 * strength, puff)
 		return
 	fx.pop(high, color, 26, size * 1.4, 2.2, puff)
 	moments.boss_bursts(high)
@@ -397,8 +377,12 @@ func _pop_bug(kind: int, at: Vector2, full: float) -> void:
 ## The camera stands still from the first wave to the last: it only comes closer to the toy box when
 ## the run is over (RoomMoments.look). A hit is shown by what is hit, never by the whole picture.
 func frame(alpha: float, delta: float) -> void:
-	toys.update(_sim.combat, _sim.enemies, _yaw, delta)
+	toys.update(_sim.combat, _sim.enemies, delta)
 	wagon.update(delta)
+	belts.run(delta, _calm)
+	for lane: PathLayer in [path, later, preview]:
+		lane.drift(delta, _calm)
+	doors.count(_sim)
 	var box: Vector3 = toy_box()
 	_watch_box(box, delta)
 	trophy.position = box + Vector3(0.0, 0.5, 0.0)

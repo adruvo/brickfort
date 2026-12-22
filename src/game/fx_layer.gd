@@ -21,6 +21,13 @@ const SHOTS: int = 64
 const NUMBERS: int = 14
 const NUMBER_SECONDS: float = 0.9
 const ARC_HEIGHT: float = 1.7
+## Small hits come at most this often in one cell. At triple speed thirty toys shoot into the same
+## corner: every hit drawn, it would only flicker.
+const HIT_REST: float = 0.14
+const SMALL_HIT: float = 1.0
+## Hits let the bug under them shine through.
+const HIT_ALPHA: float = 0.72
+const RING_FILL: float = 0.07
 
 ## Where the camera looks from, and whether the rug is shown on a phone (RoomView).
 var eye: Vector3 = Vector3.UP
@@ -36,6 +43,9 @@ var _hit_life: PackedFloat32Array = PackedFloat32Array()
 var _hit_total: PackedFloat32Array = PackedFloat32Array()
 var _hit_materials: Array[ShaderMaterial] = []
 var _next_hit: int = 0
+## Seconds since the start, and when each cell may show the next small hit.
+var _now: float = 0.0
+var _hit_free: PackedFloat32Array = PackedFloat32Array()
 var _rings: Array[MeshInstance3D] = []
 var _ring_life: PackedFloat32Array = PackedFloat32Array()
 var _ring_size: PackedFloat32Array = PackedFloat32Array()
@@ -63,6 +73,7 @@ var _shadows: MultiMesh = MultiMesh.new()
 
 
 func _ready() -> void:
+	_hit_free.resize(TdGrid.SIZE)
 	var ribbon: PlaneMesh = PlaneMesh.new()
 	ribbon.size = Vector2(1.0, 1.0)
 	for index: int in STREAKS:
@@ -95,7 +106,7 @@ func _ready() -> void:
 	plane.size = Vector2(2.0, 2.0)
 	for index: int in RINGS:
 		var ring: MeshInstance3D = MeshInstance3D.new()
-		var material: ShaderMaterial = GameMaterials.ring(Color.WHITE, 0.25)
+		var material: ShaderMaterial = GameMaterials.ring(Color.WHITE, RING_FILL)
 		ring.mesh = plane
 		ring.material_override = material
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -176,7 +187,13 @@ func ring(at: Vector3, radius: float, color: Color, seconds: float = 0.35) -> vo
 
 ## Where a shot lands: a small card with the shape of the hit.
 func hit(at: Vector3, radius: float, color: Color, kind: Hit, seconds: float = 0.2) -> void:
-	_hit_in(_next_hit, at, radius, color, kind, seconds)
+	var cell: Vector2i = RoomSpace.cell_of_world(at)
+	if radius < SMALL_HIT and TdGrid.in_bounds(cell):
+		var place: int = TdGrid.index_of(cell)
+		if _hit_free[place] > _now:
+			return
+		_hit_free[place] = _now + HIT_REST
+	_hit_in(_next_hit, at, radius, Color(color, color.a * HIT_ALPHA), kind, seconds)
 	_next_hit = (_next_hit + 1) % HITS
 
 
@@ -283,6 +300,7 @@ func later(seconds: float, action: Callable) -> void:
 
 
 func update(combat: TdCombat, alpha: float, delta: float) -> void:
+	_now += delta
 	for index: int in range(_later_left.size() - 1, -1, -1):
 		_later_left[index] -= delta
 		if _later_left[index] <= 0.0:

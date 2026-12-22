@@ -15,6 +15,7 @@ var _rest: float = 0.0
 
 
 func _ready() -> void:
+	room.doors.numbered = false
 	add_child(room)
 	_restart()
 

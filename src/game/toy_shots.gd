@@ -2,7 +2,10 @@ class_name ToyShots
 extends RefCounted
 ## What a toy looks like when it fires. Every toy has a shape and a color of its own, so a busy
 ## fight can be read: yellow darts from the soldiers, red beams from the robot, blue drops,
-## pink and green blobs, the tongue of the frog.
+## pink and green blobs, the tongue of the frog. What the player has to see is the bugs, so nothing
+## here is bigger or longer than it must be.
+
+const TOP_RINGS: int = 4
 
 
 static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2, special: bool) -> void:
@@ -31,7 +34,6 @@ static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2, spec
 			else:
 				fx.streak(muzzle, to, Color("ff9d2e") if second else Color("ffc928"), 0.17, 0.13)
 				fx.hit(to, 0.32 * full + 0.08, Color("ffb52e"), FxLayer.Hit.STAR, 0.16)
-			fx.hit(muzzle, 0.26, Color("fff0b8"), FxLayer.Hit.STAR, 0.09)
 		ToyCatalog.Toy.ROBOT:
 			var high: Vector3 = muzzle + Vector3(0.0, 0.15, 0.0)
 			if second:
@@ -54,7 +56,9 @@ static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2, spec
 				fx.hit(to, 0.36, color, FxLayer.Hit.SPLASH, 0.22)
 		ToyCatalog.Toy.TOP:
 			var tone: Color = Color("ff8a3c") if second else Color("ff5fa2")
-			fx.ring(floor_at, reach, Color(tone, 0.6 * full), 0.3)
+			# It spins all the time: a ring at every turn would pump over half the rug.
+			if tower.shots % TOP_RINGS == 0:
+				fx.ring(floor_at, reach, Color(tone, 0.5 * full), 0.6)
 		ToyCatalog.Toy.DRUM:
 			fx.ring(floor_at, reach, Color(Color("ffb21e"), 0.8 * full), 0.45)
 		ToyCatalog.Toy.CLAY:

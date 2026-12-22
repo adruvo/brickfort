@@ -20,10 +20,10 @@ const LOOK_SECONDS: float = 1.4
 ## The camera takes this long to a new framing.
 const SLIDE_SECONDS: float = 1.2
 ## Light of the room while a boss steps in, after a win and after a loss (1 is as always).
-const DUSK_BOSS: float = 0.62
+const DUSK_BOSS: float = 0.88
 const DUSK_LOST: float = 0.9
-const DAWN_WON: float = 1.14
-const LIGHT_SPEED: float = 0.8
+const DAWN_WON: float = 1.06
+const LIGHT_SPEED: float = 0.2
 ## Night falls over a lost room in this many seconds.
 const NIGHT_SECONDS: float = 0.9
 
@@ -119,7 +119,7 @@ func celebrate(box: Vector3, big: bool) -> void:
 		_fx.later(0.36, again)
 
 
-## A boss steps onto the rug: the light goes down, and on each of the two
+## A boss steps onto the rug: the light goes down a little, slowly, and on each of the two
 ## drums a red ring and dark dust burst where it lands.
 func boss_arrives(door: Vector3) -> void:
 	light(DUSK_BOSS, 1.5)
@@ -145,7 +145,6 @@ func boss_swells(at: Vector3, seconds: float) -> void:
 
 ## A boss bursts: rings one after the other, sparks, two clouds of confetti and falling coins.
 func boss_bursts(at: Vector3) -> void:
-	light(DAWN_WON, 1.2)
 	var low: Vector3 = Vector3(at.x, 0.06, at.z)
 	_fx.hit(at, 3.2, GameColors.GOLD, FxLayer.Hit.SPARKS, 0.5)
 	_fx.hit(at, 1.9, Color.WHITE, FxLayer.Hit.STAR, 0.28)
@@ -159,12 +158,10 @@ func boss_bursts(at: Vector3) -> void:
 		_fx.later(0.05 * float(coin), _fx.burst.bind(at + way, GameColors.GOLD, 8, 4.4, 1.5))
 
 
-## The last bug of a wave: golden rings run out from it.
+## The last bug of a wave: a golden ring runs out from it.
 func last_bug(at: Vector3) -> void:
-	_fx.ring(at + Vector3(0.0, 0.06, 0.0), 1.7, GameColors.GOLD, 0.55)
-	_fx.ring(at + Vector3(0.0, 0.07, 0.0), 3.0, CREAM, 0.8)
-	_fx.hit(at + Vector3(0.0, 0.6, 0.0), 1.5, CREAM, FxLayer.Hit.STAR, 0.34)
-	_fx.burst(at + Vector3(0.0, 0.6, 0.0), GameColors.GOLD, 14, 4.0, 1.3)
+	_fx.ring(at + Vector3(0.0, 0.06, 0.0), 1.5, GameColors.GOLD, 0.6)
+	_fx.burst(at + Vector3(0.0, 0.6, 0.0), GameColors.GOLD, 12, 3.6, 1.2)
 
 
 ## The run is over. Won: bright light and confetti all over the rug. Lost: the light goes out

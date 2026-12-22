@@ -2,6 +2,7 @@
 // crowd stays a crowd of single bugs on a small screen. Moves exactly like enemy.gdshader.
 shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled;
+stencil_mode write, 1;
 
 uniform float width = 0.028;
 uniform vec3 ink : source_color = vec3(0.09, 0.06, 0.14);
@@ -36,8 +37,8 @@ void vertex() {
 		VERTEX.y += abs(sin(t)) * 0.045;
 		VERTEX.x += sin(t * 0.5) * 0.016;
 	}
-	VERTEX.y *= 1.0 - 0.2 * INSTANCE_CUSTOM.y;
-	VERTEX.xz *= 1.0 + 0.12 * INSTANCE_CUSTOM.y;
+	VERTEX.y *= 1.0 - 0.12 * INSTANCE_CUSTOM.y;
+	VERTEX.xz *= 1.0 + 0.07 * INSTANCE_CUSTOM.y;
 	VERTEX += NORMAL * grow;
 	// No paper edge around thin legs: a crowd would turn into white scribble.
 	if (spread > 0.0 && abs(weight) > 0.5 && abs(weight) < 1.5) {

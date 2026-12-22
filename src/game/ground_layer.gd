@@ -91,15 +91,15 @@ func _draw_rays(combat: TdCombat) -> void:
 			turn = turn.scaled_local(Vector3(wide, wide, way.length()))
 			_rays.set_instance_transform(used, Transform3D(turn, (from + to) * 0.5))
 			var tone: Color = Color("ffd94a").lerp(Color("fff4d0"), tower.heat)
-			_rays.set_instance_color(used, Color(tone, 0.45 + 0.45 * tower.heat))
+			_rays.set_instance_color(used, Color(tone, 0.35 + 0.25 * tower.heat))
 			used += 1
 	_rays.visible_instance_count = used
 
 
 func _draw_flames(fire: TdFire) -> void:
 	for slot: int in fire.count:
-		var flicker: float = 0.85 + 0.25 * sin(_time * 17.0 + float(slot) * 2.0)
-		var turn: Basis = Basis(Vector3.UP, float(slot)).scaled(Vector3(1.0, flicker, 1.0))
+		var flicker: float = 0.62 + 0.08 * sin(_time * 5.0 + float(slot) * 2.0)
+		var turn: Basis = Basis(Vector3.UP, float(slot)).scaled(Vector3(0.7, flicker, 0.7))
 		var at: Vector3 = RoomSpace.world(fire.x[slot], fire.y[slot], 0.25)
 		_flames.set_instance_transform(slot, Transform3D(turn, at))
 	_flames.visible_instance_count = fire.count

@@ -267,7 +267,6 @@ func _play_events() -> void:
 					room.moments.last_bug(
 						RoomSpace.world(events.value(index, 1), events.value(index, 2))
 					)
-					HitStop.trigger(get_tree(), 0.2, 0.22)
 			TdEvents.Kind.LEAKED:
 				GameSfx.play(&"leak")
 			TdEvents.Kind.BOSS_IN:

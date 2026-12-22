@@ -24,6 +24,7 @@ func _ready() -> void:
 	msaa_3d = Viewport.MSAA_4X
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	_view.room = room
+	_view.doors.numbered = false
 	add_child(_view)
 	var sim: TdSim = TdSim.new(SEED, RunSetup.everything(), room)
 	var bot: TdBot = TdBot.new(5, TdBot.Style.MAZER)

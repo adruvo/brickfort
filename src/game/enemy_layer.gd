@@ -1,8 +1,8 @@
 class_name EnemyLayer
 extends Node3D
 ## Draws every enemy from the sim arrays with one MultiMesh per model and one for the
-## health bars. No node per enemy. Bugs close together share one health bar, so a crowd
-## does not disappear behind its own bars.
+## health bars. No node per enemy. A bug in a crowd has no health bar, so a crowd does not disappear
+## behind its own bars, and one behind a toy or a brick shines through it (xray.gdshader).
 
 const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
@@ -38,14 +38,19 @@ const MESH_KINDS: Array[int] = [
 const BARE_SNAIL: int = 21
 const ROLLED: int = 22
 const ROLL_SPEED: float = 0.35
-const FLASH_TICKS: float = 3.0
+## A hit makes a bug a little lighter and lets it fade back. Bugs under constant fire stay light:
+## a crowd that blinked white with every hit was the wildest flicker of the whole picture.
+const FLASH_TICKS: float = 8.0
+const FLASH: float = 0.34
 ## Bugs show their health only this long after a hit and only once they lost a good part of it:
 ## a crowd stays a crowd of bugs and not one of bars.
 const BAR_TICKS: float = 26.0
 const BAR_FROM: float = 0.7
 ## Champions show it from the first hit on.
 const BAR_FROM_CHAMPION: float = 0.97
-## Bugs that popped stay this long, pressed flat and white, before they are gone. A boss swells
+## How much of a crowd a bug may stand in (_narrow) before its bar fades away.
+const BAR_CROWD: float = 0.45
+## Bugs that popped stay this long, pressed flat and light, before they are gone. A boss swells
 ## first.
 const GONE_SECONDS: float = 0.16
 const BOSS_GONE_SECONDS: float = 0.75
@@ -62,9 +67,12 @@ const LANE_OFFSET: float = 0.22
 ## tone of the one beside it or before it. Only the picture changes,
 ## the sim keeps its own distances.
 const CROWD_SIZE: float = 0.76
-## Ants and roaches come in the thickest rows and get smaller, or their bodies would touch.
+## Ants and roaches come in the thickest rows and get smaller, or their bodies would touch. So do
+## long-legs, or their legs would close to one dark net.
 const CROWD_SMALL: float = 0.6
-const THICK: Array[int] = [EnemyCatalog.Kind.ANT, EnemyCatalog.Kind.ROACH]
+const THICK: Array[int] = [
+	EnemyCatalog.Kind.ANT, EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.LONGLEGS
+]
 const CROWD_FROM: float = 1.0
 const CROWD_FULL: float = 4.0
 const FILE_OFFSET: float = 0.23
@@ -96,7 +104,6 @@ const DARK: Array[int] = [
 ## The bug closest to the toy box stands before the others: this much nearer to the camera.
 const FRONT_LIFT: float = 0.45
 const BAR_SIZE: float = 0.95
-const BAR_CROWD_SIZE: float = 1.15
 const BAR_BOSS_SIZE: float = 2.4
 
 ## The same by kind, and who is a boss: read for every bug in every frame.
@@ -142,14 +149,6 @@ var _look: PackedColorArray = PackedColorArray()
 var _offset: PackedVector3Array = PackedVector3Array()
 ## Where every slot was drawn last, to find the turn of a bug that popped.
 var _seen_at: PackedVector3Array = PackedVector3Array()
-## Health of the bugs per cell, for the shared bars.
-var _cell_hp: PackedFloat32Array = PackedFloat32Array()
-var _cell_max: PackedFloat32Array = PackedFloat32Array()
-var _cell_x: PackedFloat32Array = PackedFloat32Array()
-var _cell_z: PackedFloat32Array = PackedFloat32Array()
-var _cell_y: PackedFloat32Array = PackedFloat32Array()
-var _cell_bugs: PackedInt32Array = PackedInt32Array()
-var _cell_show: PackedFloat32Array = PackedFloat32Array()
 ## Bugs that just popped: kind, seconds left, where and how big they were.
 var _gone_kind: PackedInt32Array = PackedInt32Array()
 var _gone_left: PackedFloat32Array = PackedFloat32Array()
@@ -174,13 +173,6 @@ func _ready() -> void:
 	_first.resize(TdGrid.SIZE)
 	_first.fill(-1)
 	_first_last.resize(TdGrid.SIZE)
-	_cell_hp.resize(TdGrid.SIZE)
-	_cell_max.resize(TdGrid.SIZE)
-	_cell_x.resize(TdGrid.SIZE)
-	_cell_y.resize(TdGrid.SIZE)
-	_cell_z.resize(TdGrid.SIZE)
-	_cell_bugs.resize(TdGrid.SIZE)
-	_cell_show.resize(TdGrid.SIZE)
 	_bars.transform_format = MultiMesh.TRANSFORM_3D
 	_bars.use_custom_data = true
 	var quad: QuadMesh = QuadMesh.new()
@@ -200,7 +192,6 @@ func _ready() -> void:
 func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 	_used.fill(0)
 	_bar_count = 0
-	_cell_bugs.fill(0)
 	if _yaw.size() < enemies.count:
 		_yaw.resize(enemies.count)
 		_yaw_born.resize(enemies.count)
@@ -361,7 +352,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_pose[slot] = stand
 		multi.set_instance_transform(used, stand)
 		var since_hit: float = float(tick - hit[slot])
-		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)
+		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0) * FLASH
 		flash *= EnemyModels.FLASH_OF_KIND[kind] * flashes
 		var held: bool = stun[slot] > 0
 		var slowed: bool = slow[slot] > 0
@@ -394,17 +385,23 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 	_draw_gone(delta)
 	for index: int in _multis.size():
 		_multis[index].visible_instance_count = _used[index]
-	_draw_cell_bars()
 	_bars.visible_instance_count = _bar_count
 
 
-## A bug that was hit a moment ago shows its health once it lost a good part of it.
+## A bug that was hit a moment ago shows its health once it lost a good part of it, unless it walks
+## in a crowd. A champion always does.
 func _hurt(enemies: TdEnemies, slot: int, at: Vector3) -> void:
 	var share: float = enemies.hp[slot] / enemies.max_hp[slot]
-	if share >= (BAR_FROM_CHAMPION if enemies.elite[slot] != 0 else BAR_FROM):
+	var champion: bool = enemies.elite[slot] != 0
+	if share >= (BAR_FROM_CHAMPION if champion else BAR_FROM):
 		return
 	var left: float = BAR_TICKS - float(enemies.tick - enemies.hit_tick[slot])
-	_add_to_cell(enemies, slot, at, clampf(left / 8.0, 0.0, 1.0))
+	var shown: float = clampf(left / 8.0, 0.0, 1.0)
+	if not champion:
+		shown *= clampf((BAR_CROWD - _narrow[slot]) * 5.0, 0.0, 1.0)
+	if shown > 0.02:
+		var high: float = EnemyModels.BAR_HEIGHT[enemies.kind[slot]]
+		_bar(Vector3(at.x, high, at.z), BAR_SIZE, share, shown)
 
 
 ## Where in its step a bug is. The fraction says to the shader if it is a light or a dark one.
@@ -505,7 +502,7 @@ func _draw_gone(delta: float) -> void:
 			stretch = Vector3(1.0 + 0.4 * t, 1.0 - 0.72 * t, 1.0 + 0.4 * t)
 		place.basis = place.basis * Basis.from_scale(stretch)
 		_multis[mesh_slot].set_instance_transform(used, place)
-		var white: float = 0.85 * FramePacing.flash
+		var white: float = FLASH * FramePacing.flash
 		_multis[mesh_slot].set_instance_custom_data(used, Color(0.0, white, 0.0, 0.0))
 		_used[mesh_slot] = used + 1
 
@@ -542,40 +539,13 @@ func _add_model(mesh: ArrayMesh, capacity: int, dark: bool = false) -> void:
 	instance.material_override = GameMaterials.enemy(capacity == BOSS_CAPACITY, dark)
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
-
-
-func _add_to_cell(enemies: TdEnemies, slot: int, origin: Vector3, shown: float) -> void:
-	var cell_x: int = clampi(floori(enemies.x[slot]), 0, TdGrid.WIDTH - 1)
-	var cell_y: int = clampi(floori(enemies.y[slot]), 0, TdGrid.HEIGHT - 1)
-	var cell: int = cell_y * TdGrid.WIDTH + cell_x
-	if _cell_bugs[cell] == 0:
-		_cell_hp[cell] = 0.0
-		_cell_max[cell] = 0.0
-		_cell_x[cell] = 0.0
-		_cell_y[cell] = 0.0
-		_cell_z[cell] = 0.0
-		_cell_show[cell] = 0.0
-	_cell_bugs[cell] += 1
-	_cell_hp[cell] += enemies.hp[slot]
-	_cell_max[cell] += enemies.max_hp[slot]
-	_cell_x[cell] += origin.x
-	_cell_z[cell] += origin.z
-	_cell_y[cell] = maxf(_cell_y[cell], EnemyModels.BAR_HEIGHT[enemies.kind[slot]])
-	_cell_show[cell] = maxf(_cell_show[cell], shown)
-
-
-func _draw_cell_bars() -> void:
-	for cell: int in TdGrid.SIZE:
-		var bugs: int = _cell_bugs[cell]
-		if bugs == 0 or _cell_show[cell] <= 0.0:
-			continue
-		var share: float = _cell_hp[cell] / maxf(_cell_max[cell], 0.001)
-		if share >= 0.995:
-			continue
-		var middle: Vector3 = Vector3(
-			_cell_x[cell] / float(bugs), _cell_y[cell], _cell_z[cell] / float(bugs)
-		)
-		_bar(middle, BAR_SIZE if bugs < 3 else BAR_CROWD_SIZE, share, _cell_show[cell])
+	# The same bugs once more, only where something hides them.
+	var hidden: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	hidden.multimesh = multi
+	hidden.material_override = GameMaterials.xray(capacity == BOSS_CAPACITY)
+	hidden.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hidden.custom_aabb = instance.custom_aabb
+	add_child(hidden)
 
 
 func _bar(at: Vector3, size: float, share: float, solid: float = 1.0) -> void:

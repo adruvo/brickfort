@@ -2,6 +2,8 @@
 // brick (INSTANCE_CUSTOM: 1 where the neighbour at +x, -x, +z, -z is the same), so a maze reads as
 // a few big shapes. Studs and the feet of toys throw a small dark ring.
 shader_type spatial;
+// Hides a bug: xray.gdshader may draw it here.
+stencil_mode write, 0;
 
 #include "room.gdshaderinc"
 #include "surface.gdshaderinc"

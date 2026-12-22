@@ -10,6 +10,7 @@ const RUG: Shader = preload("res://src/game/shaders/rug.gdshader")
 const WOOD: Shader = preload("res://src/game/shaders/wood.gdshader")
 const PATH: Shader = preload("res://src/game/shaders/path.gdshader")
 const RING: Shader = preload("res://src/game/shaders/ring.gdshader")
+const RING_FLOOR: Shader = preload("res://src/game/shaders/ring_floor.gdshader")
 const BAR: Shader = preload("res://src/game/shaders/bar.gdshader")
 const OUTLINE: Shader = preload("res://src/game/shaders/outline.gdshader")
 const BELT: Shader = preload("res://src/game/shaders/belt.gdshader")
@@ -28,6 +29,7 @@ const SKY: Shader = preload("res://src/game/shaders/sky.gdshader")
 const BRICK: Shader = preload("res://src/game/shaders/brick.gdshader")
 const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
 const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
+const XRAY: Shader = preload("res://src/game/shaders/xray.gdshader")
 const TRAY: Shader = preload("res://src/game/shaders/tray.gdshader")
 ## The even light of icons and of the house at the end.
 const NO_ROOM: int = -1
@@ -119,6 +121,11 @@ static func enemy(boss: bool = false, dark: bool = false) -> ShaderMaterial:
 	return material
 
 
+## The bugs that something hides.
+static func xray(boss: bool) -> ShaderMaterial:
+	return _shared("xray_boss" if boss else "xray", XRAY, {"head_from": 0.4 if boss else 0.12})
+
+
 static func belt() -> ShaderMaterial:
 	return _shared("belt", BELT, {})
 
@@ -193,9 +200,10 @@ static func path(color: Color, strength: float, threat: float = 0.0) -> ShaderMa
 	return material
 
 
-static func ring(color: Color, fill: float = 0.12) -> ShaderMaterial:
+## low: it lies under the bugs, else it is drawn over everything.
+static func ring(color: Color, fill: float = 0.12, low: bool = false) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = RING
+	material.shader = RING_FLOOR if low else RING
 	material.set_shader_parameter("color", color)
 	material.set_shader_parameter("fill", fill)
 	return material

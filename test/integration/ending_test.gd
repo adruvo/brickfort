@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## What follows a win in the garden and a golden step (HouseScreen), and the toys that duck
+## What follows a win in the garden and a golden step (HouseScreen), and toys that stand still
 ## in front of a bug (ToyLayer).
 
 const GARDEN: int = RoomCatalog.Room.GARDEN
@@ -91,7 +91,8 @@ func test_the_ending_offers_the_credits_and_back_closes_only_them() -> void:
 	gold.free()
 
 
-func test_a_toy_in_front_of_a_bug_ducks_and_stands_up_again() -> void:
+## A toy that went up and down with every bug behind it made the whole rug pump.
+func test_a_toy_in_front_of_a_bug_stands_still() -> void:
 	var sim: TdSim = TdSim.new(3, RunSetup.everything())
 	var cells: Array[Vector2i] = [Vector2i(5, 7)]
 	sim.grid.place(cells, 1, 0, 0)
@@ -101,18 +102,12 @@ func test_a_toy_in_front_of_a_bug_ducks_and_stands_up_again() -> void:
 	var layer: ToyLayer = auto_free(ToyLayer.new())
 	add_child(layer)
 	layer.sync(sim.combat, false)
-	layer.update(sim.combat, sim.enemies, 0.0, 0.1)
+	layer.update(sim.combat, sim.enemies, 0.1)
 	var tall: float = _height(layer)
-	var bug: int = sim.enemies.spawn(
-		EnemyCatalog.Kind.ANT, 5.5, 6.5, TdGrid.index_of(Vector2i(5, 6))
-	)
-	for frame: int in 20:
-		layer.update(sim.combat, sim.enemies, 0.0, 0.05)
-	assert_float(_height(layer)).is_less(tall * 0.7)
-	sim.enemies.damage(bug, 1000.0, true)
-	for frame: int in 60:
-		layer.update(sim.combat, sim.enemies, 0.0, 0.05)
-	assert_float(_height(layer)).is_equal_approx(tall, 0.05)
+	sim.enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 6.5, TdGrid.index_of(Vector2i(5, 6)))
+	for frame: int in 40:
+		layer.update(sim.combat, sim.enemies, 0.05)
+		assert_float(_height(layer)).is_equal_approx(tall, tall * 0.02)
 
 
 func _height(layer: ToyLayer) -> float:

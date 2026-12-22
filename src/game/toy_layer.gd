@@ -6,9 +6,6 @@ extends Node3D
 const TURN_SPEED: float = 14.0
 ## Toys are the stars of the room: a little bigger than the cell they stand on asks for.
 const DRAW_SIZE: float = 1.16
-## How flat a toy ducks when a bug walks behind it, and how long it stays down.
-const DUCK: float = 0.5
-const DUCK_SECONDS: float = 0.5
 ## Toys side by side leave each other room: smaller by this much for every neighbour.
 const NEIGHBOUR: float = 0.045
 const TOP: float = RoomSpace.BRICK_HEIGHT + 0.1
@@ -35,11 +32,6 @@ var _spin: Dictionary[int, float] = {}
 ## Size of every toy by its neighbours.
 var _room: Dictionary[int, float] = {}
 var _lying: Dictionary[int, float] = {}
-## Seconds until a toy stands up again, and how far down it is.
-var _hiding: Dictionary[int, float] = {}
-var _ducked: Dictionary[int, float] = {}
-## Cells with a bug on the floor.
-var _busy: PackedByteArray = PackedByteArray()
 ## A toy at rest only breathes: it is posed in every second frame, one half of them each time.
 var _half: int = 0
 var _time: float = 0.0
@@ -54,7 +46,6 @@ var _cursor: MeshInstance3D = MeshInstance3D.new()
 
 
 func _ready() -> void:
-	_busy.resize(TdGrid.SIZE)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_ring.mesh = plane
@@ -147,8 +138,6 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_twirl.erase(key)
 			_spin.erase(key)
 			_lying.erase(key)
-			_hiding.erase(key)
-			_ducked.erase(key)
 	return changed
 
 
@@ -162,14 +151,11 @@ func run_over(won: bool) -> void:
 	_ending_time = 0.0
 
 
-## yaw is the turn of the camera: a toy between it and a bug ducks.
-func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: float) -> void:
+## The toys keep their height while bugs walk behind them: those shine through (xray.gdshader).
+func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 	_time += delta
 	_ending_time += delta
 	_half = 1 - _half
-	if _half == 0 or enemies.alive_count == 0:
-		_look_for_bugs(enemies)
-	var behind: Vector2i = Vector2i(-roundi(sin(camera_yaw)), -roundi(cos(camera_yaw)))
 	var still: bool = Juice.reduced_motion
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
@@ -178,7 +164,7 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var step: float = delta
 		if before <= 0.0 and _ending == 0 and not (_pop.has(key) or _twirl.has(key)):
-			if (key + tower.cell.y) % 2 == _half and _ducked.has(key):
+			if (key + tower.cell.y) % 2 == _half and _lying.has(key):
 				continue
 			step = delta * 2.0
 		var node: Node3D = _nodes[key]
@@ -218,12 +204,13 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 			node.rotation.y = 0.5 * sin(_ending_time * 5.5 + float(key))
 		if tower.toy == ToyCatalog.Toy.DOLL:
 			scale_now *= 0.82 + 0.034 * float(mini(tower.age, ToyCatalog.DOLL_LOOK_MAX))
-		# It breathes, and every shot squeezes it for a moment.
-		var squash: float = 0.0 if still else recoil * recoil * 0.16
-		if not still:
-			squash += sin(_time * 1.8 + float(key) * 0.9) * 0.008
+		# It breathes while nothing is up. A shot moves its head only: the foot of a toy stands still,
+		# or thirty white feet would jump all the time.
+		var squash: float = 0.0
+		if not still and enemies.alive_count == 0:
+			squash = sin(_time * 1.8 + float(key) * 0.9) * 0.008
 		var wide: float = scale_now * (1.0 + squash * 0.6)
-		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, step)
+		var high: float = scale_now * (1.0 - squash)
 		node.scale = Vector3(wide, high, wide)
 
 
@@ -245,29 +232,6 @@ func _turn_once(node: Node3D, key: int, delta: float) -> void:
 	_twirl[key] = t
 	node.rotation.y = smoothstep(0.0, 1.0, t) * TAU
 	node.position.y = TOP + sin(t * PI) * TWIRL_HOP
-
-
-func _look_for_bugs(enemies: TdEnemies) -> void:
-	_busy.fill(0)
-	for slot: int in enemies.count:
-		if enemies.alive[slot] == 0 or enemies.air[slot] != 0:
-			continue
-		var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
-		if TdGrid.in_bounds(cell):
-			_busy[TdGrid.index_of(cell)] = 1
-
-
-## Height of a toy, 1 when nobody walks on the cell it would hide from the camera.
-func _duck(key: int, behind: Vector2i, delta: float) -> float:
-	var before_left: float = _hiding.get(key, 0.0)
-	var left: float = maxf(before_left - delta, 0.0)
-	if TdGrid.in_bounds(behind) and _busy[TdGrid.index_of(behind)] != 0:
-		left = DUCK_SECONDS
-	_hiding[key] = left
-	var before: float = _ducked.get(key, 0.0)
-	var now: float = move_toward(before, 1.0 if left > 0.0 else 0.0, delta * 4.0)
-	_ducked[key] = now
-	return lerpf(1.0, DUCK, smoothstep(0.0, 1.0, now))
 
 
 ## How the head moves: guns recoil, the top spins, the drum hops, the box springs open.

@@ -1,6 +1,8 @@
 // Bugs and dust bunnies in one MultiMesh. Legs and wings move in the vertex shader.
 // INSTANCE_CUSTOM: x = phase (its fraction says light or dark), y = hit flash, z = walk speed, w = slowed, plus 2 for a champion and 4 for wet paint.
 shader_type spatial;
+// What is drawn here is a bug in plain sight: xray.gdshader leaves it alone.
+stencil_mode write, 1;
 
 // From here on (model z) it is the head: lighter than the body, so a row of bugs is a row of
 // heads. Bosses are built bigger.
@@ -40,8 +42,8 @@ void vertex() {
 		VERTEX.x += sin(t * 0.5) * 0.016;
 	}
 	// A hit presses the bug flat for a moment (the outline does the same).
-	VERTEX.y *= 1.0 - 0.2 * flash;
-	VERTEX.xz *= 1.0 + 0.12 * flash;
+	VERTEX.y *= 1.0 - 0.12 * flash;
+	VERTEX.xz *= 1.0 + 0.07 * flash;
 	// The shadows of a hundred legs are a net on the floor: only the body throws one.
 	if (IN_SHADOW_PASS && abs(weight) > 0.5 && abs(weight) < 1.5) {
 		VERTEX = vec3(0.0, 0.1, 0.0);
@@ -61,5 +63,5 @@ void fragment() {
 	ROUGHNESS = 0.4;
 	SPECULAR = 0.5;
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = ALBEDO * (fresnel * 0.3 + flash * 0.8);
+	EMISSION = ALBEDO * (fresnel * 0.3 + flash * 0.12);
 }

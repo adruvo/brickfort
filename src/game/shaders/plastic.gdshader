@@ -4,6 +4,8 @@
 // without depth, and toys would vanish behind the bricks they stand on. The see-through
 // version for placement ghosts is ghost.gdshader.
 shader_type spatial;
+// Hides a bug: xray.gdshader may draw it here.
+stencil_mode write, 0;
 
 #include "room.gdshaderinc"
 #include "surface.gdshaderinc"

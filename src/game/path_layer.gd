@@ -1,10 +1,13 @@
 class_name PathLayer
 extends MultiMeshInstance3D
-## Marching chevrons on the floor along a path of cells.
+## Chevrons on the floor along a path of cells. They drift slowly along it while the player builds.
 
 const HEIGHT: float = 0.03
+## Cells a second.
+const DRIFT: float = 0.3
 
 var _capacity: int = TdGrid.SIZE * 2
+var _drift: float = 0.0
 
 
 ## threat 1: the lane turns red toward the toy box while a wave runs.
@@ -61,6 +64,15 @@ func show_paths(
 func burn(share: float) -> void:
 	var material: ShaderMaterial = material_override
 	material.set_shader_parameter("alarm", share)
+
+
+## calm: 0 while building, 1 while a wave runs and the chevrons stand still.
+func drift(delta: float, calm: float) -> void:
+	if calm >= 1.0 or multimesh.visible_instance_count == 0 or Juice.reduced_motion:
+		return
+	_drift = fposmod(_drift + delta * DRIFT * (1.0 - calm), 1.0)
+	var material: ShaderMaterial = material_override
+	material.set_shader_parameter("drift", _drift)
 
 
 func hide_paths() -> void:
