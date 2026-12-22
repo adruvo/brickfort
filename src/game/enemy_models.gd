@@ -1,5 +1,30 @@
 class_name EnemyModels
 extends RefCounted
+## Bugs that are hit all the time would stay white with a full flash.
+const FLASH_OF_KIND: PackedFloat32Array = [
+	1.0,
+	1.0,
+	0.35,
+	0.45,
+	1.0,
+	0.2,
+	0.8,
+	0.8,
+	1.0,
+	0.45,
+	0.2,
+	0.8,
+	0.45,
+	0.2,
+	0.4,
+	0.6,
+	0.6,
+	0.2,
+	0.8,
+	0.4,
+	0.8,
+	0.2
+]
 ## Procedural meshes of the bugs and dust bunnies. Forward is +Z, the origin is on the
 ## floor. Legs carry the animation weight 1 / -1 and wings 2 for the enemy shader.
 
@@ -275,8 +300,15 @@ static func _roach(kit: MeshKit, s: float, king: bool) -> void:
 		kit.ball(
 			Vector3(side * 0.05, 0.145, 0.342) * s, Vector3.ONE * 0.014 * s, GameColors.INK, 5, 3
 		)
+		# Only the king has long feelers: in a row they reach into the bug in front.
 		var feeler: Basis = Basis(Vector3.UP, side * 0.45) * Basis(Vector3.RIGHT, -0.35)
-		kit.box(Vector3(side * 0.12, 0.2, 0.44) * s, Vector3(0.014, 0.014, 0.34) * s, body, feeler)
+		var long: float = 0.34 if king else 0.12
+		kit.box(
+			Vector3(side * 0.12, 0.2, 0.44 if king else 0.34) * s,
+			Vector3(0.014, 0.014, long) * s,
+			body,
+			feeler
+		)
 		kit.box(
 			Vector3(side * 0.07, 0.185, -0.16) * s,
 			Vector3(0.03, 0.012, 0.22) * s,

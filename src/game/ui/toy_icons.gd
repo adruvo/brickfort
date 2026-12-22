@@ -5,7 +5,6 @@ extends Node
 
 const SIZE: int = 200
 const LONG_FEELERS: Array[int] = [
-	EnemyCatalog.Kind.ROACH,
 	EnemyCatalog.Kind.ROACH_KING,
 ]
 

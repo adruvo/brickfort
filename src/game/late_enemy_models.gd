@@ -25,29 +25,19 @@ static func silverfish(kit: MeshKit) -> void:
 		kit.box(Vector3(side * 0.035, 0.07, -0.27), Vector3(0.026, 0.026, 0.1), tone, bristle)
 
 
+## A little tank: one short dome with a pale face in front of it. Seven striped plates used to tie a
+## row of them into one ribbon; now two soft seams are left and every one ends in a gap.
 static func woodlouse(kit: MeshKit) -> void:
 	var tone: Color = GameColors.WOODLOUSE
-	for plate: int in 7:
-		var t: float = float(plate) / 6.0 * 2.0 - 1.0
-		var arch: float = 0.22 * sqrt(maxf(1.0 - t * t * 0.75, 0.1))
-		kit.ball(
-			Vector3(0.0, 0.06, -t * 0.24),
-			Vector3(arch, arch, 0.075),
-			tone.lightened(0.16) if plate % 2 == 0 else tone.darkened(0.14),
-			12,
-			6
-		)
-	kit.ball(Vector3(0.0, 0.1, 0.27), Vector3(0.11, 0.08, 0.07), tone.darkened(0.35), 10, 5)
+	kit.ball(Vector3(0.0, 0.05, -0.05), Vector3(0.21, 0.23, 0.2), tone, 14, 8)
+	for seam: int in 2:
+		var z: float = -0.13 + 0.1 * float(seam)
+		kit.ball(Vector3(0.0, 0.055, z), Vector3(0.196, 0.224, 0.016), tone.darkened(0.22), 14, 7)
+	kit.ball(Vector3(0.0, 0.1, 0.15), Vector3(0.13, 0.1, 0.08), GameColors.WOODLOUSE_FACE, 12, 6)
 	for side: float in [-1.0, 1.0]:
-		kit.ball(Vector3(side * 0.06, 0.15, 0.31), Vector3.ONE * 0.032, Color.WHITE, 8, 5)
-		kit.ball(Vector3(side * 0.06, 0.15, 0.337), Vector3.ONE * 0.016, GameColors.INK, 6, 4)
-		kit.box(
-			Vector3(side * 0.1, 0.12, 0.4),
-			Vector3(0.016, 0.016, 0.16),
-			tone.darkened(0.4),
-			Basis(Vector3.UP, side * 0.7)
-		)
-	EnemyModels.legs(kit, 4, 0.19, 0.04, 0.1)
+		kit.ball(Vector3(side * 0.06, 0.17, 0.19), Vector3.ONE * 0.042, Color.WHITE, 8, 5)
+		kit.ball(Vector3(side * 0.06, 0.175, 0.224), Vector3.ONE * 0.021, GameColors.INK, 6, 4)
+	EnemyModels.legs(kit, 3, 0.17, 0.035, 0.1)
 
 
 ## The same woodlouse as a ball, it rolls about its middle.
@@ -105,25 +95,33 @@ static func firefly(kit: MeshKit) -> void:
 	kit.anim(0.0)
 
 
-## A small round body on eight very long legs.
+## A round pale body on eight stilts. The legs stand steep and are light with dark socks: spread
+## wide and black they made one tangle of the whole row.
 static func longlegs(kit: MeshKit) -> void:
 	var tone: Color = GameColors.LONGLEGS
-	var high: float = 0.78
-	kit.ball(Vector3(0.0, high, 0.0), Vector3(0.17, 0.14, 0.19), tone, 12, 7)
-	kit.ball(Vector3(0.0, high + 0.06, -0.04), Vector3(0.1, 0.1, 0.12), tone.lightened(0.25), 10, 6)
+	var high: float = 0.74
+	kit.ball(Vector3(0.0, high, -0.03), Vector3(0.21, 0.18, 0.24), tone, 14, 8)
+	kit.ball(
+		Vector3(0.0, high + 0.07, -0.08),
+		Vector3(0.15, 0.135, 0.17),
+		GameColors.LONGLEGS_BACK,
+		12,
+		7
+	)
 	for side: float in [-1.0, 1.0]:
-		var eye: Vector3 = Vector3(side * 0.06, high + 0.06, 0.17)
-		kit.ball(eye, Vector3.ONE * 0.042, Color.WHITE, 8, 5)
-		kit.ball(eye + Vector3(0.0, 0.0, 0.035), Vector3.ONE * 0.02, GameColors.INK, 6, 4)
+		var eye: Vector3 = Vector3(side * 0.08, high + 0.06, 0.18)
+		kit.ball(eye, Vector3.ONE * 0.06, Color.WHITE, 8, 5)
+		kit.ball(eye + Vector3(0.0, 0.0, 0.05), Vector3.ONE * 0.028, GameColors.INK, 6, 4)
 		for leg: int in 4:
-			var z: float = (float(leg) - 1.5) * 0.2
+			var z: float = (float(leg) - 1.5) * 0.13
 			kit.anim(1.0 if (leg % 2 == 0) == (side > 0.0) else -1.0)
-			var hip: Vector3 = Vector3(side * 0.1, high + 0.02, z * 0.6)
-			var knee: Vector3 = Vector3(side * 0.44, high + 0.3, z * 1.3)
-			var foot: Vector3 = Vector3(side * 0.66, 0.02, z * 2.0)
-			limb(kit, hip, knee, 0.026, GameColors.INK)
-			limb(kit, knee, foot, 0.02, tone.darkened(0.45))
-			kit.ball(knee, Vector3.ONE * 0.035, GameColors.INK, 6, 4)
+			var hip: Vector3 = Vector3(side * 0.15, high, z * 0.8)
+			var knee: Vector3 = Vector3(side * 0.31, high + 0.12, z * 1.2)
+			var sock: Vector3 = Vector3(side * 0.35, 0.2, z * 1.5)
+			var foot: Vector3 = Vector3(side * 0.36, 0.02, z * 1.6)
+			limb(kit, hip, knee, 0.024, tone.darkened(0.2))
+			limb(kit, knee, sock, 0.02, tone.darkened(0.2))
+			limb(kit, sock, foot, 0.026, GameColors.LONGLEGS_BACK)
 	kit.anim(0.0)
 
 

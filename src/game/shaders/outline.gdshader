@@ -9,6 +9,8 @@ uniform vec3 ink : source_color = vec3(0.09, 0.06, 0.14);
 uniform float spread = 0.0;
 // Drawn as if it stood this much closer to the camera, see plastic.gdshader.
 uniform float nearer = 0.0;
+// How much of the rim the legs get.
+uniform float limb = 0.4;
 uniform vec3 gold : source_color = vec3(1.0, 0.78, 0.12);
 
 varying float champion;
@@ -16,7 +18,8 @@ varying float champion;
 void vertex() {
 	float phase = INSTANCE_CUSTOM.x;
 	float pace = INSTANCE_CUSTOM.z;
-	champion = step(1.5, INSTANCE_CUSTOM.w);
+	// 2 says champion; 1.6 is a held bug and 4 one with wet paint, they keep the dark rim.
+	champion = step(1.9, mod(INSTANCE_CUSTOM.w, 4.0));
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
 	float grow = width * (1.0 + champion * 1.1) + spread;
@@ -27,7 +30,8 @@ void vertex() {
 		float swing = sin(t + (weight > 0.0 ? 0.0 : PI));
 		VERTEX.z += swing * 0.07;
 		VERTEX.y += max(swing, 0.0) * 0.03;
-		grow *= 0.4;
+		// Legs stay thin: in a crowd their rims would close the gaps between the bugs.
+		grow *= limb;
 	} else {
 		VERTEX.y += abs(sin(t)) * 0.045;
 		VERTEX.x += sin(t * 0.5) * 0.016;

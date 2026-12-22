@@ -104,7 +104,9 @@ static func enemy(boss: bool = false, dark: bool = false) -> ShaderMaterial:
 	)
 	if material.next_pass == null:
 		var key: String = name_key + "_outline"
-		var rim: ShaderMaterial = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
+		# Thin rims on legs: between the bodies of a crowd they would close to one dark net.
+		var look: Dictionary = {"width": 0.014 if boss else 0.026, "limb": 0.4 if boss else 0.2}
+		var rim: ShaderMaterial = _shared(key, OUTLINE, look)
 		material.next_pass = rim
 		if not boss and not dark:
 			return material

@@ -39,31 +39,6 @@ const BARE_SNAIL: int = 21
 const ROLLED: int = 22
 const ROLL_SPEED: float = 0.35
 const FLASH_TICKS: float = 3.0
-## Bugs that are hit all the time would stay white with a full flash.
-const FLASH_OF_KIND: PackedFloat32Array = [
-	1.0,
-	1.0,
-	0.35,
-	0.45,
-	1.0,
-	0.2,
-	0.8,
-	0.8,
-	1.0,
-	0.45,
-	0.2,
-	0.8,
-	0.45,
-	0.2,
-	0.4,
-	0.6,
-	0.6,
-	0.2,
-	0.8,
-	0.4,
-	0.8,
-	0.2
-]
 ## Bugs show their health only this long after a hit and only once they lost a good part of it:
 ## a crowd stays a crowd of bugs and not one of bars.
 const BAR_TICKS: float = 26.0
@@ -100,6 +75,16 @@ const FILE_SWARM: float = 0.95
 const SWARM: Array[int] = [
 	EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.SILVERFISH, EnemyCatalog.Kind.EARWIG
 ]
+## Long-legs step over the bricks, so they have the room beside the way too: four files instead of
+## two, the far ones this many times farther out.
+const STRIDE_FILES: Array[float] = [1.9, 1.9, 0.65, 0.65]
+## Bugs that would stand in each other push each other aside in the picture: to this distance, a
+## few of them in every frame, but never onto the bricks beside the way.
+const APART: float = 0.44
+const APART_SHARE: int = 4
+const APART_SIDE: float = 0.4
+const APART_ALONG: float = 0.55
+const APART_MOST: int = 8
 ## Dark bugs have a light rim around the dark one: they cross dark floors. On pale ones it would
 ## tie a crowd together like a net.
 const DARK: Array[int] = [
@@ -107,7 +92,6 @@ const DARK: Array[int] = [
 	EnemyCatalog.Kind.SPIDER,
 	EnemyCatalog.Kind.BEETLE,
 	EnemyCatalog.Kind.ROACH,
-	EnemyCatalog.Kind.LONGLEGS,
 ]
 ## The bug closest to the toy box stands before the others: this much nearer to the camera.
 const FRONT_LIFT: float = 0.45
@@ -140,6 +124,22 @@ var _bar_count: int = 0
 var _crowd: PackedInt32Array = PackedInt32Array()
 var _crowd_last: PackedInt32Array = PackedInt32Array()
 var _narrow: PackedFloat32Array = PackedFloat32Array()
+## The bugs of a cell in the last frame as chains: the first slot, and for every slot the next.
+var _first: PackedInt32Array = PackedInt32Array()
+var _first_last: PackedInt32Array = PackedInt32Array()
+var _next: PackedInt32Array = PackedInt32Array()
+var _next_last: PackedInt32Array = PackedInt32Array()
+## How far a slot is pushed aside, and where it is pushed to.
+var _apart: PackedVector2Array = PackedVector2Array()
+var _apart_to: PackedVector2Array = PackedVector2Array()
+var _turn_of: int = 0
+## Every second bug is posed anew in a frame, the others only walk on with the pose, the look and
+## the offset from their place in the sim they had: nobody sees it, and it saves a third of the
+## layer. Crowds are counted over both halves.
+var _half: int = 0
+var _pose: Array[Transform3D] = []
+var _look: PackedColorArray = PackedColorArray()
+var _offset: PackedVector3Array = PackedVector3Array()
 ## Where every slot was drawn last, to find the turn of a bug that popped.
 var _seen_at: PackedVector3Array = PackedVector3Array()
 ## Health of the bugs per cell, for the shared bars.
@@ -171,6 +171,9 @@ func _ready() -> void:
 	_next_place.resize(TdGrid.SIZE)
 	_crowd.resize(TdGrid.SIZE)
 	_crowd_last.resize(TdGrid.SIZE)
+	_first.resize(TdGrid.SIZE)
+	_first.fill(-1)
+	_first_last.resize(TdGrid.SIZE)
 	_cell_hp.resize(TdGrid.SIZE)
 	_cell_max.resize(TdGrid.SIZE)
 	_cell_x.resize(TdGrid.SIZE)
@@ -205,11 +208,22 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_flight.resize(enemies.count)
 		_seen_at.resize(enemies.count)
 		_narrow.resize(enemies.count)
-	for cell: int in TdGrid.SIZE:
-		_crowd_last[cell] = _crowd[cell]
-		_crowd[cell] = 0
-	var turn: float = minf(delta * 10.0, 1.0)
-	var settle: float = minf(delta * 4.0, 1.0)
+		_next.resize(enemies.count)
+		_apart.resize(enemies.count)
+		_apart_to.resize(enemies.count)
+		_pose.resize(enemies.count)
+		_look.resize(enemies.count)
+		_offset.resize(enemies.count)
+	_half = 1 - _half
+	if _half == 0:
+		_crowd_last = _crowd.duplicate()
+		_crowd.fill(0)
+		_first_last = _first.duplicate()
+		_first.fill(-1)
+		_next_last = _next.duplicate()
+		_turn_of = (_turn_of + 1) % APART_SHARE
+	var turn: float = minf(delta * 20.0, 1.0)
+	var settle: float = minf(delta * 8.0, 1.0)
 	var flashes: float = FramePacing.flash
 	var tick: int = enemies.tick
 	# Local names for what every bug reads: hundreds of them do it in every frame, and going
@@ -250,11 +264,29 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var dy: float = at_y[slot] - y
 		x += dx * alpha
 		y += dy * alpha
+		var boss: bool = _boss_of_kind[kind] != 0
+		var fresh: bool = _yaw_born[slot] != born[slot]
+		if (
+			(slot & 1) != _half
+			and not (fresh or boss or rolled or slot == front or pushed[slot] > 0.0)
+		):
+			var there: Vector3 = _offset[slot] + Vector3(x, 0.0, y)
+			var pose: Transform3D = _pose[slot]
+			pose.origin = there
+			_seen_at[slot] = there
+			multi.set_instance_transform(used, pose)
+			multi.set_instance_custom_data(used, _look[slot])
+			_used[mesh_slot] = used + 1
+			if tick - hit[slot] < BAR_TICKS:
+				_hurt(enemies, slot, there)
+			continue
 		var yaw: float = _yaw[slot]
-		if _yaw_born[slot] != born[slot]:
+		if fresh:
 			_yaw_born[slot] = born[slot]
 			yaw = atan2(dx, dy) if dx != 0.0 or dy != 0.0 else 0.0
 			_narrow[slot] = 0.0
+			_apart[slot] = Vector2.ZERO
+			_apart_to[slot] = Vector2.ZERO
 			var home: int = TdGrid.index_of(
 				Vector2i(floori(at_x[slot]), floori(at_y[slot])).clamp(
 					Vector2i.ZERO, Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1)
@@ -269,7 +301,6 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var wiggle: float = float((slot * 37) % 11) / 11.0 - 0.5
 		var wiggle2: float = float((slot * 53) % 7) / 7.0 - 0.5
 		var size: float = EnemyModels.DRAW_SCALE[kind]
-		var boss: bool = _boss_of_kind[kind] != 0
 		var champion: bool = elite[slot] != 0
 		var narrow: float = 0.0
 		if not boss and kind != EnemyCatalog.Kind.CENTI_PART:
@@ -288,6 +319,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var file: float = FILE_OFFSET if _place[slot] % 2 == 1 else -FILE_OFFSET
 		var loose: float = _loose_of_kind[kind]
 		file *= loose + (1.0 - loose) * narrow
+		if kind == EnemyCatalog.Kind.LONGLEGS:
+			file *= STRIDE_FILES[_place[slot]]
 		var across: Vector2 = Vector2(cos(yaw), -sin(yaw))
 		var aside: Vector2 = Vector2(wiggle, wiggle2) * (0.2 - 0.12 * narrow) + across * file
 		if kind == EnemyCatalog.Kind.CENTI_PART:
@@ -296,10 +329,18 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			# Two lanes: the sim keeps the bugs of one lane apart, the other one fills the gaps.
 			var side: float = LANE_OFFSET if enemies.lane[slot] == 0 else -LANE_OFFSET
 			aside = across * side
+		if narrow > 0.0:
+			if (slot >> 1) % APART_SHARE == _turn_of:
+				_push_apart(slot, at_x[slot], at_y[slot], across, aside)
+			var apart: Vector2 = _apart[slot]
+			apart += (_apart_to[slot] - apart) * settle
+			_apart[slot] = apart
+			aside += apart
 		var origin: Vector3 = Vector3(
 			x + aside.x - RoomSpace.HALF.x, height, y + aside.y - RoomSpace.HALF.y
 		)
 		_seen_at[slot] = origin
+		_offset[slot] = origin - Vector3(x, 0.0, y)
 		if slot == front and not boss:
 			origin += eye * FRONT_LIFT
 		# Turned about the vertical axis and scaled, written out.
@@ -316,10 +357,12 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			var age: float = float(tick - born[slot]) + alpha
 			origin.y += _drop_height(age)
 			basis = basis.scaled(_landing(age))
-		multi.set_instance_transform(used, Transform3D(basis, origin))
+		var stand: Transform3D = Transform3D(basis, origin)
+		_pose[slot] = stand
+		multi.set_instance_transform(used, stand)
 		var since_hit: float = float(tick - hit[slot])
 		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)
-		flash *= FLASH_OF_KIND[kind] * flashes
+		flash *= EnemyModels.FLASH_OF_KIND[kind] * flashes
 		var held: bool = stun[slot] > 0
 		var slowed: bool = slow[slot] > 0
 		var pace: float = EnemyCatalog.SPEED[kind] * (0.5 if slowed else 1.0)
@@ -335,7 +378,9 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			chill += 2.0
 		if wet_until[slot] > tick:
 			chill += 4.0
-		multi.set_instance_custom_data(used, Color(_phase(slot), flash, pace, chill))
+		var look: Color = Color(_phase(slot), flash, pace, chill)
+		_look[slot] = look
+		multi.set_instance_custom_data(used, look)
 		_used[mesh_slot] = used + 1
 		if boss:
 			_bar(
@@ -344,17 +389,22 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 				hp[slot] / max_hp[slot]
 			)
 			continue
-		var share: float = hp[slot] / max_hp[slot]
-		var shown: float = 0.0
-		if since_hit < BAR_TICKS and share < (BAR_FROM_CHAMPION if champion else BAR_FROM):
-			shown = clampf((BAR_TICKS - since_hit) / 8.0, 0.0, 1.0)
-		if shown > 0.0:
-			_add_to_cell(enemies, slot, origin, shown)
+		if since_hit < BAR_TICKS:
+			_hurt(enemies, slot, origin)
 	_draw_gone(delta)
 	for index: int in _multis.size():
 		_multis[index].visible_instance_count = _used[index]
 	_draw_cell_bars()
 	_bars.visible_instance_count = _bar_count
+
+
+## A bug that was hit a moment ago shows its health once it lost a good part of it.
+func _hurt(enemies: TdEnemies, slot: int, at: Vector3) -> void:
+	var share: float = enemies.hp[slot] / enemies.max_hp[slot]
+	if share >= (BAR_FROM_CHAMPION if enemies.elite[slot] != 0 else BAR_FROM):
+		return
+	var left: float = BAR_TICKS - float(enemies.tick - enemies.hit_tick[slot])
+	_add_to_cell(enemies, slot, at, clampf(left / 8.0, 0.0, 1.0))
 
 
 ## Where in its step a bug is. The fraction says to the shader if it is a light or a dark one.
@@ -369,7 +419,10 @@ func _crowding(cell_x: int, cell_y: int, slot: int, share: float) -> float:
 	var wanted: float = 0.0
 	if cell_x >= 0 and cell_y >= 0 and cell_x < TdGrid.WIDTH and cell_y < TdGrid.HEIGHT:
 		var index: int = cell_y * TdGrid.WIDTH + cell_x
-		_crowd[index] += 1
+		if (slot & 1) == _half:
+			_crowd[index] += 1
+			_next[slot] = _first[index]
+			_first[index] = slot
 		if slot != front:
 			wanted = clampf(
 				(float(_crowd_last[index]) - CROWD_FROM) / (CROWD_FULL - CROWD_FROM), 0.0, 1.0
@@ -378,6 +431,37 @@ func _crowding(cell_x: int, cell_y: int, slot: int, share: float) -> float:
 	now += (wanted - now) * share
 	_narrow[slot] = now
 	return now
+
+
+## Where a bug has to stand so that the others in its cell do not hide it. The chains and the places
+## are those of the last frame: a slot that is gone since does no harm for one step.
+func _push_apart(slot: int, x: float, y: float, across: Vector2, aside: Vector2) -> void:
+	var here: Vector3 = _seen_at[slot]
+	var push: Vector2 = _apart_to[slot] * 0.9
+	var cell: Vector2i = Vector2i(floori(x), floori(y))
+	if not TdGrid.in_bounds(cell):
+		return
+	var other: int = _first_last[TdGrid.index_of(cell)]
+	var met: int = 0
+	while other >= 0 and met < APART_MOST:
+		met += 1
+		if other != slot:
+			var there: Vector3 = _seen_at[other]
+			var away: Vector2 = Vector2(here.x - there.x, here.z - there.z)
+			var far: float = away.length()
+			if far < 0.01:
+				# Two in one place: the slot decides who goes ahead.
+				away = Vector2(-across.y, across.x) * (0.01 if slot > other else -0.01)
+				far = 0.01
+			if far < APART:
+				push += away * ((APART - far) / far * 0.5)
+		other = _next_last[other]
+	# Kept on the way: aside is where it walks without the push.
+	var side: float = across.dot(aside)
+	var along: Vector2 = Vector2(-across.y, across.x)
+	var sideways: float = clampf(across.dot(push) + side, -APART_SIDE, APART_SIDE) - side
+	var ahead: float = clampf(along.dot(push), -APART_ALONG, APART_ALONG)
+	_apart_to[slot] = across * sideways + along * ahead
 
 
 ## A bug popped here. It stays for a blink, pressed flat; a boss swells up first.

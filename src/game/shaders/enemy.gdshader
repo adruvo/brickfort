@@ -42,6 +42,10 @@ void vertex() {
 	// A hit presses the bug flat for a moment (the outline does the same).
 	VERTEX.y *= 1.0 - 0.2 * flash;
 	VERTEX.xz *= 1.0 + 0.12 * flash;
+	// The shadows of a hundred legs are a net on the floor: only the body throws one.
+	if (IN_SHADOW_PASS && abs(weight) > 0.5 && abs(weight) < 1.5) {
+		VERTEX = vec3(0.0, 0.1, 0.0);
+	}
 }
 
 void fragment() {
@@ -49,9 +53,10 @@ void fragment() {
 	vec3 base = COLOR.rgb * tone * mix(0.92, 1.3, head) + vec3(0.07, 0.055, 0.05) * head;
 	base = mix(base, vec3(0.45, 0.75, 1.0), chilled * 0.45);
 	base = mix(base, base * vec3(1.35, 1.15, 0.7), champion);
-	// Splashes of paint from above.
-	float splash = sin(spot.x * 21.0 + 1.0) * sin(spot.z * 17.0) + spot.y * 2.2;
-	base = mix(base, vec3(1.0, 0.16, 0.58), painted * smoothstep(0.1, 0.2, splash));
+	// Paint from above: one blot on the back. The head and the sides keep the color of the bug, or
+	// a painted crowd would be one pink ribbon.
+	float blot = spot.y * 3.4 + 0.12 * sin(spot.x * 21.0 + 1.0) * sin(spot.z * 17.0) - length(spot.xz) * 0.8;
+	base = mix(base, vec3(0.96, 0.2, 0.56), painted * (1.0 - head) * smoothstep(0.42, 0.5, blot));
 	ALBEDO = mix(base, vec3(1.0), flash);
 	ROUGHNESS = 0.4;
 	SPECULAR = 0.5;
