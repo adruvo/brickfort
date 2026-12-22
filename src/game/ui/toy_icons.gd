@@ -18,8 +18,9 @@ var _bugs: Array[SubViewport] = []
 
 
 func _ready() -> void:
+	GameMaterials.use(GameMaterials.NO_ROOM)
 	for toy: int in ToyCatalog.COUNT:
-		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.plastic())
+		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.icon())
 		_viewports.append(_render(model, 1.25, 0.5))
 	for kind: int in EnemyCatalog.COUNT if with_bugs else 0:
 		var bug: MeshInstance3D = MeshInstance3D.new()

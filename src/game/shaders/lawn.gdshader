@@ -2,6 +2,8 @@
 // position.
 shader_type spatial;
 
+#include "room.gdshaderinc"
+
 uniform vec3 light_color : source_color = vec3(0.33, 0.46, 0.25);
 uniform vec3 dark_color : source_color = vec3(0.25, 0.38, 0.21);
 
@@ -27,7 +29,7 @@ void fragment() {
 	float daisy = step(0.8, hash(cell));
 	color = mix(color, vec3(0.95, 0.95, 0.9), petal * daisy);
 	color = mix(color, vec3(0.95, 0.75, 0.2), (1.0 - smoothstep(0.025, 0.035, length(local))) * daisy);
-	ALBEDO = color;
+	ALBEDO = color * room_light(world_pos);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.05;
 }

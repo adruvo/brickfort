@@ -2,7 +2,7 @@
 // the world position.
 shader_type spatial;
 
-#include "calm.gdshaderinc"
+#include "room.gdshaderinc"
 
 uniform vec2 grid_half = vec2(5.5, 7.5);
 uniform vec3 sand_color : source_color = vec3(0.74, 0.62, 0.45);
@@ -34,7 +34,7 @@ void fragment() {
 	color = mix(color, vec3(0.5, 0.47, 0.47), pebble * step(0.7, hash(cell)) * 0.5);
 	color = mix(hushed(color, 0.8), quiet_floor(color, vec3(0.58, 0.53, 0.43)), inside);
 	color *= 0.95 + 0.09 * hash(floor(p * 46.0));
-	ALBEDO = color;
+	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.05;
 }

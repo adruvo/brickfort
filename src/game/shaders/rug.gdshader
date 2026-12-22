@@ -1,32 +1,18 @@
-// The bedroom rug: woven fibers, a border pattern, faint cell tiles and the warm patch
-// of window light. Everything is computed from the world position.
+// The bedroom rug: woven fibers, a border pattern and faint cell tiles. Everything is computed from the world position.
 shader_type spatial;
 
-#include "calm.gdshaderinc"
+#include "room.gdshaderinc"
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 base_color : source_color = vec3(0.74, 0.63, 0.47);
+uniform vec3 base_color : source_color = vec3(0.72, 0.665, 0.57);
 uniform vec3 band_color : source_color = vec3(0.16, 0.5, 0.56);
 uniform vec3 accent_color : source_color = vec3(0.85, 0.36, 0.26);
-uniform vec4 light_rect = vec4(-4.5, -6.5, 3.5, 2.5);
-uniform float light_strength = 0.1;
 
 varying vec3 world_pos;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float window_light(vec2 p) {
-	vec2 lo = light_rect.xy;
-	vec2 hi = light_rect.zw;
-	// Sheared like sunlight falling through a window.
-	p.x += (p.y - lo.y) * 0.35;
-	vec2 inside = smoothstep(lo - 0.35, lo + 0.35, p) * (1.0 - smoothstep(hi - 0.35, hi + 0.35, p));
-	vec2 mid = (lo + hi) * 0.5;
-	float bars = smoothstep(0.1, 0.3, abs(p.x - mid.x)) * smoothstep(0.1, 0.3, abs(p.y - mid.y));
-	return inside.x * inside.y * bars;
 }
 
 void vertex() {
@@ -59,8 +45,7 @@ void fragment() {
 	float weave = sin(p.x * 60.0) * sin(p.y * 60.0);
 	float fuzz = hash(floor(p * 90.0));
 	color *= 0.93 + 0.05 * weave + 0.07 * fuzz;
-	float lit = window_light(p);
-	ALBEDO = color * (1.0 + lit * light_strength) + vec3(0.035, 0.02, 0.0) * lit;
+	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 	NORMAL_MAP = vec3(0.5 + 0.12 * cos(p.x * 60.0), 0.5 + 0.12 * cos(p.y * 60.0), 1.0);

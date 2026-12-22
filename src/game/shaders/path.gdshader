@@ -1,11 +1,22 @@
-// Marching chevrons that show where the bugs will walk, with a soft dark edge so they read on
-// light and on dark floors.
+// The way the bugs walk: a soft lane with marching chevrons that have a dark edge, so they read
+// on light and on dark floors. INSTANCE_CUSTOM.x runs from 0 at the entry to 1 at the toy box:
+// the closer to the box, the hotter the color while a wave runs.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 
+global uniform float calm;
 uniform vec3 color : source_color = vec3(1.0, 1.0, 1.0);
+uniform vec3 danger : source_color = vec3(0.9, 0.16, 0.1);
 uniform float strength = 0.6;
 uniform float speed = 1.2;
+// How much of the danger color this lane takes on.
+uniform float threat = 0.0;
+
+varying float near_box;
+
+void vertex() {
+	near_box = INSTANCE_CUSTOM.x;
+}
 
 float chevron(vec2 uv, float grow) {
 	float along = fract(uv.y - abs(uv.x) * 0.9 + TIME * speed);
@@ -18,6 +29,9 @@ void fragment() {
 	vec2 uv = UV - 0.5;
 	float core = chevron(uv, 0.0);
 	float halo = chevron(uv, 0.05);
-	ALBEDO = mix(color * 0.35, color, core);
-	ALPHA = max(core, halo * 0.45) * strength;
+	float heat = threat * near_box * near_box * (0.35 + 0.65 * calm);
+	vec3 tone = mix(color, danger, heat);
+	float lane = (1.0 - smoothstep(0.3, 0.46, abs(uv.x))) * threat * (0.08 + 0.2 * heat);
+	ALBEDO = mix(tone * 0.4, tone, max(core, step(halo, 0.01)));
+	ALPHA = max(max(core, halo * 0.45) * strength * (1.0 + 0.35 * heat), lane);
 }

@@ -43,6 +43,7 @@ var _camera_look: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	GameMaterials.use(GameMaterials.NO_ROOM)
 	RoomDecor.add(self, _house(), GameMaterials.matte())
 	RoomDecor.add(self, _ground(), GameMaterials.matte())
 	for room: int in RoomCatalog.COUNT:

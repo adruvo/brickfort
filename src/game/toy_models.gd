@@ -11,19 +11,33 @@ const FORWARD: Basis = Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 
 ## Colors of the stand: gold for branch A, blue steel for branch B.
 const BRANCH_A: Color = Color("ffcf3a")
 const BRANCH_B: Color = Color("53d3ff")
+## What a toy is made of, plastic when it is not named here.
+const FINISH: Dictionary[int, MeshKit.Finish] = {
+	ToyCatalog.Toy.SOLDIER: MeshKit.Finish.TIN,
+	ToyCatalog.Toy.ROBOT: MeshKit.Finish.TIN,
+	ToyCatalog.Toy.PLANE: MeshKit.Finish.WOOD,
+	ToyCatalog.Toy.DRUM: MeshKit.Finish.TIN,
+	ToyCatalog.Toy.TRAIN: MeshKit.Finish.TIN,
+	ToyCatalog.Toy.PAINT: MeshKit.Finish.TIN,
+	ToyCatalog.Toy.LENS: MeshKit.Finish.WOOD,
+	ToyCatalog.Toy.DOLL: MeshKit.Finish.WOOD,
+}
 
 
 ## Base mesh: a round stand, with one band per upgrade step in the color of the branch.
 static func base(toy: int, variant: int) -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	var color: Color = GameColors.TOYS[toy].darkened(0.25)
+	var color: Color = GameColors.TOYS[toy].darkened(0.1)
 	var level: int = ToyCatalog.level_of(variant)
 	var branch: int = ToyCatalog.branch_of(variant)
 	var band_color: Color = BRANCH_B if branch == ToyCatalog.Branch.B else BRANCH_A
-	kit.cylinder(Vector3(0.0, 0.05, 0.0), 0.36, 0.1, color, 16, 0.32)
+	# A pale foot under a disc in the color of the toy: the pale ring cuts it out of the bricks.
+	kit.cylinder(Vector3(0.0, 0.035, 0.0), 0.4, 0.07, Color("f6ead2"), 20, 0.38)
 	for band: int in level:
-		var y: float = 0.115 + float(band) * 0.035
-		kit.cylinder(Vector3(0.0, y, 0.0), 0.34 - float(band) * 0.04, 0.035, band_color, 16)
+		var y: float = 0.09 + float(band) * 0.035
+		kit.cylinder(Vector3(0.0, y, 0.0), 0.37 - float(band) * 0.035, 0.04, band_color, 20)
+	var top: float = 0.085 + float(level) * 0.035
+	kit.cylinder(Vector3(0.0, top, 0.0), 0.33 - float(level) * 0.025, 0.04, color, 20)
 	return kit.commit()
 
 
@@ -31,6 +45,7 @@ static func head(toy: int, variant: int) -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var level: int = ToyCatalog.level_of(variant)
 	var branch: int = ToyCatalog.branch_of(variant)
+	kit.finish(FINISH[toy] if FINISH.has(toy) else MeshKit.Finish.PLASTIC)
 	match toy:
 		ToyCatalog.Toy.SOLDIER:
 			_soldier(kit, level, branch)
@@ -324,6 +339,7 @@ static func _paper_plane(
 	basis: Basis = Basis.IDENTITY,
 	white: Color = GameColors.TOYS[3]
 ) -> void:
+	kit.finish(MeshKit.Finish.CLOTH)
 	var left: Basis = basis * Basis(Vector3.BACK, 0.35)
 	var right: Basis = basis * Basis(Vector3.BACK, -0.35)
 	var wing: Vector3 = Vector3(0.2, 0.012, 0.46) * scale

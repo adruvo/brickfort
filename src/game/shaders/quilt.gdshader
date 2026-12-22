@@ -2,7 +2,7 @@
 // along the seams and a wide border. Everything is computed from the world position.
 shader_type spatial;
 
-#include "calm.gdshaderinc"
+#include "room.gdshaderinc"
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
@@ -67,7 +67,7 @@ void fragment() {
 	color = mix(hushed(edge_color, 0.8), quiet_floor(color, vec3(0.62, 0.54, 0.43)), inside);
 	// Soft padding: patches are puffed up in the middle.
 	color *= 0.94 + 0.09 * (1.0 - seam * 2.0) + 0.05 * hash(floor(p * 80.0));
-	ALBEDO = color;
+	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.08;
 	NORMAL_MAP = vec3(0.5 + local * 0.45 * smoothstep(0.3, 0.5, seam) * inside, 1.0);

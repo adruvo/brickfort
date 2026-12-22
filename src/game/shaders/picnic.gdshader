@@ -2,7 +2,7 @@
 // bold gingham border around it.
 shader_type spatial;
 
-#include "calm.gdshaderinc"
+#include "room.gdshaderinc"
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
@@ -35,7 +35,7 @@ void fragment() {
 	color = mix(color, border_color * 0.8, 1.0 - smoothstep(0.08, 0.12, rim));
 	float weave = sin(p.x * 70.0) * sin(p.y * 70.0);
 	color *= 0.94 + 0.05 * weave + 0.05 * hash(floor(p * 90.0));
-	ALBEDO = color;
+	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 	NORMAL_MAP = vec3(0.5 + 0.1 * cos(p.x * 70.0), 0.5 + 0.1 * cos(p.y * 70.0), 1.0);

@@ -6,10 +6,10 @@ global uniform float calm;
 vec3 hushed(vec3 color, float share) {
 	float k = calm * share;
 	float grey = dot(color, vec3(0.3, 0.55, 0.15));
-	return mix(color, vec3(grey), 0.55 * k) * (1.0 - 0.2 * k);
+	return mix(color, vec3(grey), 0.5 * k) * (1.0 - 0.16 * k);
 }
 
 // The floor under the bugs fades to one quiet tone that the bugs of the room stand out from.
 vec3 quiet_floor(vec3 color, vec3 tone) {
-	return mix(color, tone, calm * 0.6);
+	return mix(color, tone, calm * 0.75);
 }

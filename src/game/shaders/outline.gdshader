@@ -30,7 +30,13 @@ void vertex() {
 		VERTEX.y += abs(sin(t)) * 0.02;
 		VERTEX.x += sin(t * 0.5) * 0.008;
 	}
+	VERTEX.y *= 1.0 - 0.2 * INSTANCE_CUSTOM.y;
+	VERTEX.xz *= 1.0 + 0.12 * INSTANCE_CUSTOM.y;
 	VERTEX += NORMAL * grow;
+	// No paper edge around thin legs: a crowd would turn into white scribble.
+	if (spread > 0.0 && abs(weight) > 0.5 && abs(weight) < 1.5) {
+		VERTEX = vec3(0.0, 0.1, 0.0);
+	}
 }
 
 void fragment() {

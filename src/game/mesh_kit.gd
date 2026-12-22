@@ -2,10 +2,16 @@ class_name MeshKit
 extends RefCounted
 ## Builds low-poly meshes from colored primitives into one surface. All art in the game
 ## is made with this: bricks, toys, bugs and the room. UV.x carries an animation weight
-## for the enemy shader (0 body, 1 / -1 legs, 2 wings).
+## for the enemy shader (0 body, 1 / -1 legs, 2 wings), the alpha of the color carries what a
+## part is made of (Finish) for plastic.gdshader.
+
+enum Finish { PLASTIC, TIN, WOOD, CLOTH, LAMP }
+
+const FINISH_ALPHA: PackedFloat32Array = [1.0, 0.8, 0.6, 0.4, 0.2]
 
 var _tool: SurfaceTool = SurfaceTool.new()
 var _anim: float = 0.0
+var _finish: float = 1.0
 
 
 func _init() -> void:
@@ -15,6 +21,12 @@ func _init() -> void:
 ## Animation weight written to the following primitives.
 func anim(weight: float) -> MeshKit:
 	_anim = weight
+	return self
+
+
+## What the following primitives are made of.
+func finish(kind: Finish) -> MeshKit:
+	_finish = FINISH_ALPHA[kind]
 	return self
 
 
@@ -145,6 +157,48 @@ func ball(
 				_tri(center, basis, p00 * radii, p11 * radii, p01 * radii, [p00, p11, p01], color)
 
 
+## A soft surface such as a curtain or a blanket: shape gives a point for u and v (0 to 1), paint
+## its color. The side the normal of facing looks at is the front.
+func sheet(columns: int, rows: int, facing: Vector3, shape: Callable, paint: Callable) -> void:
+	var points: PackedVector3Array = PackedVector3Array()
+	for row: int in rows + 1:
+		for column: int in columns + 1:
+			var at: Vector3 = shape.call(float(column) / float(columns), float(row) / float(rows))
+			points.append(at)
+	var wide: int = columns + 1
+	var normals: PackedVector3Array = PackedVector3Array()
+	for row: int in rows + 1:
+		for column: int in columns + 1:
+			var here: int = row * wide + column
+			var left: Vector3 = points[here - 1 if column > 0 else here]
+			var right: Vector3 = points[here + 1 if column < columns else here]
+			var above: Vector3 = points[here - wide if row > 0 else here]
+			var below: Vector3 = points[here + wide if row < rows else here]
+			var normal: Vector3 = (right - left).cross(below - above).normalized()
+			normals.append(normal if normal.dot(facing) >= 0.0 else -normal)
+	for row: int in rows:
+		for column: int in columns:
+			var u: float = (float(column) + 0.5) / float(columns)
+			var v: float = (float(row) + 0.5) / float(rows)
+			var color: Color = paint.call(u, v)
+			var a: int = row * wide + column
+			var corners: PackedInt32Array = [a, a + 1, a + wide + 1, a, a + wide + 1, a + wide]
+			var flat: Vector3 = (points[a + 1] - points[a]).cross(points[a + wide] - points[a])
+			if flat.dot(normals[a]) < 0.0:
+				corners = [a, a + wide + 1, a + 1, a, a + wide, a + wide + 1]
+			for start: int in [0, 3]:
+				var p: PackedInt32Array = corners.slice(start, start + 3)
+				_tri(
+					Vector3.ZERO,
+					Basis.IDENTITY,
+					points[p[0]],
+					points[p[1]],
+					points[p[2]],
+					[normals[p[0]], normals[p[1]], normals[p[2]]],
+					color
+				)
+
+
 static func _on_sphere(u: float, v: float) -> Vector3:
 	return Vector3(sin(v) * cos(u), cos(v), sin(v) * sin(u))
 
@@ -176,7 +230,7 @@ func _tri(
 	# Godot's front faces are clockwise; the primitives above are written
 	# counter-clockwise seen from outside, so the order is flipped here.
 	for index: int in [0, 2, 1]:
-		_tool.set_color(color)
+		_tool.set_color(Color(color, _finish))
 		_tool.set_uv(Vector2(_anim, 0.0))
 		_tool.set_normal((basis * normals[index]).normalized())
 		_tool.add_vertex(center + basis * points[index])

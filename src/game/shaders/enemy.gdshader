@@ -30,6 +30,9 @@ void vertex() {
 		VERTEX.y += abs(sin(t)) * 0.02;
 		VERTEX.x += sin(t * 0.5) * 0.008;
 	}
+	// A hit presses the bug flat for a moment (the outline does the same).
+	VERTEX.y *= 1.0 - 0.2 * flash;
+	VERTEX.xz *= 1.0 + 0.12 * flash;
 }
 
 void fragment() {

@@ -1,6 +1,8 @@
 // Wooden floor boards around the rug.
 shader_type spatial;
 
+#include "room.gdshaderinc"
+
 uniform vec3 wood_color : source_color = vec3(0.50, 0.33, 0.21);
 uniform float fade_start = 9.0;
 uniform float fade_end = 22.0;
@@ -29,7 +31,7 @@ void fragment() {
 	color *= 1.0 - 0.45 * max(gap_x, gap_y);
 	// The room falls into soft shade away from the rug.
 	float far = smoothstep(fade_start, fade_end, length(p));
-	ALBEDO = mix(color, color * vec3(0.42, 0.4, 0.5), far);
+	ALBEDO = mix(color * room_light(world_pos), color * vec3(0.42, 0.4, 0.5), far);
 	ROUGHNESS = 0.55;
 	SPECULAR = 0.35;
 }

@@ -2,7 +2,7 @@
 // faint cell tiles. Everything is computed from the world position.
 shader_type spatial;
 
-#include "calm.gdshaderinc"
+#include "room.gdshaderinc"
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
@@ -47,7 +47,7 @@ void fragment() {
 	// Tufts.
 	float tuft = sin(p.x * 42.0) * sin(p.y * 42.0);
 	color *= 0.93 + 0.06 * tuft + 0.05 * hash(floor(p * 60.0));
-	ALBEDO = color;
+	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 	NORMAL_MAP = vec3(0.5 + 0.16 * cos(p.x * 42.0), 0.5 + 0.16 * cos(p.y * 42.0), 1.0);

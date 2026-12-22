@@ -4,7 +4,7 @@ extends Node3D
 ## tiles and the see-through ghost of the piece being placed. New bricks drop in with a
 ## squash.
 
-const DROP_SECONDS: float = 0.32
+const DROP_SECONDS: float = 0.38
 const GHOST_CELLS: int = 5
 
 var _multi: MultiMesh = MultiMesh.new()
@@ -27,6 +27,7 @@ func _init() -> void:
 func _ready() -> void:
 	_multi.transform_format = MultiMesh.TRANSFORM_3D
 	_multi.use_colors = true
+	_multi.use_custom_data = true
 	_multi.mesh = brick_mesh()
 	_multi.instance_count = TdGrid.SIZE
 	_multi.visible_instance_count = 0
@@ -48,14 +49,16 @@ func _ready() -> void:
 	add_child(_ghost_stud)
 
 
-## One grid cell of brick: a beveled block with four studs. White, tinted per instance.
+## One grid cell of brick: a beveled block with four round studs. White, tinted per instance;
+## brick.gdshader pulls the edges toward neighbours of the same color.
 static func brick_mesh() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var height: float = RoomSpace.BRICK_HEIGHT
-	kit.bevel_box(Vector3(0.0, height * 0.5, 0.0), Vector3(0.97, height, 0.97), 0.05, Color.WHITE)
+	kit.bevel_box(Vector3(0.0, height * 0.5, 0.0), Vector3(0.96, height, 0.96), 0.075, Color.WHITE)
 	for x: float in [-0.24, 0.24]:
 		for z: float in [-0.24, 0.24]:
-			kit.cylinder(Vector3(x, height + 0.05, z), 0.15, 0.1, Color.WHITE, 12)
+			kit.cylinder(Vector3(x, height + 0.037, z), 0.15, 0.07, Color.WHITE, 14)
+			kit.cylinder(Vector3(x, height + 0.085, z), 0.15, 0.03, Color.WHITE, 14, 0.12)
 	return kit.commit()
 
 
@@ -103,6 +106,7 @@ func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 		_slot_of_cell[index] = slot
 		_colors[index] = value - 1
 		_multi.set_instance_color(slot, GameColors.brick(value - 1))
+		_multi.set_instance_custom_data(slot, _joined(grid, cell, value))
 		_multi.set_instance_transform(slot, _transform_of(index))
 		slot += 1
 		if grid.stud[index] != BrickCatalog.Stud.NONE:
@@ -112,6 +116,17 @@ func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 		if grid.slow_zone[index] != 0:
 			_add_slow_tile(TdGrid.cell_of(index))
 	return fresh
+
+
+## 1 for every side (+x, -x, +z, -z) where the next brick has the same color. Cells that are
+## still dropping grow together as well: a piece falls in one go.
+func _joined(grid: TdGrid, cell: Vector2i, value: int) -> Color:
+	var sides: Array[float] = []
+	for way: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+		var next: Vector2i = cell + way
+		var same: bool = TdGrid.in_bounds(next) and grid.brick[TdGrid.index_of(next)] == value
+		sides.append(1.0 if same else 0.0)
+	return Color(sides[0], sides[1], sides[2], sides[3])
 
 
 func _process(delta: float) -> void:
@@ -143,7 +158,7 @@ func set_ghost(
 		ghost.position = RoomSpace.cell_center(cells[index], 0.12)
 		if index == stud_cell and stud != BrickCatalog.Stud.NONE:
 			_ghost_stud.mesh = stud_mesh(stud)
-			_ghost_stud.material_override = GameMaterials.plastic()
+			_ghost_stud.material_override = GameMaterials.icon()
 			_ghost_stud.position = ghost.position
 			_ghost_stud.visible = true
 
@@ -156,11 +171,11 @@ func _transform_of(index: int) -> Transform3D:
 		if t < 0.45:
 			# Falling.
 			var fall: float = 1.0 - t / 0.45
-			origin.y += fall * fall * 1.6
+			origin.y += (1.0 - (1.0 - fall) * (1.0 - fall)) * 1.5
 		else:
 			# Landed: squash and settle.
 			var settle: float = (t - 0.45) / 0.55
-			var squash: float = sin(settle * PI) * (1.0 - settle) * 0.38
+			var squash: float = sin(settle * PI * 2.0) * (1.0 - settle) * (1.0 - settle) * 0.62
 			basis = Basis.from_scale(Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5))
 	return Transform3D(basis, origin)
 
@@ -168,7 +183,7 @@ func _transform_of(index: int) -> Transform3D:
 func _add_stud(cell: Vector2i, kind: int) -> void:
 	var marker: MeshInstance3D = MeshInstance3D.new()
 	marker.mesh = stud_mesh(kind)
-	marker.material_override = GameMaterials.brick()
+	marker.material_override = GameMaterials.stud()
 	marker.position = RoomSpace.cell_center(cell)
 	_extras.add_child(marker)
 

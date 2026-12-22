@@ -1,6 +1,7 @@
 class_name GameMaterials
 extends RefCounted
-## Shared shader materials of the 3D view, created once.
+## Shared shader materials of the 3D view, created once per room: the materials of a room know
+## its light and where its bricks stand (room.gdshaderinc). use() says which room is built.
 
 const PLASTIC: Shader = preload("res://src/game/shaders/plastic.gdshader")
 const GHOST: Shader = preload("res://src/game/shaders/ghost.gdshader")
@@ -21,21 +22,67 @@ const LAWN: Shader = preload("res://src/game/shaders/lawn.gdshader")
 const GLOW: Shader = preload("res://src/game/shaders/glow.gdshader")
 const BLOB: Shader = preload("res://src/game/shaders/blob.gdshader")
 const VIGNETTE: Shader = preload("res://src/game/shaders/vignette.gdshader")
+const LENS: Shader = preload("res://src/game/shaders/lens.gdshader")
+const WALL: Shader = preload("res://src/game/shaders/wall.gdshader")
+const SKY: Shader = preload("res://src/game/shaders/sky.gdshader")
+const BRICK: Shader = preload("res://src/game/shaders/brick.gdshader")
+const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
+const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
+## The even light of icons and of the house at the end.
+const NO_ROOM: int = -1
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
+static var _room: int = NO_ROOM
+static var _maps: Dictionary[int, ImageTexture] = {}
+
+
+## The following materials belong to this room (RoomCatalog.Room or NO_ROOM).
+static func use(room: int) -> void:
+	_room = room
+
+
+## Tells the floor and the bricks of a room where bricks (red) and toys (green) stand.
+static func show_map(room: int, image: Image) -> void:
+	_map(room).update(image)
+
+
+static func empty_map() -> Image:
+	return Image.create(TdGrid.WIDTH, TdGrid.HEIGHT, false, Image.FORMAT_RGBA8)
+
+
+static func _map(room: int) -> ImageTexture:
+	if not _maps.has(room):
+		_maps[room] = ImageTexture.create_from_image(empty_map())
+	return _maps[room]
 
 
 static func plastic() -> ShaderMaterial:
 	return _shared("plastic", PLASTIC, {})
 
 
-## Bricks and toys on the rug: plastic that steps back while a wave runs.
+## The bricks of the maze. They step back while a wave runs.
 static func brick() -> ShaderMaterial:
-	return _shared("brick", PLASTIC, {"hush": 1.0})
+	return _shared("brick", BRICK, {})
 
 
+## The markers of special studs.
+static func stud() -> ShaderMaterial:
+	return _shared("stud", PLASTIC, {"hush": 0.6})
+
+
+## Toys stay bright all the time and have a thin dark rim, so they never melt into the bricks.
 static func toy() -> ShaderMaterial:
-	return _shared("toy", PLASTIC, {"hush": 0.8})
+	var material: ShaderMaterial = _shared("toy", PLASTIC, {"hush": 0.12, "ground": 0.0})
+	if material.next_pass == null:
+		material.next_pass = _shared(
+			"toy_outline", OUTLINE, {"width": 0.012, "ink": Color("3a2238")}
+		)
+	return material
+
+
+## Toys as pictures, outside of any room.
+static func icon() -> ShaderMaterial:
+	return _shared("icon", PLASTIC, {"ground": 0.0})
 
 
 ## Fabric, wood and paper: the same vertex colors without the gloss.
@@ -43,8 +90,8 @@ static func matte() -> ShaderMaterial:
 	return _shared("matte", PLASTIC, {"roughness": 0.85, "coat": 0.0, "rim_power": 0.08})
 
 
-## The bugs with their dark rim and a light one around it, cut out like stickers: they stand
-## out from dark and from bright ground. Bosses are built big, so their rim is thinner.
+## The bugs with their dark rim and a hint of light around it, so they stand out from dark and
+## from bright ground. Bosses are built big, so their rim is thinner, and it glows red.
 static func enemy(boss: bool = false) -> ShaderMaterial:
 	var material: ShaderMaterial = _shared("boss" if boss else "enemy", ENEMY, {})
 	if material.next_pass == null:
@@ -53,8 +100,8 @@ static func enemy(boss: bool = false) -> ShaderMaterial:
 		material.next_pass = rim
 		var paper: Dictionary = {
 			"width": 0.014 if boss else 0.026,
-			"spread": 0.03 if boss else 0.034,
-			"ink": Color("ff5a3c") if boss else Color("fff6df"),
+			"spread": 0.026 if boss else 0.013,
+			"ink": Color("ff5a3c") if boss else Color("f2dcc0"),
 		}
 		rim.next_pass = _shared(key + "_paper", OUTLINE, paper)
 	return material
@@ -125,11 +172,12 @@ static func ghost(tint: Color, alpha: float = 0.6) -> ShaderMaterial:
 	return material
 
 
-static func path(color: Color, strength: float) -> ShaderMaterial:
+static func path(color: Color, strength: float, threat: float = 0.0) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = PATH
 	material.set_shader_parameter("color", color)
 	material.set_shader_parameter("strength", strength)
+	material.set_shader_parameter("threat", threat)
 	return material
 
 
@@ -149,12 +197,41 @@ static func glow(color: Color, round_shape: bool = false) -> ShaderMaterial:
 	return material
 
 
-static func _shared(key: String, shader: Shader, parameters: Dictionary) -> ShaderMaterial:
+## A material of its own for a big wall, a sky or a lens.
+static func special(shader: Shader, parameters: Dictionary) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = shader
+	for name: String in parameters:
+		material.set_shader_parameter(name, parameters[name])
+	return material
+
+
+## The ribbon of a shot (FxLayer.Shape).
+static func streak() -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = STREAK
+	return material
+
+
+## The card of a hit (FxLayer.Hit).
+static func flash() -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = FLASH
+	return material
+
+
+static func _shared(name_key: String, shader: Shader, parameters: Dictionary) -> ShaderMaterial:
+	var key: String = "%s@%d" % [name_key, _room]
 	if _cache.has(key):
 		return _cache[key]
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = shader
 	for name: String in parameters:
 		material.set_shader_parameter(name, parameters[name])
+	if _room != NO_ROOM:
+		material.set_shader_parameter("brick_map", _map(_room))
+		material.set_shader_parameter("sun_patch", RoomLight.PATCH[_room])
+		material.set_shader_parameter("sun_tint", RoomLight.sun_tint(_room))
+		material.set_shader_parameter("shade_tint", RoomLight.shade_tint(_room))
 	_cache[key] = material
 	return material

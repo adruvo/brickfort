@@ -1,13 +1,15 @@
-// Health bars above damaged enemies, always facing the camera.
-// INSTANCE_CUSTOM.x = share of health left.
+// Health bars above bugs that are hurt, always facing the camera: a rounded dark pill with
+// the health in it. INSTANCE_CUSTOM: x share of health left, y how solid it is.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_test_disabled;
 
 global uniform float color_safe;
 varying float health;
+varying float solid;
 
 void vertex() {
 	health = INSTANCE_CUSTOM.x;
+	solid = INSTANCE_CUSTOM.y;
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = INV_VIEW_MATRIX[1].xyz;
@@ -17,13 +19,17 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 inner = abs(UV - 0.5) * 2.0;
-	float frame = step(0.86, inner.x) + step(0.55, inner.y);
-	float filled = step(UV.x, 0.07 + health * 0.86);
+	// The card is five times as wide as it is high.
+	vec2 p = (UV - 0.5) * vec2(5.0, 1.0);
+	float d = length(vec2(max(abs(p.x) - 2.0, 0.0), p.y));
+	float inner = length(vec2(max(abs(p.x) - 2.0, 0.0), p.y)) + 0.17;
+	float filled = step(p.x, -2.36 + health * 4.72);
 	// Red to green, or orange to blue for players who tell red and green apart badly.
 	vec3 low = mix(vec3(0.95, 0.25, 0.2), vec3(1.0, 0.55, 0.0), color_safe);
-	vec3 high = mix(vec3(0.3, 0.85, 0.35), vec3(0.2, 0.55, 1.0), color_safe);
+	vec3 high = mix(vec3(0.45, 0.85, 0.3), vec3(0.2, 0.55, 1.0), color_safe);
 	vec3 good = mix(low, high, smoothstep(0.25, 0.6, health));
-	vec3 color = mix(vec3(0.16, 0.12, 0.2), good, filled);
-	ALBEDO = frame > 0.5 ? vec3(0.1, 0.07, 0.14) : color;
+	good = mix(good, vec3(1.0), 0.25 * step(p.y, -0.08));
+	vec3 empty = vec3(0.2, 0.15, 0.26);
+	ALBEDO = mix(vec3(0.1, 0.07, 0.14), mix(empty, good, filled), step(inner, 0.5));
+	ALPHA = step(d, 0.5) * solid;
 }
