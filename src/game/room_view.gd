@@ -10,8 +10,12 @@ const PITCH: float = deg_to_rad(57.0)
 ## The same two in landscape.
 const FOV_WIDE: float = 40.0
 const PITCH_WIDE: float = deg_to_rad(50.0)
-## Share of the free height above the rug that shows the room in landscape.
-const HEADROOM: float = 0.2
+## Portrait: steep enough to see behind the bricks, with a lens wide enough for the wall above.
+const FOV_TALL: float = 40.0
+const PITCH_TALL: float = deg_to_rad(54.0)
+## Share of the free height above the rug that shows the room, at least.
+const HEADROOM: float = 0.27
+const HEADROOM_TALL: float = 0.12
 const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 ## Toys are drawn bigger on the small rug of a phone.
 const PORTRAIT_TOYS: float = 1.04
@@ -416,13 +420,13 @@ func hush(delta: float, fighting: bool) -> void:
 func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_aspect = aspect
 	_yaw = PI * 0.5 if sideways else 0.0
-	_pitch = PITCH_WIDE if sideways else PITCH
-	_fov = FOV_WIDE if sideways else FOV
+	_pitch = PITCH_WIDE if sideways else PITCH_TALL
+	_fov = FOV_WIDE if sideways else FOV_TALL
+	moments.reach = 1.0 if sideways else 0.4
 	RoomDressing.orient(self, not sideways)
 	RoomBackdrop.sink(self, room, sideways)
-	var frame: Rect2 = free
-	if sideways:
-		frame = frame.grow_side(SIDE_TOP, -free.size.y * HEADROOM)
+	var headroom: float = HEADROOM if sideways else HEADROOM_TALL
+	var frame: Rect2 = free.grow_side(SIDE_TOP, -free.size.y * headroom)
 	_target = Vector3.ZERO
 	_distance = 30.0
 	for pass_index: int in 10:
@@ -432,10 +436,10 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 		_distance *= lerpf(1.0, grow, 0.9)
 		_apply_camera()
 		box = _projected_bounds()
-		var offset: Vector2 = box.get_center() - frame.get_center()
-		if sideways:
-			# What the width leaves over goes to the room behind the rug.
-			offset.y = box.end.y - frame.end.y
+		# What the width leaves over goes to the room behind the rug.
+		var offset: Vector2 = Vector2(
+			box.get_center().x - frame.get_center().x, box.end.y - frame.end.y
+		)
 		var span: float = 2.0 * _distance * tan(deg_to_rad(_fov) * 0.5)
 		var right: Vector3 = camera.global_basis.x
 		var ahead: Vector3 = Vector3(-camera.global_basis.z.x, 0.0, -camera.global_basis.z.z)
