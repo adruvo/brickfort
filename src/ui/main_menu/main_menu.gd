@@ -94,7 +94,7 @@ func _build_title() -> void:
 	tagline.text = "MENU_TAGLINE"
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tagline.add_theme_color_override("font_outline_color", Palette.BACKGROUND_DEEP)
-	tagline.add_theme_constant_override("outline_size", 10)
+	tagline.add_theme_constant_override("outline_size", 18)
 	_title_box.add_child(tagline)
 
 
