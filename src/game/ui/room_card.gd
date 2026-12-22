@@ -1,7 +1,8 @@
 class_name RoomCard
 extends Button
-## One room on the room select screen: its picture, the best run there and the rule of the
-## room, or what opens the door when it is still closed.
+## One room on the room select screen, with its name on the wood or paint of that room: its
+## picture, the best run there and the rule of the room, or what opens the door when it is still
+## closed.
 
 ## The shortest the text under the picture may be; RoomSelectScreen raises it to the lines
 ## of the longest text, so every picture gets the same height and every name the same line.
@@ -59,19 +60,26 @@ func _ready() -> void:
 	var head: VBoxContainer = VBoxContainer.new()
 	head.add_theme_constant_override("separation", 0)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(head)
+	var plate: PanelContainer = PanelContainer.new()
+	plate.name = "Plate"
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel", plate_of(id, open))
+	column.add_child(plate)
+	plate.add_child(head)
 	var title: Label = Label.new()
 	title.theme_type_variation = &"StatLabel"
 	title.text = RoomCatalog.name_key(id)
+	title.add_theme_color_override("font_color", TrayLook.CREAM)
 	head.add_child(title)
 	var progress: Label = Label.new()
 	progress.theme_type_variation = &"SmallBoldLabel"
 	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	progress.text = _progress()
+	progress.add_theme_color_override("font_color", TrayLook.CREAM)
 	head.add_child(progress)
 	if MetaProgress.room_rung(Save.data, id) >= LadderCatalog.GOLD:
 		progress.text += "  -  " + tr("ROOMS_GOLD")
-		progress.add_theme_color_override("font_color", Palette.STAR)
+		progress.add_theme_color_override("font_color", Color("ffd766"))
 	var text: Label = _text
 	text.theme_type_variation = &"DimLabel"
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -79,6 +87,21 @@ func _ready() -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(0.0, TEXT_HEIGHT)
 	column.add_child(text)
+
+
+## The plate under the name of a room, in the color of its furniture.
+static func plate_of(room: int, lit: bool) -> StyleBoxFlat:
+	var look: TrayLook = TrayLook.of(room)
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = look.back if lit else look.back.lerp(Color("5a5566"), 0.6)
+	box.border_color = look.body
+	box.border_width_top = 5
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 12.0
+	box.content_margin_right = 8.0
+	box.content_margin_top = 6.0
+	box.content_margin_bottom = 6.0
+	return box
 
 
 ## Lines the text under the picture takes at the width the card has now.

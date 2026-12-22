@@ -7,6 +7,10 @@ const SMALLEST_NAME: int = 16
 const GROUND: Array[Color] = [
 	Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4"), Color("dcc48c")
 ]
+## The lid of the boxes of each room.
+const LID: Array[Color] = [
+	Color("3c84b8"), Color("d9922e"), Color("cf6a62"), Color("7a4a9c"), Color("5f9440")
+]
 const BELT: Color = Color("5d6470")
 const PIPE: Color = Color("8fa6b8")
 const NEXT: Color = Color("e0631a")
@@ -16,6 +20,12 @@ var mark: int = 0
 var open: bool = true
 ## Locked because it belongs to the full game.
 var paid: bool = false
+## Only the floor plan, without lid, number and name.
+var bare: bool = false:
+	set(value):
+		bare = value
+		_name.visible = not value
+		flat = value
 
 var _index: int = 0
 var _def: PuzzleDef
@@ -77,11 +87,19 @@ func _draw() -> void:
 	var fade: float = 1.0 if open else 0.3
 	_name.modulate.a = 1.0 if open else 0.5
 	var area: Rect2 = Rect2(16.0, 14.0, size.x - 32.0, size.y - _foot)
+	if bare:
+		area = Rect2(Vector2(4.0, 4.0), size - Vector2(8.0, 8.0))
 	var cell: float = minf(area.size.x / float(TdGrid.WIDTH), area.size.y / float(TdGrid.HEIGHT))
 	var one: Vector2 = Vector2(cell, cell)
 	var rug: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * cell
 	var at: Vector2 = area.position + (area.size - rug) * 0.5
 	var ground: Color = GROUND[_def.room]
+	# The lid has the color of its room, so the boxes come in groups.
+	var lid: StyleBoxFlat = StyleBoxFlat.new()
+	lid.bg_color = Color(LID[_def.room], 0.9 if open else 0.3)
+	lid.set_corner_radius_all(10)
+	if not bare:
+		draw_style_box(lid, Rect2(7.0, 7.0, size.x - 14.0, area.end.y + 1.0))
 	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5 * fade))
 	draw_rect(Rect2(at, rug), Color(ground, fade))
 	for belt: Vector2i in _belts:
@@ -107,11 +125,12 @@ func _draw() -> void:
 			if color >= 0:
 				var brick: Rect2 = Rect2(at + Vector2(x, y) * cell, one - Vector2.ONE)
 				draw_rect(brick, Color(GameColors.brick(color), fade))
-	_draw_marks(area, fade)
+	if not bare:
+		_draw_marks(area)
 
 
-func _draw_marks(area: Rect2, fade: float) -> void:
-	var ink: Color = Color(Palette.TEXT, maxf(fade, 0.5))
+func _draw_marks(area: Rect2) -> void:
+	var ink: Color = TrayLook.CREAM if open else Color(Palette.TEXT, 0.5)
 	var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
 	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
 	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)

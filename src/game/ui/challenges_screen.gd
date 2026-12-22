@@ -40,7 +40,9 @@ func _add_daily(now: int) -> void:
 	var full_game: bool = Platform.entitlements.is_full_game()
 	var room: int = RunStart.daily_room(now, full_game)
 	var rules: DailyRules = DailyRules.for_date(key, full_game)
-	var column: VBoxContainer = _card(MenuIcon.Kind.CALENDAR, "CHALLENGE_DAILY", key, room)
+	var column: VBoxContainer = _card(
+		MenuIcon.Kind.CALENDAR, "CHALLENGE_DAILY", key, room, BrickHeader.TEAL
+	)
 	var details: VBoxContainer = VBoxContainer.new()
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 8)
@@ -61,7 +63,9 @@ func _add_daily(now: int) -> void:
 func _add_weekly(now: int) -> void:
 	var week: String = MetaProgress.week_key(now)
 	var room: int = RunStart.weekly_room(week)
-	var column: VBoxContainer = _card(MenuIcon.Kind.WEEK, "CHALLENGE_WEEKLY", week, room)
+	var column: VBoxContainer = _card(
+		MenuIcon.Kind.WEEK, "CHALLENGE_WEEKLY", week, room, BrickHeader.PURPLE
+	)
 	var rules: VBoxContainer = VBoxContainer.new()
 	rules.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rules.add_theme_constant_override("separation", 8)
@@ -76,7 +80,9 @@ func _add_weekly(now: int) -> void:
 		weekly_button.pressed.connect(_on_upsell)
 
 
-func _card(icon: MenuIcon.Kind, title: String, when: String, room: int) -> VBoxContainer:
+func _card(
+	icon: MenuIcon.Kind, title: String, when: String, room: int, color: Color
+) -> VBoxContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"RowPanel"
 	_cards.add_child(panel)
@@ -86,15 +92,25 @@ func _card(icon: MenuIcon.Kind, title: String, when: String, room: int) -> VBoxC
 	panel.add_child(column)
 	var head: HBoxContainer = HBoxContainer.new()
 	head.add_theme_constant_override("separation", 20)
-	column.add_child(head)
+	var band: PanelContainer = PanelContainer.new()
+	var paint: StyleBoxFlat = StyleBoxFlat.new()
+	paint.bg_color = color
+	paint.border_color = color.darkened(0.28)
+	paint.border_width_bottom = 6
+	paint.set_corner_radius_all(12)
+	paint.set_content_margin_all(12.0)
+	band.add_theme_stylebox_override("panel", paint)
+	column.add_child(band)
+	band.add_child(head)
 	head.add_child(MenuIcon.create(icon, 84.0))
 	var texts: VBoxContainer = VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override("separation", -2)
 	head.add_child(texts)
-	texts.add_child(label(title, &"StatLabel"))
 	var line: String = "%s - %s" % [when, tr(RoomCatalog.name_key(room))]
-	texts.add_child(label(line, &"DimLabel", false))
+	for words: Label in [label(title, &"StatLabel"), label(line, &"DimLabel", false)]:
+		words.add_theme_color_override("font_color", TrayLook.CREAM)
+		texts.add_child(words)
 	return column
 
 

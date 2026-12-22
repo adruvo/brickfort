@@ -134,15 +134,19 @@ func _build_panel() -> void:
 	_tiles.add_theme_constant_override("h_separation", 12)
 	_tiles.add_theme_constant_override("v_separation", 12)
 	column.add_child(_tiles)
-	_rooms = _tile("Rooms", MenuIcon.Kind.ROOMS, "MENU_ROOMS", _on_rooms)
-	_puzzles = _tile("Puzzles", MenuIcon.Kind.PUZZLE, "MENU_PUZZLES", _on_puzzles)
-	_challenges = _tile("Challenges", MenuIcon.Kind.CALENDAR, "MENU_CHALLENGES", _on_challenges)
-	_shelf = _tile("Shelf", MenuIcon.Kind.SHELF, "MENU_SHELF_SHORT", _on_shelf)
+	_rooms = _tile("Rooms", MenuIcon.Kind.ROOMS, "MENU_ROOMS", BrickHeader.GREEN)
+	_puzzles = _tile("Puzzles", MenuIcon.Kind.PUZZLE, "MENU_PUZZLES", BrickHeader.BLUE)
+	_challenges = _tile("Challenges", MenuIcon.Kind.CALENDAR, "MENU_CHALLENGES", BrickHeader.RED)
+	_shelf = _tile("Shelf", MenuIcon.Kind.SHELF, "MENU_SHELF_SHORT", BrickHeader.ORANGE)
+	_rooms.pressed.connect(_on_rooms)
+	_puzzles.pressed.connect(_on_puzzles)
+	_challenges.pressed.connect(_on_challenges)
+	_shelf.pressed.connect(_on_shelf)
 
 
-func _tile(node_name: String, icon: MenuIcon.Kind, title: String, action: Callable) -> MenuTile:
-	var tile: MenuTile = MenuTile.create(node_name, icon, title)
-	tile.pressed.connect(action)
+## color: the one of the page behind the tile.
+func _tile(node_name: String, icon: MenuIcon.Kind, title: String, color: Color) -> MenuTile:
+	var tile: MenuTile = MenuTile.create(node_name, icon, title, color)
 	_tiles.add_child(tile)
 	return tile
 
