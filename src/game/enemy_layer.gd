@@ -209,10 +209,31 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_crowd_last[cell] = _crowd[cell]
 		_crowd[cell] = 0
 	var turn: float = minf(delta * 10.0, 1.0)
+	var settle: float = minf(delta * 4.0, 1.0)
+	var flashes: float = FramePacing.flash
+	var tick: int = enemies.tick
+	# Local names for what every bug reads: hundreds of them do it in every frame, and going
+	# through the object each time cost a third of the layer.
+	var at_x: PackedFloat32Array = enemies.x
+	var at_y: PackedFloat32Array = enemies.y
+	var last_x: PackedFloat32Array = enemies.prev_x
+	var last_y: PackedFloat32Array = enemies.prev_y
+	var kinds: PackedInt32Array = enemies.kind
+	var alive: PackedByteArray = enemies.alive
+	var pushed: PackedFloat32Array = enemies.push_left
+	var born: PackedInt32Array = enemies.born_tick
+	var hit: PackedInt32Array = enemies.hit_tick
+	var hp: PackedFloat32Array = enemies.hp
+	var max_hp: PackedFloat32Array = enemies.max_hp
+	var elite: PackedByteArray = enemies.elite
+	var stun: PackedInt32Array = enemies.stun_ticks
+	var slow: PackedInt32Array = enemies.slow_ticks
+	var dash: PackedInt32Array = enemies.dash_ticks
+	var wet_until: PackedInt32Array = enemies.paint.until
 	for slot: int in enemies.count:
-		if enemies.alive[slot] == 0:
+		if alive[slot] == 0:
 			continue
-		var kind: int = enemies.kind[slot]
+		var kind: int = kinds[slot]
 		var mesh_slot: int = MESH_OF_KIND[kind]
 		if kind == EnemyCatalog.Kind.SNAIL and enemies.shell[slot] <= 0:
 			mesh_slot = BARE_SNAIL
@@ -223,23 +244,25 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var multi: MultiMesh = _multis[mesh_slot]
 		if used >= multi.instance_count:
 			continue
-		var x: float = lerpf(enemies.prev_x[slot], enemies.x[slot], alpha)
-		var y: float = lerpf(enemies.prev_y[slot], enemies.y[slot], alpha)
-		var dx: float = enemies.x[slot] - enemies.prev_x[slot]
-		var dy: float = enemies.y[slot] - enemies.prev_y[slot]
+		var x: float = last_x[slot]
+		var y: float = last_y[slot]
+		var dx: float = at_x[slot] - x
+		var dy: float = at_y[slot] - y
+		x += dx * alpha
+		y += dy * alpha
 		var yaw: float = _yaw[slot]
-		if _yaw_born[slot] != enemies.born_tick[slot]:
-			_yaw_born[slot] = enemies.born_tick[slot]
+		if _yaw_born[slot] != born[slot]:
+			_yaw_born[slot] = born[slot]
 			yaw = atan2(dx, dy) if dx != 0.0 or dy != 0.0 else 0.0
 			_narrow[slot] = 0.0
 			var home: int = TdGrid.index_of(
-				Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot])).clamp(
+				Vector2i(floori(at_x[slot]), floori(at_y[slot])).clamp(
 					Vector2i.ZERO, Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1)
 				)
 			)
 			_place[slot] = _next_place[home]
 			_next_place[home] = (_next_place[home] + 1) % 4
-		elif (dx != 0.0 or dy != 0.0) and enemies.push_left[slot] <= 0.0:
+		elif (dx != 0.0 or dy != 0.0) and pushed[slot] <= 0.0:
 			yaw = lerp_angle(yaw, atan2(dx, dy), turn)
 		_yaw[slot] = yaw
 		# A small fixed offset per enemy so a line of ants is not one ant wide.
@@ -247,54 +270,60 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var wiggle2: float = float((slot * 53) % 7) / 7.0 - 0.5
 		var size: float = EnemyModels.DRAW_SCALE[kind]
 		var boss: bool = _boss_of_kind[kind] != 0
-		var champion: bool = enemies.elite[slot] != 0
+		var champion: bool = elite[slot] != 0
+		var narrow: float = 0.0
 		if not boss and kind != EnemyCatalog.Kind.CENTI_PART:
-			size *= lerpf(
-				1.0, _small_of_kind[kind], _crowding(enemies, slot, minf(delta * 4.0, 1.0))
-			)
+			narrow = _crowding(floori(at_x[slot]), floori(at_y[slot]), slot, settle)
+			size *= 1.0 + (_small_of_kind[kind] - 1.0) * narrow
 		if champion:
 			size *= CHAMPION_SIZE
 		var height: float = EnemyModels.DRAW_HEIGHT[kind]
 		if height > 0.0:
-			height += sin(float(enemies.tick + slot * 7) * 0.2) * 0.08
-		var left: float = enemies.push_left[slot]
+			height += sin(float(tick + slot * 7) * 0.2) * 0.08
+		var left: float = pushed[slot]
 		_flight[slot] = maxf(_flight[slot], left) if left > 0.0 else 0.0
 		if left > 0.0:
 			# Thrown back: in a bow through the air, the farther the higher.
 			height += sin(PI * left / _flight[slot]) * minf(_flight[slot] * 0.28, MAX_BOW)
 		var file: float = FILE_OFFSET if _place[slot] % 2 == 1 else -FILE_OFFSET
 		var loose: float = _loose_of_kind[kind]
-		file *= loose + (1.0 - loose) * _narrow[slot]
-		var aside: Vector2 = Vector2(wiggle, wiggle2) * lerpf(0.2, 0.08, _narrow[slot])
-		aside += Vector2(cos(yaw), -sin(yaw)) * file
+		file *= loose + (1.0 - loose) * narrow
+		var across: Vector2 = Vector2(cos(yaw), -sin(yaw))
+		var aside: Vector2 = Vector2(wiggle, wiggle2) * (0.2 - 0.12 * narrow) + across * file
 		if kind == EnemyCatalog.Kind.CENTI_PART:
 			aside = Vector2.ZERO
 		if EnemyCatalog.WIDE[kind]:
 			# Two lanes: the sim keeps the bugs of one lane apart, the other one fills the gaps.
 			var side: float = LANE_OFFSET if enemies.lane[slot] == 0 else -LANE_OFFSET
-			aside = Vector2(cos(yaw), -sin(yaw)) * side
-		var origin: Vector3 = RoomSpace.world(x + aside.x, y + aside.y, height)
+			aside = across * side
+		var origin: Vector3 = Vector3(
+			x + aside.x - RoomSpace.HALF.x, height, y + aside.y - RoomSpace.HALF.y
+		)
 		_seen_at[slot] = origin
 		if slot == front and not boss:
 			origin += eye * FRONT_LIFT
-		var basis: Basis = Basis(Vector3.UP, yaw)
+		# Turned about the vertical axis and scaled, written out.
+		var basis: Basis = Basis(
+			Vector3(across.x, 0.0, across.y) * size,
+			Vector3(0.0, size, 0.0),
+			Vector3(-across.y, 0.0, across.x) * size
+		)
 		if rolled:
 			# About the middle of the ball, not about the floor.
-			basis *= Basis(Vector3.RIGHT, float(enemies.tick + slot) * ROLL_SPEED)
-			origin += (Vector3.UP - basis * Vector3.UP) * 0.24 * size
+			basis *= Basis(Vector3.RIGHT, float(tick + slot) * ROLL_SPEED)
+			origin += (Vector3.UP * size - basis * Vector3.UP) * 0.24
 		if boss and not Juice.reduced_motion:
-			var age: float = float(enemies.tick - enemies.born_tick[slot]) + alpha
+			var age: float = float(tick - born[slot]) + alpha
 			origin.y += _drop_height(age)
 			basis = basis.scaled(_landing(age))
-		basis = basis.scaled(Vector3.ONE * size)
 		multi.set_instance_transform(used, Transform3D(basis, origin))
-		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
+		var since_hit: float = float(tick - hit[slot])
 		var flash: float = clampf(1.0 - since_hit / FLASH_TICKS, 0.0, 1.0)
-		flash *= FLASH_OF_KIND[kind] * FramePacing.flash
-		var held: bool = enemies.stun_ticks[slot] > 0
-		var slowed: bool = enemies.slow_ticks[slot] > 0
+		flash *= FLASH_OF_KIND[kind] * flashes
+		var held: bool = stun[slot] > 0
+		var slowed: bool = slow[slot] > 0
 		var pace: float = EnemyCatalog.SPEED[kind] * (0.5 if slowed else 1.0)
-		if enemies.dash_ticks[slot] > 0:
+		if dash[slot] > 0:
 			pace *= 2.0
 		var chill: float = 0.0
 		if held:
@@ -304,7 +333,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			chill = 0.35 if boss else 0.9
 		if champion:
 			chill += 2.0
-		if enemies.paint.is_wet(enemies, slot):
+		if wet_until[slot] > tick:
 			chill += 4.0
 		multi.set_instance_custom_data(used, Color(_phase(slot), flash, pace, chill))
 		_used[mesh_slot] = used + 1
@@ -312,10 +341,10 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			_bar(
 				Vector3(origin.x, EnemyModels.BAR_HEIGHT[kind], origin.z),
 				BAR_BOSS_SIZE,
-				enemies.hp[slot] / enemies.max_hp[slot]
+				hp[slot] / max_hp[slot]
 			)
 			continue
-		var share: float = enemies.hp[slot] / enemies.max_hp[slot]
+		var share: float = hp[slot] / max_hp[slot]
 		var shown: float = 0.0
 		if since_hit < BAR_TICKS and share < (BAR_FROM_CHAMPION if champion else BAR_FROM):
 			shown = clampf((BAR_TICKS - since_hit) / 8.0, 0.0, 1.0)
@@ -336,18 +365,19 @@ func _phase(slot: int) -> float:
 
 ## How full the cell of a bug is, 0 with room around it and 1 in a crowd. It follows slowly, so
 ## nobody jumps in size at the edge of a cell. The first bug always keeps its full size.
-func _crowding(enemies: TdEnemies, slot: int, share: float) -> float:
-	var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
+func _crowding(cell_x: int, cell_y: int, slot: int, share: float) -> float:
 	var wanted: float = 0.0
-	if TdGrid.in_bounds(cell):
-		var index: int = TdGrid.index_of(cell)
+	if cell_x >= 0 and cell_y >= 0 and cell_x < TdGrid.WIDTH and cell_y < TdGrid.HEIGHT:
+		var index: int = cell_y * TdGrid.WIDTH + cell_x
 		_crowd[index] += 1
 		if slot != front:
 			wanted = clampf(
 				(float(_crowd_last[index]) - CROWD_FROM) / (CROWD_FULL - CROWD_FROM), 0.0, 1.0
 			)
-	_narrow[slot] = lerpf(_narrow[slot], wanted, share)
-	return _narrow[slot]
+	var now: float = _narrow[slot]
+	now += (wanted - now) * share
+	_narrow[slot] = now
+	return now
 
 
 ## A bug popped here. It stays for a blink, pressed flat; a boss swells up first.

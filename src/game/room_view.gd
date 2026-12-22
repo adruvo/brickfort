@@ -145,17 +145,22 @@ func _watch_box(box: Vector3, delta: float) -> void:
 	var least: float = INF
 	self.enemies.front = -1
 	var enemies: TdEnemies = _sim.enemies
+	var alive: PackedByteArray = enemies.alive
+	var at_x: PackedFloat32Array = enemies.x
+	var at_y: PackedFloat32Array = enemies.y
+	var way: PackedInt32Array = _sim.grid.dist
 	for slot: int in enemies.count:
-		if enemies.alive[slot] == 0:
+		if alive[slot] == 0:
 			continue
-		var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
-		if TdGrid.in_bounds(cell):
-			var left: float = float(_sim.grid.dist[TdGrid.index_of(cell)])
-			if left >= 0.0:
-				near = minf(near, left)
-				if left < least:
-					least = left
-					self.enemies.front = slot
+		var x: int = floori(at_x[slot])
+		var y: int = floori(at_y[slot])
+		if x < 0 or y < 0 or x >= TdGrid.WIDTH or y >= TdGrid.HEIGHT:
+			continue
+		var left: float = float(way[y * TdGrid.WIDTH + x])
+		if left >= 0.0 and left < least:
+			least = left
+			self.enemies.front = slot
+	near = minf(near, least)
 	var wanted: float = 1.0 - near / ALARM_CELLS
 	_alarm_level = move_toward(_alarm_level, wanted, delta * 2.0)
 	_alarm.visible = _alarm_level > 0.02
