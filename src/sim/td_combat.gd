@@ -325,7 +325,7 @@ func _fire_soldier(index: int, tower: TdTower, target: int, amount: float, speci
 		var from: Vector2 = tower.center()
 		var at: Vector2 = Vector2(_enemies.x[target], _enemies.y[target])
 		var end: Vector2 = from + (at - from).normalized() * reach_of(tower)
-		_enemies.damage_line(from, end, ToyCatalog.BULLET_WIDTH, amount)
+		TdAreas.line(_enemies, from, end, ToyCatalog.BULLET_WIDTH, amount)
 		return
 	_enemies.damage(target, amount)
 	var more: int = int(ToyCatalog.special(tower.toy, column)) - 1
@@ -360,14 +360,14 @@ func _fire_robot(
 	var stun: float = 0.0
 	if branch == ToyCatalog.Branch.B:
 		stun = ToyCatalog.special(tower.toy, tower.variant())
-	_enemies.damage_line(from, from + way * reach, ToyCatalog.BEAM_WIDTH, amount, stun)
+	TdAreas.line(_enemies, from, from + way * reach, ToyCatalog.BEAM_WIDTH, amount, stun)
 	if branch != ToyCatalog.Branch.A:
 		return
 	for turn: int in range(1, 4):
 		var side: Vector2 = way.rotated(float(turn) * PI * 0.5)
 		# The beams share their first part, so bugs next to the robot are not hit four times.
 		var start: Vector2 = from + side * (ToyCatalog.BEAM_WIDTH * 1.5)
-		_enemies.damage_line(start, from + side * reach, ToyCatalog.BEAM_WIDTH, amount)
+		TdAreas.line(_enemies, start, from + side * reach, ToyCatalog.BEAM_WIDTH, amount)
 
 
 ## Branch A freezes with every sixth jet, branch B wets everything in reach.

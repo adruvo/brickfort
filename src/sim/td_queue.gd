@@ -20,10 +20,13 @@ func line_up(enemies: TdEnemies) -> void:
 	_head.fill(-1)
 	if _next.size() < enemies.count:
 		_next.resize(enemies.count)
+	var alive: PackedByteArray = enemies.alive
+	var wide: PackedByteArray = enemies.wide
+	var targets: PackedInt32Array = enemies.target_cell
 	for slot: int in enemies.count:
-		if enemies.alive[slot] == 0 or enemies.wide[slot] == 0:
+		if wide[slot] == 0 or alive[slot] == 0:
 			continue
-		var target: int = enemies.target_cell[slot]
+		var target: int = targets[slot]
 		if target >= 0:
 			_next[slot] = _head[target]
 			_head[target] = slot
@@ -32,12 +35,14 @@ func line_up(enemies: TdEnemies) -> void:
 ## How far a wide bug may walk in this tick: never closer to the one in front of it in its
 ## lane than WIDE_GAP. beyond is the cell after its target cell, -1 for none.
 func stride(enemies: TdEnemies, slot: int, beyond: int, wanted: float) -> float:
-	var mine: float = enemies.progress[slot]
+	var progress: PackedFloat32Array = enemies.progress
+	var mine: float = progress[slot]
 	var allowed: float = wanted
-	for cell: int in [enemies.target_cell[slot], beyond]:
+	var cell: int = enemies.target_cell[slot]
+	for turn: int in 2:
 		var other: int = _head[cell] if cell >= 0 else -1
 		while other >= 0:
-			var gap: float = mine - enemies.progress[other]
+			var gap: float = mine - progress[other]
 			var ahead: bool = gap > 0.0 or (gap == 0.0 and other < slot)
 			if ahead and gap < EnemyCatalog.WIDE_GAP and other != slot:
 				if enemies.lane[other] == enemies.lane[slot] and enemies.alive[other] != 0:
@@ -45,4 +50,5 @@ func stride(enemies: TdEnemies, slot: int, beyond: int, wanted: float) -> float:
 					moved += absf(enemies.y[other] - enemies.prev_y[other])
 					allowed = minf(allowed, moved if gap > TIGHT_GAP else moved * 0.5)
 			other = _next[other]
+		cell = beyond
 	return allowed

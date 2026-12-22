@@ -1,6 +1,6 @@
 class_name TdAreas
 extends RefCounted
-## What toys do to everybody around a spot, apart from damage (TdEnemies.damage_area).
+## What toys do to everybody around a spot, apart from the round damage of TdEnemies.damage_area.
 
 
 static func is_within(
@@ -11,6 +11,33 @@ static func is_within(
 	var dx: float = enemies.x[slot] - at.x
 	var dy: float = enemies.y[slot] - at.y
 	return dx * dx + dy * dy <= radius * radius
+
+
+## A beam or a bullet: damages everything within width of the segment, ignoring armor, and holds the
+## survivors for stun_seconds.
+static func line(
+	enemies: TdEnemies,
+	from: Vector2,
+	to: Vector2,
+	width: float,
+	amount: float,
+	seconds: float = 0.0
+) -> void:
+	var along: Vector2 = to - from
+	var length_sq: float = maxf(along.length_squared(), 0.0001)
+	var width_sq: float = width * width
+	var alive: PackedByteArray = enemies.alive
+	var at_x: PackedFloat32Array = enemies.x
+	var at_y: PackedFloat32Array = enemies.y
+	for slot: int in enemies.count:
+		if alive[slot] == 0:
+			continue
+		var point: Vector2 = Vector2(at_x[slot], at_y[slot])
+		var t: float = clampf((point - from).dot(along) / length_sq, 0.0, 1.0)
+		if (from + along * t).distance_squared_to(point) > width_sq:
+			continue
+		if not enemies.damage(slot, amount, true) and seconds > 0.0:
+			enemies.stun(slot, seconds)
 
 
 ## Slows everything on the ground within radius, with flying also what is in the air.
