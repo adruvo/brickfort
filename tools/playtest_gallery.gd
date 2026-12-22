@@ -6,6 +6,7 @@ extends PlaytestHands
 ##
 ##   tools\autoplay.cmd 1920x1080 gallery
 ##   tools\autoplay.cmd 1920x1080 galleryrooms    only the rooms, for a quick look
+##   tools\autoplay.cmd 1920x1080 gallerylife     every room from the empty first wave to its loss
 
 const GALLERY_WAVE: int = 18
 ## The picture is taken once this many bugs walk, or after this many ticks.
@@ -13,6 +14,7 @@ const GALLERY_BUGS: int = 48
 const GALLERY_TICKS: int = 1500
 ## Health of the bugs times this, so that a full rug is seen however good the bot is.
 const GALLERY_TOUGH: float = 5.0
+const LIFE_WAVE: int = 14
 
 
 func _gallery(only_rooms: bool = false) -> void:
@@ -58,13 +60,98 @@ func _gallery(only_rooms: bool = false) -> void:
 		await _shot("menu_%s" % RoomCatalog.IDS[room])
 
 
-func _gallery_rooms() -> void:
+## Every room with all toys owned: the empty first wave, a fight as it begins and in the middle,
+## a cleared build phase and the end of a lost run.
+func _gallery_life() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	for room: int in RoomCatalog.COUNT:
+		var id: String = RoomCatalog.IDS[room]
+		RunRequest.reset()
+		RunRequest.room = room
+		RunRequest.forced_seed = ROOM_SEED
+		SceneRouter.go_to_game()
+		await _wait(2.0)
+		var game: Game = _game()
+		if game == null:
+			return
+		await _shot("%s_first" % id)
+		var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+		game.sim.lives = 999
+		_quiet_waves(game, bot, LIFE_WAVE)
+		game.build.reset()
+		game.build.changed.emit()
+		await _wait(1.6)
+		await _shot("%s_offers" % id)
+		bot.play_build(game.sim)
+		game.build.reset()
+		game.build.changed.emit()
+		game.start_wave()
+		game.sim.enemies.hp_mult *= GALLERY_TOUGH
+		for part: int in 3:
+			game.fast_forward(260)
+			await _wait(1.2)
+			game.hud.end_banner()
+			await _wait(0.3)
+			await _shot("%s_fight_%d" % [id, part + 1])
+		game.sim.lives = 1
+		for slot: int in game.sim.enemies.count:
+			game.sim.enemies.hp[slot] *= 1000.0
+		var ticks: int = 0
+		while game.sim.phase == TdSim.Phase.WAVE and ticks < 9000:
+			game.fast_forward(1)
+			ticks += 1
+		await _wait(1.4)
+		await _shot("%s_lost" % id)
+		await _wait(3.0)
+		await _shot("%s_results" % id)
+	await _gallery_win()
+
+
+## The boss at the door of the kitchen, its end and the screen of a won run.
+func _gallery_win() -> void:
+	RunRequest.reset()
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(2.0)
+	var game: Game = _game()
+	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+	game.sim.lives = 999
+	_quiet_waves(game, bot, WaveTable.COUNT)
+	bot.play_build(game.sim)
+	game.build.reset()
+	game.build.changed.emit()
+	game.start_wave()
+	var ticks: int = 0
+	while TdAreas.boss_of(game.sim.enemies) < 0 and ticks < 9000:
+		game.fast_forward(1)
+		ticks += 1
+	await _wait(1.0)
+	await _shot("win_boss")
+	game.sim.enemies.hp_mult *= 0.01
+	while game.sim.phase == TdSim.Phase.WAVE and ticks < 30000:
+		for slot: int in game.sim.enemies.count:
+			game.sim.enemies.hp[slot] = minf(game.sim.enemies.hp[slot], 1.0)
+		game.fast_forward(1)
+		ticks += 1
+	await _wait(1.4)
+	await _shot("win_moment")
+	await _wait(6.0)
+	await _shot("win_results")
+
+
+func _know_everything() -> void:
 	for hint: String in [
 		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door"
 	]:
 		MetaProgress.mark_hint(Save.data, hint)
 	for id: String in RoomCatalog.IDS:
 		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0, "losses": 0}
+
+
+func _gallery_rooms() -> void:
+	_know_everything()
 	for room: int in RoomCatalog.COUNT:
 		await _gallery_room(room)
 		if _failed:

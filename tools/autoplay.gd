@@ -68,6 +68,8 @@ func _ready() -> void:
 		await _endgame()
 	elif argument == "gallery":
 		await _gallery()
+	elif argument == "gallerylife":
+		await _gallery_life()
 	elif argument == "galleryrooms":
 		await _gallery(true)
 	elif argument == "touch":
