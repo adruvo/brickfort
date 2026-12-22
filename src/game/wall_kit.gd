@@ -82,6 +82,28 @@ func window(parent: Node3D, middle: Vector2, size: Vector2, sky: ShaderMaterial)
 	box(Vector3(middle.x, middle.y - half.y - 0.42, 0.55), Vector3(size.x + 1.5, 0.26, 1.1), CREAM)
 
 
+## A round window with a cross of bars in a deep wooden frame.
+func porthole(
+	parent: Node3D, middle: Vector3, radius: float, wood: Color, sky: ShaderMaterial
+) -> void:
+	sky.set_shader_parameter("disc", true)
+	card(parent, middle + Vector3(0.0, 0.0, 0.04), Vector2.ONE * radius * 2.0, sky)
+	kit.finish(MeshKit.Finish.WOOD)
+	var pieces: int = 32
+	for piece: int in pieces:
+		var angle: float = TAU * float(piece) / float(pieces)
+		var out: float = radius + 0.12
+		box(
+			middle + Vector3(cos(angle) * out, sin(angle) * out, 0.16),
+			Vector3(0.42, TAU * out / float(pieces) * 1.12, 0.46),
+			wood,
+			angle
+		)
+	box(middle + Vector3(0.0, 0.0, 0.1), Vector3(0.2, radius * 2.0, 0.12), wood)
+	box(middle + Vector3(0.0, 0.0, 0.1), Vector3(radius * 2.0, 0.2, 0.12), wood)
+	kit.finish(MeshKit.Finish.PLASTIC)
+
+
 ## A curtain that hangs in folds from a rod and is tied back to one side (side -1 or 1).
 func curtain(
 	top: Vector3, wide: float, high: float, side: float, color: Color, trim: Color

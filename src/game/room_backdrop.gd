@@ -1,12 +1,16 @@
 class_name RoomBackdrop
 extends RefCounted
 ## The big walls behind every room and what hangs on them: seen from the rug everything is
-## huge. The menu looks across the rug at them; during a run only their feet are on the screen.
+## huge. The menu looks across the rug at them. During a run in landscape the camera stands higher,
+## so sink() lowers them: windows and shelves then stand right behind the rug.
 
 const HIGH: float = 18.0
 const SPAN: float = 60.0
 ## The walls of the kitchen and the bathroom stand deeper, so the menu sees their windows whole.
 const LOWER: float = -1.8
+const NODE: NodePath = ^"Backdrop"
+## How far the walls go down in the view of a run, by room.
+const SINK: PackedFloat32Array = [2.6, 1.7, 2.3, 0.0, 0.0]
 const PASTEL: Array[Color] = [
 	Color("ff8a80"), Color("ffd166"), Color("7fd6a8"), Color("7cc4f5"), Color("c39bf0")
 ]
@@ -15,7 +19,10 @@ const SPINES: Array[Color] = [
 ]
 
 
-static func build(parent: Node3D, room: int) -> void:
+static func build(room_node: Node3D, room: int) -> void:
+	var parent: Node3D = Node3D.new()
+	parent.name = "Backdrop"
+	room_node.add_child(parent)
 	match room:
 		RoomCatalog.Room.KITCHEN:
 			_kitchen(parent)
@@ -27,6 +34,13 @@ static func build(parent: Node3D, room: int) -> void:
 			_garden(parent)
 		_:
 			_bedroom(parent)
+
+
+## Lowers the walls for the view of a run, or puts them back for the menu.
+static func sink(room_node: Node3D, room: int, low: bool) -> void:
+	var walls: Node3D = room_node.get_node_or_null(NODE) as Node3D
+	if walls != null:
+		walls.position.y = -SINK[room] if low else 0.0
 
 
 static func _wall(wall: WallKit, parent: Node3D, look: Dictionary) -> void:

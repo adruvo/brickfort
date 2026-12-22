@@ -2,10 +2,16 @@ class_name RoomView
 extends Node3D
 ## The 3D toy room: scenery, camera, light and the layers that draw a TdSim. The camera
 ## is fixed and tilted; fit() frames the rug inside the part of the screen the HUD
-## leaves free, in portrait and in landscape.
+## leaves free. Portrait looks down on the rug. Landscape stands lower with a wider lens and
+## keeps the top of the screen for the wall of the room, its window and its furniture.
 
 const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
+## The same two in landscape.
+const FOV_WIDE: float = 40.0
+const PITCH_WIDE: float = deg_to_rad(50.0)
+## Share of the free height above the rug that shows the room in landscape.
+const HEADROOM: float = 0.2
 const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 ## Toys are drawn bigger on the small rug of a phone.
 const PORTRAIT_TOYS: float = 1.04
@@ -17,16 +23,13 @@ const NUMBER_FROM_COINS: float = 10.0
 const CALM_LANDSCAPE: float = 0.75
 ## A pop never gets weaker than this share, however full the rug is.
 const POP_FLOOR: float = 0.7
-## Colors of the confetti for a cleared wave, a felled boss and an upgrade.
 const CONFETTI: Array[Color] = [
 	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
 ]
 ## Golden sparks of an upgrade.
 const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
 const BOSS_RED: Color = Color("ff3d2e")
-## Seconds between the two drum hits of the boss_arrive sound.
 const BOSS_DRUM_GAP: float = 0.42
-## A punch narrows the view by this many degrees and lets it go again.
 const PUNCH_DEGREES: float = 2.6
 const PUNCH_FADE: float = 2.4
 ## Bugs closer to the toy box than this many cells make it glow red.
@@ -58,6 +61,7 @@ var _sim: TdSim
 var _bound: bool = false
 var _yaw: float = 0.0
 var _pitch: float = PITCH
+var _fov: float = FOV
 var _target: Vector3 = Vector3.ZERO
 var _distance: float = 30.0
 var _aspect: float = 1.0
@@ -72,6 +76,8 @@ var _alarm: MeshInstance3D = MeshInstance3D.new()
 var _alarm_material: ShaderMaterial = GameMaterials.ring(ALARM, 0.3)
 var _alarm_level: float = 0.0
 var _time: float = 0.0
+## Light that falls through the windows, only on high quality.
+var _shafts: Node3D
 var _map: Image = GameMaterials.empty_map()
 
 
@@ -116,9 +122,11 @@ func _ready() -> void:
 	world.environment = _environment
 	add_child(world)
 	_add_alarm()
+	_shafts = RoomAir.shafts(room)
 	set_quality(Settings.data.high_quality)
 	Events.setting_changed.connect(_on_setting)
 	add_child(RoomAir.motes())
+	add_child(_shafts)
 	_apply_camera()
 
 
@@ -269,13 +277,11 @@ func celebrate(big: bool) -> void:
 	fx.confetti(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 70 if big else 40, 7.5 if big else 6.0)
 	if big:
 		fx.ring(box + Vector3(0.0, 0.08, 0.0), 4.0, Color("fff3c4"), 1.0)
-		# A second cloud on the chord of the boss fanfare.
 		var again: Callable = fx.confetti.bind(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 50, 8.5)
 		fx.later(0.36, again)
 		punch(0.7)
 
 
-## A boss steps onto the rug: a red ring and dark dust where it comes in, on each drum.
 func boss_arrives(door: Vector3) -> void:
 	_drum(door, 1.0)
 	fx.later(BOSS_DRUM_GAP, _drum.bind(door, 1.3))
@@ -288,7 +294,6 @@ func _drum(door: Vector3, strength: float) -> void:
 	punch(strength * 0.8)
 
 
-## A short narrowing of the view, for heavy moments. Off with reduced motion.
 func punch(strength: float) -> void:
 	if Juice.reduced_motion:
 		return
@@ -423,7 +428,7 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	camera.v_offset = shake.y * SHAKE_SCALE
 	if _punch > 0.0:
 		_punch = maxf(_punch - delta * PUNCH_FADE, 0.0)
-		camera.fov = FOV - PUNCH_DEGREES * _punch * _punch
+		camera.fov = _fov - PUNCH_DEGREES * _punch * _punch
 
 
 ## Bricks, toys and the floor step back while a wave runs, and come back after it.
@@ -438,23 +443,31 @@ func hush(delta: float, fighting: bool) -> void:
 func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_aspect = aspect
 	_yaw = PI * 0.5 if sideways else 0.0
-	_pitch = PITCH
+	_pitch = PITCH_WIDE if sideways else PITCH
+	_fov = FOV_WIDE if sideways else FOV
 	RoomDressing.orient(self, not sideways)
+	RoomBackdrop.sink(self, room, sideways)
+	var frame: Rect2 = free
+	if sideways:
+		frame = frame.grow_side(SIDE_TOP, -free.size.y * HEADROOM)
 	_target = Vector3.ZERO
 	_distance = 30.0
 	for pass_index: int in 10:
 		_apply_camera()
 		var box: Rect2 = _projected_bounds()
-		var grow: float = maxf(box.size.x / free.size.x, box.size.y / free.size.y)
+		var grow: float = maxf(box.size.x / frame.size.x, box.size.y / frame.size.y)
 		_distance *= lerpf(1.0, grow, 0.9)
 		_apply_camera()
 		box = _projected_bounds()
-		var offset: Vector2 = box.get_center() - free.get_center()
-		var span: float = 2.0 * _distance * tan(deg_to_rad(FOV) * 0.5)
+		var offset: Vector2 = box.get_center() - frame.get_center()
+		if sideways:
+			# What the width leaves over goes to the room behind the rug.
+			offset.y = box.end.y - frame.end.y
+		var span: float = 2.0 * _distance * tan(deg_to_rad(_fov) * 0.5)
 		var right: Vector3 = camera.global_basis.x
 		var ahead: Vector3 = Vector3(-camera.global_basis.z.x, 0.0, -camera.global_basis.z.z)
 		_target += right * offset.x * span * _aspect
-		_target += ahead.normalized() * -offset.y * span / sin(PITCH)
+		_target += ahead.normalized() * -offset.y * span / sin(_pitch)
 	_distance /= zoom
 	_sun.directional_shadow_max_distance = _distance + 14.0
 	_apply_camera()
@@ -464,7 +477,7 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 func screen_fraction(point: Vector3) -> Vector2:
 	var local: Vector3 = camera.global_transform.affine_inverse() * point
 	var depth: float = maxf(-local.z, 0.001)
-	var half: float = tan(deg_to_rad(FOV) * 0.5)
+	var half: float = tan(deg_to_rad(camera.fov) * 0.5)
 	return Vector2(
 		0.5 + local.x / depth / (half * _aspect) * 0.5, 0.5 - local.y / depth / half * 0.5
 	)
@@ -473,7 +486,7 @@ func screen_fraction(point: Vector3) -> Vector2:
 ## The cell under a screen point. Brick tops win over the floor behind them.
 ## Returns (-1, -1) outside the rug.
 func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vector2i:
-	var half: float = tan(deg_to_rad(FOV) * 0.5)
+	var half: float = tan(deg_to_rad(camera.fov) * 0.5)
 	var local: Vector3 = Vector3(
 		(fraction.x - 0.5) * 2.0 * half * _aspect, (0.5 - fraction.y) * 2.0 * half, -1.0
 	)
@@ -499,7 +512,9 @@ func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vec
 ## The view of the menu: low over the rug, with the big room behind it.
 func stage(portrait: bool, aspect: float) -> void:
 	_aspect = aspect
+	_fov = FOV
 	RoomDressing.orient(self, not portrait)
+	RoomBackdrop.sink(self, room, false)
 	_pitch = deg_to_rad(31.0 if portrait else 29.0)
 	_yaw = 0.16 if portrait else PI * 0.5 - 0.42
 	_target = Vector3(-0.6, 1.0, -1.4) if portrait else Vector3(-3.0, 2.5, 2.6)
@@ -514,6 +529,7 @@ func _on_setting(_key: StringName) -> void:
 
 ## Costly extras only where the quality setting asks for them.
 func set_quality(high: bool) -> void:
+	_shafts.visible = high
 	_environment.glow_enabled = high
 	_environment.glow_intensity = 0.55
 	_environment.glow_bloom = 0.04
@@ -526,6 +542,7 @@ func set_quality(high: bool) -> void:
 
 func _apply_camera() -> void:
 	var back: Vector3 = Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
+	camera.fov = _fov
 	camera.position = _target + back * _distance
 	camera.look_at(_target, Vector3.UP)
 	fx.eye = back

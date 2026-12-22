@@ -4,8 +4,8 @@ shader_type spatial;
 
 #include "room.gdshaderinc"
 
-uniform vec3 light_color : source_color = vec3(0.33, 0.46, 0.25);
-uniform vec3 dark_color : source_color = vec3(0.25, 0.38, 0.21);
+uniform vec3 light_color : source_color = vec3(0.36, 0.56, 0.24);
+uniform vec3 dark_color : source_color = vec3(0.26, 0.45, 0.2);
 
 varying vec3 world_pos;
 

@@ -10,6 +10,8 @@ uniform vec2 sun_at = vec2(0.7, 0.7);
 uniform vec3 sun : source_color = vec3(1.0, 0.95, 0.75);
 uniform float land_height = 0.24;
 uniform vec2 shape = vec2(1.0);
+// A round window: nothing outside the circle.
+uniform bool disc = false;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -25,6 +27,9 @@ float puff(vec2 p) {
 }
 
 void fragment() {
+	if (disc && length(UV - 0.5) > 0.5) {
+		discard;
+	}
 	vec2 uv = vec2(UV.x, 1.0 - UV.y);
 	vec3 color = mix(low, high, smoothstep(land_height, 1.0, uv.y));
 	vec2 p = uv * shape;

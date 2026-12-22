@@ -41,7 +41,7 @@ func _ready() -> void:
 	GameSfx.start_music(sim.room)
 	room.room = sim.room
 	add_child(room)
-	add_child(RoomLens.create())
+	add_child(RoomLens.create(Vector2(0.03, 0.9)))
 	add_child(hud)
 	add_child(build)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)

@@ -8,7 +8,7 @@ extends RefCounted
 ## Shape of the patch of sun (sun_patch in room.gdshaderinc).
 const PATCH: PackedInt32Array = [1, 2, 3, 4, 5]
 const SUN: Array[Color] = [
-	Color("ffe9c4"), Color("fff6e6"), Color("f2fbff"), Color("ffc38a"), Color("ffeccb")
+	Color("ffd8a6"), Color("fff6e6"), Color("f2fbff"), Color("ffc38a"), Color("ffeccb")
 ]
 const SUN_ENERGY: PackedFloat32Array = [0.95, 0.98, 0.92, 0.95, 0.95]
 ## How high the sun stands and where it comes from, in degrees.
@@ -23,17 +23,17 @@ const DEPTH: Array[Color] = [
 	Color("4a3550"), Color("5d5148"), Color("4c6474"), Color("241a30"), Color("8fc4e8")
 ]
 const _SUN_TINT: Array[Vector3] = [
-	Vector3(1.16, 1.07, 0.9),
-	Vector3(1.1, 1.06, 0.96),
-	Vector3(1.05, 1.08, 1.08),
-	Vector3(1.32, 1.02, 0.7),
-	Vector3(1.12, 1.07, 0.9),
+	Vector3(1.3, 1.12, 0.84),
+	Vector3(1.2, 1.1, 0.88),
+	Vector3(1.14, 1.14, 1.06),
+	Vector3(1.42, 1.08, 0.7),
+	Vector3(1.24, 1.13, 0.84),
 ]
 const _SHADE_TINT: Array[Vector3] = [
-	Vector3(0.86, 0.85, 0.93),
-	Vector3(0.88, 0.91, 0.98),
-	Vector3(0.88, 0.94, 1.0),
-	Vector3(0.7, 0.66, 0.86),
+	Vector3(0.82, 0.83, 0.98),
+	Vector3(0.84, 0.89, 1.0),
+	Vector3(0.84, 0.92, 1.02),
+	Vector3(0.74, 0.7, 0.92),
 	Vector3(0.78, 0.86, 0.9),
 ]
 

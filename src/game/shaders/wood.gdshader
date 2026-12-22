@@ -3,7 +3,7 @@ shader_type spatial;
 
 #include "room.gdshaderinc"
 
-uniform vec3 wood_color : source_color = vec3(0.50, 0.33, 0.21);
+uniform vec3 wood_color : source_color = vec3(0.62, 0.38, 0.22);
 uniform float fade_start = 9.0;
 uniform float fade_end = 22.0;
 

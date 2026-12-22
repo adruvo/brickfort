@@ -1,6 +1,56 @@
 class_name RoomAir
 extends RefCounted
-## What hangs in the air of a room: dust in the light.
+## What hangs in the air of a room: dust in the light and the light of the windows itself.
+
+const SHAFT: Shader = preload("res://src/game/shaders/shaft.gdshader")
+## Middle of every window in the left wall, along the room (z), and its width.
+const WINDOWS: Array[Array] = [
+	[Vector2(5.4, 6.0)],
+	[Vector2(8.6, 5.4), Vector2(-0.4, 5.4)],
+	[Vector2(6.4, 5.8)],
+	[Vector2(1.0, 3.6)],
+	[],
+]
+const SHAFT_COLOR: Array[Color] = [
+	Color("ffe2a0"), Color("fff0c8"), Color("d8f6ff"), Color("ffab66"), Color.WHITE
+]
+## Sheets of light one behind the other make one beam.
+const SHEETS: int = 4
+
+
+## Beams from the windows of the left wall down to the rug.
+static func shafts(room: int) -> Node3D:
+	var holder: Node3D = Node3D.new()
+	holder.name = "Shafts"
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = SHAFT
+	material.set_shader_parameter("color", SHAFT_COLOR[room])
+	for place: Vector2 in WINDOWS[room]:
+		var tool: SurfaceTool = SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for sheet: int in SHEETS:
+			var deep: float = float(sheet) / float(SHEETS - 1)
+			var high: float = lerpf(4.2, 8.6, deep)
+			var reach: float = lerpf(-5.2, 2.2, deep)
+			var half: float = place.y * 0.5
+			var corners: Array[Vector3] = [
+				Vector3(-7.7, high, place.x - half),
+				Vector3(-7.7, high, place.x + half),
+				Vector3(reach, 0.05, place.x + half - 3.4),
+				Vector3(reach, 0.05, place.x - half - 3.4),
+			]
+			var spots: Array[Vector2] = [
+				Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)
+			]
+			for corner: int in [0, 1, 2, 0, 2, 3]:
+				tool.set_uv(spots[corner])
+				tool.add_vertex(corners[corner])
+		var beam: MeshInstance3D = MeshInstance3D.new()
+		beam.mesh = tool.commit()
+		beam.material_override = material
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(beam)
+	return holder
 
 
 static func motes() -> CPUParticles3D:

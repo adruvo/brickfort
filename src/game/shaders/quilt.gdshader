@@ -17,18 +17,18 @@ float hash(vec2 p) {
 
 vec3 patch_color(float pick) {
 	if (pick < 0.22) {
-		return vec3(0.6, 0.5, 0.36);
+		return vec3(0.78, 0.6, 0.32);
 	}
 	if (pick < 0.44) {
-		return vec3(0.53, 0.43, 0.39);
+		return vec3(0.68, 0.42, 0.36);
 	}
 	if (pick < 0.64) {
-		return vec3(0.45, 0.5, 0.46);
+		return vec3(0.4, 0.56, 0.5);
 	}
 	if (pick < 0.84) {
-		return vec3(0.63, 0.54, 0.43);
+		return vec3(0.8, 0.68, 0.48);
 	}
-	return vec3(0.47, 0.44, 0.5);
+	return vec3(0.5, 0.44, 0.6);
 }
 
 void vertex() {
@@ -64,7 +64,7 @@ void fragment() {
 	float square = step(0.5, fract((p.x + p.y) * 0.5));
 	edge_color = mix(edge_color, vec3(0.75, 0.55, 0.25), square * smoothstep(0.3, 0.33, border) * (1.0 - smoothstep(0.62, 0.65, border)));
 	edge_color = mix(edge_color, thread, 0.6 * (1.0 - smoothstep(0.08, 0.1, border)));
-	color = mix(hushed(edge_color, 0.8), quiet_floor(color, vec3(0.62, 0.54, 0.43)), inside);
+	color = mix(hushed(edge_color, 0.8), quiet_floor(color, vec3(0.7, 0.55, 0.41)), inside);
 	// Soft padding: patches are puffed up in the middle.
 	color *= 0.94 + 0.09 * (1.0 - seam * 2.0) + 0.05 * hash(floor(p * 80.0));
 	ALBEDO = color * room_light(world_pos) * floor_contact(p);

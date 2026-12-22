@@ -10,10 +10,19 @@ const WALL: Color = Color("9a7458")
 const CARD: Color = Color("c99b63")
 const LEATHER: Color = Color("a4532f")
 const BRASS: Color = Color("f0c24a")
-const NIGHT: Color = Color("ffc266")
 ## The round window in the gable.
 const WINDOW_Y: float = 6.2
 const WINDOW_R: float = 2.5
+## The sun goes down behind the roofs of the town.
+const SUNSET: Dictionary = {
+	"high": Color("8a4f8f"),
+	"low": Color("ffb469"),
+	"cloud": Color("ff9d86"),
+	"land": Color("5a3560"),
+	"land_height": 0.3,
+	"sun": Color("fff0b8"),
+	"sun_at": Vector2(0.64, 0.5),
+}
 
 
 static func build(parent: Node3D) -> void:
@@ -27,8 +36,21 @@ static func build(parent: Node3D) -> void:
 	RoomDecor.add(parent, _junk(), GameMaterials.matte())
 	var dark: MeshInstance3D = RoomDecor.add(parent, _darkness(), RoomDecor.dark_material())
 	var lights: MeshInstance3D = RoomDecor.add(parent, _lights(), _glowing())
+	_windows(parent)
 	for flat: MeshInstance3D in [dark, lights]:
 		flat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The round window in the gable, and one under the roof that landscape sees behind the quilt.
+static func _windows(parent: Node3D) -> void:
+	var gable: WallKit = WallKit.create(false, Vector3(0.0, 0.0, -HALF.y - 1.0))
+	var sky: ShaderMaterial = GameMaterials.special(GameMaterials.SKY, SUNSET)
+	gable.porthole(parent, Vector3(0.0, WINDOW_Y, 0.0), WINDOW_R, BEAM, sky)
+	gable.finish_into(parent)
+	var roof: WallKit = WallKit.create(true, Vector3(-HALF.x - 3.2, 0.0, 0.0))
+	sky = GameMaterials.special(GameMaterials.SKY, SUNSET)
+	roof.porthole(parent, Vector3(-1.0, 4.6, 0.0), 2.0, BEAM, sky)
+	roof.finish_into(parent)
 
 
 static func _glowing() -> StandardMaterial3D:
@@ -50,13 +72,10 @@ static func _darkness() -> ArrayMesh:
 	return kit.commit()
 
 
-## Warm light in the round window and the bulbs on the string.
+## The bulbs on the string.
 static func _lights() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	var front: float = -HALF.y - 1.0
-	kit.cylinder(
-		Vector3(0.0, WINDOW_Y, front + 0.06), WINDOW_R, 0.1, NIGHT, 36, -1.0, ToyModels.FORWARD
-	)
 	for bulb: int in 15:
 		var t: float = float(bulb) / 14.0
 		var sag: float = 0.55 * absf(sin(t * PI * 3.0))
@@ -92,18 +111,6 @@ static func _gable() -> ArrayMesh:
 			WALL.lightened(0.18),
 			Basis(Vector3.BACK, angle - PI * 0.5 + 0.25 * sin(float(splinter) * 3.0))
 		)
-	# Frame and cross of the round window.
-	for piece: int in 32:
-		var angle: float = TAU * float(piece) / 32.0
-		var out: float = WINDOW_R + 0.1
-		kit.box(
-			Vector3(cos(angle) * out, WINDOW_Y + sin(angle) * out, front + 0.08),
-			Vector3(0.4, 0.56, 0.4),
-			BEAM,
-			Basis(Vector3.BACK, angle)
-		)
-	kit.box(Vector3(0.0, WINDOW_Y, front + 0.14), Vector3(0.2, WINDOW_R * 2.0, 0.12), BEAM)
-	kit.box(Vector3(0.0, WINDOW_Y, front + 0.14), Vector3(WINDOW_R * 2.0, 0.2, 0.12), BEAM)
 	for x: float in [-11.0, -5.2, 5.2, 11.0]:
 		kit.box(Vector3(x, 2.2, front + 0.05), Vector3(0.5, 4.6, 0.5), BEAM)
 	_carton(kit, Vector3(-3.4, 0.0, front + 0.35), Vector3(2.0, 1.2, 1.2), 0.1, Color("3f7fc0"))

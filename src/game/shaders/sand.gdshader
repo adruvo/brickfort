@@ -5,8 +5,8 @@ shader_type spatial;
 #include "room.gdshaderinc"
 
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 sand_color : source_color = vec3(0.74, 0.62, 0.45);
-uniform vec3 dark_color : source_color = vec3(0.64, 0.51, 0.35);
+uniform vec3 sand_color : source_color = vec3(0.81, 0.64, 0.42);
+uniform vec3 dark_color : source_color = vec3(0.7, 0.48, 0.25);
 
 varying vec3 world_pos;
 
@@ -32,7 +32,7 @@ void fragment() {
 	vec2 off = vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5;
 	float pebble = 1.0 - smoothstep(0.05, 0.07, length(local - off * 0.7));
 	color = mix(color, vec3(0.5, 0.47, 0.47), pebble * step(0.7, hash(cell)) * 0.5);
-	color = mix(hushed(color, 0.8), quiet_floor(color, vec3(0.58, 0.53, 0.43)), inside);
+	color = mix(hushed(color, 0.8), quiet_floor(color, vec3(0.74, 0.57, 0.37)), inside);
 	color *= 0.95 + 0.09 * hash(floor(p * 46.0));
 	ALBEDO = color * room_light(world_pos) * floor_contact(p);
 	ROUGHNESS = 1.0;

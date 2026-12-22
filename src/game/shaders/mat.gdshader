@@ -6,8 +6,8 @@ shader_type spatial;
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 base_color : source_color = vec3(0.56, 0.66, 0.64);
-uniform vec3 row_color : source_color = vec3(0.4, 0.57, 0.6);
+uniform vec3 base_color : source_color = vec3(0.42, 0.68, 0.7);
+uniform vec3 row_color : source_color = vec3(0.26, 0.54, 0.62);
 uniform vec3 wave_color : source_color = vec3(0.15, 0.47, 0.68);
 uniform vec3 foam_color : source_color = vec3(0.86, 0.9, 0.88);
 
@@ -43,7 +43,7 @@ void fragment() {
 	color = mix(color, wave_color, water);
 	color = mix(color, foam_color, foam);
 	color = mix(color, foam_color, 1.0 - smoothstep(0.1, 0.13, border));
-	color = mix(hushed(color, 0.8), quiet_floor(color, vec3(0.3, 0.46, 0.5)), inside);
+	color = mix(hushed(color, 0.8), quiet_floor(color, vec3(0.3, 0.55, 0.62)), inside);
 	// Tufts.
 	float tuft = sin(p.x * 42.0) * sin(p.y * 42.0);
 	color *= 0.93 + 0.06 * tuft + 0.05 * hash(floor(p * 60.0));

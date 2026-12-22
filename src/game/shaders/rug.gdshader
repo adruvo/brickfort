@@ -5,8 +5,8 @@ shader_type spatial;
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 base_color : source_color = vec3(0.72, 0.665, 0.57);
-uniform vec3 band_color : source_color = vec3(0.16, 0.5, 0.56);
+uniform vec3 base_color : source_color = vec3(0.42, 0.61, 0.47);
+uniform vec3 band_color : source_color = vec3(0.95, 0.87, 0.68);
 uniform vec3 accent_color : source_color = vec3(0.85, 0.36, 0.26);
 
 varying vec3 world_pos;

@@ -6,8 +6,8 @@ shader_type spatial;
 
 uniform vec2 half_size = vec2(6.4, 8.4);
 uniform vec2 grid_half = vec2(5.5, 7.5);
-uniform vec3 base_color : source_color = vec3(0.72, 0.68, 0.55);
-uniform vec3 check_color : source_color = vec3(0.38, 0.55, 0.52);
+uniform vec3 base_color : source_color = vec3(0.84, 0.7, 0.47);
+uniform vec3 check_color : source_color = vec3(0.82, 0.47, 0.26);
 uniform vec3 border_color : source_color = vec3(0.75, 0.16, 0.16);
 
 varying vec3 world_pos;
@@ -31,7 +31,7 @@ void fragment() {
 	vec3 band = mix(vec3(0.78, 0.75, 0.69), border_color, (fine.x + fine.y) * 0.5);
 	vec2 edge = half_size - abs(p);
 	float rim = min(edge.x, edge.y);
-	vec3 color = mix(hushed(band, 0.8), quiet_floor(field, vec3(0.7, 0.66, 0.54)), inside);
+	vec3 color = mix(hushed(band, 0.8), quiet_floor(field, vec3(0.79, 0.63, 0.41)), inside);
 	color = mix(color, border_color * 0.8, 1.0 - smoothstep(0.08, 0.12, rim));
 	float weave = sin(p.x * 70.0) * sin(p.y * 70.0);
 	color *= 0.94 + 0.05 * weave + 0.05 * hash(floor(p * 90.0));

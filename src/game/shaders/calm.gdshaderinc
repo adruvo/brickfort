@@ -11,5 +11,5 @@ vec3 hushed(vec3 color, float share) {
 
 // The floor under the bugs fades to one quiet tone that the bugs of the room stand out from.
 vec3 quiet_floor(vec3 color, vec3 tone) {
-	return mix(color, tone, calm * 0.75);
+	return mix(color, tone, calm * 0.6);
 }
