@@ -30,6 +30,8 @@ const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
 const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
 ## The even light of icons and of the house at the end.
 const NO_ROOM: int = -1
+## How much closer toys count when a bug overlaps them (nearer in plastic.gdshader).
+const TOY_LEAD: float = 0.5
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
 static var _room: int = NO_ROOM
@@ -72,10 +74,12 @@ static func stud() -> ShaderMaterial:
 
 ## Toys stay bright all the time and have a thin dark rim, so they never melt into the bricks.
 static func toy() -> ShaderMaterial:
-	var material: ShaderMaterial = _shared("toy", PLASTIC, {"hush": 0.12, "ground": 0.0})
+	var material: ShaderMaterial = _shared(
+		"toy", PLASTIC, {"hush": 0.12, "ground": 0.0, "nearer": TOY_LEAD}
+	)
 	if material.next_pass == null:
 		material.next_pass = _shared(
-			"toy_outline", OUTLINE, {"width": 0.012, "ink": Color("3a2238")}
+			"toy_outline", OUTLINE, {"width": 0.012, "ink": Color("3a2238"), "nearer": TOY_LEAD}
 		)
 	return material
 
@@ -93,7 +97,9 @@ static func matte() -> ShaderMaterial:
 ## The bugs with their dark rim and a hint of light around it, so they stand out from dark and
 ## from bright ground. Bosses are built big, so their rim is thinner, and it glows red.
 static func enemy(boss: bool = false) -> ShaderMaterial:
-	var material: ShaderMaterial = _shared("boss" if boss else "enemy", ENEMY, {})
+	var material: ShaderMaterial = _shared(
+		"boss" if boss else "enemy", ENEMY, {"head_from": 0.4 if boss else 0.12}
+	)
 	if material.next_pass == null:
 		var key: String = "boss_outline" if boss else "outline"
 		var rim: ShaderMaterial = _shared(key, OUTLINE, {"width": 0.014 if boss else 0.026})
@@ -134,7 +140,7 @@ static func bath_mat() -> ShaderMaterial:
 
 
 static func attic_boards() -> ShaderMaterial:
-	return _shared("attic_boards", WOOD, {"wood_color": Color("5c4740")})
+	return _shared("attic_boards", WOOD, {"wood_color": Color("7d5238")})
 
 
 static func quilt() -> ShaderMaterial:

@@ -82,9 +82,24 @@ const MAX_BOW: float = 1.5
 const CHAMPION_SIZE: float = 1.35
 ## Sideways distance of a wide bug from the middle of the path, in cells.
 const LANE_OFFSET: float = 0.22
+## A crowd is drawn as single bugs: in a full cell each one is this much smaller, and they walk
+## in three files. Only the picture changes, the sim keeps its own distances.
+const CROWD_SIZE: float = 0.76
+const CROWD_FROM: float = 1.0
+const CROWD_FULL: float = 5.0
+## Bugs longer than wide: in a crowd they also pull their bodies in, so a gap stays between them.
+const LONG: Array[int] = [EnemyCatalog.Kind.SILVERFISH, EnemyCatalog.Kind.EARWIG]
+const LONG_CROWD: float = 0.62
+const FILE_OFFSET: float = 0.25
+## The bug closest to the toy box stands before the others: this much nearer to the camera.
+const FRONT_LIFT: float = 0.45
 const BAR_SIZE: float = 0.95
 const BAR_CROWD_SIZE: float = 1.15
 const BAR_BOSS_SIZE: float = 2.4
+
+## Slot of the bug closest to the toy box, -1 without one, and the way to the camera (RoomView).
+var front: int = -1
+var eye: Vector3 = Vector3.UP
 
 var _multis: Array[MultiMesh] = []
 var _bars: MultiMesh = MultiMesh.new()
@@ -94,6 +109,10 @@ var _yaw_born: PackedInt32Array = PackedInt32Array()
 ## How many cells a thrown bug had to fly when it took off, 0 for who walks.
 var _flight: PackedFloat32Array = PackedFloat32Array()
 var _bar_count: int = 0
+## How many bugs stood in each cell in the last frame, and how small each slot got by it.
+var _crowd: PackedInt32Array = PackedInt32Array()
+var _crowd_last: PackedInt32Array = PackedInt32Array()
+var _narrow: PackedFloat32Array = PackedFloat32Array()
 ## Where every slot was drawn last, to find the turn of a bug that popped.
 var _seen_at: PackedVector3Array = PackedVector3Array()
 ## Health of the bugs per cell, for the shared bars.
@@ -118,6 +137,8 @@ func _ready() -> void:
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
 	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
 	_used.resize(_multis.size())
+	_crowd.resize(TdGrid.SIZE)
+	_crowd_last.resize(TdGrid.SIZE)
 	_cell_hp.resize(TdGrid.SIZE)
 	_cell_max.resize(TdGrid.SIZE)
 	_cell_x.resize(TdGrid.SIZE)
@@ -150,6 +171,10 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_yaw_born.resize(enemies.count)
 		_flight.resize(enemies.count)
 		_seen_at.resize(enemies.count)
+		_narrow.resize(enemies.count)
+	for cell: int in TdGrid.SIZE:
+		_crowd_last[cell] = _crowd[cell]
+		_crowd[cell] = 0
 	var turn: float = minf(delta * 10.0, 1.0)
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0:
@@ -173,6 +198,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		if _yaw_born[slot] != enemies.born_tick[slot]:
 			_yaw_born[slot] = enemies.born_tick[slot]
 			yaw = atan2(dx, dy) if dx != 0.0 or dy != 0.0 else 0.0
+			_narrow[slot] = 0.0
 		elif (dx != 0.0 or dy != 0.0) and enemies.push_left[slot] <= 0.0:
 			yaw = lerp_angle(yaw, atan2(dx, dy), turn)
 		_yaw[slot] = yaw
@@ -180,7 +206,10 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var wiggle: float = float((slot * 37) % 11) / 11.0 - 0.5
 		var wiggle2: float = float((slot * 53) % 7) / 7.0 - 0.5
 		var size: float = EnemyModels.DRAW_SCALE[kind]
+		var boss: bool = EnemyCatalog.is_boss(kind)
 		var champion: bool = enemies.elite[slot] != 0
+		if not boss and kind != EnemyCatalog.Kind.CENTI_PART:
+			size *= lerpf(1.0, CROWD_SIZE, _crowding(enemies, slot, minf(delta * 4.0, 1.0)))
 		if champion:
 			size *= CHAMPION_SIZE
 		var height: float = EnemyModels.DRAW_HEIGHT[kind]
@@ -191,7 +220,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		if left > 0.0:
 			# Thrown back: in a bow through the air, the farther the higher.
 			height += sin(PI * left / _flight[slot]) * minf(_flight[slot] * 0.28, MAX_BOW)
-		var aside: Vector2 = Vector2(wiggle, wiggle2) * 0.36
+		var file: float = float(slot % 3 - 1) * FILE_OFFSET * (0.35 + 0.65 * _narrow[slot])
+		var aside: Vector2 = Vector2(wiggle, wiggle2) * 0.2 + Vector2(cos(yaw), -sin(yaw)) * file
 		if kind == EnemyCatalog.Kind.CENTI_PART:
 			aside = Vector2.ZERO
 		if EnemyCatalog.WIDE[kind]:
@@ -200,6 +230,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			aside = Vector2(cos(yaw), -sin(yaw)) * side
 		var origin: Vector3 = RoomSpace.world(x + aside.x, y + aside.y, height)
 		_seen_at[slot] = origin
+		if slot == front and not boss:
+			origin += eye * FRONT_LIFT
 		var basis: Basis = Basis(Vector3.UP, yaw)
 		if rolled:
 			# About the middle of the ball, not about the floor.
@@ -209,6 +241,10 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			var age: float = float(enemies.tick - enemies.born_tick[slot]) + alpha
 			origin.y += _drop_height(age)
 			basis = basis.scaled(_landing(age))
+		if LONG.has(kind):
+			basis *= Basis.from_scale(
+				Vector3(lerpf(1.0, 1.12, _narrow[slot]), 1.0, lerpf(1.0, LONG_CROWD, _narrow[slot]))
+			)
 		basis = basis.scaled(Vector3.ONE * size)
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
@@ -249,6 +285,22 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_multis[index].visible_instance_count = _used[index]
 	_draw_cell_bars()
 	_bars.visible_instance_count = _bar_count
+
+
+## How full the cell of a bug is, 0 with room around it and 1 in a crowd. It follows slowly, so
+## nobody jumps in size at the edge of a cell. The first bug always keeps its full size.
+func _crowding(enemies: TdEnemies, slot: int, share: float) -> float:
+	var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
+	var wanted: float = 0.0
+	if TdGrid.in_bounds(cell):
+		var index: int = TdGrid.index_of(cell)
+		_crowd[index] += 1
+		if slot != front:
+			wanted = clampf(
+				(float(_crowd_last[index]) - CROWD_FROM) / (CROWD_FULL - CROWD_FROM), 0.0, 1.0
+			)
+	_narrow[slot] = lerpf(_narrow[slot], wanted, share)
+	return _narrow[slot]
 
 
 ## A bug popped here. It stays for a blink, pressed flat; a boss swells up first.

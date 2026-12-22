@@ -7,23 +7,26 @@ extends RefCounted
 static func silverfish(kit: MeshKit) -> void:
 	var tone: Color = GameColors.SILVERFISH
 	var dark: Color = tone.darkened(0.25)
-	for part: int in 6:
-		var t: float = float(part) / 5.0
-		var size: float = lerpf(0.13, 0.04, t)
+	# Plates with dark gaps between them behind a big pale head: a row of them stays countable.
+	kit.ball(Vector3(0.0, 0.07, -0.05), Vector3(0.055, 0.05, 0.2), tone.darkened(0.6), 8, 5)
+	for part: int in 5:
+		var t: float = float(part) / 4.0
+		var size: float = lerpf(0.13, 0.05, t)
 		kit.ball(
-			Vector3(0.0, 0.08 + size * 0.3, 0.17 - t * 0.42),
-			Vector3(size, size * 0.6, 0.075),
-			tone.lightened(0.18) if part % 2 == 0 else tone.darkened(0.16),
+			Vector3(0.0, 0.08 + size * 0.3, 0.07 - t * 0.33),
+			Vector3(size, size * 0.62, 0.036),
+			tone.lightened(0.1) if part % 2 == 0 else tone.darkened(0.3),
 			10,
 			5
 		)
+	kit.ball(Vector3(0.0, 0.12, 0.2), Vector3(0.115, 0.085, 0.085), tone.lightened(0.45), 12, 7)
 	for side: float in [-1.0, 1.0]:
 		kit.ball(Vector3(side * 0.06, 0.13, 0.25), Vector3.ONE * 0.026, GameColors.INK, 6, 4)
 		var feeler: Basis = Basis(Vector3.UP, side * 0.4)
 		kit.box(Vector3(side * 0.09, 0.12, 0.37), Vector3(0.012, 0.012, 0.26), dark, feeler)
 		var bristle: Basis = Basis(Vector3.UP, side * -0.35)
-		kit.box(Vector3(side * 0.06, 0.08, -0.36), Vector3(0.012, 0.012, 0.24), dark, bristle)
-	kit.box(Vector3(0.0, 0.08, -0.38), Vector3(0.012, 0.012, 0.28), dark)
+		kit.box(Vector3(side * 0.06, 0.08, -0.31), Vector3(0.012, 0.012, 0.14), dark, bristle)
+	kit.box(Vector3(0.0, 0.08, -0.33), Vector3(0.012, 0.012, 0.16), dark)
 	EnemyModels.legs(kit, 3, 0.15, 0.05, 0.09)
 
 

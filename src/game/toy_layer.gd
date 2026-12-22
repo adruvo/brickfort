@@ -9,6 +9,8 @@ const DRAW_SIZE: float = 1.16
 ## How flat a toy ducks when a bug walks behind it, and how long it stays down.
 const DUCK: float = 0.5
 const DUCK_SECONDS: float = 0.5
+## Toys side by side leave each other room: smaller by this much for every neighbour.
+const NEIGHBOUR: float = 0.045
 const TOP: float = RoomSpace.BRICK_HEIGHT + 0.1
 ## An upgraded toy jumps and turns once around: how long and how high.
 const TWIRL_SECONDS: float = 0.55
@@ -30,6 +32,8 @@ var _pop: Dictionary[int, float] = {}
 var _twirl: Dictionary[int, float] = {}
 var _yaw: Dictionary[int, float] = {}
 var _spin: Dictionary[int, float] = {}
+## Size of every toy by its neighbours.
+var _room: Dictionary[int, float] = {}
 var _lying: Dictionary[int, float] = {}
 ## Seconds until a toy stands up again, and how far down it is.
 var _hiding: Dictionary[int, float] = {}
@@ -37,6 +41,9 @@ var _ducked: Dictionary[int, float] = {}
 ## Cells with a bug on the floor.
 var _busy: PackedByteArray = PackedByteArray()
 var _time: float = 0.0
+## After the run: 1 the toys jump for joy, -1 they fall over one after the other, 0 before.
+var _ending: int = 0
+var _ending_time: float = 0.0
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _ring_material: ShaderMaterial = GameMaterials.ring(Color.WHITE)
 var _ghost: Node3D
@@ -120,6 +127,12 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			if better:
 				upgraded.append(tower.cell)
 				_twirl[key] = 0.0
+	for tower: TdTower in combat.towers:
+		var close: int = 0
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next: Vector2i = tower.cell + way
+			close += int(TdGrid.in_bounds(next) and alive.has(TdGrid.index_of(next)))
+		_room[TdGrid.index_of(tower.cell)] = 1.0 - NEIGHBOUR * float(close)
 	for key: int in _nodes.keys():
 		if not alive.has(key):
 			_nodes[key].queue_free()
@@ -140,9 +153,16 @@ func fire(tower: TdTower) -> void:
 	_recoil[TdGrid.index_of(tower.cell)] = 1.0
 
 
+## The run is over: the toys cheer, or fall over.
+func run_over(won: bool) -> void:
+	_ending = 1 if won else -1
+	_ending_time = 0.0
+
+
 ## yaw is the turn of the camera: a toy between it and a bug ducks.
 func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: float) -> void:
 	_time += delta
+	_ending_time += delta
 	_look_for_bugs(enemies)
 	var behind: Vector2i = Vector2i(-roundi(sin(camera_yaw)), -roundi(cos(camera_yaw)))
 	var still: bool = Juice.reduced_motion
@@ -170,10 +190,10 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		_pose_head(tower, head, key, recoil, wobble, delta)
 		# A toy the roach king knocked over lies on its side.
 		var tilt: float = _lying.get(key, 0.0)
-		var lying: float = move_toward(tilt, 1.0 if tower.stunned > 0 else 0.0, delta * 5.0)
+		var lying: float = move_toward(tilt, 1.0 if _falls(tower, key) else 0.0, delta * 5.0)
 		_lying[key] = lying
 		node.rotation.z = lying * 1.35
-		var scale_now: float = (0.94 + float(tower.level) * 0.06) * DRAW_SIZE * size
+		var scale_now: float = (0.94 + float(tower.level) * 0.06) * DRAW_SIZE * size * _room[key]
 		if _pop.has(key):
 			var t: float = _pop[key] + delta * 3.4
 			if t >= 1.0 or still:
@@ -183,6 +203,9 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 				scale_now *= 1.0 + sin(t * PI) * 0.5 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
 		_turn_once(node, key, delta)
+		if _ending > 0:
+			node.position.y = TOP + 0.5 * absf(sin(_ending_time * 5.5 + float(key) * 0.7))
+			node.rotation.y = 0.5 * sin(_ending_time * 5.5 + float(key))
 		if tower.toy == ToyCatalog.Toy.DOLL:
 			scale_now *= 0.82 + 0.034 * float(mini(tower.age, ToyCatalog.DOLL_LOOK_MAX))
 		# It breathes, and every shot squeezes it for a moment.
@@ -192,6 +215,11 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		var wide: float = scale_now * (1.0 + squash * 0.6)
 		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, delta)
 		node.scale = Vector3(wide, high, wide)
+
+
+func _falls(tower: TdTower, key: int) -> bool:
+	var lost: bool = _ending < 0 and _ending_time > 0.15 + 0.13 * float(key % 9)
+	return tower.stunned > 0 or lost
 
 
 ## An upgraded toy hops up, turns once around and lands.

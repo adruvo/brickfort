@@ -17,6 +17,8 @@ uniform float glow : hint_range(0.0, 2.0) = 0.0;
 uniform float hush : hint_range(0.0, 1.0) = 0.0;
 // 0 turns the dark foot of things on the floor off (icons, the house).
 uniform float ground = 1.0;
+// Toys win against bugs that overlap them: they are drawn as if they stood this much closer.
+uniform float nearer = 0.0;
 
 varying vec3 spot;
 varying vec3 world_pos;
@@ -24,6 +26,13 @@ varying vec3 world_pos;
 void vertex() {
 	spot = VERTEX;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	POSITION = PROJECTION_MATRIX * seen;
+	// The shadow pass looks straight (no perspective) and keeps the true depth.
+	if (nearer > 0.0 && PROJECTION_MATRIX[3][3] == 0.0) {
+		vec4 close = PROJECTION_MATRIX * (seen + vec4(0.0, 0.0, nearer, 0.0));
+		POSITION.z = close.z / close.w * POSITION.w;
+	}
 }
 
 void fragment() {

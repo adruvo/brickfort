@@ -7,6 +7,8 @@ uniform float width = 0.028;
 uniform vec3 ink : source_color = vec3(0.09, 0.06, 0.14);
 // The outer rim is wider and light, like the paper edge of a sticker.
 uniform float spread = 0.0;
+// Drawn as if it stood this much closer to the camera, see plastic.gdshader.
+uniform float nearer = 0.0;
 uniform vec3 gold : source_color = vec3(1.0, 0.78, 0.12);
 
 varying float champion;
@@ -27,8 +29,8 @@ void vertex() {
 		VERTEX.y += max(swing, 0.0) * 0.03;
 		grow *= 0.4;
 	} else {
-		VERTEX.y += abs(sin(t)) * 0.02;
-		VERTEX.x += sin(t * 0.5) * 0.008;
+		VERTEX.y += abs(sin(t)) * 0.045;
+		VERTEX.x += sin(t * 0.5) * 0.016;
 	}
 	VERTEX.y *= 1.0 - 0.2 * INSTANCE_CUSTOM.y;
 	VERTEX.xz *= 1.0 + 0.12 * INSTANCE_CUSTOM.y;
@@ -37,6 +39,10 @@ void vertex() {
 	if (spread > 0.0 && abs(weight) > 0.5 && abs(weight) < 1.5) {
 		VERTEX = vec3(0.0, 0.1, 0.0);
 	}
+	vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	POSITION = PROJECTION_MATRIX * seen;
+	vec4 close = PROJECTION_MATRIX * (seen + vec4(0.0, 0.0, nearer, 0.0));
+	POSITION.z = close.z / close.w * POSITION.w;
 }
 
 void fragment() {

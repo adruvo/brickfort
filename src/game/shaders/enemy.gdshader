@@ -2,11 +2,16 @@
 // INSTANCE_CUSTOM: x = phase, y = hit flash, z = walk speed, w = slowed, plus 2 for a champion and 4 for wet paint.
 shader_type spatial;
 
+// From here on (model z) it is the head: lighter than the body, so a row of bugs is a row of
+// heads. Bosses are built bigger.
+uniform float head_from = 0.12;
+
 varying float flash;
 varying float chilled;
 varying float champion;
 varying float painted;
 varying vec3 spot;
+varying float tone;
 
 void vertex() {
 	float phase = INSTANCE_CUSTOM.x;
@@ -16,6 +21,8 @@ void vertex() {
 	champion = step(1.9, mod(INSTANCE_CUSTOM.w, 4.0));
 	painted = step(3.9, INSTANCE_CUSTOM.w);
 	spot = VERTEX;
+	// Every third bug is darker and every third lighter; phase is the slot times 1.7.
+	tone = 0.76 + 0.25 * mod(floor(phase / 1.7 + 0.5), 3.0);
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
 	if (abs(weight) > 1.5) {
@@ -27,8 +34,8 @@ void vertex() {
 		VERTEX.z += swing * 0.07;
 		VERTEX.y += max(swing, 0.0) * 0.03;
 	} else {
-		VERTEX.y += abs(sin(t)) * 0.02;
-		VERTEX.x += sin(t * 0.5) * 0.008;
+		VERTEX.y += abs(sin(t)) * 0.045;
+		VERTEX.x += sin(t * 0.5) * 0.016;
 	}
 	// A hit presses the bug flat for a moment (the outline does the same).
 	VERTEX.y *= 1.0 - 0.2 * flash;
@@ -36,7 +43,9 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 base = mix(COLOR.rgb, vec3(0.45, 0.75, 1.0), chilled * 0.45);
+	float head = smoothstep(head_from, head_from + 0.1, spot.z);
+	vec3 base = COLOR.rgb * tone * mix(0.92, 1.3, head) + vec3(0.07, 0.055, 0.05) * head;
+	base = mix(base, vec3(0.45, 0.75, 1.0), chilled * 0.45);
 	base = mix(base, base * vec3(1.35, 1.15, 0.7), champion);
 	// Splashes of paint from above.
 	float splash = sin(spot.x * 21.0 + 1.0) * sin(spot.z * 17.0) + spot.y * 2.2;

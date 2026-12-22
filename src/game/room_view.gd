@@ -8,7 +8,7 @@ const FOV: float = 30.0
 const PITCH: float = deg_to_rad(57.0)
 const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 ## Toys are drawn bigger on the small rug of a phone.
-const PORTRAIT_TOYS: float = 1.12
+const PORTRAIT_TOYS: float = 1.04
 const HUSH_SPEED: float = 2.0
 const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
@@ -136,6 +136,8 @@ func _add_alarm() -> void:
 ## The closer the first bug is to the toy box, the faster and redder its ring beats.
 func _watch_box(box: Vector3, delta: float) -> void:
 	var near: float = ALARM_CELLS
+	var least: float = INF
+	self.enemies.front = -1
 	var enemies: TdEnemies = _sim.enemies
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0:
@@ -145,6 +147,9 @@ func _watch_box(box: Vector3, delta: float) -> void:
 			var left: float = float(_sim.grid.dist[TdGrid.index_of(cell)])
 			if left >= 0.0:
 				near = minf(near, left)
+				if left < least:
+					least = left
+					self.enemies.front = slot
 	var wanted: float = 1.0 - near / ALARM_CELLS
 	_alarm_level = move_toward(_alarm_level, wanted, delta * 2.0)
 	_alarm.visible = _alarm_level > 0.02
@@ -524,6 +529,7 @@ func _apply_camera() -> void:
 	camera.position = _target + back * _distance
 	camera.look_at(_target, Vector3.UP)
 	fx.eye = back
+	enemies.eye = back
 	fx.portrait = _aspect < 1.0
 	toys.size = PORTRAIT_TOYS if _aspect < 1.0 else 1.0
 

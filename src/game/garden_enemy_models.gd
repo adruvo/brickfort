@@ -7,17 +7,18 @@ extends RefCounted
 ## Long and flat, with a big pair of pincers at the end.
 static func earwig(kit: MeshKit) -> void:
 	var tone: Color = GameColors.EARWIG
-	for part: int in 5:
-		var t: float = float(part) / 4.0
-		var size: float = lerpf(0.115, 0.085, t)
+	kit.ball(Vector3(0.0, 0.09, -0.08), Vector3(0.055, 0.06, 0.2), tone.darkened(0.6), 8, 5)
+	for part: int in 4:
+		var t: float = float(part) / 3.0
+		var size: float = lerpf(0.12, 0.085, t)
 		kit.ball(
-			Vector3(0.0, 0.11, 0.08 - t * 0.32),
-			Vector3(size, 0.085, 0.085),
-			tone if part % 2 == 0 else tone.lightened(0.16),
+			Vector3(0.0, 0.11, 0.05 - t * 0.29),
+			Vector3(size, 0.085, 0.042),
+			tone.lightened(0.14) if part % 2 == 0 else tone.darkened(0.25),
 			10,
 			6
 		)
-	kit.ball(Vector3(0.0, 0.14, 0.2), Vector3(0.11, 0.09, 0.1), Color("c4622e"), 10, 6)
+	kit.ball(Vector3(0.0, 0.14, 0.19), Vector3(0.12, 0.1, 0.1), Color("e8853c"), 12, 7)
 	for side: float in [-1.0, 1.0]:
 		kit.ball(Vector3(side * 0.06, 0.19, 0.26), Vector3.ONE * 0.034, Color.WHITE, 8, 5)
 		kit.ball(Vector3(side * 0.06, 0.19, 0.288), Vector3.ONE * 0.017, GameColors.INK, 6, 4)
@@ -27,7 +28,7 @@ static func earwig(kit: MeshKit) -> void:
 		for piece: int in 5:
 			var t: float = float(piece) / 4.0
 			var out: float = side * (0.03 + 0.11 * sin(t * PI))
-			var at: Vector3 = Vector3(out, 0.12, -0.3 - t * 0.24)
+			var at: Vector3 = Vector3(out, 0.12, -0.27 - t * 0.17)
 			kit.ball(at, Vector3.ONE * lerpf(0.042, 0.02, t), Color("ffb347"), 8, 5)
 	EnemyModels.legs(kit, 3, 0.18, 0.06, 0.11)
 
