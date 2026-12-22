@@ -29,6 +29,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5i. Polish 0.9.7 | one kind of hand at a time: fingers only in portrait, a gamepad only on the Deck, every page in Slovak | done |
 | 5j. Look 0.10.0 | the visual round: readable crowds, materials and light, rooms with walls, living toys, menus made of bricks | done |
 | 5k. Look 0.11.0 | the play view gets the room of the menu, bugs that stay apart, moments to remember, a tray without blank paper, a run won by gamepad | done |
+| 5l. Look 0.12.0 | portrait shows the room, the tray is furniture of the room, bugs in a row are single bugs, night after a loss, results with pictures | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -263,6 +264,33 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.12.0
+
+The third visual round, portrait first. No rule, number, puzzle or save changed.
+
+Played as a buyer from the first start to the ending and an endless run, the ten worst things were:
+
+1. Silverfish and earwigs were one ribbon, the kitchen fight a clump. **Fixed.**
+2. On a phone the room was a thin slice above the rug. **Fixed.**
+3. The tray was a cream block with fourteen cream tiles, blank in wave 1. **Fixed.**
+4. Winning and losing ended in a page of text over a dark blur. **Fixed.**
+5. A lost run hardly looked different from a running one, least of all in the attic. **Fixed.**
+6. The sun on the green rug was acid yellow-green. **Fixed.**
+7. The cards of the HUD covered the windows. **Fixed**, two small buttons are left.
+8. A boss told its trait twice at once, and after a win the big button led to a puzzle box
+   instead of the next room. **Fixed.**
+9. In a late fight toys, shots and paper scraps still lie over the bugs on the busiest corner.
+10. The cards of the menus all look alike, and the tagline was hard to read on the pillow (the
+    tagline is fixed).
+
+- Portrait: a lower camera with a wider lens and a tray that is only as high as it must be. The bed,
+  the oven, the tub, the round window and the hedge stand whole above the rug. Tiles keep their size.
+- The tray is made of the wood or paint of its room, with niches for the toys, a slate for the news
+  and paper notes for the bugs. The numbers of the run stand on its upper board.
+- Crowds: one solid shape per bug without plates and feelers, two files, light and dark in turns.
+- A loss: night falls over the room, only the toy box keeps a pool of light.
+- The results show the boss that was popped or the bug that got in, and the toy of the run.
 
 ## Done in 0.11.0
 

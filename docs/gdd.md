@@ -78,7 +78,7 @@ build phase                               wave
 - The tray shows which bugs come next and how many. A bug met for the first time is
   introduced with one sentence about how to fight it.
 - News, tips, refusals and the health of a boss share one lane on top of the tray, so nothing
-  ever covers the rug (`TrayBoard`). The length of the bugs' way stands in the top bar next
+  ever covers the rug (`TrayBoard`). The length of the bugs' way stands on the tray next
   to three arrows, and shows the change while a brick is held: it is what a maze is about.
 - The shop shows only toys the player has. Few toys get big tiles, up to 14 still fit. A toy
   the coins do not reach has a pale tile and a red price, its picture stays readable.
@@ -139,7 +139,7 @@ In the other rooms the player makes one way longer and longer. Here a maze that 
 one place of the box is a short cut three waves later. What works is a long trunk near the
 holes, which every way has to use, with the toys along it, and short branches to the three
 places. Nothing about it is a surprise: a ghost of the wagon and orange arrows show the next
-place and the way there all the time, the top bar shows both lengths ("38 (31)"), and the
+place and the way there all the time, the tray shows both lengths ("38 (31)"), and the
 number of the second one changes while a brick is held. A brick that would cut off any of the
 three places is refused.
 
