@@ -13,7 +13,7 @@ static func silverfish(kit: MeshKit) -> void:
 		kit.ball(
 			Vector3(0.0, 0.08 + size * 0.3, 0.17 - t * 0.42),
 			Vector3(size, size * 0.6, 0.075),
-			tone.lightened(0.2) if part % 2 == 0 else tone.darkened(0.08),
+			tone.lightened(0.18) if part % 2 == 0 else tone.darkened(0.16),
 			10,
 			5
 		)

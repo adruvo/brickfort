@@ -1,9 +1,14 @@
 class_name FxLayer
 extends Node3D
-## Short lived effects from pools: tracers, beams, water streams, splash rings, dust and
+## Short lived effects from pools: shots with a shape per toy, hits, splash rings, dust and
 ## pop bursts, and the projectiles in flight. Nothing is created while playing.
 
+## How a shot looks (streak.gdshader) and how it lands (flash.gdshader).
+enum Shape { DART, LASER, WATER, BLOB, LIGHTNING, TONGUE }
+enum Hit { STAR, SPLASH, SPLAT, SPARKS, CLOUD }
+
 const STREAKS: int = 48
+const HITS: int = 28
 const RINGS: int = 24
 const BURSTS: int = 14
 ## Pops have pools of their own: in a crowd the hits of every toy would take the pieces and
@@ -17,11 +22,20 @@ const NUMBERS: int = 14
 const NUMBER_SECONDS: float = 0.9
 const ARC_HEIGHT: float = 1.7
 
+## Where the camera looks from, and whether the rug is shown on a phone (RoomView).
+var eye: Vector3 = Vector3.UP
+var portrait: bool = false
+
 var _streaks: Array[MeshInstance3D] = []
 var _streak_life: PackedFloat32Array = PackedFloat32Array()
 var _streak_total: PackedFloat32Array = PackedFloat32Array()
 var _streak_materials: Array[ShaderMaterial] = []
 var _next_streak: int = 0
+var _hits: Array[MeshInstance3D] = []
+var _hit_life: PackedFloat32Array = PackedFloat32Array()
+var _hit_total: PackedFloat32Array = PackedFloat32Array()
+var _hit_materials: Array[ShaderMaterial] = []
+var _next_hit: int = 0
 var _rings: Array[MeshInstance3D] = []
 var _ring_life: PackedFloat32Array = PackedFloat32Array()
 var _ring_size: PackedFloat32Array = PackedFloat32Array()
@@ -49,12 +63,12 @@ var _shadows: MultiMesh = MultiMesh.new()
 
 
 func _ready() -> void:
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(1.0, 1.0, 1.0)
+	var ribbon: PlaneMesh = PlaneMesh.new()
+	ribbon.size = Vector2(1.0, 1.0)
 	for index: int in STREAKS:
 		var streak: MeshInstance3D = MeshInstance3D.new()
-		var material: ShaderMaterial = GameMaterials.glow(Color.WHITE)
-		streak.mesh = box
+		var material: ShaderMaterial = GameMaterials.streak()
+		streak.mesh = ribbon
 		streak.material_override = material
 		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		streak.visible = false
@@ -63,9 +77,23 @@ func _ready() -> void:
 		_streak_materials.append(material)
 		_streak_life.append(0.0)
 		_streak_total.append(1.0)
+	var card_mesh: QuadMesh = QuadMesh.new()
+	card_mesh.size = Vector2(2.0, 2.0)
+	for index: int in HITS + POPS:
+		var flash: MeshInstance3D = MeshInstance3D.new()
+		var material: ShaderMaterial = GameMaterials.flash()
+		flash.mesh = card_mesh
+		flash.material_override = material
+		flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flash.visible = false
+		add_child(flash)
+		_hits.append(flash)
+		_hit_materials.append(material)
+		_hit_life.append(0.0)
+		_hit_total.append(1.0)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
-	for index: int in RINGS + POPS:
+	for index: int in RINGS:
 		var ring: MeshInstance3D = MeshInstance3D.new()
 		var material: ShaderMaterial = GameMaterials.ring(Color.WHITE, 0.25)
 		ring.mesh = plane
@@ -110,18 +138,32 @@ func _ready() -> void:
 	_add_shadows()
 
 
-## A glowing line that fades: a tracer, a beam or a water jet.
-func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: float) -> void:
+## A shot on its way: a flat ribbon that faces the camera. The shape says which toy it was.
+func streak(
+	from: Vector3,
+	to: Vector3,
+	color: Color,
+	width: float,
+	seconds: float,
+	shape: Shape = Shape.DART
+) -> void:
 	var index: int = _next_streak
 	_next_streak = (_next_streak + 1) % STREAKS
 	var node: MeshInstance3D = _streaks[index]
 	var length: float = maxf(from.distance_to(to), 0.01)
 	node.visible = true
 	node.position = (from + to) * 0.5
-	var up: Vector3 = Vector3.UP if absf((to - from).normalized().y) < 0.95 else Vector3.RIGHT
-	node.basis = Basis.looking_at(to - from, up).scaled(Vector3(width, width, length))
-	_streak_materials[index].set_shader_parameter("color", color)
-	_streak_materials[index].set_shader_parameter("fade", 1.0)
+	var way: Vector3 = (to - from) / length
+	var side: Vector3 = way.cross(eye).normalized()
+	if portrait:
+		width *= 1.3
+	node.basis = Basis(side * width, side.cross(-way), -way * length)
+	var material: ShaderMaterial = _streak_materials[index]
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("alpha", color.a)
+	material.set_shader_parameter("fade", 1.0)
+	material.set_shader_parameter("style", shape)
+	material.set_shader_parameter("span", length / width)
 	_streak_life[index] = seconds
 	_streak_total[index] = seconds
 
@@ -132,10 +174,32 @@ func ring(at: Vector3, radius: float, color: Color, seconds: float = 0.35) -> vo
 	_next_ring = (_next_ring + 1) % RINGS
 
 
-## A bug that pops: bits of its color fly off and a light puff grows where it stood. From
-## pools of their own, so the hits around it cannot take them away.
+## Where a shot lands: a small card with the shape of the hit.
+func hit(at: Vector3, radius: float, color: Color, kind: Hit, seconds: float = 0.2) -> void:
+	_hit_in(_next_hit, at, radius, color, kind, seconds)
+	_next_hit = (_next_hit + 1) % HITS
+
+
+func _hit_in(
+	index: int, at: Vector3, radius: float, color: Color, kind: Hit, seconds: float
+) -> void:
+	var node: MeshInstance3D = _hits[index]
+	node.visible = true
+	node.position = at
+	node.scale = Vector3.ONE * radius * (1.25 if portrait else 1.0)
+	var material: ShaderMaterial = _hit_materials[index]
+	material.set_shader_parameter("color", color)
+	material.set_shader_parameter("style", kind)
+	material.set_shader_parameter("turn", float(index) * 0.77)
+	material.set_shader_parameter("fade", 1.0)
+	_hit_life[index] = seconds
+	_hit_total[index] = seconds
+
+
+## A bug that pops: bits of its color fly off and a cloud bursts where it stood. From pools of
+## their own, so the hits around it cannot take them away.
 func pop(at: Vector3, color: Color, bits: int, size: float, puff: float, puff_color: Color) -> void:
-	_ring_in(RINGS + _next_pop, Vector3(at.x, 0.05, at.z), puff, puff_color, 0.4)
+	_hit_in(HITS + _next_pop, at, puff, puff_color, Hit.CLOUD, 0.34)
 	_burst_in(BURSTS + _next_pop, at, color, bits, 2.6, size)
 	_next_pop = (_next_pop + 1) % POPS
 
@@ -235,6 +299,12 @@ func update(combat: TdCombat, alpha: float, delta: float) -> void:
 		else:
 			var fade: float = _streak_life[index] / _streak_total[index]
 			_streak_materials[index].set_shader_parameter("fade", fade)
+	for index: int in _hits.size():
+		if _hit_life[index] <= 0.0:
+			continue
+		_hit_life[index] -= delta
+		_hits[index].visible = _hit_life[index] > 0.0
+		_hit_materials[index].set_shader_parameter("fade", _hit_life[index] / _hit_total[index])
 	for index: int in _rings.size():
 		if _ring_life[index] <= 0.0:
 			continue

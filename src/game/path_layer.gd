@@ -7,15 +7,17 @@ const HEIGHT: float = 0.03
 var _capacity: int = TdGrid.SIZE * 2
 
 
-func _init(color: Color, strength: float) -> void:
+## threat 1: the lane turns red toward the toy box while a wave runs.
+func _init(color: Color, strength: float, threat: float = 0.0) -> void:
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(1.0, 1.0)
 	multimesh.mesh = plane
 	multimesh.instance_count = _capacity
 	multimesh.visible_instance_count = 0
-	material_override = GameMaterials.path(color, strength)
+	material_override = GameMaterials.path(color, strength, threat)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -49,6 +51,8 @@ func show_paths(
 				next = here + (here - before)
 			var basis: Basis = Basis.looking_at(next - here, Vector3.UP)
 			multimesh.set_instance_transform(slot, Transform3D(basis, here))
+			var share: float = float(step) / float(maxi(cells.size() - 1, 1))
+			multimesh.set_instance_custom_data(slot, Color(share, 0.0, 0.0, 0.0))
 			slot += 1
 	multimesh.visible_instance_count = slot
 

@@ -64,39 +64,26 @@ const FLASH_OF_KIND: PackedFloat32Array = [
 	0.8,
 	0.2
 ]
-## Small bugs show their health only this long after a hit, so a crowd stays readable.
-const BAR_TICKS: float = 18.0
-## Kinds that take many hits and keep their health bar.
-const TOUGH: Array[bool] = [
-	false,
-	false,
-	true,
-	true,
-	false,
-	true,
-	false,
-	false,
-	false,
-	true,
-	true,
-	false,
-	true,
-	true,
-	true,
-	true,
-	false,
-	true,
-	false,
-	true,
-	false,
-	true,
-]
+## Bugs show their health only this long after a hit and only once they lost a good part of it:
+## a crowd stays a crowd of bugs and not one of bars.
+const BAR_TICKS: float = 26.0
+const BAR_FROM: float = 0.7
+## Champions show it from the first hit on.
+const BAR_FROM_CHAMPION: float = 0.97
+## Bugs that popped stay this long, pressed flat and white, before they are gone. A boss swells
+## and shakes first.
+const GONE_SECONDS: float = 0.16
+const BOSS_GONE_SECONDS: float = 0.75
+const GONE_CAPACITY: int = 24
+## A boss drops in: ticks until it lands (the second drum of its call), and from how high.
+const BOSS_DROP_TICKS: float = 13.0
+const BOSS_DROP: float = 3.2
 const MAX_BOW: float = 1.5
 const CHAMPION_SIZE: float = 1.35
 ## Sideways distance of a wide bug from the middle of the path, in cells.
 const LANE_OFFSET: float = 0.22
-const BAR_SIZE: float = 1.0
-const BAR_CROWD_SIZE: float = 1.35
+const BAR_SIZE: float = 0.95
+const BAR_CROWD_SIZE: float = 1.15
 const BAR_BOSS_SIZE: float = 2.4
 
 var _multis: Array[MultiMesh] = []
@@ -107,6 +94,8 @@ var _yaw_born: PackedInt32Array = PackedInt32Array()
 ## How many cells a thrown bug had to fly when it took off, 0 for who walks.
 var _flight: PackedFloat32Array = PackedFloat32Array()
 var _bar_count: int = 0
+## Where every slot was drawn last, to find the turn of a bug that popped.
+var _seen_at: PackedVector3Array = PackedVector3Array()
 ## Health of the bugs per cell, for the shared bars.
 var _cell_hp: PackedFloat32Array = PackedFloat32Array()
 var _cell_max: PackedFloat32Array = PackedFloat32Array()
@@ -114,7 +103,11 @@ var _cell_x: PackedFloat32Array = PackedFloat32Array()
 var _cell_z: PackedFloat32Array = PackedFloat32Array()
 var _cell_y: PackedFloat32Array = PackedFloat32Array()
 var _cell_bugs: PackedInt32Array = PackedInt32Array()
-var _cell_show: PackedByteArray = PackedByteArray()
+var _cell_show: PackedFloat32Array = PackedFloat32Array()
+## Bugs that just popped: kind, seconds left, where and how big they were.
+var _gone_kind: PackedInt32Array = PackedInt32Array()
+var _gone_left: PackedFloat32Array = PackedFloat32Array()
+var _gone_at: Array[Transform3D] = []
 
 
 func _ready() -> void:
@@ -135,7 +128,7 @@ func _ready() -> void:
 	_bars.transform_format = MultiMesh.TRANSFORM_3D
 	_bars.use_custom_data = true
 	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.56, 0.1)
+	quad.size = Vector2(0.62, 0.124)
 	_bars.mesh = quad
 	_bars.instance_count = BAR_CAPACITY
 	_bars.visible_instance_count = 0
@@ -156,6 +149,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		_yaw.resize(enemies.count)
 		_yaw_born.resize(enemies.count)
 		_flight.resize(enemies.count)
+		_seen_at.resize(enemies.count)
 	var turn: float = minf(delta * 10.0, 1.0)
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0:
@@ -205,11 +199,16 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			var side: float = LANE_OFFSET if enemies.lane[slot] == 0 else -LANE_OFFSET
 			aside = Vector2(cos(yaw), -sin(yaw)) * side
 		var origin: Vector3 = RoomSpace.world(x + aside.x, y + aside.y, height)
+		_seen_at[slot] = origin
 		var basis: Basis = Basis(Vector3.UP, yaw)
 		if rolled:
 			# About the middle of the ball, not about the floor.
 			basis *= Basis(Vector3.RIGHT, float(enemies.tick + slot) * ROLL_SPEED)
 			origin += (Vector3.UP - basis * Vector3.UP) * 0.24 * size
+		if EnemyCatalog.is_boss(kind) and not Juice.reduced_motion:
+			var age: float = float(enemies.tick - enemies.born_tick[slot]) + alpha
+			origin.y += _drop_height(age)
+			basis = basis.scaled(_landing(age))
 		basis = basis.scaled(Vector3.ONE * size)
 		multi.set_instance_transform(used, Transform3D(basis, origin))
 		var since_hit: float = float(enemies.tick - enemies.hit_tick[slot])
@@ -239,12 +238,78 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 				enemies.hp[slot] / enemies.max_hp[slot]
 			)
 			continue
-		var fresh_hit: bool = since_hit < BAR_TICKS and enemies.hp[slot] < enemies.max_hp[slot]
-		_add_to_cell(enemies, slot, origin, fresh_hit or TOUGH[kind] or champion)
+		var share: float = enemies.hp[slot] / enemies.max_hp[slot]
+		var shown: float = 0.0
+		if since_hit < BAR_TICKS and share < (BAR_FROM_CHAMPION if champion else BAR_FROM):
+			shown = clampf((BAR_TICKS - since_hit) / 8.0, 0.0, 1.0)
+		if shown > 0.0:
+			_add_to_cell(enemies, slot, origin, shown)
+	_draw_gone(delta)
 	for index: int in _multis.size():
 		_multis[index].visible_instance_count = _used[index]
 	_draw_cell_bars()
 	_bars.visible_instance_count = _bar_count
+
+
+## A bug popped here. It stays for a blink, pressed flat; a boss swells up first.
+func gone(kind: int, at: Vector3) -> void:
+	if Juice.reduced_motion or _gone_kind.size() >= GONE_CAPACITY:
+		return
+	var yaw: float = 0.0
+	var best: float = 1.0
+	for slot: int in _seen_at.size():
+		var away: float = Vector2(_seen_at[slot].x - at.x, _seen_at[slot].z - at.z).length()
+		if away < best and slot < _yaw.size():
+			best = away
+			yaw = _yaw[slot]
+	_gone_kind.append(kind)
+	_gone_left.append(BOSS_GONE_SECONDS if EnemyCatalog.is_boss(kind) else GONE_SECONDS)
+	var basis: Basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * EnemyModels.DRAW_SCALE[kind])
+	_gone_at.append(Transform3D(basis, Vector3(at.x, EnemyModels.DRAW_HEIGHT[kind], at.z)))
+
+
+func _draw_gone(delta: float) -> void:
+	for index: int in range(_gone_kind.size() - 1, -1, -1):
+		_gone_left[index] -= delta
+		if _gone_left[index] <= 0.0:
+			_gone_kind.remove_at(index)
+			_gone_left.remove_at(index)
+			_gone_at.remove_at(index)
+			continue
+		var kind: int = _gone_kind[index]
+		var mesh_slot: int = MESH_OF_KIND[kind]
+		var used: int = _used[mesh_slot]
+		if used >= _multis[mesh_slot].instance_count:
+			continue
+		var place: Transform3D = _gone_at[index]
+		var stretch: Vector3
+		if EnemyCatalog.is_boss(kind):
+			var t: float = 1.0 - _gone_left[index] / BOSS_GONE_SECONDS
+			var swell: float = 1.0 + 0.3 * t * t + 0.05 * sin(t * 60.0) * t
+			stretch = Vector3(swell, swell * (1.0 + 0.12 * sin(t * 40.0) * t), swell)
+			place.origin.x += sin(t * 90.0) * 0.07 * t
+		else:
+			var t: float = 1.0 - _gone_left[index] / GONE_SECONDS
+			stretch = Vector3(1.0 + 0.4 * t, 1.0 - 0.72 * t, 1.0 + 0.4 * t)
+		place.basis = place.basis * Basis.from_scale(stretch)
+		_multis[mesh_slot].set_instance_transform(used, place)
+		var white: float = 0.85 * FramePacing.flash
+		_multis[mesh_slot].set_instance_custom_data(used, Color(0.0, white, 0.0, 0.0))
+		_used[mesh_slot] = used + 1
+
+
+## A boss falls onto the rug and presses itself flat as it lands.
+static func _drop_height(age: float) -> float:
+	var left: float = clampf(1.0 - age / BOSS_DROP_TICKS, 0.0, 1.0)
+	return BOSS_DROP * (1.0 - (1.0 - left) * (1.0 - left)) * left
+
+
+static func _landing(age: float) -> Vector3:
+	var after: float = age - BOSS_DROP_TICKS
+	if after < 0.0:
+		return Vector3(0.92, 1.12, 0.92)
+	var ring: float = exp(-after * 0.16) * cos(after * 0.55) * 0.34
+	return Vector3(1.0 + ring * 0.6, 1.0 - ring, 1.0 + ring * 0.6)
 
 
 func _add_model(mesh: ArrayMesh, capacity: int) -> void:
@@ -267,7 +332,7 @@ func _add_model(mesh: ArrayMesh, capacity: int) -> void:
 	add_child(instance)
 
 
-func _add_to_cell(enemies: TdEnemies, slot: int, origin: Vector3, wants_bar: bool) -> void:
+func _add_to_cell(enemies: TdEnemies, slot: int, origin: Vector3, shown: float) -> void:
 	var cell_x: int = clampi(floori(enemies.x[slot]), 0, TdGrid.WIDTH - 1)
 	var cell_y: int = clampi(floori(enemies.y[slot]), 0, TdGrid.HEIGHT - 1)
 	var cell: int = cell_y * TdGrid.WIDTH + cell_x
@@ -277,21 +342,20 @@ func _add_to_cell(enemies: TdEnemies, slot: int, origin: Vector3, wants_bar: boo
 		_cell_x[cell] = 0.0
 		_cell_y[cell] = 0.0
 		_cell_z[cell] = 0.0
-		_cell_show[cell] = 0
+		_cell_show[cell] = 0.0
 	_cell_bugs[cell] += 1
 	_cell_hp[cell] += enemies.hp[slot]
 	_cell_max[cell] += enemies.max_hp[slot]
 	_cell_x[cell] += origin.x
 	_cell_z[cell] += origin.z
 	_cell_y[cell] = maxf(_cell_y[cell], EnemyModels.BAR_HEIGHT[enemies.kind[slot]])
-	if wants_bar:
-		_cell_show[cell] = 1
+	_cell_show[cell] = maxf(_cell_show[cell], shown)
 
 
 func _draw_cell_bars() -> void:
 	for cell: int in TdGrid.SIZE:
 		var bugs: int = _cell_bugs[cell]
-		if bugs == 0 or _cell_show[cell] == 0:
+		if bugs == 0 or _cell_show[cell] <= 0.0:
 			continue
 		var share: float = _cell_hp[cell] / maxf(_cell_max[cell], 0.001)
 		if share >= 0.995:
@@ -299,12 +363,12 @@ func _draw_cell_bars() -> void:
 		var middle: Vector3 = Vector3(
 			_cell_x[cell] / float(bugs), _cell_y[cell], _cell_z[cell] / float(bugs)
 		)
-		_bar(middle, BAR_SIZE if bugs < 3 else BAR_CROWD_SIZE, share)
+		_bar(middle, BAR_SIZE if bugs < 3 else BAR_CROWD_SIZE, share, _cell_show[cell])
 
 
-func _bar(at: Vector3, size: float, share: float) -> void:
+func _bar(at: Vector3, size: float, share: float, solid: float = 1.0) -> void:
 	if _bar_count >= BAR_CAPACITY or share >= 0.995:
 		return
 	_bars.set_instance_transform(_bar_count, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
-	_bars.set_instance_custom_data(_bar_count, Color(share, 0.0, 0.0, 0.0))
+	_bars.set_instance_custom_data(_bar_count, Color(share, solid, 0.0, 0.0))
 	_bar_count += 1
