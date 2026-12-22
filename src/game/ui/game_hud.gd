@@ -246,6 +246,7 @@ func refresh(sim: TdSim) -> void:
 	var boxed: bool = sim.plan.is_puzzle()
 	_puzzle_row.visible = boxed and building and not placing and selected == null
 	puzzle_note.show_box(-1 if _portrait or tower.visible else puzzle_number - 1)
+	shop.boxed = boxed
 	shop.refresh(sim, armed_toy)
 	undo_button.visible = not placing and sim.can_undo_brick()
 	var full: bool = offers.visible or _place_row.visible or tower.visible
@@ -259,7 +260,7 @@ func refresh(sim: TdSim) -> void:
 		var taken: float = (
 			HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH_WIDE + STRIP_ROOM + GAP * 4.0
 		)
-		taken += OFFER_HIGH_WIDE + GAP if full else 0.0
+		taken += (OFFER_HIGH_WIDE + GAP) * float(full) + PuzzleNote.TAKEN * float(boxed)
 		shop.grow(_tray_height() - frame - taken)
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too, or the
 	# three rows of a phone, that never shrink under a finger.

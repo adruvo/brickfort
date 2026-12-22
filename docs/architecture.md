@@ -295,7 +295,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
                                when room is short. Tall phones show the names, and so do the narrow
                                niches beside the rug: on a paper label of two lines, with letters of
-                               one size for all (`ToyButton.letters_for`). `peeked` says which
+                               one size for all (`ToyButton.letters_for`). The toys of a puzzle
+                               box stand in one row there (`boxed`). `peeked` says which
                                toy is under the pointer, the finger or the focus
     ToyCard                    name, price, effect, numbers and the next step of that toy, before a
                                coin is spent

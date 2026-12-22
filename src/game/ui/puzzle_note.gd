@@ -1,10 +1,12 @@
 class_name PuzzleNote
 extends PanelContainer
-## The lid of the puzzle box in the tray beside the rug: the stars it can give, and the task, which
-## the lane above only shows until the first brick lies.
+## The lid of the puzzle box in the tray beside the rug: the stars it can give, and the task. The
+## lane above has the task only where this note has no room.
 
 const LID: Vector2 = Vector2(118.0, 150.0)
 const STAR: float = 40.0
+## The height of this note and of the row with the hint, taken from the free room of the tray.
+const TAKEN: float = 300.0
 
 var index: int = -1
 
@@ -30,6 +32,11 @@ func _init() -> void:
 	_task.theme_type_variation = &"SmallBoldLabel"
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_task.add_theme_font_size_override("font_size", 26)
+	# The lid gives the note its height, three lines fit beside it. A label that wraps would ask for a
+	# line per word before its first layout, and the note of the wave below would get no room.
+	_task.clip_text = true
+	_task.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_task.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.add_child(_task)
 	_stars.custom_minimum_size.y = STAR
 	_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,6 +59,11 @@ func show_box(puzzle: int) -> void:
 	plan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_holder.add_child(plan)
 	_task.text = PuzzleCatalog.puzzle(puzzle).text_key()
+
+
+## The lane need not repeat what the note says.
+func says(key: String) -> bool:
+	return visible and _task.text == key
 
 
 ## Two stars, golden once earned.

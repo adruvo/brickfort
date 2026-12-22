@@ -157,6 +157,53 @@ func test_names_tricks_and_helpers_stand_beside_the_rug() -> void:
 		assert_int(pictures).is_greater_equal(kinds * 3)
 
 
+## The tray of a puzzle box beside the rug: its task once, the bug with its trait and its helpers.
+func test_a_puzzle_box_tells_its_task_once_and_the_trait_of_its_bug() -> void:
+	RunRequest.mode = RunRequest.Mode.PUZZLE
+	RunRequest.puzzle = 0
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var game: Game = runner.scene()
+	game.hud.layout(false)
+	game.hud.refresh(game.sim)
+	game.build.changed.emit()
+	await runner.simulate_frames(3)
+	assert_bool(game.hud.puzzle_note.visible).is_true()
+	assert_str(game.hud.tip_key()).is_not_equal(game.hud.puzzle_note._task.text)
+	assert_int(_count(game.hud.strip, "BugFacts")).is_equal(1)
+
+
+## The start button once hung over the edge of the screen in the boxes with four toys.
+func test_every_puzzle_box_fits_beside_the_rug() -> void:
+	for id: String in PuzzleCatalog.ids():
+		MetaProgress.record_puzzle(Save.data, id, true)
+	for language: String in ["en", "sk"]:
+		Settings.set_language(language)
+		for index: int in PuzzleCatalog.ids().size():
+			RunRequest.mode = RunRequest.Mode.PUZZLE
+			RunRequest.puzzle = index
+			var hud: GameHud = await _box_hud(index)
+			var tray: PanelContainer = hud.find_child("Tray", false, false)
+			# The window of the tests is 120 units higher than one of 16:9, and the note and the
+			# niches grow into that: without it all but the note may take 950 of 1080.
+			var most: float = tray.get_combined_minimum_size().y
+			most -= hud.strip.get_combined_minimum_size().y
+			most += hud.shop.least_height() - hud.shop.get_combined_minimum_size().y
+			assert_float(most).is_less_equal(950.0)
+			assert_int(_count(hud.strip, "BugFacts")).is_greater(0)
+
+
+func _box_hud(index: int) -> GameHud:
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(2)
+	var game: Game = runner.scene()
+	assert_int(game.hud.puzzle_number).is_equal(index + 1)
+	game.hud.layout(false)
+	game.hud.refresh(game.sim)
+	await runner.simulate_frames(3)
+	return game.hud
+
+
 func _count(parent: Node, prefix: String) -> int:
 	var count: int = 0
 	for child: Node in parent.find_children("*", "", true, false):

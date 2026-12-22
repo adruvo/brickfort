@@ -31,6 +31,8 @@ const TALLEST: float = 1200.0
 
 var buttons: Array[ToyButton] = []
 var rows: int = 1
+## The toys of a puzzle box stand in one row beside the rug.
+var boxed: bool = false
 
 var _shown: int = -1
 var _high: float = 0.0
@@ -120,7 +122,10 @@ func fit(count: int) -> void:
 			columns = 4 if count <= FEW else (5 if _is_tall() else ceili(float(count) / 2.0))
 	elif count >= MANY:
 		columns = 5
-	_labelled = not _portrait and count >= MANY and not Mobile.is_phone()
+	elif boxed:
+		# The task of the box, the hint and the bricks need the room of a second row.
+		columns = clampi(count, 3, 5)
+	_labelled = columns > 3 and not _portrait and not Mobile.is_phone()
 	rows = maxi(ceili(float(count) / float(columns)), 1)
 	if _portrait:
 		_high = TILE_PORTRAIT[mini(rows, TILE_PORTRAIT.size() - 1)]

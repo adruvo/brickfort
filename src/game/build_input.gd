@@ -436,6 +436,7 @@ func update_view() -> void:
 	hud.status_bad = bad
 	hud.refresh(sim)
 	var tip: String = "" if blocked or sim.phase == TdSim.Phase.WAVE else puzzle_tip
+	tip = "" if hud.puzzle_note.says(tip) else tip
 	if tip.is_empty() and not blocked:
 		tip = BuildTips.tip(sim, mode == Mode.PIECE, mode == Mode.TOY)
 		tip = BuildTips.worded(tip, InputHints.device == InputGlyphs.Device.GAMEPAD)

@@ -11,8 +11,11 @@ extends Button
 const BOARD: float = 36.0
 ## Under this width a niche shows picture and price only.
 const NARROW: float = 160.0
-## From this height on the picture stands above the price, over the whole width.
+## From this height on the toy on a label stands in the middle of its niche.
 const TALL: float = 140.0
+## From this height on the picture stands above the price, over the whole width. In a lower niche
+## the price would leave the toy the size of a thumbnail.
+const STACKED: float = 168.0
 ## A tile wider than this many times its height has the price beside the toy, not under it.
 const WIDE: float = 1.35
 const COIN_SIDE: float = 26.0
@@ -201,7 +204,7 @@ func _place() -> void:
 		_place_labelled()
 		return
 	_label = Rect2()
-	var tall: bool = not narrow and size.y >= TALL and size.x < size.y * WIDE
+	var tall: bool = not narrow and size.y >= STACKED and size.x < size.y * WIDE
 	var niche: Rect2 = Rect2(Vector2(5.0, 6.0), size - Vector2(10.0, BOARD + 4.0))
 	_name.visible = not narrow
 	_tag = Rect2(6.0, size.y - BOARD, size.x - 12.0, BOARD - 4.0)
