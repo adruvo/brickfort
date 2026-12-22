@@ -265,6 +265,18 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
 
+## Done in 0.12.1
+
+The owner played it and the screen shook far too much. Every impact of every toy added to the shake,
+so with many toys it never stopped.
+
+- The screen shake is gone, with its setting. So are the zoom at the drums of a boss, at its fall, at
+  the last bug and at a cleared boss wave. The camera stands still from the first wave to the last,
+  a test guards it (`test_the_camera_never_moves_during_a_wave`).
+- Time slows only for the fall of a boss and the last bug of a wave.
+- The light of a boss comes and goes slowly. The wagon rocks instead of rattling, resting toys breathe
+  and turn less, the coins of the tray no longer jump with every pop.
+
 ## Done in 0.12.0
 
 The third visual round, portrait first. No rule, number, puzzle or save changed.
