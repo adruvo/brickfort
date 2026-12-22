@@ -93,7 +93,7 @@ HUD_WAVE,Wave {wave}/{count},Vlna {wave}/{count}
 HUD_SKIP,Skip,Vynechať
 HUD_START,Start wave {wave},Spustiť vlnu {wave}
 HUD_BUGS_LEFT,Bugs left: {count},Zostáva chrobákov: {count}
-HUD_WAVE_LEFT,Wave {wave}: {count} bugs left,Vlna {wave}: zostáva {count}
+HUD_WAVE_LEFT,"Wave {wave}, bugs left: {count}","Vlna {wave}, zostáva chrobákov: {count}"
 HUD_TOWER,{name} - level {level},{name} - úr. {level}
 HUD_MAX_LEVEL,This toy has everything. Nothing left to upgrade.,Táto hračka má všetko. Už niet čo vylepšiť.
 HUD_SELL,Sell,Predať

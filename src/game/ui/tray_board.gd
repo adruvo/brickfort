@@ -6,7 +6,7 @@ extends PanelContainer
 ## wave how many of its bugs are still about. A tile under the pointer or in focus is explained
 ## here as long as it is looked at (peek).
 
-const TALL: float = 92.0
+const TALL: float = 86.0
 const LOW: float = 74.0
 const FONT_SIZES: Array[int] = [28, 26, 24, 22, 20, 18]
 

@@ -10,8 +10,9 @@ signal peeked(toy: int, by_keys: bool)
 const GAP: float = 10.0
 ## Tile heights by the number of rows, never under the 44 pixels of a finger on a phone. On a tall
 ## phone every niche carries its name, also with all toys. On a short one more than FEW toys stand
-## in two rows of narrow niches without names, and so they do in landscape from MANY toys on: there
-## the ToyCard tells the name before anything is bought.
+## in two rows of narrow niches without names. Beside the rug of a computer the narrow niches from
+## MANY toys on have a label with the name; beside that of a phone the letters would be too small
+## to read and the ToyCard tells the name before anything is bought.
 const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
 const TALL_ASPECT: float = 1.95
 const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 112.0, 92.0]
@@ -21,6 +22,8 @@ const MANY: int = 13
 ## How much a tile beside the rug may grow into free room, by the number of rows.
 const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 46.0, 40.0]
 const TILE_LEAST: float = 72.0
+## Room for the toy over a name on two lines.
+const TILE_LABELLED: float = 104.0
 ## The tray beside the rug of a phone is wider (GameHud.tray_wide), its tiles as high as a finger.
 const TILE_LEAST_WIDE: float = 122.0
 ## 16:10 screens have this much more to share than 16:9.
@@ -34,6 +37,8 @@ var _high: float = 0.0
 ## The height of a tile when the tray has room enough.
 var _wanted: float = 0.0
 var _portrait: bool = true
+## The niches are narrow and carry their names on a label.
+var _labelled: bool = false
 
 
 func setup(icons: ToyIcons) -> void:
@@ -64,6 +69,31 @@ func turn(portrait: bool) -> void:
 	_shown = -1
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED or what == NOTIFICATION_RESIZED:
+		_write_labels()
+
+
+## All labels have letters of one size: the largest that fit the longest name on sale.
+func _write_labels() -> void:
+	if buttons.is_empty() or size.x < 100.0:
+		return
+	var font: Font = ToyButton.slim(get_theme_font(&"font", &"SmallBoldLabel"))
+	var letters: int = ToyButton.LABEL_LETTERS[-1]
+	if _labelled:
+		var names: PackedStringArray = PackedStringArray()
+		for button: ToyButton in buttons:
+			if button.visible:
+				names.append(tr(ToyCatalog.name_key(button.toy)))
+		var between: float = float(get_theme_constant(&"h_separation"))
+		var wide: float = (size.x + between) / float(columns) - between
+		letters = ToyButton.letters_for(
+			names, font, Vector2(wide, buttons[0].custom_minimum_size.y)
+		)
+	for button: ToyButton in buttons:
+		button.write(_labelled, letters)
+
+
 ## Prices and light of the niches. armed: the toy in the hand, -1 without one.
 func refresh(sim: TdSim, armed: int) -> void:
 	var count: int = 0
@@ -90,6 +120,7 @@ func fit(count: int) -> void:
 			columns = 4 if count <= FEW else (5 if _is_tall() else ceili(float(count) / 2.0))
 	elif count >= MANY:
 		columns = 5
+	_labelled = not _portrait and count >= MANY and not Mobile.is_phone()
 	rows = maxi(ceili(float(count) / float(columns)), 1)
 	if _portrait:
 		_high = TILE_PORTRAIT[mini(rows, TILE_PORTRAIT.size() - 1)]
@@ -100,6 +131,7 @@ func fit(count: int) -> void:
 		_high += clampf(get_viewport_rect().size.y - 1080.0, 0.0, TALLEST - 1080.0) / 10.0
 	_wanted = _high
 	_set_high(_high)
+	_write_labels()
 
 
 func _is_tall() -> bool:
@@ -133,7 +165,8 @@ func squeeze(over: float) -> void:
 	over += (_wanted - now) * float(rows)
 	var less: float = maxf(ceilf(over / float(rows)), 0.0)
 	var wide: bool = size.x > GameHud.TRAY_WIDTH
-	var high: float = maxf(_wanted - less, TILE_LEAST_WIDE if wide else TILE_LEAST)
+	var least: float = TILE_LABELLED if _labelled else TILE_LEAST
+	var high: float = maxf(_wanted - less, TILE_LEAST_WIDE if wide else least)
 	if not is_equal_approx(high, now):
 		_set_high(high)
 
@@ -141,6 +174,7 @@ func squeeze(over: float) -> void:
 func _set_high(high: float) -> void:
 	for button: ToyButton in buttons:
 		button.custom_minimum_size.y = high
+	_write_labels()
 
 
 ## The game also moves the focus by itself, then nobody asked for the words.

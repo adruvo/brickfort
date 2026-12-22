@@ -128,16 +128,23 @@ func test_a_young_run_shows_a_portrait_beside_the_rug() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
 	game.hud.layout(false)
-	game.hud.strip.spare = 520.0
-	game.hud.strip.refresh(game.sim, false, true)
+	game.hud.strip.refresh(game.sim, false, true, Vector2(560.0, 520.0))
 	var found: Array[Node] = game.hud.strip.find_children("BugPortrait", "", true, false)
 	assert_int(found.size()).is_equal(1)
 	assert_int(game.hud.strip.kind_count()).is_equal(1)
-	game.hud.strip.spare = 100.0
-	game.hud.strip.refresh(game.sim, false, true)
+	assert_int(_visible_icons(found[0])).is_greater(1)
+	game.hud.strip.refresh(game.sim, false, true, Vector2(560.0, 200.0))
 	await runner.simulate_frames(2)
 	found = game.hud.strip.find_children("BugPortrait", "", true, false)
 	assert_int(found.size()).is_equal(0)
+	found = game.hud.strip.find_children("BugFacts", "", true, false)
+	assert_int(found.size()).is_equal(1)
+	assert_int(_visible_icons(found[0])).is_greater(1)
+
+
+## The picture of the bug and the toys that help.
+func _visible_icons(card: Node) -> int:
+	return card.find_children("*", "TextureRect", true, false).size()
 
 
 func test_the_end_of_a_run_is_shown_before_the_results_and_can_be_skipped() -> void:

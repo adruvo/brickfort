@@ -1,8 +1,9 @@
 class_name BugFacts
 extends HBoxContainer
-## One kind of bug on the note of the wave in portrait: its picture, its name and how many come, its
-## trick in a few words and the toys that answer it. The narrower and lower the card, the less of
-## that is on it; picture, name and number always are.
+## One kind of bug on the note of the wave: its picture, its name and how many come, its trick in a
+## few words and the toys that answer it. The narrower and lower the card, the less of that is on
+## it; picture, name and number always are. In portrait it is a card (create), on the note beside
+## the rug one line of a list (line), whose heads say what stands in the columns.
 
 ## From this width on the words stand beside the picture.
 const BESIDE: float = 300.0
@@ -12,6 +13,13 @@ const WIDE: float = 800.0
 const TOYS_FROM: Vector2 = Vector2(420.0, 84.0)
 const TOY_MOST: float = 76.0
 const PICTURE_MOST: float = 220.0
+
+## A line of the list: under this height the trick stands beside the name and not under it, from the
+## second on there is room for the whole sentence.
+const LINE_LEAST: float = 54.0
+const LINE_FULL: float = 170.0
+const LINE_TOY_MOST: float = 66.0
+const LINE_GAP: float = 8.0
 
 var picture: TextureRect = TextureRect.new()
 var count: Label = Label.new()
@@ -31,19 +39,102 @@ static func create(
 	return card
 
 
-func _fill(kind: int, number: int, icons: ToyIcons, answers: Array[int], place: Vector2) -> void:
-	var beside: bool = place.x >= BESIDE
+## One line of the note beside the rug. toys_wide: the width of the column of the helping toys.
+static func line(
+	kind: int, number: int, icons: ToyIcons, answers: Array[int], place: Vector2, toys_wide: float
+) -> BugFacts:
+	var row: BugFacts = BugFacts.new()
+	row.name = "BugFacts"
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", int(LINE_GAP))
+	row._fill_line(kind, number, icons, answers, place, toys_wide)
+	return row
+
+
+func _fill_line(
+	kind: int, number: int, icons: ToyIcons, answers: Array[int], place: Vector2, toys_wide: float
+) -> void:
 	var id: String = EnemyCatalog.IDS[kind].to_upper()
-	picture.texture = icons.bug_texture(kind)
+	var tall: bool = place.y >= LINE_LEAST
+	var side: float = clampf(floorf(place.y - 4.0), 28.0, minf(place.x * 0.24, PICTURE_MOST))
+	_show_picture(icons.bug_texture(kind), side)
+	picture.custom_minimum_size.x = maxf(side, 40.0)
+	add_child(picture)
+	var words: BoxContainer = BoxContainer.new()
+	words.vertical = tall
+	words.alignment = BoxContainer.ALIGNMENT_CENTER if tall else BoxContainer.ALIGNMENT_BEGIN
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_theme_constant_override("separation", (-4 if place.y >= 64.0 else -8) if tall else 8)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(words)
+	words.add_child(_head(id, number, 34 if place.y >= 100.0 else (28 if tall else 26)))
+	words.add_child(_trick(kind, id, place.y))
+	var row: HBoxContainer = _toy_row(icons, answers, line_toy(place.y, toys_wide, answers.size()))
+	row.custom_minimum_size.x = toys_wide
+	add_child(row)
+
+
+func _trick(kind: int, id: String, high: float) -> Label:
+	var text: Label = Label.new()
+	text.theme_type_variation = &"DimLabel"
+	text.text = "BUG_%s_TEXT" % id if high >= LINE_FULL else BugCounsel.trait_key(kind)
+	text.add_theme_font_size_override("font_size", 26 if high >= 100.0 else 24)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if high >= 100.0:
+		text.add_theme_constant_override("line_spacing", -4)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		return text
+	# One line in slim letters, two would not fit.
+	text.clip_text = true
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	text.size_flags_vertical = Control.SIZE_FILL
+	text.add_theme_font_override("font", ToyButton.slim(ThemeDB.get_project_theme().default_font))
+	return text
+
+
+## The side of a toy in the column of a line.
+static func line_toy(high: float, toys_wide: float, toys: int) -> float:
+	return minf(minf(high - 2.0, LINE_TOY_MOST), floorf(toys_wide / float(maxi(toys, 2))) - 4.0)
+
+
+func _show_picture(texture: Texture2D, side: float) -> void:
+	picture.texture = texture
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	picture.custom_minimum_size = Vector2(side, side)
+
+
+## The name and how many come.
+func _head(id: String, number: int, letters: int) -> HBoxContainer:
+	var head: HBoxContainer = HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override("separation", 8)
+	var title: Label = Label.new()
+	title.theme_type_variation = &"SmallBoldLabel"
+	title.text = "BUG_%s" % id
+	title.add_theme_font_size_override("font_size", letters)
+	head.add_child(title)
+	count.theme_type_variation = &"SmallBoldLabel"
+	count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	count.add_theme_font_size_override("font_size", letters)
+	count.add_theme_color_override("font_color", Palette.ACCENT)
+	count.text = "x%d" % number
+	head.add_child(count)
+	return head
+
+
+func _fill(kind: int, number: int, icons: ToyIcons, answers: Array[int], place: Vector2) -> void:
+	var beside: bool = place.x >= BESIDE
+	var id: String = EnemyCatalog.IDS[kind].to_upper()
 	var side: float = minf(place.y - (4.0 if beside else 68.0), PICTURE_MOST)
 	if beside:
 		side = minf(side, place.x * (0.2 if place.x >= WIDE else 0.24))
 	side = maxf(floorf(side), 48.0)
-	picture.custom_minimum_size = Vector2(side, side)
+	_show_picture(icons.bug_texture(kind), side)
 	var words: VBoxContainer = VBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,23 +145,10 @@ func _fill(kind: int, number: int, icons: ToyIcons, answers: Array[int], place: 
 	else:
 		words.add_child(picture)
 	add_child(words)
-	var head: HBoxContainer = HBoxContainer.new()
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.alignment = BoxContainer.ALIGNMENT_BEGIN if beside else BoxContainer.ALIGNMENT_CENTER
-	head.add_theme_constant_override("separation", 12)
-	words.add_child(head)
 	var big: bool = place.y >= 110.0 and beside
-	var title: Label = Label.new()
-	title.theme_type_variation = &"SmallBoldLabel"
-	title.text = "BUG_%s" % id
-	title.add_theme_font_size_override("font_size", 34 if big else 26)
-	head.add_child(title)
-	count.theme_type_variation = &"SmallBoldLabel"
-	count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	count.add_theme_font_size_override("font_size", 34 if big else 26)
-	count.add_theme_color_override("font_color", Palette.ACCENT)
-	count.text = "x%d" % number
-	head.add_child(count)
+	var head: HBoxContainer = _head(id, number, 34 if big else 26)
+	head.alignment = BoxContainer.ALIGNMENT_BEGIN if beside else BoxContainer.ALIGNMENT_CENTER
+	words.add_child(head)
 	if not beside:
 		return
 	var line: Label = Label.new()
@@ -82,11 +160,11 @@ func _fill(kind: int, number: int, icons: ToyIcons, answers: Array[int], place: 
 	words.add_child(line)
 	if place.x >= TOYS_FROM.x and place.y >= TOYS_FROM.y and not answers.is_empty():
 		var most: int = answers.size() if place.x >= WIDE else 2
-		add_child(_toys(icons, answers.slice(0, most), minf(place.y - 40.0, TOY_MOST)))
+		add_child(toys_block(icons, answers.slice(0, most), minf(place.y - 40.0, TOY_MOST)))
 
 
 ## "Helps:" over the pictures of the toys.
-func _toys(icons: ToyIcons, answers: Array[int], side: float) -> Control:
+static func toys_block(icons: ToyIcons, answers: Array[int], side: float) -> Control:
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,20 +176,25 @@ func _toys(icons: ToyIcons, answers: Array[int], side: float) -> Control:
 	label.add_theme_font_size_override("font_size", 24)
 	label.add_theme_color_override("font_color", Palette.positive())
 	stack.add_child(label)
+	stack.add_child(_toy_row(icons, answers, side))
+	return stack
+
+
+static func _toy_row(icons: ToyIcons, answers: Array[int], side: float) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 4)
-	stack.add_child(row)
 	for toy: int in answers:
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = icons.texture(toy)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2(side, side)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
-	return stack
+	return row
 
 
 ## Columns for so many kinds on a note of this height: the fewest cards beside each other that are

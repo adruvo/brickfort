@@ -89,6 +89,16 @@ func _build(tone: Color, pictured: bool) -> void:
 	_line.size.y = HIGH - 82.0
 
 
+## Shows it on this HUD in place of the one before.
+func play_on(hud: Control, seconds: float) -> void:
+	var old: Node = hud.get_node_or_null(^"MomentCard")
+	if old != null:
+		hud.remove_child(old)
+		old.queue_free()
+	hud.add_child(self)
+	play(seconds)
+
+
 ## Shows it for this long and takes it away. Without motion it only fades.
 func play(seconds: float) -> void:
 	var rest: Vector2 = position

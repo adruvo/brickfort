@@ -26,7 +26,7 @@ func test_there_are_forty_boxes_with_texts() -> void:
 		var def: PuzzleDef = PuzzleCatalog.puzzle(index)
 		for key: String in [def.name_key(), def.text_key(), def.hint_key()]:
 			assert_str(TranslationServer.translate(key)).is_not_equal(key)
-		assert_int(def.pieces.size()).is_between(1, GameHud.CARDS)
+		assert_int(def.pieces.size()).is_between(1, OfferRow.CARDS)
 		assert_int(def.entries_used().size()).is_greater(0)
 		# No brick of the box stands where the toy box stands or will stand.
 		var sim: TdPuzzleSim = TdPuzzleSim.new(def)

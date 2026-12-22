@@ -3,9 +3,10 @@ extends BoxContainer
 ## What comes next: the bugs of the wave with their counts, and the stickers of the run.
 ## One slim row under the toys while the tray is full, large cards with names when it has
 ## room, and while a wave runs with room to spare big cards of the bugs still left in it.
-## In portrait the HUD says how much room is free and the note fills it with what is worth knowing:
-## a card per bug with its trick and the toys that answer it (BugFacts). While bricks are on offer
-## it is a small note beside the start button there (low): the bugs over the stickers.
+## The HUD says how much room is free and the note fills it with what is worth knowing about every
+## bug: its trick and the toys that answer it (BugFacts), as cards in portrait and as the lines of a
+## list beside the rug, where a wave of a single kind shows its portrait. While bricks are on offer
+## it is a small note beside the start button in portrait (low): the bugs over the stickers.
 ## Everything lies on a paper note, dark bugs would vanish on the wood of the tray.
 
 ## A bug or a sticker was tapped, or a pad or the keys walked onto it: what it does, for the lane
@@ -21,16 +22,20 @@ const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0]
 const COUNT_EVERY: int = 6
 ## Up to this many stickers keep their full size.
 const STICKERS_FULL: int = 10
-## Free height beside the rug from which the bugs have their names also next to brick offers.
-const STACKED_LARGE: float = 270.0
 const STICKER_GAP: float = 4.0
 ## Free height under which the portrait strip stays one slim row.
 const ROOM_LARGE: float = 130.0
 const FACT_GAP: float = 6.0
+## The list beside the rug: its heads, the least and the largest height of a line, and the share of
+## the width that belongs to the toys.
+const NOTE_EDGE: int = 12
+const HEAD_HIGH: float = 30.0
+const LINE_LEAST: float = 30.0
+const LINE_MOST: float = 190.0
+const LINE_GAP: float = 4.0
+const TOYS_WIDE: float = 0.33
+const TOYS_WIDE_LOW: float = 0.15
 
-## Free height for the strip beside the rug, set by the HUD: with enough of it the most
-## interesting bug gets a big portrait.
-var spare: float = 0.0
 ## The note beside the start button of portrait. Set by the HUD before refresh().
 var low: bool = false
 
@@ -40,6 +45,8 @@ var _bugs: HBoxContainer = HBoxContainer.new()
 ## Stickers wrap into more rows: a long endless run collects more than the tray is wide, and
 ## one row of them used to push the tray over the rug.
 var _stickers: HFlowContainer = HFlowContainer.new()
+## Keeps the list off the edges of the note.
+var _facts_home: MarginContainer = MarginContainer.new()
 var _portraits: VBoxContainer = VBoxContainer.new()
 ## The rows of BugFacts in portrait.
 var _facts: VBoxContainer = VBoxContainer.new()
@@ -73,20 +80,23 @@ func setup(icons: ToyIcons) -> void:
 	add_child(_portraits)
 	_facts.add_theme_constant_override("separation", int(FACT_GAP))
 	_facts.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(_facts)
+	_facts_home.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_facts_home.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_facts_home.add_child(_facts)
+	add_child(_facts_home)
 	add_child(_bugs)
 	add_child(_stickers)
 
 
 ## roomy: the tray has space for the large cards. stacked: the stickers get their own row.
-## room: the free width and height in portrait (the cards fill it), negative when not known.
+## room: the free width and height (the cards or lines fill it), negative when not known.
 func refresh(
 	sim: TdSim, roomy: bool, stacked: bool = false, room: Vector2 = Vector2(-1.0, -1.0)
 ) -> void:
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
-	var large: bool = roomy or (stacked and spare >= STACKED_LARGE)
+	var large: bool = roomy
 	var big: bool = fighting and large
-	var known: bool = room.y >= 0.0 and room.x > 0.0 and not stacked
+	var known: bool = room.y >= 0.0 and room.x > 0.0
 	if known:
 		large = room.y >= ROOM_LARGE
 		big = large
@@ -96,10 +106,7 @@ func refresh(
 	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big) + 8 * int(low)
 	# Steps of 16 pixels, so a frame of layout does not rebuild the cards.
 	var fit: Vector2i = Vector2i(room / 16.0) if big and known else Vector2i(-1, -1)
-	var room_key: int = int(spare / 24.0) if stacked and spare >= BugPortrait.LYING_LEAST else 0
-	var key: String = (
-		"%d %d %s %d %s %d" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit), room_key]
-	)
+	var key: String = "%d %d %s %d %s" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit)]
 	if key != _shown_key:
 		_shown_key = key
 		var space: Vector2 = Vector2(fit) * 16.0
@@ -144,7 +151,7 @@ func picture_side() -> float:
 	return side
 
 
-## space: the room for the facts in portrait, zero for every other form of the strip.
+## space: the room for the facts, zero for every other form of the strip.
 func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2) -> void:
 	var kept: String = focused()
 	vertical = large or stacked or low
@@ -174,28 +181,34 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		if not sim.stickers.is_empty():
 			side = minf(side, SMALL)
 	_few = summary.size() <= 3 and sim.stickers.is_empty()
-	_portrait_of = _headline(sim, summary) if stacked else -1
-	var facts: bool = space != Vector2.ZERO
-	_title.visible = (large or not stacked) and not low and _portrait_of < 0 and not facts
-	_facts.visible = facts
-	_bugs.visible = not facts
-	_stickers.visible = not sim.stickers.is_empty()
-	_bugs.add_theme_constant_override("separation", 6 if low and summary.size() > 2 else 14)
-	if _portrait_of >= 0:
-		_add_portrait(summary, not sim.stickers.is_empty())
-	for entry: Vector2i in summary:
-		if entry.x != _portrait_of and not facts:
-			var small: bool = _portrait_of >= 0
-			_bugs.add_child(
-				_bug_card(entry.x, entry.y, large and not small, side, big and not small, stacked)
-			)
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
 		badge.custom_minimum_size = Vector2(badge_side, badge_side)
 		_tells(badge, _sticker_text.bind(sticker), "sticker %d" % sticker)
 		_stickers.add_child(badge)
-	if facts:
+	_stickers.visible = not sim.stickers.is_empty()
+	var facts: bool = space != Vector2.ZERO
+	if stacked and _line_high(summary.size(), _free_high(space)) < LINE_LEAST:
+		facts = false
+	_portrait_of = -1
+	if facts and stacked and summary.size() == 1 and _free_high(space) >= BugPortrait.LEAST:
+		_portrait_of = summary[0].x
+	_title.visible = (large or not stacked) and not low and not facts
+	_facts_home.visible = facts and _portrait_of < 0
+	for edge: String in ["margin_left", "margin_right"]:
+		_facts_home.add_theme_constant_override(edge, NOTE_EDGE if stacked else 0)
+	_portraits.visible = _portrait_of >= 0
+	_bugs.visible = not facts
+	_bugs.add_theme_constant_override("separation", 6 if low and summary.size() > 2 else 14)
+	for entry: Vector2i in summary:
+		if not facts:
+			_bugs.add_child(_bug_card(entry.x, entry.y, large, side, big, stacked))
+	if _portrait_of >= 0:
+		_add_portrait(sim, summary[0], _free_high(space))
+	elif facts and stacked:
+		_add_lines(sim, summary, Vector2(space.x - NOTE_EDGE * 2.0, _free_high(space)))
+	elif facts:
 		_add_facts(sim, summary, space)
 	_link()
 	refocus(kept)
@@ -231,6 +244,58 @@ func _add_facts(sim: TdSim, summary: Array[Vector2i], space: Vector2) -> void:
 		row.add_child(card)
 
 
+## The height the stickers leave of the room for the note.
+func _free_high(space: Vector2) -> float:
+	return space.y - 16.0 - (_stickers_height(space.x) + 8.0 if _stickers.visible else 0.0)
+
+
+## The list beside the rug: a line per bug under two heads.
+func _add_lines(sim: TdSim, summary: Array[Vector2i], space: Vector2) -> void:
+	var high: float = _line_high(summary.size(), space.y)
+	var place: Vector2 = Vector2(space.x, minf(high, LINE_MOST))
+	# In low lines the trick stands beside the name and leaves less for the toys.
+	var most: int = BugCounsel.SHOWN if high >= BugFacts.LINE_LEAST else 2
+	var toys: float = floorf(space.x * (TOYS_WIDE if most > 2 else TOYS_WIDE_LOW))
+	_facts.add_child(_heads(toys))
+	for entry: Vector2i in summary:
+		var answers: Array[int] = BugCounsel.toys(entry.x, sim.setup)
+		var line: BugFacts = BugFacts.line(
+			entry.x, entry.y, _icons, answers.slice(0, most), place, toys
+		)
+		_labels[entry.x] = line.count
+		_cards[entry.x] = line
+		_pictures.append(line.picture)
+		_tells(line, _bug_text.bind(entry.x), "bug %d" % entry.x)
+		_facts.add_child(line)
+
+
+## The height of one line when so many share this height.
+func _line_high(lines: int, high: float) -> float:
+	return floorf((high - HEAD_HIGH) / float(maxi(lines, 1))) - LINE_GAP
+
+
+## What stands in the columns of the list: the bugs, and the toys that help.
+func _heads(toys: float) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "Heads"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for part: int in 2:
+		var label: Label = Label.new()
+		label.theme_type_variation = &"SmallBoldLabel"
+		label.add_theme_font_size_override("font_size", 24)
+		label.add_theme_color_override(
+			"font_color", Palette.TEXT_DIM if part == 0 else Palette.positive()
+		)
+		label.text = _title.text if part == 0 else "HUD_HELPS"
+		if part == 0:
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:
+			label.custom_minimum_size.x = toys
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(label)
+	return row
+
+
 ## The way of a pad between the bugs and the stickers. The stickers are small and in the middle:
 ## by distance alone the d-pad would jump over them from a card to the start button and back.
 func _link() -> void:
@@ -254,45 +319,15 @@ func lowest() -> Control:
 	return _stickers.get_child(count / 2) as Control if count > 0 and vertical else null
 
 
-## The bug the portrait shows: the one that is new in this wave, else the one that comes in the
-## greatest number. With little room the portrait lies on its side, but only for a single kind.
-## -1 when the tray has no room for one.
-func _headline(sim: TdSim, summary: Array[Vector2i]) -> int:
-	var with_stickers: bool = not sim.stickers.is_empty()
-	var least: float = BugPortrait.LYING_LEAST if summary.size() == 1 else BugPortrait.LEAST
-	if summary.is_empty() or _portrait_room(summary.size(), with_stickers) < least:
-		return -1
-	var fresh: int = sim.plan.new_kind(sim.wave)
-	if fresh >= 0:
-		return fresh
-	var most: Vector2i = summary[0]
-	for entry: Vector2i in summary:
-		if entry.y > most.y:
-			most = entry
-	return most.x
-
-
-## The free height without the title, the row of the other bugs and the stickers.
-func _portrait_room(kinds: int, with_stickers: bool) -> float:
-	var high: float = spare - 16.0
-	if kinds > 1:
-		high -= LARGE + 8.0
-	return high - 58.0 if with_stickers else high
-
-
-func _add_portrait(summary: Array[Vector2i], with_stickers: bool) -> void:
-	var high: float = _portrait_room(summary.size(), with_stickers)
-	for entry: Vector2i in summary:
-		if entry.x != _portrait_of:
-			continue
-		var card: BugPortrait = BugPortrait.create(
-			entry.x, entry.y, _icons.bug_texture(entry.x), high
-		)
-		_labels[entry.x] = card.count
-		_cards[entry.x] = card
-		_pictures.append(card.picture)
-		_tells(card, _bug_text.bind(entry.x), "bug %d" % entry.x)
-		_portraits.add_child(card)
+func _add_portrait(sim: TdSim, entry: Vector2i, high: float) -> void:
+	var card: BugPortrait = BugPortrait.create(
+		entry.x, entry.y, _icons, BugCounsel.toys(entry.x, sim.setup), high
+	)
+	_labels[entry.x] = card.count
+	_cards[entry.x] = card
+	_pictures.append(card.picture)
+	_tells(card, _bug_text.bind(entry.x), "bug %d" % entry.x)
+	_portraits.add_child(card)
 
 
 ## The note is as big as what stands on it, the rest stays wood.

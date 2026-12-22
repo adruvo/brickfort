@@ -31,6 +31,9 @@ const TRAY_WIDEST: float = 780.0
 const ROOM_LEAST: float = 1560.0
 const MARGIN: float = 16.0
 const START_HIGH: float = 122.0
+## Beside the rug with all toys the start button and the bricks leave some height to the names.
+const START_HIGH_WIDE: float = 96.0
+const OFFER_HIGH_WIDE: float = 122.0
 ## In portrait the bugs of the next wave stand beside the start button, big enough to know them.
 const START_HIGH_TALL: float = 158.0
 ## The portrait tray never gets higher: the rug and the room need the rest.
@@ -43,12 +46,10 @@ const GAP: float = ToyShop.GAP
 ## How long the lane tells about a tapped bug or sticker.
 const INFO_SECONDS: float = 5.0
 ## What the bugs of a wave keep of the tray while the tiles grow.
-const STRIP_ROOM: float = 216.0
+const STRIP_ROOM: float = 330.0
 ## Rows of stickers the note beside the start button holds, and what one more needs.
 const STICKERS_IN_ROW: int = 8
 const STICKER_ROW: float = 46.0
-## A puzzle box gives up to four bricks, a run offers three.
-const CARDS: int = 4
 ## Seconds a mouse has to rest on a toy before its card comes.
 const PEEK_WAIT: float = 0.12
 
@@ -66,11 +67,14 @@ var toy_known: bool = false
 ## Number of the puzzle box, 0 in a normal run.
 var puzzle_number: int = 0
 
-var cards: Array[PieceCard] = []
 var shop: ToyShop = ToyShop.new()
 var toy_buttons: Array[ToyButton] = shop.buttons
 var start_button: Button = Button.new()
-var skip_button: Button = Button.new()
+## Beside the rug the start button turns into this one while a wave runs, so the niches never move.
+var pace_button: PaceButton = PaceButton.new()
+var offers: OfferRow = OfferRow.new()
+var cards: Array[PieceCard] = offers.cards
+var skip_button: Button = offers.skip_button
 var undo_button: Button = Button.new()
 var confirm_button: Button = Button.new()
 var rotate_button: Button = Button.new()
@@ -86,6 +90,7 @@ var hints: HintBar = HintBar.new()
 var strip: WaveStrip = WaveStrip.new()
 var board: TrayBoard = TrayBoard.new()
 var toy_card: ToyCard = ToyCard.new()
+var puzzle_note: PuzzleNote = PuzzleNote.new()
 
 var _portrait: bool = true
 ## What was held when a bug or sticker was asked about; empty while nothing is told.
@@ -95,7 +100,6 @@ var _body: TrayBody = TrayBody.new()
 var _start_row: HBoxContainer = HBoxContainer.new()
 ## The height of the tray in portrait: only what the run needs, the rest belongs to the room.
 var _tray_high: float = 700.0
-var _pieces_row: HBoxContainer = HBoxContainer.new()
 var _puzzle_row: HBoxContainer = HBoxContainer.new()
 var _place_row: HBoxContainer = HBoxContainer.new()
 var _hint_panel: PanelContainer = PanelContainer.new()
@@ -141,8 +145,20 @@ func layout(portrait: bool) -> void:
 	tower.set_portrait(portrait)
 	top.layout(portrait, 0.0 if portrait else tray_wide())
 	top.limit = (size.x if portrait else tray_wide()) - TrayBody.FRAME * 2.0
-	start_button.custom_minimum_size.y = START_HIGH_TALL if portrait else START_HIGH
+	start_button.custom_minimum_size.y = START_HIGH_TALL if portrait else START_HIGH_WIDE
+	var offer: float = OFFER_HIGH if portrait else OFFER_HIGH_WIDE
+	offers.set_high(offer)
+	for button: Button in [cancel_button, rotate_button, confirm_button]:
+		button.custom_minimum_size.y = offer
 	toy_card.hide()
+	# Beside the rug hint and clear stand over the niches, which keep their place.
+	var column: BoxContainer = _column()
+	column.move_child(_puzzle_row, -1)
+	column.move_child(shop, -1)
+	if portrait:
+		column.move_child(_puzzle_row, -1)
+	column.move_child(_start_row, -1)
+	tower.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
 	_tray.grow_vertical = Control.GROW_DIRECTION_BEGIN if portrait else Control.GROW_DIRECTION_END
 	_place_tray()
 	_hint_panel.visible = not portrait and not _tray_closed
@@ -221,49 +237,48 @@ func refresh(sim: TdSim) -> void:
 	_sim = sim
 	top.refresh(sim, placing, walk_after, RunWords.puzzle_title(sim, puzzle_number, tr))
 	speed_button.text = "%dx" % speed
+	pace_button.show_pace(speed)
 	var building: bool = sim.phase == TdSim.Phase.BUILD
-	var offers: bool = sim.can_place_bricks() and not placing and selected == null
-	_pieces_row.visible = offers
+	offers.visible = sim.can_place_bricks() and not placing and selected == null
 	_place_row.visible = placing
 	tower.visible = selected != null and not placing
-	for index: int in cards.size():
-		var card: PieceCard = cards[index]
-		card.visible = index < sim.brick_offer.size()
-		if card.visible:
-			card.show_piece(sim.brick_offer[index])
+	offers.refresh(sim)
 	var boxed: bool = sim.plan.is_puzzle()
-	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), sim.mods.skip_coins()]
-	skip_button.visible = not boxed
 	_puzzle_row.visible = boxed and building and not placing and selected == null
+	puzzle_note.show_box(-1 if _portrait or tower.visible else puzzle_number - 1)
 	shop.refresh(sim, armed_toy)
-	start_button.visible = not placing
 	undo_button.visible = not placing and sim.can_undo_brick()
-	var full: bool = _pieces_row.visible or _place_row.visible or tower.visible
+	var full: bool = offers.visible or _place_row.visible or tower.visible
 	# Without bricks on offer the note about the wave has their place.
 	var noted: bool = not full and not boxed
 	if _portrait:
 		start_button.custom_minimum_size.y = START_HIGH if noted else START_HIGH_TALL
 		shop.grow(0.0)
-	elif not full:
-		var frame: float = _tray.get_theme_stylebox(&"panel").get_minimum_size().y
-		var taken: float = HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH + STRIP_ROOM + GAP * 4.0
-		shop.grow(_tray_height() - frame - taken)
 	else:
-		shop.grow(0.0)
+		var frame: float = _tray.get_theme_stylebox(&"panel").get_minimum_size().y
+		var taken: float = (
+			HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH_WIDE + STRIP_ROOM + GAP * 4.0
+		)
+		taken += OFFER_HIGH_WIDE + GAP if full else 0.0
+		shop.grow(_tray_height() - frame - taken)
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too, or the
 	# three rows of a phone, that never shrink under a finger.
 	var most: int = 4 if tray_wide() <= TRAY_WIDTH else 3
 	var roomy: bool = not full or (not _portrait and shop.rows < most)
-	# While a wave runs the lane above shows its progress; the start row would only repeat it
-	# and the bugs left get its room. A puzzle box keeps it: there it is the retry button.
+	# While a wave runs the lane above shows its progress; the start row would only repeat it and in
+	# portrait the bugs left get its room. Beside the rug it is the speed then, and a puzzle box
+	# keeps it: there it is the retry button.
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
-	_start_row.visible = not (fighting and not boxed) and not (_portrait and tower.visible)
+	pace_button.visible = fighting and not boxed and not _portrait
+	start_button.visible = not placing and not pace_button.visible
+	_start_row.visible = (
+		pace_button.visible or (not (fighting and not boxed) and not (_portrait and tower.visible))
+	)
 	_size_tray(sim, boxed)
-	_house_strip(_portrait and _start_row.visible and not noted, noted)
+	_house_strip(_portrait and _start_row.visible and not noted, noted or not _portrait)
 	var room: Vector2 = Vector2(-1.0, -1.0)
-	if _portrait and not strip.low and not tower.visible:
+	if not strip.low and not tower.visible:
 		room = _strip_room()
-	strip.spare = _strip_room().y if not _portrait and not tower.visible else 0.0
 	strip.refresh(sim, roomy and not tower.visible, not _portrait, room)
 	strip.visible = not tower.visible or (not _portrait and shop.rows < 3)
 	# The start button stays at the bottom, also without the strip that fills the tray.
@@ -296,7 +311,8 @@ func refresh(sim: TdSim) -> void:
 
 
 ## Beside the start button in portrait while bricks are on offer (low), over the shop when the place
-## of the bricks is free (high), else a row of its own over the start button.
+## of the bricks is free and always beside the rug (high), else a row of its own over the start
+## button.
 func _house_strip(low: bool, high: bool) -> void:
 	strip.low = low
 	var home: BoxContainer = _start_row if low else _column()
@@ -405,7 +421,7 @@ func _strip_room() -> Vector2:
 	var room: float = _tray_high - frame.y
 	if not _portrait:
 		room = _tray_height() - frame.y
-	var wide: float = size.x - frame.x
+	var wide: float = (size.x if _portrait else tray_wide()) - frame.x
 	var gap: float = float(column.get_theme_constant(&"separation"))
 	for child: Node in column.get_children():
 		if child == strip or not child is Control:
@@ -441,7 +457,7 @@ func _squeeze_shop() -> void:
 func banner(text: String, seconds: float = 2.4) -> void:
 	_told_during = []
 	board.announce(text, seconds)
-	board.visible = true
+	board.show()
 
 
 ## Tells about a tapped bug or sticker until the player does something else.
@@ -460,21 +476,14 @@ func _held() -> Array:
 func show_moment(
 	title: String, line: String, tone: Color, picture: Texture2D, seconds: float, low: bool
 ) -> void:
-	var old: Node = get_node_or_null(^"MomentCard")
-	if old != null:
-		remove_child(old)
-		old.queue_free()
 	# The lane told the same words when the wave began.
 	board.end_banner()
 	var full: Vector2 = get_viewport_rect().size
-	var free: Rect2 = free_rect()
-	var place: Rect2 = Rect2(free.position * full, free.size * full).grow_individual(-30, 0, -30, 0)
+	var place: Rect2 = Rect2(free_rect().position * full, free_rect().size * full)
+	place = place.grow_individual(-30.0, 0.0, -30.0, 0.0)
 	place.position.y += place.size.y - MomentCard.HIGH - 40.0 if _portrait and low else 130.0
-	if not _portrait:
-		place = place.grow_individual(-120.0, 0.0, -120.0, 0.0)
-	var card: MomentCard = MomentCard.create(place, title, line, tone, picture)
-	add_child(card)
-	card.play(seconds)
+	place = place if _portrait else place.grow_individual(-120.0, 0.0, -120.0, 0.0)
+	MomentCard.create(place, title, line, tone, picture).play_on(self, seconds)
 
 
 func icons() -> ToyIcons:
@@ -500,7 +509,7 @@ func tip_key() -> String:
 
 
 func first_focus() -> Control:
-	if _pieces_row.visible and cards[0].visible:
+	if offers.visible and cards[0].visible:
 		return cards[0]
 	if tower.visible:
 		return tower.first_focus()
@@ -528,31 +537,18 @@ func _build_tray() -> void:
 	_tray.add_child(column)
 	column.add_child(top.stats)
 	column.add_child(board)
-	_pieces_row.add_theme_constant_override("separation", 12)
-	column.add_child(_pieces_row)
-	for index: int in CARDS:
-		var card: PieceCard = PieceCard.new()
-		card.name = "Piece%d" % index
-		card.button_down.connect(piece_pressed.emit.bind(index))
-		_pieces_row.add_child(card)
-		cards.append(card)
-	skip_button.name = "Skip"
-	skip_button.theme_type_variation = &"DrawerButton"
-	skip_button.custom_minimum_size = Vector2(124.0, OFFER_HIGH)
-	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	skip_button.add_theme_font_size_override("font_size", 26)
-	skip_button.pressed.connect(skip_pressed.emit)
-	_pieces_row.add_child(skip_button)
-	_place_row.add_theme_constant_override("separation", 12)
+	column.add_child(offers)
+	column.add_child(puzzle_note)
+	offers.piece_pressed.connect(piece_pressed.emit)
+	offers.skip_pressed.connect(skip_pressed.emit)
+	for row: HBoxContainer in [_place_row, _puzzle_row, _start_row]:
+		row.add_theme_constant_override("separation", 12)
 	column.add_child(_place_row)
 	_action(_place_row, cancel_button, "Cancel", "COMMON_CANCEL", cancel_pressed, false)
 	_action(_place_row, rotate_button, "Rotate", "HUD_ROTATE", rotate_pressed, false)
 	_action(_place_row, confirm_button, "Confirm", "HUD_PLACE", confirm_pressed, true)
-	_puzzle_row.add_theme_constant_override("separation", 12)
 	_action(_puzzle_row, hint_button, "Hint", "PUZZLE_HINT", hint_pressed, false)
 	_action(_puzzle_row, clear_button, "Clear", "PUZZLE_CLEAR", clear_pressed, false)
-	for button: Button in [cancel_button, rotate_button, confirm_button]:
-		button.custom_minimum_size.y = OFFER_HIGH
 	column.add_child(tower)
 	for card: BranchCard in [tower.branch_a, tower.branch_b]:
 		card.pressed.connect(func() -> void: upgrade_pressed.emit(card.branch))
@@ -567,7 +563,6 @@ func _build_tray() -> void:
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	strip.asked.connect(tell)
 	column.add_child(strip)
-	_start_row.add_theme_constant_override("separation", 14)
 	column.add_child(_start_row)
 	undo_button.name = "Undo"
 	undo_button.text = "HUD_UNDO"
@@ -581,6 +576,10 @@ func _build_tray() -> void:
 	start_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	start_button.pressed.connect(start_pressed.emit)
 	_start_row.add_child(start_button)
+	pace_button.custom_minimum_size.y = START_HIGH_WIDE
+	pace_button.visible = false
+	pace_button.pressed.connect(speed_pressed.emit)
+	_start_row.add_child(pace_button)
 
 
 func _action(
