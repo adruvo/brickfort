@@ -5,9 +5,10 @@ extends Node
 ##
 ## Run: tools\bench.cmd 300            (or: godot --path . -- --bench=300)
 ## With --headless only the script time is measured, nothing is drawn.
-## Phone profile: tools\bench.cmd 300 phone (portrait 1080x1920 at half size, the phone
-## frame cap of 60, MSAA 2x like the mobile setting). It also prints how much of each frame
-## is busy: the share of the time the CPU and GPU work, which is what costs battery.
+## Phone profile: tools\bench.cmd 300 phone (portrait 1080x1920 at half size, MSAA 2x like the
+## mobile setting). Every frame does the work of a frame at 60 fps, but the next one starts at
+## once: with the cap of a phone every frame lasts 16.7 ms and p95 says nothing. It also prints
+## how much of each 60 fps frame is busy, which is what costs battery.
 
 const WARMUP_FRAMES: int = 90
 const MEASURED_FRAMES: int = 600
@@ -55,7 +56,7 @@ func _ready() -> void:
 		scene.queue_free()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	_phone = OS.get_cmdline_user_args().has("--phone")
-	Engine.max_fps = FramePacing.PHONE_FPS if _phone else 0
+	Engine.max_fps = 0
 	var viewport: Viewport = get_viewport()
 	if _phone:
 		viewport.msaa_3d = Viewport.MSAA_2X
@@ -86,7 +87,8 @@ func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
 
 
-func _process(delta: float) -> void:
+func _process(real_delta: float) -> void:
+	var delta: float = 1.0 / float(FramePacing.PHONE_FPS) if _phone else real_delta
 	_sim.lives = 1000000
 	_sim.phase = TdSim.Phase.WAVE
 	while _sim.enemies.alive_count < _count:
@@ -151,13 +153,14 @@ func _report() -> void:
 		)
 	)
 	var frames: float = float(_frame_usec.size())
+	var window: float = 1000000.0 / float(FramePacing.PHONE_FPS) * frames
 	print(
 		(
-			"BENCH busy per frame ms: %.3f, busy share of the frame time: %d%% (profile %s)"
+			"BENCH busy per frame ms: %.3f, busy share of a 60 fps frame: %d%% (profile %s)"
 			% [
 				_busy_usec / frames / 1000.0,
-				roundi(100.0 * _busy_usec / float(total)),
-				"phone, 60 fps cap, MSAA 2x" if _phone else "desktop, no cap",
+				roundi(100.0 * _busy_usec / window),
+				"phone, 60 fps work, no cap, MSAA 2x" if _phone else "desktop, no cap",
 			]
 		)
 	)

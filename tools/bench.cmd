@@ -1,6 +1,6 @@
 @echo off
 rem Performance bench with N bugs on the rug (default 300). Prints frame times.
-rem   tools\bench.cmd 300 phone    the phone profile: portrait, 60 fps cap, MSAA 2x
+rem   tools\bench.cmd 300 phone    the phone profile: portrait, the work of a 60 fps frame, no cap, MSAA 2x
 setlocal
 cd /d "%~dp0.."
 call "%~dp0_godot.cmd" || exit /b 1
