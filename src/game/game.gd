@@ -31,7 +31,6 @@ var time_boost: int = 1
 var bot: TdBot
 
 var _ticker: FixedTick = FixedTick.new(TdSim.TICKS_PER_SECOND, 40)
-var _shake: ScreenShake = ScreenShake.new()
 var _lens: RoomLens = RoomLens.create(Vector2(0.03, 0.9))
 var _pause_menu: PauseMenu
 var _picker: StickerPicker
@@ -98,9 +97,7 @@ func _process(delta: float) -> void:
 		_bot_build()
 	room.hush(delta, sim.phase == TdSim.Phase.WAVE)
 	var alpha: float = _ticker.alpha() if sim.phase == TdSim.Phase.WAVE else 1.0
-	var still: bool = Juice.reduced_motion
-	_shake.strength = 0.0 if still else Settings.data.screen_shake
-	room.frame(alpha, delta, _shake.update(delta))
+	room.frame(alpha, delta)
 	_lens.dim(room.moments.night_share(), room.screen_fraction(room.toy_box()))
 	if _outro_left > 0.0:
 		_outro_left -= delta
@@ -275,13 +272,11 @@ func _play_events() -> void:
 					GameSfx.play(StringName("shot_%s" % ToyCatalog.IDS[toy]), 0.08)
 			TdEvents.Kind.IMPACT:
 				GameSfx.play(&"impact", 0.1)
-				_shake.add_trauma(0.08)
 			TdEvents.Kind.DIED:
 				var bug: int = int(events.value(index, 0))
 				GameSfx.play(ToyRoomSounds.pop_of(bug), 0.12)
 				if EnemyCatalog.is_boss(bug):
 					_boss_down(bug, events.value(index, 2))
-					_shake.add_trauma(0.8)
 					if not Juice.reduced_motion:
 						HitStop.trigger(get_tree(), 0.3, 0.08)
 				elif _is_last_bug():
@@ -291,12 +286,10 @@ func _play_events() -> void:
 					HitStop.trigger(get_tree(), 0.2, 0.22)
 			TdEvents.Kind.LEAKED:
 				GameSfx.play(&"leak")
-				_shake.add_trauma(0.4)
 			TdEvents.Kind.BOSS_IN:
 				# The boss itself steps in, which can be seconds after the wave began.
 				GameSfx.play(ToyRoomSounds.call_of(int(events.value(index, 0))), 0.0)
 				GameSfx.play(&"boss_arrive", 0.0)
-				_shake.add_trauma(0.7)
 				_boss_in(int(events.value(index, 0)), events.value(index, 2))
 			TdEvents.Kind.WAVE_STARTED:
 				GameSfx.play(&"wave_start", 0.0)
@@ -308,7 +301,6 @@ func _play_events() -> void:
 				GameSfx.play(&"shell")
 			TdEvents.Kind.STOMP:
 				GameSfx.play(&"stomp", 0.0)
-				_shake.add_trauma(0.6)
 			TdEvents.Kind.BANG:
 				GameSfx.play(&"bang", 0.1)
 			TdEvents.Kind.LUMP:
@@ -320,7 +312,6 @@ func _play_events() -> void:
 				GameSfx.play(&"pipe", 0.15)
 			TdEvents.Kind.CHARGE:
 				GameSfx.play(&"stomp", 0.0)
-				_shake.add_trauma(0.4)
 			TdEvents.Kind.RESCUE:
 				GameSfx.play(&"win", 0.0)
 				var left: int = int(events.value(index, 0))
@@ -333,7 +324,6 @@ func _play_events() -> void:
 				pass
 			TdEvents.Kind.KICK:
 				GameSfx.play(&"kick", 0.0)
-				_shake.add_trauma(0.5)
 			TdEvents.Kind.ROLLED:
 				GameSfx.play(&"wagon", 0.0)
 				hud.banner(tr("TOAST_KICK"), 3.0)
@@ -346,8 +336,6 @@ func _on_wave_cleared(wave: int, bonus: int) -> void:
 	var boss: bool = _had_boss(wave)
 	GameSfx.play(&"boss_clear" if boss else &"wave_clear", 0.0)
 	room.moments.celebrate(room.toy_box(), boss)
-	if boss:
-		_shake.add_trauma(0.35)
 	if sim.plan.is_puzzle():
 		return
 	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
@@ -413,7 +401,6 @@ func _on_build_changed() -> void:
 	var fresh: Vector2i = room.refresh()
 	if fresh.x > 0:
 		GameSfx.play(&"brick_snap", 0.06)
-		_shake.add_trauma(0.16)
 	_save_run()
 
 
@@ -470,15 +457,13 @@ func _finish() -> void:
 	GameSfx.play(&"win" if book.won else &"lose", 0.0)
 	_after_outro = _show_end.bind(book)
 	var seconds: float = OUTRO_WON if book.won else OUTRO_LOST
-	room.moments.run_over(room.toy_box(), book.won, seconds)
+	room.moments.run_over(room.toy_box(), book.won)
 	if Juice.reduced_motion:
 		_show_end(book)
 		return
 	room.toys.run_over(book.won)
 	var title: String = tr("RESULT_WON" if book.won else "RESULT_LOST")
 	hud.show_moment(title, "", WON_TONE if book.won else BOSS_TONE, null, seconds - 0.7, false)
-	if not book.won:
-		_shake.add_trauma(0.8)
 	_outro_left = seconds
 
 

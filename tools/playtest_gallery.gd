@@ -14,6 +14,8 @@ const GALLERY_BUGS: int = 48
 const GALLERY_TICKS: int = 1500
 ## Health of the bugs times this, so that a full rug is seen however good the bot is.
 const GALLERY_TOUGH: float = 5.0
+const FILM_WAVE: int = 18
+const FILM_FRAMES: int = 60
 const LIFE_WAVE: int = 14
 
 
@@ -58,6 +60,31 @@ func _gallery(only_rooms: bool = false) -> void:
 		SceneRouter.go_to_menu()
 		await _wait(3.0)
 		await _shot("menu_%s" % RoomCatalog.IDS[room])
+
+
+## A heavy wave frame by frame: only what is hit may move, never the whole picture. Run it with
+## --fixed-fps 30, or the time a picture takes to be saved falls between two frames.
+func _film() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	RunRequest.reset()
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(2.0)
+	var game: Game = _game()
+	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+	game.sim.lives = 999
+	_quiet_waves(game, bot, FILM_WAVE)
+	bot.play_build(game.sim)
+	game.build.reset()
+	game.build.changed.emit()
+	game.start_wave()
+	game.sim.enemies.hp_mult *= GALLERY_TOUGH
+	game.fast_forward(420)
+	await _wait(1.0)
+	for frame: int in FILM_FRAMES:
+		await _shot("film")
 
 
 ## Every room with all toys owned: the empty first wave, a fight as it begins and in the middle,

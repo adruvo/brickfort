@@ -22,7 +22,6 @@ func test_defaults() -> void:
 	assert_float(data.ui_scale).is_equal(1.0)
 	assert_str(data.language).is_equal("")
 	assert_bool(data.reduced_motion).is_false()
-	assert_float(data.screen_shake).is_equal(1.0)
 	assert_bool(data.color_safe_palette).is_false()
 	assert_bool(data.flashes).is_true()
 	assert_bool(data.battery_saver).is_false()
@@ -46,7 +45,6 @@ func test_round_trip_of_every_value() -> void:
 	data.ui_scale = 1.25
 	data.language = "sk"
 	data.reduced_motion = true
-	data.screen_shake = 0.25
 	data.color_safe_palette = true
 	data.flashes = false
 	data.battery_saver = true
@@ -62,7 +60,6 @@ func test_round_trip_of_every_value() -> void:
 	assert_float(loaded.ui_scale).is_equal_approx(1.25, 0.0001)
 	assert_str(loaded.language).is_equal("sk")
 	assert_bool(loaded.reduced_motion).is_true()
-	assert_float(loaded.screen_shake).is_equal_approx(0.25, 0.0001)
 	assert_bool(loaded.color_safe_palette).is_true()
 	assert_bool(loaded.flashes).is_false()
 	assert_bool(loaded.battery_saver).is_true()
@@ -88,6 +85,20 @@ func test_input_bindings_are_saved_as_events() -> void:
 	assert_dict(loaded.input_bindings).is_empty()
 
 
+## Until 0.12.0 there was a screen shake with a setting. Files that still name it load as before.
+func test_a_file_with_the_old_shake_setting_still_loads() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	config.set_value("game", "screen_shake", 0.4)
+	config.set_value("game", "reduced_motion", true)
+	config.set_value("audio", "music", 0.3)
+	config.save(_path)
+	var data: SettingsData = SettingsData.new()
+	assert_int(data.load_from(_path)).is_equal(OK)
+	assert_bool(data.reduced_motion).is_true()
+	assert_float(data.music_volume).is_equal_approx(0.3, 0.0001)
+	assert_bool(data.to_config().has_section_key("game", "screen_shake")).is_false()
+
+
 func test_bad_values_are_clamped_or_replaced() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("audio", "master", 7.0)
@@ -97,7 +108,6 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	config.set_value("video", "vsync", "yes")
 	config.set_value("video", "ui_scale", 99.0)
 	config.set_value("game", "language", 5)
-	config.set_value("game", "screen_shake", NAN)
 	config.set_value("input", "move_up", "not events")
 	config.set_value("input", "move_down", [1, 2])
 	var data: SettingsData = SettingsData.new()
@@ -109,7 +119,6 @@ func test_bad_values_are_clamped_or_replaced() -> void:
 	assert_bool(data.vsync).is_true()
 	assert_float(data.ui_scale).is_equal(SettingsData.UI_SCALE_MAX)
 	assert_str(data.language).is_equal("")
-	assert_float(data.screen_shake).is_equal(1.0)
 	assert_dict(data.input_bindings).is_empty()
 
 

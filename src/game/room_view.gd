@@ -20,7 +20,6 @@ const RUG_CELLS: Rect2i = Rect2i(0, 0, TdGrid.WIDTH, TdGrid.HEIGHT)
 ## Toys are drawn bigger on the small rug of a phone.
 const PORTRAIT_TOYS: float = 1.04
 const HUSH_SPEED: float = 2.0
-const SHAKE_SCALE: float = 0.006
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
 ## Share of the effects in landscape without a crowd (calm()).
@@ -312,7 +311,7 @@ func play_event(events: TdEvents, index: int) -> void:
 			var boss: bool = EnemyCatalog.is_boss(kind)
 			enemies.gone(kind, RoomSpace.world(x, y))
 			if boss and not Juice.reduced_motion:
-				# It swells and shakes first (EnemyLayer.gone), then it goes off.
+				# It swells first (EnemyLayer.gone), then it goes off.
 				fx.later(EnemyLayer.BOSS_GONE_SECONDS, _pop_bug.bind(kind, Vector2(x, y), full))
 				moments.boss_swells(RoomSpace.world(x, y, 0.07), EnemyLayer.BOSS_GONE_SECONDS)
 			else:
@@ -387,7 +386,9 @@ func _pop_bug(kind: int, at: Vector2, full: float) -> void:
 	moments.boss_bursts(high)
 
 
-func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
+## The camera stands still from the first wave to the last: it only comes closer to the toy box when
+## the run is over (RoomMoments.look). A hit is shown by what is hit, never by the whole picture.
+func frame(alpha: float, delta: float) -> void:
 	toys.update(_sim.combat, _sim.enemies, _yaw, delta)
 	wagon.update(delta)
 	var box: Vector3 = toy_box()
@@ -398,10 +399,8 @@ func frame(alpha: float, delta: float, shake: Vector2 = Vector2.ZERO) -> void:
 	enemies.update(_sim.enemies, alpha, delta)
 	fx.update(_sim.combat, alpha, delta)
 	ground.update(_sim.combat, alpha)
-	camera.h_offset = shake.x * SHAKE_SCALE
-	camera.v_offset = shake.y * SHAKE_SCALE
-	var closer: Vector2 = moments.update(delta)
-	camera.fov = _fov * (1.0 - closer.x) - closer.y
+	moments.update(delta)
+	camera.fov = _fov * (1.0 - moments.closer())
 	camera.position = _home + moments.look_shift(_target)
 	var bright: float = moments.light_share()
 	_sun.light_energy = RoomLight.SUN_ENERGY[room] * bright
@@ -427,7 +426,6 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_yaw = PI * 0.5 if sideways else 0.0
 	_pitch = PITCH_WIDE if sideways else PITCH_TALL
 	_fov = FOV_WIDE if sideways else FOV_TALL
-	moments.reach = 1.0 if sideways else 0.4
 	RoomDressing.orient(self, not sideways)
 	RoomBackdrop.sink(self, room, sideways)
 	var headroom: float = HEADROOM if sideways else HEADROOM_TALL

@@ -71,7 +71,7 @@ const BAR_FROM: float = 0.7
 ## Champions show it from the first hit on.
 const BAR_FROM_CHAMPION: float = 0.97
 ## Bugs that popped stay this long, pressed flat and white, before they are gone. A boss swells
-## and shakes first.
+## first.
 const GONE_SECONDS: float = 0.16
 const BOSS_GONE_SECONDS: float = 0.75
 const GONE_CAPACITY: int = 24
@@ -414,9 +414,8 @@ func _draw_gone(delta: float) -> void:
 		var stretch: Vector3
 		if EnemyCatalog.is_boss(kind):
 			var t: float = 1.0 - _gone_left[index] / BOSS_GONE_SECONDS
-			var swell: float = 1.0 + 0.3 * t * t + 0.05 * sin(t * 60.0) * t
-			stretch = Vector3(swell, swell * (1.0 + 0.12 * sin(t * 40.0) * t), swell)
-			place.origin.x += sin(t * 90.0) * 0.07 * t
+			var swell: float = 1.0 + 0.34 * t * t
+			stretch = Vector3(swell, swell * (1.0 + 0.06 * sin(t * 20.0) * t), swell)
 		else:
 			var t: float = 1.0 - _gone_left[index] / GONE_SECONDS
 			stretch = Vector3(1.0 + 0.4 * t, 1.0 - 0.72 * t, 1.0 + 0.4 * t)

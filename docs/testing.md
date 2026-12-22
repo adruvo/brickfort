@@ -289,6 +289,7 @@ tools\autoplay.cmd 540x960 touch   fingers only: drag, turn, undo, toys, sell, a
 tools\autoplay.cmd 1920x1080 gallery  21 fixed moments for before and after pictures
 tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
 tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, offers, a fight, its loss; a boss and a win
+tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
 tools\autoplay.cmd 540x960 moments-still  any walk with reduced motion (also together with -sk)
 tools\autoplay.cmd 1280x800 pad    a gamepad only: every menu page, a run, pause, results

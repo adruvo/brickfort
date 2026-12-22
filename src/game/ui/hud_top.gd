@@ -86,7 +86,9 @@ func refresh(sim: TdSim, placing: bool, walk_after: int, title: String) -> void:
 		_shown_lives = sim.lives
 		_lives.text = str(sim.lives)
 	if _shown_coins != sim.coins:
-		if _shown_coins >= 0 and sim.coins > _shown_coins:
+		# In a wave every pop pays: the number would never stand still.
+		var quiet: bool = sim.phase == TdSim.Phase.WAVE
+		if _shown_coins >= 0 and sim.coins > _shown_coins and not quiet:
 			_punch(_coins)
 		_shown_coins = sim.coins
 		_coins.text = str(sim.coins)

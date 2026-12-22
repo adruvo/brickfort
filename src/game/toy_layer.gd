@@ -179,11 +179,11 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var recoil: float = maxf(before - delta * 6.0, 0.0)
 		_recoil[key] = recoil
-		var wobble: float = 0.0 if still else sin(_time * 2.2 + float(key)) * 0.06
+		var wobble: float = 0.0 if still else sin(_time * 1.6 + float(key)) * 0.02
 		if not still and recoil <= 0.0 and enemies.alive_count == 0:
 			# Nothing to do: it looks around the room.
 			wanted = (
-				sin(_time * 0.5 + float(key) * 1.7) * 1.1 + sin(_time * 0.21 + float(key)) * 0.7
+				sin(_time * 0.3 + float(key) * 1.7) * 0.6 + sin(_time * 0.17 + float(key)) * 0.5
 			)
 			yaw = lerp_angle(_yaw[key], wanted, minf(delta * 2.0, 1.0))
 			_yaw[key] = yaw
@@ -211,7 +211,7 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		# It breathes, and every shot squeezes it for a moment.
 		var squash: float = 0.0 if still else recoil * recoil * 0.16
 		if not still:
-			squash += sin(_time * 2.6 + float(key) * 0.9) * 0.018
+			squash += sin(_time * 1.8 + float(key) * 0.9) * 0.008
 		var wide: float = scale_now * (1.0 + squash * 0.6)
 		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, delta)
 		node.scale = Vector3(wide, high, wide)
@@ -277,11 +277,11 @@ func _pose_head(
 			head.rotation = Vector3(wobble, turned, wobble * 1.5)
 			head.position = Vector3.ZERO
 		ToyCatalog.Toy.DRUM:
-			var hop: float = absf(sin(_time * 5.0 + float(key)))
+			var hop: float = absf(sin(_time * 3.0 + float(key)))
 			if Juice.reduced_motion:
 				hop = 0.0
 			head.rotation = Vector3(0.0, 0.0, wobble)
-			head.position = Vector3(0.0, hop * 0.05 + recoil * 0.14, 0.0)
+			head.position = Vector3(0.0, hop * 0.02 + recoil * 0.14, 0.0)
 			head.scale = Vector3(1.0 + recoil * 0.14, 1.0 - recoil * 0.14, 1.0 + recoil * 0.14)
 		ToyCatalog.Toy.TRAIN:
 			head.rotation = Vector3(0.0, yaw, 0.0)
@@ -292,10 +292,10 @@ func _pose_head(
 			if tower.shots == 0:
 				full = 0.0
 			var chew: float = 0.0 if Juice.reduced_motion else sin(_time * 9.0 + float(key))
-			var wide: float = 1.0 + full * (0.16 + chew * 0.08)
+			var wide: float = 1.0 + full * (0.16 + chew * 0.03)
 			head.rotation = Vector3(recoil * 0.5, yaw, wobble)
 			head.position = back * recoil * 0.12 + Vector3.DOWN * full * 0.1
-			head.scale = Vector3(wide, 1.0 + recoil * 0.7 - full * (0.34 + chew * 0.07), wide)
+			head.scale = Vector3(wide, 1.0 + recoil * 0.7 - full * (0.34 + chew * 0.03), wide)
 		ToyCatalog.Toy.FROG:
 			# Full cheeks while it chews.
 			var full: float = clampf(float(tower.cooldown) / 20.0, 0.0, 1.0) * (1.0 - recoil)
@@ -305,12 +305,12 @@ func _pose_head(
 			head.rotation = Vector3(recoil * 0.4, yaw, 0.0)
 			head.position = back * recoil * 0.14
 			head.scale = Vector3(
-				1.0 + full * (0.2 + chew * 0.06),
-				1.0 - full * (0.1 + chew * 0.08),
+				1.0 + full * (0.2 + chew * 0.03),
+				1.0 - full * (0.1 + chew * 0.03),
 				1.0 + recoil * 0.2
 			)
 		ToyCatalog.Toy.DOLL:
-			var rock: float = 0.0 if Juice.reduced_motion else sin(_time * 3.0 + float(key)) * 0.07
+			var rock: float = 0.0 if Juice.reduced_motion else sin(_time * 1.8 + float(key)) * 0.03
 			head.rotation = Vector3(recoil * 0.35, yaw, rock)
 			head.position = back * recoil * 0.1
 		_:

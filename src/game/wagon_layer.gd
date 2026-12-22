@@ -18,7 +18,7 @@ var _from: Vector3 = Vector3.ZERO
 var _to: Vector3 = Vector3.ZERO
 ## 0 to 1 while the wagon rolls, 1 when it stands.
 var _way: float = 1.0
-var _shake: float = 0.0
+var _kicked: float = 0.0
 var _soon: bool = false
 var _time: float = 0.0
 
@@ -54,16 +54,16 @@ func sync(grid: TdGrid, soon: bool, animate: bool = true) -> void:
 		_from = _wagon.position if animate else target
 		_to = target
 		_way = 0.0 if animate and not Juice.reduced_motion else 1.0
-	_shake = 0.0
+	_kicked = 0.0
 	var next: Vector3 = RoomSpace.cell_center(grid.next_stop())
 	_arrow.position = next
 	_ring.position = next + Vector3(0.0, 0.045, 0.0)
 	_ring_material.set_shader_parameter("color", SOON if soon else NEXT)
 
 
-## The dung beetle kicked it: it rattles until it rolls.
+## The dung beetle kicked it: it rocks until it rolls.
 func kick() -> void:
-	_shake = 1.0
+	_kicked = 1.0
 
 
 ## Where the wagon is now, above the floor.
@@ -79,18 +79,18 @@ func update(delta: float) -> void:
 	var t: float = smoothstep(0.0, 1.0, _way)
 	var rolling: float = sin(_way * PI)
 	_wagon.position = (
-		_from.lerp(_to, t) + Vector3(0.0, absf(sin(_time * 22.0)) * 0.07 * rolling, 0.0)
+		_from.lerp(_to, t) + Vector3(0.0, absf(sin(_time * 11.0)) * 0.04 * rolling, 0.0)
 	)
 	var way: Vector3 = _to - _from
 	if _way < 1.0 and way.length() > 0.1:
 		_wagon.rotation.y = lerp_angle(atan2(way.x, way.z), 0.0, smoothstep(0.8, 1.0, _way))
 	else:
 		_wagon.rotation.y = 0.0
-	if _shake > 0.0 and not Juice.reduced_motion:
-		_wagon.rotation.z = sin(_time * 40.0) * 0.12
+	if _kicked > 0.0 and not Juice.reduced_motion:
+		_wagon.rotation.z = sin(_time * 8.0) * 0.05
 	else:
 		_wagon.rotation.z = 0.0
-	var pace: float = 6.0 if _soon or _shake > 0.0 else 2.6
+	var pace: float = 4.0 if _soon or _kicked > 0.0 else 2.6
 	var beat: float = 0.0 if Juice.reduced_motion else sin(_time * pace)
 	_arrow.position.y = 0.35 + beat * 0.12
 	_ring.scale = Vector3.ONE * (0.62 + 0.05 * beat)

@@ -158,14 +158,64 @@ func test_the_end_of_a_run_is_shown_before_the_results_and_can_be_skipped() -> v
 	assert_object(game.results()).is_not_null()
 
 
-func test_moments_leave_the_camera_alone_in_reduced_motion() -> void:
+func test_the_camera_comes_closer_only_when_the_run_is_over() -> void:
 	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
 	var moments: RoomMoments = RoomMoments.new(fx)
-	moments.look(Vector3.ONE, 1.0, 1.0)
-	moments.punch(1.0)
-	assert_vector(moments.update(0.3)).is_equal(Vector2.ZERO)
+	moments.look(Vector3.ONE, 1.0)
+	moments.update(2.0)
+	assert_float(moments.closer()).is_equal(0.0)
 	Settings.set_reduced_motion(false)
-	moments.look(Vector3.ONE, 1.0, 1.0)
-	assert_float(moments.update(0.35).x).is_greater(0.1)
-	moments.update(1.0)
-	assert_float(moments.look_weight()).is_equal(0.0)
+	for part: Callable in [
+		moments.boss_arrives, moments.boss_bursts, moments.last_bug, moments.boss_swells.bind(0.5)
+	]:
+		part.call(Vector3.ONE)
+		moments.update(0.2)
+		assert_float(moments.closer()).is_equal(0.0)
+	moments.run_over(Vector3.ONE, false)
+	moments.update(0.1)
+	assert_float(moments.closer()).is_between(0.0001, 0.05)
+	moments.update(2.0)
+	assert_float(moments.closer()).is_greater(0.1)
+
+
+## A heavy wave with a boss, thirty toys, leaks and a kicked wagon: the picture stands still.
+func test_the_camera_never_moves_during_a_wave() -> void:
+	Settings.set_reduced_motion(false)
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	for room: int in [RoomCatalog.Room.BEDROOM, RoomCatalog.Room.GARDEN]:
+		RunRequest.reset()
+		RunRequest.room = room
+		RunRequest.forced_seed = 1003
+		var runner: GdUnitSceneRunner = await _start()
+		var game: Game = _game(runner)
+		var bot: TdBot = TdBot.new(7, TdBot.Style.MAZER)
+		game.sim.lives = 9999
+		while game.sim.wave < WaveTable.COUNT:
+			game.sim.coins += 200
+			bot.play_build(game.sim)
+			game.sim.start_wave()
+			while game.sim.phase == TdSim.Phase.WAVE:
+				game.sim.step()
+		game.sim.events.clear()
+		bot.play_build(game.sim)
+		assert_int(game.sim.combat.towers.size()).is_greater(20)
+		game.build.reset()
+		game.build.changed.emit()
+		await runner.simulate_frames(3)
+		game.start_wave()
+		var camera: Camera3D = game.room.camera
+		var place: Transform3D = camera.global_transform
+		var fov: float = camera.fov
+		var seen: Dictionary[int, bool] = {}
+		for frame: int in 240:
+			game.fast_forward(12)
+			await runner.simulate_frames(1)
+			if game.sim.phase != TdSim.Phase.WAVE:
+				break
+			seen[game.sim.enemies.alive_count] = true
+			assert_bool(camera.global_transform == place).is_true()
+			assert_float(camera.fov).is_equal(fov)
+			assert_float(camera.h_offset).is_equal(0.0)
+			assert_float(camera.v_offset).is_equal(0.0)
+		assert_int(seen.size()).is_greater(20)

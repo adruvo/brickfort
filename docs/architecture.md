@@ -11,7 +11,7 @@ game rules testable and keeping store and platform code out of the game.
 ```
 src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
 src/data/       Plain data and file formats: GameConfig, save store + migrations, settings data.
-src/core/       Engine helpers without game rules: object pool, juice, screen shake, hit-stop,
+src/core/       Engine helpers without game rules: object pool, juice, hit-stop,
                 input glyphs, procedural sounds, the gate of the fight sounds, dev tool hook.
 src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter),
                 PlatformLobby with LocalLobby (ENet on localhost) and SteamLobby (co-op).
@@ -127,7 +127,7 @@ To change the format: bump `CURRENT_VERSION`, add one migration step, add
 
 `SettingsData` holds the values; `Settings` applies them: master / music / SFX volume (the
 UI bus follows SFX), window mode, vsync, text and interface size (`content_scale_factor`),
-language, reduced motion, screen shake amount, color-safe palette flag, flashing effects,
+language, reduced motion, color-safe palette flag, flashing effects,
 battery saver (phones), glow and soft focus (`high_quality`, off on phones at first) and input bindings. The color-safe flag also reaches the shaders as the
 global value `color_safe` (health bars go from orange to blue instead of red to green), the
 flash setting scales the white hit flash of the bugs (`FramePacing.flash`). `FramePacing`
@@ -239,7 +239,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                `HEADROOM` (landscape) and `HEADROOM_TALL` (portrait) are the least
                                share of the free screen above the rug, and all that is left over
                                goes there too
-    RoomMoments                the big moments: leans the camera, dims or lifts the light, rings and
+    RoomMoments                the big moments: dims or lifts the light, comes closer once the run is over, rings and
                                confetti; with reduced motion only light, rings and confetti;
                                `night_share()` is the dark after a loss, drawn by `RoomLens`
     RoomLight, RoomAir         the sun and the time of day of each room, dust in the light, shafts of

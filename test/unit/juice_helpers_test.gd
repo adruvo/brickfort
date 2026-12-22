@@ -12,45 +12,6 @@ func _control() -> Control:
 	return control
 
 
-func test_screen_shake_decays_to_zero() -> void:
-	var shake: ScreenShake = ScreenShake.new(1)
-	assert_vector(shake.update(0.016)).is_equal(Vector2.ZERO)
-	shake.add_trauma(0.8)
-	assert_bool(shake.is_active()).is_true()
-	assert_vector(shake.update(0.016)).is_not_equal(Vector2.ZERO)
-	for frame: int in 120:
-		shake.update(0.016)
-	assert_float(shake.trauma()).is_equal(0.0)
-	assert_vector(shake.update(0.016)).is_equal(Vector2.ZERO)
-
-
-func test_screen_shake_respects_strength_setting() -> void:
-	var off: ScreenShake = ScreenShake.new(1)
-	off.strength = 0.0
-	off.add_trauma(1.0)
-	assert_bool(off.is_active()).is_false()
-	assert_vector(off.update(0.016)).is_equal(Vector2.ZERO)
-	var full: ScreenShake = ScreenShake.new(1)
-	var half: ScreenShake = ScreenShake.new(1)
-	half.strength = 0.5
-	full.add_trauma(1.0)
-	half.add_trauma(1.0)
-	assert_float(half.update(0.016).length()).is_equal_approx(
-		full.update(0.016).length() * 0.5, 0.001
-	)
-
-
-func test_screen_shake_offset_is_bounded_and_trauma_clamped() -> void:
-	var shake: ScreenShake = ScreenShake.new(3)
-	shake.add_trauma(5.0)
-	assert_float(shake.trauma()).is_equal(1.0)
-	var offset: Vector2 = shake.update(0.016)
-	assert_float(absf(offset.x)).is_less_equal(shake.max_offset)
-	assert_float(absf(offset.y)).is_less_equal(shake.max_offset)
-	shake.stop()
-	assert_float(shake.trauma()).is_equal(0.0)
-
-
 func test_pop_ends_at_full_scale() -> void:
 	var control: Control = _control()
 	var tween: Tween = Juice.pop(control, 0.05, 0.5)

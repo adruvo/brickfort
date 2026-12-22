@@ -70,6 +70,8 @@ func _ready() -> void:
 		await _gallery()
 	elif argument == "gallerylife":
 		await _gallery_life()
+	elif argument == "film":
+		await _film()
 	elif argument == "galleryrooms":
 		await _gallery(true)
 	elif argument == "touch":
@@ -184,9 +186,7 @@ func _smoke() -> void:
 	game.time_boost = 1
 	await _wait(0.6)
 	await _shot("wave_cleared")
-	# Pick a toy on the rug and upgrade it. The camera leans in on the last bug of a wave; on a slow
-	# machine it is still moving here, and the click would land beside the toy.
-	await _until(func() -> bool: return is_zero_approx(game.room.moments.look_weight()), 20.0)
+	# Pick a toy on the rug and upgrade it.
 	await _click(_cell_point(game, game.sim.combat.towers[0].cell, true))
 	_expect(game.build.selected != null, "toy selected")
 	await _shot("toy_selected")

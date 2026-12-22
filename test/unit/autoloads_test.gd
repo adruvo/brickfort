@@ -76,8 +76,6 @@ func test_simple_settings_apply() -> void:
 	assert_float(FramePacing.flash).is_equal(FramePacing.QUIET_FLASH)
 	Settings.set_flashes(true)
 	assert_float(FramePacing.flash).is_equal(1.0)
-	Settings.set_screen_shake(0.3)
-	assert_float(Settings.data.screen_shake).is_equal_approx(0.3, 0.001)
 	Settings.set_high_quality(false)
 	assert_bool(Settings.data.high_quality).is_false()
 	Settings.set_high_quality(true)

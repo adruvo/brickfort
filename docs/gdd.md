@@ -448,9 +448,12 @@ a placement is refused.
   the rug. Font: Fredoka.
 - A brick drops, squashes, puffs dust and clicks. Toys turn, recoil and wobble. Bugs move
   their legs and wings, flash when hit and pop into bits.
+- The picture never shakes. While a wave runs the camera stands still: a hit is shown by the thing
+  that is hit (recoil, squash, dust, a ring), small and in its place. Time slows only for the fall
+  of a boss and the last bug of a wave. With thirty toys on the rug the picture has to feel calm.
 - The big moments are marked: an upgraded toy hops and turns once around under a beam of
   gold and three rising glass notes; a boss arrives with two deep drum hits, a red ring and
-  dust at its door and a short narrowing of the view; a felled boss stops time for a fifth of
+  dust at its door; a felled boss stops time for a fifth of
   a second (`HitStop`) and throws confetti; a cleared wave throws confetti over the toy box
   (more and with a chord after a boss wave). In the closing scene every window rings its own
   note as it lights, golden ones sparkle, fireflies drift over the lawn and the camera comes
@@ -467,8 +470,7 @@ a placement is refused.
   whistle, a croak. Bugs pop by family (pip, tick, puff, crack, buzz, squish, zip), every boss
   has a call when its wave starts (`ToyRoomSounds`). Every sound has a fixed peak, the same sound
   cannot repeat faster than its gap, and the more plays at once the quieter each one gets, so
-  a late wave at 2x speed does not become noise. The music is still the music box loop. Reduced motion turns off shake, hit-stop, drops and wobble; the screen
-  shake setting scales the shake.
+  a late wave at 2x speed does not become noise. The music is still the music box loop. Reduced motion turns off hit-stop, drops and wobble.
 
 ## Next
 
