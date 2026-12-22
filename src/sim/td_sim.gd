@@ -16,6 +16,8 @@ const COIN_STUD_PAYOUT: int = 6
 
 var grid: TdGrid
 var events: TdEvents = TdEvents.new()
+## The bugs of the wave under way that still have to come.
+var queue: SpawnQueue = SpawnQueue.new()
 var rng: SimRng
 var setup: RunSetup
 var mods: RunMods = RunMods.new()
@@ -51,10 +53,6 @@ var _bosses: int = 0
 var _undo_cells: Array[Vector2i] = []
 var _undo_offer: Array[BrickPiece] = []
 var _undo_rng: int = 0
-var _spawn_keys: Array[int] = []
-var _spawn_kind: PackedInt32Array = PackedInt32Array()
-var _spawn_entry: PackedInt32Array = PackedInt32Array()
-var _spawn_next: int = 0
 var _wave_ticks: int = 0
 ## Ticks until a kicked wagon arrives at its next stop, 0 when it stands.
 var _wagon_ticks: int = 0
@@ -294,7 +292,8 @@ func start_wave() -> bool:
 	_wagon_ticks = 0
 	enemies.wagon_kicks = 0
 	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
-	_build_spawns()
+	queue.fill(plan.groups(wave), TICKS_PER_SECOND)
+	_wave_ticks = 0
 	enemies.hp_mult = plan.hp_scale(wave)
 	enemies.speed_mult = plan.speed_scale(wave)
 	enemies.grip = plan.grip(wave)
@@ -310,15 +309,12 @@ func start_wave() -> bool:
 
 ## Enemies of the current wave that have not entered the rug yet.
 func enemies_waiting() -> int:
-	return _spawn_keys.size() - _spawn_next
+	return queue.waiting()
 
 
 ## Bugs of the current wave per EnemyCatalog.Kind that are walking or still to come.
 func remaining_by_kind() -> PackedInt32Array:
-	var left: PackedInt32Array = PackedInt32Array()
-	left.resize(EnemyCatalog.COUNT)
-	for index: int in range(_spawn_next, _spawn_keys.size()):
-		left[_spawn_kind[_spawn_keys[index] & 4095]] += 1
+	var left: PackedInt32Array = queue.by_kind()
 	for slot: int in enemies.count:
 		if enemies.alive[slot] != 0:
 			left[enemies.kind[slot]] += 1
@@ -330,10 +326,10 @@ func step() -> void:
 		return
 	ticks += 1
 	_wave_ticks += 1
-	while _spawn_next < _spawn_keys.size() and _spawn_keys[_spawn_next] >> 12 <= _wave_ticks:
-		var seq: int = _spawn_keys[_spawn_next] & 4095
-		_spawn(_spawn_kind[seq], _spawn_entry[seq], _spawn_next)
-		_spawn_next += 1
+	while queue.is_due(_wave_ticks):
+		var order: int = queue.next
+		var bug: Vector2i = queue.take()
+		_spawn(bug.x, bug.y, order)
 	enemies.last_few = enemies_waiting() == 0 and enemies.alive_count <= StickerCatalog.BROOM_BUGS
 	combat.step()
 	enemies.step()
@@ -466,26 +462,6 @@ func _roll_stickers() -> void:
 	rng.shuffle(pool)
 	for index: int in mini(_offer_size(), pool.size()):
 		sticker_offer.append(pool[index])
-
-
-func _build_spawns() -> void:
-	_spawn_keys.clear()
-	_spawn_kind.clear()
-	_spawn_entry.clear()
-	_spawn_next = 0
-	_wave_ticks = 0
-	for group: Array in plan.groups(wave):
-		var kind: int = group[0]
-		var count: int = group[1]
-		var interval: float = group[2]
-		var delay: float = group[3]
-		var entry: int = group[4]
-		for index: int in count:
-			var at_tick: int = int((delay + float(index) * interval) * float(TICKS_PER_SECOND)) + 1
-			_spawn_keys.append((at_tick << 12) | _spawn_kind.size())
-			_spawn_kind.append(kind)
-			_spawn_entry.append(entry)
-	_spawn_keys.sort()
 
 
 func _clear_wave() -> void:
