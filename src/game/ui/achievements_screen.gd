@@ -9,7 +9,7 @@ var _scroll: ScrollContainer = ScrollContainer.new()
 
 
 func _ready() -> void:
-	build("AchievementsScreen", "ACH_TITLE")
+	build("AchievementsScreen", "ACH_TITLE", BrickHeader.ORANGE)
 	fill_height()
 	add_count("%d/%d" % [AchievementBook.count(Save.data), AchievementCatalog.ITEMS.size()])
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

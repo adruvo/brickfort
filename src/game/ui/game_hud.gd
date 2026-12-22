@@ -21,13 +21,18 @@ signal hint_pressed
 signal clear_pressed
 
 const TRAY_WIDTH: float = 580.0
-const TRAY_HEIGHT: float = 780.0
+const TRAY_HEIGHT: float = 796.0
 const MARGIN: float = 16.0
+const START_HIGH: float = 112.0
 ## How long the lane tells about a tapped bug or sticker.
 const INFO_SECONDS: float = 5.0
 ## Tile heights of the shop by the number of rows.
-const TILE_PORTRAIT: Array[float] = [0.0, 124.0, 108.0, 84.0]
+const TILE_PORTRAIT: Array[float] = [0.0, 124.0, 108.0, 92.0, 75.0]
 const TILE_LANDSCAPE: Array[float] = [0.0, 132.0, 116.0, 108.0, 102.0, 86.0]
+## How much a tile beside the rug may grow into free room, by the number of
+## rows, and what the bugs keep of it.
+const TILE_GROWTH: Array[float] = [0.0, 130.0, 90.0, 70.0, 50.0, 50.0]
+const STRIP_ROOM: float = 216.0
 ## A puzzle box gives up to four bricks, a run offers three.
 const CARDS: int = 4
 
@@ -84,6 +89,7 @@ var _shown_lives: int = -1
 var _shown_coins: int = -1
 var _shown_toys: int = -1
 var _toy_rows: int = 1
+var _tile_high: float = 0.0
 ## The most bugs seen in the wave under way, for its bar in the lane.
 var _wave_total: int = 0
 var _tray_closed: bool = false
@@ -220,6 +226,7 @@ func refresh(sim: TdSim) -> void:
 	start_button.visible = not placing
 	undo_button.visible = not placing and sim.can_undo_brick()
 	var full: bool = _pieces_row.visible or _place_row.visible or tower.visible
+	_grow_shop(full)
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too.
 	var roomy: bool = not full or (not _portrait and _toy_rows < 4)
 	# While a wave runs the lane above shows its progress; the start row would only repeat it
@@ -319,17 +326,36 @@ func fit_shop(count: int) -> void:
 	_shown_toys = count
 	var columns: int = 3
 	if _portrait and count > 3:
-		columns = 4 if count <= 12 else 5
+		columns = 4
 	var rows: int = ceili(float(count) / float(columns))
 	_toy_rows = rows
 	_toy_grid.columns = columns
-	var high: float = TILE_PORTRAIT[mini(rows, 3)]
+	var high: float = TILE_PORTRAIT[mini(rows, 4)]
 	if not _portrait:
 		# 16:10 screens have 120 pixels more to share than 16:9.
 		var spare: float = clampf(get_viewport_rect().size.y - 1080.0, 0.0, 120.0)
 		high = TILE_LANDSCAPE[mini(rows, 5)] + spare / 10.0
+	_tile_high = high
 	for button: ToyButton in toy_buttons:
 		button.custom_minimum_size.y = high
+
+
+## Beside the rug the tray is as high as the screen: while no bricks are on offer the tiles take
+## what the bugs of the wave do not need. The start row counts also while it is hidden, so
+## the tiles do not jump when a wave begins.
+func _grow_shop(full: bool) -> void:
+	var extra: float = 0.0
+	if not _portrait and not full:
+		var frame: Vector2 = _tray.get_theme_stylebox(&"panel").get_minimum_size()
+		var taken: float = (
+			TrayBoard.TALL + START_HIGH + STRIP_ROOM + 36.0 + float(_toy_rows - 1) * 8.0
+		)
+		var room: float = _tray.size.y - frame.y - taken - _tile_high * float(_toy_rows)
+		extra = clampf(
+			floorf(room / float(maxi(_toy_rows, 1))), 0.0, TILE_GROWTH[mini(_toy_rows, 5)]
+		)
+	for button: ToyButton in toy_buttons:
+		button.custom_minimum_size.y = _tile_high + extra
 
 
 ## Shows a short message in the lane of the tray; the tip comes back after it.
@@ -499,7 +525,7 @@ func _build_tray() -> void:
 	start_row.add_child(undo_button)
 	start_button.name = "Start"
 	start_button.theme_type_variation = &"PrimaryButton"
-	start_button.custom_minimum_size = Vector2(0.0, 112.0)
+	start_button.custom_minimum_size = Vector2(0.0, START_HIGH)
 	start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	start_button.pressed.connect(start_pressed.emit)

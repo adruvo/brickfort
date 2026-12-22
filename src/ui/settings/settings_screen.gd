@@ -12,6 +12,14 @@ const WINDOW_MODES: PackedStringArray = [
 	"SETTINGS_WINDOW_WINDOWED", "SETTINGS_WINDOW_BORDERLESS", "SETTINGS_WINDOW_FULLSCREEN"
 ]
 
+const SECTION_COLORS: Dictionary[String, Color] = {
+	"SETTINGS_AUDIO": BrickHeader.ORANGE,
+	"SETTINGS_DISPLAY": BrickHeader.BLUE,
+	"SETTINGS_ACCESSIBILITY": BrickHeader.GREEN,
+	"SETTINGS_CONTROLS": BrickHeader.PURPLE,
+	"SETTINGS_ABOUT": BrickHeader.RED,
+}
+
 var _first_control: Control
 var _listening_action: StringName = &""
 var _listening_button: Button
@@ -45,6 +53,8 @@ func _fit_narrow_screen() -> void:
 func _ready() -> void:
 	SafeArea.keep(_content)
 	_fit_narrow_screen()
+	var title: Label = %Header
+	BrickHeader.dress(%Panel as PanelContainer, title, BrickHeader.TEAL)
 	_build_rows()
 	_back.pressed.connect(close)
 	_reset.pressed.connect(_on_reset)
@@ -54,7 +64,6 @@ func _ready() -> void:
 	Events.input_device_changed.connect(_on_device_changed)
 	UiOverlay.focus(_first_control)
 	Juice.fade_in(self, 0.16)
-	Juice.slide_in(_content, Vector2(0.0, 40.0), 0.3)
 
 
 func _input(event: InputEvent) -> void:
@@ -108,6 +117,7 @@ func _build_rows() -> void:
 	if not phone:
 		_cycle("SETTINGS_WINDOW_MODE", WINDOW_MODES, int(data.window_mode), _on_window_mode)
 		_switch("SETTINGS_VSYNC", data.vsync, Settings.set_vsync)
+	_switch("SETTINGS_QUALITY", data.high_quality, Settings.set_high_quality)
 	var scales: PackedStringArray = PackedStringArray()
 	for scale_option: float in UI_SCALES:
 		scales.append("%d%%" % roundi(scale_option * 100.0))
@@ -143,14 +153,10 @@ func _build_rows() -> void:
 
 
 func _section(title: String) -> void:
-	var label: Label = Label.new()
-	label.theme_type_variation = &"SectionLabel"
-	label.text = title
-	label.uppercase = true
 	var holder: MarginContainer = MarginContainer.new()
 	holder.add_theme_constant_override("margin_top", 18 if _rows.get_child_count() > 0 else 0)
 	holder.add_theme_constant_override("margin_left", 8)
-	holder.add_child(label)
+	holder.add_child(BrickHeader.section(title, SECTION_COLORS[title]))
 	_rows.add_child(holder)
 
 

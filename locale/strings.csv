@@ -27,6 +27,7 @@ SETTINGS_WINDOW_WINDOWED,Windowed,V okne
 SETTINGS_WINDOW_BORDERLESS,Borderless,Bez okrajov
 SETTINGS_WINDOW_FULLSCREEN,Fullscreen,Celá obrazovka
 SETTINGS_VSYNC,Vertical sync,Vertikálna synchronizácia
+SETTINGS_QUALITY,Glow and soft focus,Žiara a mäkké rozostrenie
 SETTINGS_UI_SCALE,Text and interface size,Veľkosť textu a rozhrania
 SETTINGS_ACCESSIBILITY,Game and accessibility,Hra a prístupnosť
 SETTINGS_LANGUAGE,Language,Jazyk

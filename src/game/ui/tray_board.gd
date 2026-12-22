@@ -6,7 +6,7 @@ extends PanelContainer
 ## many of its bugs are still about.
 
 const TALL: float = 112.0
-const LOW: float = 96.0
+const LOW: float = 84.0
 const FONT_SIZES: Array[int] = [28, 26, 24, 22, 20, 18]
 
 var _label: Label = Label.new()

@@ -35,6 +35,7 @@ func _ready() -> void:
 	title.text = "STICKER_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	BrickHeader.dress(panel, title, BrickHeader.PURPLE)
 	var hint: Label = Label.new()
 	hint.theme_type_variation = &"DimLabel"
 	hint.text = "STICKER_HINT"
@@ -48,9 +49,6 @@ func _ready() -> void:
 		_buttons.append(button)
 	UiOverlay.focus(_buttons[0])
 	Juice.fade_in(self, 0.15)
-	await get_tree().process_frame
-	panel.pivot_offset = panel.size * 0.5
-	Juice.pop(panel, 0.22, 0.9)
 
 
 func button(index: int) -> Button:

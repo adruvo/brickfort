@@ -24,7 +24,7 @@ func _ready() -> void:
 	_icons.with_bugs = false
 	add_child(_icons)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.8)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	SafeArea.keep(_content)
@@ -46,9 +46,11 @@ func _ready() -> void:
 	title.text = "SHELF_TITLE"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	BrickHeader.dress(panel, title, BrickHeader.ORANGE)
 	header.add_child(HudIcon.create(HudIcon.Kind.STAR, 54.0))
 	_stars.theme_type_variation = &"StatLabel"
 	_stars.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_stars.add_theme_color_override("font_color", Color.WHITE)
 	header.add_child(_stars)
 	var hint: Label = Label.new()
 	hint.theme_type_variation = &"DimLabel"

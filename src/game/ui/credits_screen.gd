@@ -15,7 +15,7 @@ var _scroll: ScrollContainer = ScrollContainer.new()
 
 
 func _ready() -> void:
-	build("CreditsScreen", "CREDITS_TITLE")
+	build("CreditsScreen", "CREDITS_TITLE", BrickHeader.PURPLE)
 	fill_height()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -25,15 +25,15 @@ func _ready() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 10)
 	_scroll.add_child(rows)
-	rows.add_child(label("CREDITS_MADE_BY", &"AccentLabel"))
+	rows.add_child(BrickHeader.section("CREDITS_MADE_BY", BrickHeader.PURPLE))
 	rows.add_child(label("CREDITS_MADE_TEXT", &"DimLabel"))
-	rows.add_child(label("CREDITS_ART", &"AccentLabel"))
+	rows.add_child(BrickHeader.section("CREDITS_ART", BrickHeader.ORANGE))
 	rows.add_child(label("CREDITS_ART_TEXT", &"DimLabel"))
-	rows.add_child(label("CREDITS_BUILT_WITH", &"AccentLabel"))
+	rows.add_child(BrickHeader.section("CREDITS_BUILT_WITH", BrickHeader.BLUE))
 	for part: PackedStringArray in PARTS:
 		rows.add_child(_part(part))
-	rows.add_child(label("CREDITS_THANKS", &"AccentLabel"))
-	rows.add_child(label("CREDITS_LICENSES", &"AccentLabel"))
+	rows.add_child(BrickHeader.section("CREDITS_THANKS", BrickHeader.RED))
+	rows.add_child(BrickHeader.section("CREDITS_LICENSES", BrickHeader.GREEN))
 	rows.add_child(label(paragraphs(Engine.get_license_text()), &"DimLabel", false))
 	rows.add_child(label(_engine_parts(), &"DimLabel", false))
 	relayout()

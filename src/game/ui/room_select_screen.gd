@@ -52,7 +52,7 @@ func _ready() -> void:
 	room = last.x if _is_open(last.x) else RoomCatalog.Room.BEDROOM
 	rung = mini(last.y, _open_rung())
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.82)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	SafeArea.keep(_content)
@@ -71,6 +71,7 @@ func _ready() -> void:
 	title.text = "ROOMS_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	BrickHeader.dress(panel, title, BrickHeader.GREEN)
 	_card_box.add_theme_constant_override("h_separation", 14)
 	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)

@@ -17,12 +17,12 @@ var _head: HBoxContainer = HBoxContainer.new()
 
 
 ## Call from _ready of the page, before anything is put into body.
-func build(node_name: String, title_key: String) -> void:
+func build(node_name: String, title_key: String, color: Color = BrickHeader.BLUE) -> void:
 	name = node_name
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.82)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.62)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	SafeArea.keep(content)
@@ -44,6 +44,7 @@ func build(node_name: String, title_key: String) -> void:
 	title.text = title_key
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_head.add_child(title)
+	BrickHeader.dress(_panel, title, color)
 	body.add_theme_constant_override("separation", 14)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
@@ -67,6 +68,7 @@ func close() -> void:
 func add_count(text: String) -> void:
 	var count: Label = label(text, &"StatLabel", false)
 	count.autowrap_mode = TextServer.AUTOWRAP_OFF
+	count.add_theme_color_override("font_color", Color.WHITE)
 	_head.add_child(count)
 
 

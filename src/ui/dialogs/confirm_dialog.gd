@@ -35,7 +35,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.72)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center: CenterContainer = CenterContainer.new()
@@ -51,6 +51,7 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = _title
 	column.add_child(title)
+	BrickHeader.dress(_panel, title, BrickHeader.ORANGE)
 	var message: Label = Label.new()
 	message.theme_type_variation = &"DimLabel"
 	message.text = _message
@@ -71,9 +72,6 @@ func _ready() -> void:
 	_confirm.pressed.connect(_finish.bind(true))
 	UiOverlay.focus(_cancel)
 	Juice.fade_in(self, 0.14)
-	await get_tree().process_frame
-	_panel.pivot_offset = _panel.size * 0.5
-	Juice.pop(_panel, 0.2, 0.92)
 
 
 func _unhandled_input(event: InputEvent) -> void:

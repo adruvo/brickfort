@@ -36,6 +36,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
+	BrickHeader.dress(panel, title, BrickHeader.RED)
 	var text: Label = Label.new()
 	text.text = "UPSELL_TEXT"
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

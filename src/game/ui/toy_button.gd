@@ -1,16 +1,18 @@
 class_name ToyButton
 extends Button
 ## One toy in the shop: a big picture, a big price and the small name. A toy the coins do not
-## reach keeps its picture and price readable on a pale tile. Toys that are not unlocked yet
-## are not in the shop at all (GameHud).
+## reach keeps its picture and price readable on a pale tile, in a quiet color. Toys that are
+## not unlocked yet are not in the shop at all (GameHud).
 
 const GAP: float = 8.0
 ## From this width on the name stands above the price, not under the picture.
 const WIDE: float = 210.0
+## From this height on the picture stands above the price and the name.
+const TALL: float = 150.0
 const COIN_SIDE: float = 26.0
-const NAME_HIGH: float = 26.0
+const NAME_HIGH: float = 30.0
 const SMALLEST_NAME: int = 18
-const POOR_PRICE: Color = Color("b3261e")
+const POOR_PRICE: Color = Color("766c70")
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
 const POOR: Color = Color(1.0, 1.0, 1.0, 0.45)
@@ -59,8 +61,9 @@ func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left
 	_coin.visible = left < 0
 	_price.text = str(price) if left < 0 else "x%d" % left
 	_price.add_theme_color_override("font_color", Palette.TEXT if affordable else POOR_PRICE)
-	_picture.modulate = Color.WHITE if affordable else Color(0.82, 0.8, 0.86, 0.75)
-	_name.modulate.a = 1.0 if affordable else 0.75
+	_picture.modulate = Color.WHITE if affordable else Color(0.86, 0.84, 0.86, 0.8)
+	_name.modulate.a = 1.0 if affordable else 0.78
+	_coin.modulate = Color.WHITE if affordable else Color(0.8, 0.78, 0.8, 0.7)
 	# The focus ring pales with the tile, so a tile in focus pales less.
 	var pale: Color = POOR_FOCUSED if has_focus() else POOR
 	self_modulate = Color.WHITE if affordable or is_armed else pale
@@ -72,7 +75,7 @@ func _place() -> void:
 	inner.size.y -= 2.0
 	var wide: bool = size.x >= WIDE
 	var high: float = inner.size.y if wide else inner.size.y - NAME_HIGH + 4.0
-	var side: float = minf(high, inner.size.x * 0.4)
+	var side: float = minf(high, inner.size.x * (0.4 if wide else 0.48))
 	var spill: float = side * (OVERSCAN - 1.0)
 	_picture.position = (
 		inner.position + Vector2(-spill * 0.5, (high - side) * 0.5 - spill * (0.5 if wide else 1.0))
@@ -86,20 +89,43 @@ func _place() -> void:
 		_name.position = Vector2(left, middle - NAME_HIGH - 4.0)
 		_name.size = Vector2(inner.end.x - left, NAME_HIGH)
 		price_top = middle - 4.0
-		price_high = 40.0
+		price_high = 38.0
 	else:
 		_name.position = Vector2(inner.position.x, inner.end.y - NAME_HIGH)
 		_name.size = Vector2(inner.size.x, NAME_HIGH)
 	_name.horizontal_alignment = (
 		HORIZONTAL_ALIGNMENT_LEFT if wide else HORIZONTAL_ALIGNMENT_CENTER
 	)
-	_name.add_theme_font_size_override("font_size", _name_size(23 if wide else 21))
+	_name.add_theme_font_size_override("font_size", _name_size(25))
 	_price.add_theme_font_size_override("font_size", 30)
 	_coin.size = Vector2(COIN_SIDE, COIN_SIDE)
+	if not wide and size.y >= TALL:
+		_place_tall(inner)
+		return
+	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_coin.position = Vector2(left, price_top + (price_high - COIN_SIDE) * 0.5)
 	var text_left: float = left + (COIN_SIDE + 4.0 if _coin.visible else 0.0)
 	_price.position = Vector2(text_left, price_top)
 	_price.size = Vector2(inner.end.x - text_left, price_high)
+
+
+## Few toys on sale have tall tiles: the picture over the whole width, the price, the name.
+func _place_tall(inner: Rect2) -> void:
+	var high: float = 40.0
+	var top: float = inner.size.y - NAME_HIGH - high
+	var side: float = minf(top * OVERSCAN, inner.size.x)
+	_picture.position = Vector2(
+		inner.get_center().x - side * 0.5, inner.position.y + (top - side) * 0.5
+	)
+	_picture.size = Vector2(side, side)
+	var middle: float = inner.get_center().x
+	var coin: float = COIN_SIDE + 4.0 if _coin.visible else 0.0
+	var text: float = 54.0
+	var left: float = middle - (coin + text) * 0.5
+	_coin.position = Vector2(left, inner.position.y + top + (high - COIN_SIDE) * 0.5)
+	_price.position = Vector2(left + coin, inner.position.y + top)
+	_price.size = Vector2(text, high)
+	_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 
 ## A long name gets a smaller font before it would lose letters.

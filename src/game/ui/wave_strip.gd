@@ -37,6 +37,7 @@ var _pictures: Array[Control] = []
 var _shown_key: String = ""
 var _skipped: int = 0
 var _wide: bool = false
+var _few: bool = false
 
 
 func setup(icons: ToyIcons) -> void:
@@ -138,8 +139,9 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, wide: bool) -> 
 		side = sizes[mini(summary.size(), sizes.size() - 1)]
 		if stacked and summary.size() > 3:
 			side = minf(side, LARGE)
+	_few = summary.size() <= 3 and sim.stickers.is_empty()
 	for entry: Vector2i in summary:
-		_bugs.add_child(_bug_card(entry.x, entry.y, large, side, big))
+		_bugs.add_child(_bug_card(entry.x, entry.y, large, side, big, stacked))
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
@@ -195,7 +197,9 @@ func _stickers_height(width: float) -> float:
 	return float(rows) * (side + STICKER_GAP) - STICKER_GAP
 
 
-func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Control:
+func _bug_card(
+	kind: int, count: int, large: bool, side: float, big: bool, stacked: bool
+) -> Control:
 	var card: BoxContainer = BoxContainer.new()
 	card.vertical = large and not _wide
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -207,8 +211,10 @@ func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Co
 	picture.texture = _icons.bug_texture(kind)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Beside the rug a wave of few kinds, without stickers yet, has the room for more.
+	var few: bool = stacked and not large and _few
 	if not large:
-		side = SMALL
+		side = LARGE if few else SMALL
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
@@ -227,7 +233,7 @@ func _bug_card(kind: int, count: int, large: bool, side: float, big: bool) -> Co
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.add_child(title)
 	var label: Label = Label.new()
-	label.theme_type_variation = &"StatLabel" if big else &"SmallBoldLabel"
+	label.theme_type_variation = &"StatLabel" if big or few else &"SmallBoldLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = "x%d" % count
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -26,7 +26,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.78)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.55)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	_content = CenterContainer.new()
@@ -42,6 +42,7 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = "PAUSE_TITLE"
 	column.add_child(title)
+	BrickHeader.dress(_panel, title, BrickHeader.BLUE)
 	if not where.is_empty():
 		var place: Label = Label.new()
 		place.name = "Where"
@@ -78,8 +79,6 @@ func _ready() -> void:
 	UiOverlay.focus(_resume)
 	Juice.fade_in(self, 0.14)
 	await get_tree().process_frame
-	_panel.pivot_offset = _panel.size * 0.5
-	Juice.pop(_panel, 0.2, 0.94)
 	_accepts_input = true
 
 

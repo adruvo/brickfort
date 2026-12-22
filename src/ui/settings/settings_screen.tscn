@@ -20,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.165, 0.133, 0.22, 0.86)
+color = Color(0.165, 0.133, 0.22, 0.6)
 
 [node name="Content" type="MarginContainer" parent="."]
 unique_name_in_owner = true
@@ -46,6 +46,7 @@ layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="Header" type="Label" parent="Content/Panel/Column"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 text = "SETTINGS_TITLE"

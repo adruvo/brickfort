@@ -13,7 +13,7 @@ var _panels: Array[Control] = []
 
 
 func _ready() -> void:
-	build("ChallengesScreen", "CHALLENGES_TITLE")
+	build("ChallengesScreen", "CHALLENGES_TITLE", BrickHeader.RED)
 	body.add_child(
 		label(
 			"CHALLENGES_HINT" if Platform.entitlements.is_full_game() else "CHALLENGES_HINT_FREE",

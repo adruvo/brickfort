@@ -31,7 +31,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_icons)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(Palette.BACKGROUND_DEEP, 0.8)
+	dim.color = Color(Palette.BACKGROUND_DEEP, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	SafeArea.keep(_content)
@@ -49,6 +49,7 @@ func _ready() -> void:
 	title.text = "STATS_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	BrickHeader.dress(_panel, title, BrickHeader.BLUE)
 	var total: Label = Label.new()
 	total.theme_type_variation = &"DimLabel"
 	total.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
