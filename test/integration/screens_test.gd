@@ -109,6 +109,18 @@ func test_results_show_the_run_and_offer_another() -> void:
 	assert_object(get_viewport().gui_get_focus_owner()).is_same(results.again_button())
 
 
+## Who lost a room gets that room again on the big button, not a goal somewhere else.
+func test_a_lost_room_offers_the_rematch_first() -> void:
+	Save.data["profile"]["best_wave"] = 20
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["puzzles"] = {"long_way": 2}
+	var results: ResultsScreen = ResultsScreen.create(_book(4), TdSim.new(1))
+	_open(results)
+	await await_idle_frame()
+	assert_bool(results.next_button().visible).is_false()
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(results.again_button())
+
+
 func test_results_lead_to_the_next_goal() -> void:
 	Save.data["profile"]["best_wave"] = 20
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}

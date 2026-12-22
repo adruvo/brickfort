@@ -330,7 +330,7 @@ func _line(column: Control, text: String, style: StringName) -> Label:
 	return line
 
 
-## The next goal as the big button. When it is this run again, "Play again" says so and
+## The next goal as the big button. When it is this run again, or the run was lost, "Play again"
 ## stays the only big one.
 func _build_next(column: Control, wide: bool) -> void:
 	_step = _find_step()
@@ -342,8 +342,10 @@ func _build_next(column: Control, wide: bool) -> void:
 	_again.text = "RESULT_AGAIN"
 	_again.pressed.connect(again_pressed.emit)
 	_next.name = "Next"
-	if same_run:
-		_line(column, goal, &"SmallBoldLabel")
+	var rematch: bool = _is_rematch()
+	if same_run or rematch:
+		if same_run:
+			_line(column, goal, &"SmallBoldLabel")
 		_next.visible = false
 		_again.theme_type_variation = &"PrimaryButton"
 		_again.custom_minimum_size = Vector2(0.0, 110.0)
@@ -354,8 +356,18 @@ func _build_next(column: Control, wide: bool) -> void:
 		_again.custom_minimum_size = Vector2(0.0, 92.0)
 	column.add_child(_next)
 	# In landscape "Play again" joins the row of small buttons when it is not the big one.
-	if not wide or same_run:
+	if not wide or same_run or rematch:
 		column.add_child(_again)
+
+
+## Who lost a room wants to try it again. A goal somewhere else waits in the menu; only what the
+## stars can buy now and the first puzzle box of a new player go before the next try.
+func _is_rematch() -> bool:
+	if book.won or book.endless or not book.board.is_empty():
+		return false
+	if _step.kind == NextStep.Kind.FIRST_PUZZLE:
+		return MetaProgress.room_wins(Save.data, RoomCatalog.Room.BEDROOM) > 0
+	return not [NextStep.Kind.SHELF, NextStep.Kind.FULL_GAME].has(_step.kind)
 
 
 ## Right after a win the player wants to see the next room, a puzzle box can wait.
