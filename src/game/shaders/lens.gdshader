@@ -10,6 +10,11 @@ uniform float sharp_from = 0.16;
 uniform float sharp_to = 0.86;
 uniform float blur = 2.4;
 
+// 1 when a run is lost: night falls over the room, only the toy box keeps a pool of light.
+uniform float dusk = 0.0;
+uniform vec2 box_at = vec2(0.5, 0.8);
+uniform float aspect = 1.0;
+
 void fragment() {
 	float off = max(sharp_from - UV.y, UV.y - sharp_to);
 	float level = blur * smoothstep(0.0, 0.16, off);
@@ -24,5 +29,13 @@ void fragment() {
 	}
 	vec2 p = (UV - 0.5) * vec2(1.0, 1.15);
 	float d = smoothstep(0.42, 0.78, length(p));
-	COLOR = vec4(mix(color, tint.rgb, d * strength), 1.0);
+	color = mix(color, tint.rgb, d * strength);
+	if (dusk > 0.0) {
+		vec2 way = (UV - box_at) * (aspect > 1.0 ? vec2(aspect, 1.0) : vec2(1.0, 1.0 / aspect));
+		float far = smoothstep(0.08, 0.5, length(way));
+		vec3 night = mix(color, vec3(dot(color, vec3(0.3, 0.59, 0.11))), 0.65) * vec3(0.17, 0.19, 0.34);
+		vec3 pool = color * vec3(1.12, 0.98, 0.86);
+		color = mix(color, mix(pool, night, far), dusk);
+	}
+	COLOR = vec4(color, 1.0);
 }

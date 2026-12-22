@@ -22,9 +22,15 @@ const LOOK_IN: float = 0.3
 const LOOK_OUT: float = 0.55
 ## Light of the room while a boss steps in, after a win and after a loss (1 is as always).
 const DUSK_BOSS: float = 0.62
-const DUSK_LOST: float = 0.36
+const DUSK_LOST: float = 0.6
 const DAWN_WON: float = 1.14
 const LIGHT_SPEED: float = 1.9
+## Night falls over a lost room in this many seconds.
+const NIGHT_SECONDS: float = 0.9
+
+## How far the camera may lean. Less on a tall screen: the rug fills its width there and the toy box
+## would slide under the tray.
+var reach: float = 1.0
 
 var _fx: FxLayer
 var _punch: float = 0.0
@@ -36,6 +42,8 @@ var _look_total: float = 0.0
 var _light: float = 1.0
 var _light_wanted: float = 1.0
 var _light_left: float = 0.0
+var _night: float = 0.0
+var _night_wanted: float = 0.0
 
 
 func _init(fx: FxLayer) -> void:
@@ -72,6 +80,7 @@ func update(delta: float) -> Vector2:
 	if _light_left <= 0.0:
 		_light_wanted = 1.0
 	_light = move_toward(_light, _light_wanted, delta * LIGHT_SPEED)
+	_night = move_toward(_night, _night_wanted, delta / NIGHT_SECONDS)
 	return Vector2(LOOK_ZOOM * look_weight(), PUNCH_DEGREES * _punch * _punch)
 
 
@@ -82,7 +91,7 @@ func look_weight() -> float:
 	var rise: float = smoothstep(0.0, LOOK_IN, _look_time)
 	if _look_total < 0.0:
 		return _look_power * smoothstep(0.0, LOOK_IN * 4.0, _look_time)
-	return _look_power * rise * smoothstep(_look_total, _look_total - LOOK_OUT, _look_time)
+	return _look_power * reach * rise * smoothstep(_look_total, _look_total - LOOK_OUT, _look_time)
 
 
 ## Where the camera moves from its place, given what it looks at.
@@ -92,6 +101,11 @@ func look_shift(target: Vector3) -> Vector3:
 
 func light_share() -> float:
 	return _light
+
+
+## 1 when the room lies in the dark after a loss.
+func night_share() -> float:
+	return smoothstep(0.0, 1.0, _night)
 
 
 ## Confetti and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
@@ -164,6 +178,7 @@ func last_bug(at: Vector3) -> void:
 ## around the toy box and the bugs shake it.
 func run_over(box: Vector3, won: bool, seconds: float) -> void:
 	light(DAWN_WON if won else DUSK_LOST, 0.0)
+	_night_wanted = 0.0 if won else 1.0
 	look(box, 0.7 if won else 1.15, seconds, true)
 	if won:
 		for cloud: int in 6:

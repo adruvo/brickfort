@@ -45,7 +45,11 @@ void fragment() {
 	float weave = sin(p.x * 60.0) * sin(p.y * 60.0);
 	float fuzz = hash(floor(p * 90.0));
 	color *= 0.93 + 0.05 * weave + 0.07 * fuzz;
-	ALBEDO = color * room_light(world_pos) * floor_contact(p);
+	vec3 lit = color * room_light(world_pos);
+	// Warm sun on a green rug turned acid yellow. Real wool bleaches in the sun: it goes toward cream.
+	float sun = sun_mask(world_pos) * (1.0 - calm * 0.45);
+	vec3 bleached = vec3(1.0, 0.93, 0.78) * dot(lit, vec3(0.3, 0.59, 0.11)) * 1.12;
+	ALBEDO = mix(lit, bleached, 0.5 * sun) * floor_contact(p);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 	NORMAL_MAP = vec3(0.5 + 0.12 * cos(p.x * 60.0), 0.5 + 0.12 * cos(p.y * 60.0), 1.0);

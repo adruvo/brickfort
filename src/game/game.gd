@@ -32,6 +32,7 @@ var bot: TdBot
 
 var _ticker: FixedTick = FixedTick.new(TdSim.TICKS_PER_SECOND, 40)
 var _shake: ScreenShake = ScreenShake.new()
+var _lens: RoomLens = RoomLens.create(Vector2(0.03, 0.9))
 var _pause_menu: PauseMenu
 var _picker: StickerPicker
 var _results: ResultsScreen
@@ -52,7 +53,7 @@ func _ready() -> void:
 	GameSfx.start_music(sim.room)
 	room.room = sim.room
 	add_child(room)
-	add_child(RoomLens.create(Vector2(0.03, 0.9)))
+	add_child(_lens)
 	add_child(hud)
 	add_child(build)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
@@ -98,6 +99,7 @@ func _process(delta: float) -> void:
 	var still: bool = Juice.reduced_motion
 	_shake.strength = 0.0 if still else Settings.data.screen_shake
 	room.frame(alpha, delta, _shake.update(delta))
+	_lens.dim(room.moments.night_share(), room.screen_fraction(room.toy_box()))
 	if _outro_left > 0.0:
 		_outro_left -= delta
 		if _outro_left <= 0.0:
