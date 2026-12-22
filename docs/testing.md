@@ -439,6 +439,20 @@ running, three runs of each profile: desktop 3.59, 3.46, 3.51 ms average, p95 4.
 the cap 4.82, 4.85, 4.75 ms average, p95 5.94, 5.75, 5.86, 361 draw calls. An hour earlier, with
 more going on, the desktop gave 4.13 and 4.02 ms.
 
+On 2026-12-22 for 0.12.0 (the portrait round), 0.11.0 / 0.12.0 in turns, three rounds, uncapped,
+on a busy PC (34 to 74% CPU load at the start of a run, 6 to 10 Godot processes of other agents):
+
+| Profile | Average ms | p95 ms | Worst frame ms | Draw calls |
+|---|---|---|---|---|
+| desktop 0.11.0 | 4.09, 3.95, 5.37 | 5.56, 5.26, 8.01 | 14.1, 9.4, 15.4 | 344 to 358 |
+| desktop 0.12.0 | 3.68, 3.94, 3.74 | 5.73, 6.15, 5.73 | 11.3, 10.3, 9.7 | 313 to 319 |
+| phone 0.11.0 | 5.79, 5.52, 5.75 | 7.60, 7.45, 7.69 | 18.4, 12.4, 16.4 | 361 |
+| phone 0.12.0 | 4.64, 5.37, 4.75 | 6.36, 7.19, 6.40 | 11.5, 14.0, 11.4 | 348 |
+
+One phone round of 0.12.0 is over the goal of 5 ms, the mean of the three is 4.92. The gain comes
+from `EnemyLayer.update`, which took 1.6 ms for 332 bugs and takes 0.86 since it reads the arrays of
+the sim through local names.
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
 and p95 said nothing. It prints the busy time per frame (script plus GPU render) and its
