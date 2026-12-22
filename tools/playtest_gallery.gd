@@ -8,6 +8,7 @@ extends PlaytestHands
 ##   tools\autoplay.cmd 1920x1080 galleryrooms    only the rooms, for a quick look
 ##   tools\autoplay.cmd 1920x1080 gallerylife     every room from the empty first wave to its loss
 ##   tools\autoplay.cmd 390x844 gallerycrowd     every bug in its thickest wave
+##   tools\autoplay.cmd 1920x1080 filmlong      heavy waves at 1x and 3x: start, middle and end
 ##   tools\autoplay.cmd 390x844 cards           what a toy is, before it costs: touch, mouse, pad
 
 const GALLERY_WAVE: int = 18
@@ -18,6 +19,12 @@ const GALLERY_TICKS: int = 1500
 const GALLERY_TOUGH: float = 5.0
 const FILM_WAVE: int = 18
 const FILM_FRAMES: int = 60
+## The long film: rooms and waves, and frames of the start, the middle and the end of a wave.
+const FILM_ROOMS: Array[Vector2i] = [
+	Vector2i(RoomCatalog.Room.KITCHEN, 18),
+	Vector2i(RoomCatalog.Room.ATTIC, 17),
+]
+const FILM_PARTS: Vector3i = Vector3i(60, 120, 75)
 const LIFE_WAVE: int = 14
 ## A crowd is this many bugs of one kind on the rug.
 const CROWD_BUGS: int = 14
@@ -89,6 +96,57 @@ func _film() -> void:
 	await _wait(1.0)
 	for frame: int in FILM_FRAMES:
 		await _shot("film")
+
+
+## Heavy waves at the speed of the player, 1x and the highest: how it starts, its middle and how the
+## last bugs go. Small files (jpg), out/autoplay/film. Run it with --fixed-fps 30.
+func _film_long() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	var folder: String = ProjectSettings.globalize_path("%s/film" % OUT_DIR)
+	DirAccess.make_dir_recursive_absolute(folder)
+	for place: Vector2i in FILM_ROOMS:
+		for speed: int in [1, Game.SPEEDS[-1]]:
+			RunRequest.reset()
+			RunRequest.room = place.x
+			RunRequest.forced_seed = ROOM_SEED
+			Game.chosen_speed = speed
+			SceneRouter.go_to_game()
+			await _wait(2.0)
+			var game: Game = _game()
+			var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+			game.sim.lives = 999
+			_quiet_waves(game, bot, place.y)
+			bot.play_build(game.sim)
+			game.build.reset()
+			game.build.changed.emit()
+			await _wait(1.0)
+			var reel: String = "%s/%s_%dx" % [folder, RoomCatalog.IDS[place.x], speed]
+			await _reel("%s_1start" % reel, FILM_PARTS.x, game.start_wave)
+			game.sim.enemies.hp_mult *= GALLERY_TOUGH
+			game.fast_forward(420)
+			await _wait(1.0)
+			await _reel("%s_2middle" % reel, FILM_PARTS.y, Callable())
+			for slot: int in game.sim.enemies.count:
+				game.sim.enemies.hp[slot] = minf(game.sim.enemies.hp[slot], 3.0)
+			var ticks: int = 0
+			while game.sim.enemies.alive_count + game.sim.enemies_waiting() > 4 and ticks < 9000:
+				for slot: int in game.sim.enemies.count:
+					game.sim.enemies.hp[slot] = minf(game.sim.enemies.hp[slot], 3.0)
+				game.fast_forward(1)
+				ticks += 1
+			await _wait(0.4)
+			await _reel("%s_3end" % reel, FILM_PARTS.z, Callable())
+	Game.chosen_speed = 1
+
+
+func _reel(file: String, frames: int, after_first: Callable) -> void:
+	for frame: int in frames:
+		if frame == 5 and after_first.is_valid():
+			after_first.call()
+		await RenderingServer.frame_post_draw
+		var image: Image = get_viewport().get_texture().get_image()
+		image.save_jpg("%s_%03d.jpg" % [file, frame], 0.93)
 
 
 ## Every room with all toys owned: the empty first wave, a fight as it begins and in the middle,

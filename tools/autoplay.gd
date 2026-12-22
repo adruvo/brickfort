@@ -72,6 +72,8 @@ func _ready() -> void:
 		await _gallery_life()
 	elif argument == "film":
 		await _film()
+	elif argument == "filmlong":
+		await _film_long()
 	elif argument == "cards":
 		await _gallery_cards()
 	elif argument == "gallerycrowd":
