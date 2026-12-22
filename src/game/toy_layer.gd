@@ -4,6 +4,8 @@ extends Node3D
 ## is placed or upgraded, the range ring and the ghost of a toy about to be bought.
 
 const TURN_SPEED: float = 14.0
+## Toys are the stars of the room: a little bigger than the cell they stand on asks for.
+const DRAW_SIZE: float = 1.16
 ## How flat a toy ducks when a bug walks behind it, and how long it stays down.
 const DUCK: float = 0.5
 const DUCK_SECONDS: float = 0.5
@@ -17,6 +19,9 @@ static var _heads: Dictionary[int, ArrayMesh] = {}
 
 ## Cells of the last sync() whose toy was upgraded, not new.
 var upgraded: Array[Vector2i] = []
+
+## Extra size on small screens (RoomView).
+var size: float = 1.0
 
 var _nodes: Dictionary[int, Node3D] = {}
 var _levels: Dictionary[int, int] = {}
@@ -154,28 +159,39 @@ func update(combat: TdCombat, enemies: TdEnemies, camera_yaw: float, delta: floa
 		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var recoil: float = maxf(before - delta * 6.0, 0.0)
 		_recoil[key] = recoil
-		var wobble: float = 0.0 if still else sin(_time * 2.2 + float(key)) * 0.045
+		var wobble: float = 0.0 if still else sin(_time * 2.2 + float(key)) * 0.06
+		if not still and recoil <= 0.0 and enemies.alive_count == 0:
+			# Nothing to do: it looks around the room.
+			wanted = (
+				sin(_time * 0.5 + float(key) * 1.7) * 1.1 + sin(_time * 0.21 + float(key)) * 0.7
+			)
+			yaw = lerp_angle(_yaw[key], wanted, minf(delta * 2.0, 1.0))
+			_yaw[key] = yaw
 		_pose_head(tower, head, key, recoil, wobble, delta)
 		# A toy the roach king knocked over lies on its side.
 		var tilt: float = _lying.get(key, 0.0)
 		var lying: float = move_toward(tilt, 1.0 if tower.stunned > 0 else 0.0, delta * 5.0)
 		_lying[key] = lying
 		node.rotation.z = lying * 1.35
-		var scale_now: float = 0.94 + float(tower.level) * 0.06
+		var scale_now: float = (0.94 + float(tower.level) * 0.06) * DRAW_SIZE * size
 		if _pop.has(key):
 			var t: float = _pop[key] + delta * 3.4
 			if t >= 1.0 or still:
 				_pop.erase(key)
 			else:
 				_pop[key] = t
-				scale_now *= 1.0 + sin(t * PI) * 0.35 * (1.0 - t)
+				scale_now *= 1.0 + sin(t * PI) * 0.5 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
 		_turn_once(node, key, delta)
 		if tower.toy == ToyCatalog.Toy.DOLL:
 			scale_now *= 0.82 + 0.034 * float(mini(tower.age, ToyCatalog.DOLL_LOOK_MAX))
-		node.scale = Vector3(
-			scale_now, scale_now * _duck(key, tower.cell + behind, delta), scale_now
-		)
+		# It breathes, and every shot squeezes it for a moment.
+		var squash: float = 0.0 if still else recoil * recoil * 0.16
+		if not still:
+			squash += sin(_time * 2.6 + float(key) * 0.9) * 0.018
+		var wide: float = scale_now * (1.0 + squash * 0.6)
+		var high: float = scale_now * (1.0 - squash) * _duck(key, tower.cell + behind, delta)
+		node.scale = Vector3(wide, high, wide)
 
 
 ## An upgraded toy hops up, turns once around and lands.
@@ -270,8 +286,8 @@ func _pose_head(
 			head.rotation = Vector3(recoil * 0.35, yaw, rock)
 			head.position = back * recoil * 0.1
 		_:
-			head.rotation = Vector3(-recoil * 0.22, yaw, wobble)
-			head.position = -back * recoil * 0.09
+			head.rotation = Vector3(-recoil * 0.3, yaw, wobble)
+			head.position = -back * recoil * 0.13
 
 
 func show_range(center: Vector2, reach: float, color: Color) -> void:

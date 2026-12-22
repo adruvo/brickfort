@@ -47,9 +47,16 @@ func _moments_in(room: int) -> void:
 	if game.sim.is_over():
 		_fail("the bot lost before the boss wave in the %s" % id)
 		return
+	var before: PackedByteArray = game.sim.grid.brick.duplicate()
 	bot.play_build(game.sim)
 	game.build.reset()
 	game.build.changed.emit()
+	# The new brick snaps onto the floor.
+	for index: int in TdGrid.SIZE:
+		if game.sim.grid.brick[index] != before[index]:
+			var spot: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(index))
+			await _record("%s_brick_snap" % id, 0.8, game, spot)
+			break
 	await _wait(0.6)
 	# An upgrade: the first toy that can still get better.
 	for tower: TdTower in game.sim.combat.towers:
