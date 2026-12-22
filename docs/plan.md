@@ -28,6 +28,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5h. Polish 0.9.6 | the leftovers of the 0.9.5 audit: no tray behind the results, a rooms tile that counts rooms, room names on one line | done |
 | 5i. Polish 0.9.7 | one kind of hand at a time: fingers only in portrait, a gamepad only on the Deck, every page in Slovak | done |
 | 5j. Look 0.10.0 | the visual round: readable crowds, materials and light, rooms with walls, living toys, menus made of bricks | done |
+| 5k. Look 0.11.0 | the play view gets the room of the menu, bugs that stay apart, moments to remember, a tray without blank paper, a run won by gamepad | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -263,6 +264,25 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
 
+## Done in 0.11.0
+
+The second visual round, for the view of a run. No rule, number, puzzle or save changed.
+
+- A lost tap: Windows reports a resting mouse pointer again and again, and a button took that for
+  the finger leaving it. `TouchGuard` drops these reports while a finger is down.
+- Landscape shows the room: a wider lens, a lower camera, the wall with its window, the bed, the
+  counter, the bathroom sink, the fence. The stats and the speed are two cards in the corners.
+  Rich colors in the rugs again, warm patches and shafts of sun, a real round window in the attic.
+- Crowds: bugs in a crowd are smaller, walk in three files and differ in brightness; silverfish and
+  earwigs have gaps between their parts and pale heads; toys and the first bug win every overlap;
+  toys side by side leave each other room.
+- Moments: a boss dims the room, the camera leans in and a ribbon tells its name; its end, the last
+  bug of a wave, a win (the toys jump) and a loss (they fall over) are shown before the next page.
+  The end of a run can be skipped with any press. With reduced motion the camera stays still and
+  the results come at once.
+- The tray beside the rug shows a portrait of the next bug with its trait, and it always fits.
+- A pad and the keys can read bugs and stickers. The `padwin` walk wins a whole run at 1280x800.
+
 ## Done in 0.10.0
 
 A visual round. No rule, number, puzzle or save changed. Compared at the same moments
@@ -310,9 +330,6 @@ to one line, long names of puzzle boxes get a smaller font before they lose lett
 Found on the way: from four stickers on the bugs of the wave shrank to 58 pixels in the portrait
 tray although half of it was empty (they fill it again), and the "+5" behind the row of stars on
 the results was white on cream.
-
-Open: with a pad or the keyboard the text of a sticker or a bug in the tray cannot be asked for
-(tap and click only).
 
 ## Known weak points (most important first)
 

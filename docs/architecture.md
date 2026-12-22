@@ -163,7 +163,7 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 ## Dev tools
 
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
-`--autoplay=smoke|play|demo|looks|moments|gallery|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
+`--autoplay=smoke|play|demo|looks|moments|gallery|padwin|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
 `--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
 starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
 bench with N bugs) and `--sfx-probe` (every sound by numbers and an offline mix of many pops,
@@ -233,10 +233,17 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 ```
 Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlays
   RoomView (Node3D)            camera fit for portrait / landscape, light, picking; `stage()` is the low
-                               view of the menu, `set_quality()` the glow and the ambient occlusion
-    RoomLight, RoomAir         the sun and the time of day of each room, dust in the light
+                               view of the menu, `set_quality()` the glow and the ambient occlusion.
+                               Landscape has a wider lens (`FOV_WIDE`), a lower camera and keeps
+                               `HEADROOM` above the rug for the wall
+    RoomMoments                the big moments: leans the camera, dims or lifts the light, rings and
+                               confetti; with reduced motion only light, rings and confetti
+    RoomLight, RoomAir         the sun and the time of day of each room, dust in the light, shafts of
+                               sun (high quality only)
     RoomBackdrop, WallKit      the walls as big as a house and what hangs on them: windows with a sky,
-                               curtains, shelves; in the garden hedges, trees and the family house
+                               curtains, shelves; in the garden hedges, trees and the family house.
+                               `sink()` lowers the walls behind the rug in a landscape run, so that
+                               the window is on the screen; the menu puts them back
     RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
                                (the bedroom door stays shut until bugs come through it)
     RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story;
@@ -247,14 +254,18 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
     ToyLayer                   toy nodes: turning heads, recoil, breathing, looking around, range ring, cursor
     ToyShots                   the shape and color of the shot of every toy
-    EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health bars
+    EnemyLayer                 one MultiMesh per bug model with an outline pass, one for shared health
+                               bars. In a crowd bugs are drawn smaller, in three files and in steps of
+                               brightness; the first bug keeps its size and is drawn in front. Only the
+                               picture: the places in the sim are the same
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
                                effects on a beat (`later`); pops have pools of their own and a floor
                                on their size, so a crowd and its hits do not swallow them
     PathLayer x2               marching chevrons: current path and the preview
     EntryLayer                 a red ring and an arrow where the bugs of the wave come in
   RoomLens (ColorRect)         darker corners, and with high quality a blur at the near and far edge
-  GameHud (Control)            top bar, tray (offers, toys, undo, start), hints; the tray fades
+  MomentCard                   the ribbon with the name of a boss, a boss that fell, the end of a run
+  GameHud (Control)            `HudTop` (one bar in portrait, two corner cards in landscape), tray (offers, toys, undo, start), hints; the tray fades
                                away when the run is over, so it never shows through the results
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
@@ -263,11 +274,15 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                way, stickers of the run; in portrait the cards grow to the height
                                the tray leaves free; in the build phase they lie on their side
                                (picture, name and count in a row) to fit the low band; the stickers wrap into rows,
-                               so the tray never grows over the rug
+                               so the tray never grows over the rug. Beside the rug a `BugPortrait`
+                               fills the free height: the new or most common bug and its trait
+  TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a
+                               finger is down (`InputHints.guard`); it used to cancel taps on buttons
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls; a finger holds a
                                brick by its lowest row above the finger, Sell at a loss asks twice
   WaveStrip taps               a tapped bug or sticker says what it does in the lane (GameHud.tell),
-                               until the player does the next thing
+                               until the player does the next thing. A pad or the keys walk onto it
+                               and read the same
   BuildTips                    onboarding tips, the status line and the button hints; tips that say
                                "tap" name the pad buttons when a pad is in the hand (`worded`)
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box

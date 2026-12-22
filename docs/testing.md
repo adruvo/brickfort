@@ -287,6 +287,9 @@ tools\autoplay.cmd 1920x1080 late  wave 20 of every room: is a full rug still re
 tools\autoplay.cmd 1280x800 release  the release checklist: settings, credits, demo end, a boss wave, endless results
 tools\autoplay.cmd 540x960 touch   fingers only: drag, turn, undo, toys, sell, a wave, the pause
 tools\autoplay.cmd 1920x1080 gallery  21 fixed moments for before and after pictures
+tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
+tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
+tools\autoplay.cmd 540x960 moments-still  any walk with reduced motion (also together with -sk)
 tools\autoplay.cmd 1280x800 pad    a gamepad only: every menu page, a run, pause, results
 tools\screenshots.cmd              all three sizes into out\screens\<size>
 ```
@@ -333,6 +336,11 @@ is wider than its box, so cut text is found by numbers as well as by eye.
 - `gallery`: the menu, its pages, the first build phase and every room built and at its busiest
   (`tools/playtest_gallery.gd`). Fixed seeds and a fixed frame time, so that pictures of two
   versions show the same moment.
+- `padwin`: a bot plans every build phase on a copy of the run, the d-pad, A, B and X do the same
+  on the real one and both must be equal after it (`tools/playtest_pad_win.gd`). It reads a bug
+  and a sticker on the way and expects a win.
+- `touch` sends a mouse motion between finger down and finger up. Windows does that for a resting
+  pointer, and a tap on a button was lost now and then because of it.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
 dialogs are driven by input events like a player's.
@@ -424,8 +432,15 @@ average, p95 4.39, 4.93, 5.16 / 6.04, 5.80, 6.57, 233 to 244 / 330 to 349 draw c
 profile (without glow and lens blur), two runs each at different times: 4.23, 4.25 / 5.13, 5.08 ms
 busy per 16.7 ms frame, p95 of the frame 17.6 / 18.1, 230 to 238 / 329 draw calls.
 
-`tools\bench.cmd 300 phone` runs the phone profile: portrait window, the 60 fps cap of
-`FramePacing`, MSAA 2x. It prints the busy time per frame (script plus GPU render) and its
+On 2026-12-22 for 0.11.0 (the room behind the rug, moments), same PC with other agents' processes
+running, three runs of each profile: desktop 3.59, 3.46, 3.51 ms average, p95 4.74, 4.56, 4.66,
+338 to 344 draw calls; phone profile 4.38, 4.42, 4.24 ms busy per 60 fps frame, and now without
+the cap 4.82, 4.85, 4.75 ms average, p95 5.94, 5.75, 5.86, 361 draw calls. An hour earlier, with
+more going on, the desktop gave 4.13 and 4.02 ms.
+
+`tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
+the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
+and p95 said nothing. It prints the busy time per frame (script plus GPU render) and its
 share of the frame. On 2026-12-15, same PC with other agents' processes running: 332 bugs,
 6.7 ms busy per 16.7 ms frame (40%), p95 18.4 ms, 231 draw calls; the desktop profile
 uncapped gave 4.1 ms average (245 fps). A phone CPU three times slower would still fit the
