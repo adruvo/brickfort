@@ -50,7 +50,11 @@ func _touch_walk() -> void:
 	await _tap(_cell_point(game, moved))
 	_expect(_held_middle(game) == moved, "a tap moves the ghost (%s)" % _held_middle(game))
 	await _shot("touch_ghost_moved")
-	await _tap(_center(game.hud.confirm_button))
+	# The resting mouse of a touch screen PC reports itself in the middle of the tap.
+	await _touch(_center(game.hud.confirm_button), true)
+	_stray_mouse()
+	await _touch(_center(game.hud.confirm_button), false)
+	await _wait(0.15)
 	_expect(game.sim.grid.brick_count() > 0, "the brick is placed by touch")
 	await _wait(0.4)
 	await _shot("touch_brick_placed")
@@ -65,6 +69,10 @@ func _touch_walk() -> void:
 	card = _center(game.hud.cards[long])
 	await _touch(card, true)
 	aim = await _drag_to_goal(game, card, Vector2i(5, 9))
+	var held: Vector2i = game.build.origin
+	_stray_mouse()
+	await _wait(0.05)
+	_expect(game.build.origin == held, "the mouse does not pull the piece from the finger")
 	await _shot("touch_long_piece_held")
 	_expect(_uncovered(game, aim), "the finger covers no part of the dragged piece")
 	await _touch(aim, false)
@@ -122,6 +130,15 @@ func _touch_walk() -> void:
 	game.time_boost = 1
 	await _wait(0.6)
 	await _shot("touch_wave_cleared")
+
+
+## What Windows sends for a pointer that nobody moves when some window opens or closes. It used
+## to cancel the tap that was under way: the reason this walk failed now and then.
+func _stray_mouse() -> void:
+	var event: InputEventMouseMotion = InputEventMouseMotion.new()
+	event.position = Vector2(100.0, 300.0)
+	event.global_position = event.position
+	Input.parse_input_event(event)
 
 
 ## Moves the finger from a card towards the goal cell until the held piece sits on it. Returns

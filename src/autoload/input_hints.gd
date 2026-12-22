@@ -4,6 +4,8 @@ extends Node
 var device: int = InputGlyphs.Device.KEYBOARD
 ## Set while the Mobile autoload sends a key that no keyboard sent (Android back).
 var locked: bool = false
+## Keeps the real mouse out while a finger is down. The game asks it too: scenes get events first.
+var guard: TouchGuard = TouchGuard.new()
 
 
 func _ready() -> void:
@@ -12,7 +14,15 @@ func _ready() -> void:
 		device = InputGlyphs.Device.TOUCH
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		guard.release()
+
+
 func _input(event: InputEvent) -> void:
+	if guard.blocks(event):
+		get_viewport().set_input_as_handled()
+		return
 	if locked:
 		return
 	var seen: int = InputGlyphs.device_for_event(event)

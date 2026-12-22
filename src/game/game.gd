@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if build.handle_input(event):
+	if InputHints.guard.blocks(event) or build.handle_input(event):
 		get_viewport().set_input_as_handled()
 
 
