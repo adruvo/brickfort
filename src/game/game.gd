@@ -78,7 +78,7 @@ func _ready() -> void:
 	UiOverlay.focus(hud.first_focus())
 	_check_sticker.call_deferred()
 	if not sim.plan.twists.is_empty() and sim.wave == 1:
-		hud.banner(_twist_line(), 8.0)
+		hud.banner(RunWords.twists(sim, tr), 8.0)
 	elif sim.plan.gifts > 0 and sim.wave == 1:
 		var gifts: String = HelpParcel.line(sim.plan.gifts, tr)
 		hud.banner(tr("PARCEL_HERE").format({"gifts": gifts}), 5.0)
@@ -202,7 +202,7 @@ func open_pause() -> void:
 	Events.pause_changed.emit(true)
 	_pause_menu = PauseMenu.new()
 	if not sim.plan.twists.is_empty():
-		_pause_menu.note = _twist_line()
+		_pause_menu.note = RunWords.twists(sim, tr)
 	_pause_menu.keeps_run = not sim.plan.is_puzzle()
 	_pause_menu.where = where_line()
 	_pause_menu.resumed.connect(_on_resumed)
@@ -220,32 +220,9 @@ func fast_forward(ticks: int) -> void:
 		_play_events()
 
 
-## Where the run stands, for the pause: the room, the kind of run and the wave.
+## Where the run stands, for the pause.
 func where_line() -> String:
-	var parts: PackedStringArray = [tr(RoomCatalog.name_key(sim.room))]
-	if not start.daily_key.is_empty():
-		parts.append(tr("CHALLENGE_DAILY"))
-	elif not start.week.is_empty():
-		parts.append(tr("CHALLENGE_WEEKLY"))
-	elif sim.plan.endless:
-		parts.append(tr("ROOMS_ENDLESS"))
-	elif sim.rung > 0:
-		parts.append(tr("PAUSE_STEP").format({"step": sim.rung}))
-	if sim.plan.is_puzzle():
-		return "  -  ".join(parts)
-	var values: Dictionary[String, int] = {"wave": sim.wave, "count": WaveTable.COUNT}
-	parts.append(tr("HUD_WAVE_ENDLESS" if sim.plan.endless else "HUD_WAVE").format(values))
-	return "  -  ".join(parts)
-
-
-## The rules of this week, one per line.
-func _twist_line() -> String:
-	var lines: PackedStringArray = PackedStringArray()
-	for twist: int in sim.plan.twists:
-		lines.append(
-			"%s: %s" % [tr(TwistCatalog.name_key(twist)), tr(TwistCatalog.text_key(twist))]
-		)
-	return "\n".join(lines)
+	return RunWords.where(sim, start, tr)
 
 
 func _layout() -> void:

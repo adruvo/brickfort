@@ -25,12 +25,18 @@ signal clear_pressed
 signal tray_changed
 
 const TRAY_WIDTH: float = 612.0
+## A phone on its side is much wider than its rug: the tray takes what is left, up to this, so that
+## its tiles are as wide as a finger.
+const TRAY_WIDEST: float = 780.0
+const ROOM_LEAST: float = 1560.0
 const MARGIN: float = 16.0
-const START_HIGH: float = 116.0
+const START_HIGH: float = 122.0
 ## In portrait the bugs of the next wave stand beside the start button, big enough to know them.
 const START_HIGH_TALL: float = 158.0
 ## The portrait tray never gets higher: the rug and the room need the rest.
 const TRAY_HEIGHT: float = 796.0
+## With the names of all toys on a tall phone.
+const TRAY_HEIGHT_TALL: float = 930.0
 const OFFER_HIGH: float = 150.0
 const PUZZLE_HIGH: float = 104.0
 const GAP: float = ToyShop.GAP
@@ -43,6 +49,8 @@ const STICKERS_IN_ROW: int = 8
 const STICKER_ROW: float = 46.0
 ## A puzzle box gives up to four bricks, a run offers three.
 const CARDS: int = 4
+## Seconds a mouse has to rest on a toy before its card comes.
+const PEEK_WAIT: float = 0.12
 
 ## What the tray shows; set by BuildInput before refresh().
 var placing: bool = false
@@ -53,6 +61,8 @@ var status_bad: bool = false
 var speed: int = 1
 ## Steps the bugs would walk with the brick in hand, -1 without one.
 var walk_after: int = -1
+## A toy of the kind in the hand was bought: its card is read and gives the offers free again.
+var toy_known: bool = false
 ## Number of the puzzle box, 0 in a normal run.
 var puzzle_number: int = 0
 
@@ -75,6 +85,7 @@ var clear_button: Button = Button.new()
 var hints: HintBar = HintBar.new()
 var strip: WaveStrip = WaveStrip.new()
 var board: TrayBoard = TrayBoard.new()
+var toy_card: ToyCard = ToyCard.new()
 
 var _portrait: bool = true
 ## What was held when a bug or sticker was asked about; empty while nothing is told.
@@ -89,9 +100,11 @@ var _puzzle_row: HBoxContainer = HBoxContainer.new()
 var _place_row: HBoxContainer = HBoxContainer.new()
 var _hint_panel: PanelContainer = PanelContainer.new()
 var _icons: ToyIcons = ToyIcons.new()
-## The most bugs seen in the wave under way, for its bar in the lane.
-var _wave_total: int = 0
 var _tray_closed: bool = false
+var _sim: TdSim
+## The toy the pointer or the focus rests on, -1 for none, and the seconds until its card comes.
+var _peeked: int = -1
+var _peek_wait: float = 0.0
 
 
 func _ready() -> void:
@@ -108,6 +121,8 @@ func _ready() -> void:
 	_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hint_panel.add_child(hints)
 	add_child(_hint_panel)
+	add_child(toy_card)
+	toy_card.pressed.connect(cancel_pressed.emit)
 	layout(true)
 
 
@@ -124,9 +139,10 @@ func layout(portrait: bool) -> void:
 	shop.turn(portrait)
 	board.set_tall(not portrait)
 	tower.set_portrait(portrait)
-	top.layout(portrait, 0.0 if portrait else TRAY_WIDTH)
-	top.limit = (size.x if portrait else TRAY_WIDTH) - TrayBody.FRAME * 2.0
+	top.layout(portrait, 0.0 if portrait else tray_wide())
+	top.limit = (size.x if portrait else tray_wide()) - TrayBody.FRAME * 2.0
 	start_button.custom_minimum_size.y = START_HIGH_TALL if portrait else START_HIGH
+	toy_card.hide()
 	_tray.grow_vertical = Control.GROW_DIRECTION_BEGIN if portrait else Control.GROW_DIRECTION_END
 	_place_tray()
 	_hint_panel.visible = not portrait and not _tray_closed
@@ -147,7 +163,7 @@ func _place_tray() -> void:
 	else:
 		_tray.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE, Control.PRESET_MODE_MINSIZE)
 		_tray.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_tray.offset_left = -TRAY_WIDTH
+		_tray.offset_left = -tray_wide()
 	_place_body()
 
 
@@ -159,6 +175,7 @@ func _place_body() -> void:
 ## and would show through the results, so it fades away. The top bar stays as the score.
 func close_tray() -> void:
 	_hint_panel.visible = false
+	toy_card.hide()
 	if _tray_closed:
 		return
 	_tray_closed = true
@@ -175,7 +192,12 @@ func is_portrait() -> bool:
 	return _portrait
 
 
-## The width the tray takes on screen; in landscape never more than TRAY_WIDTH, or it covers
+## The width of the tray beside the rug.
+func tray_wide() -> float:
+	return clampf(get_viewport_rect().size.x - ROOM_LEAST, TRAY_WIDTH, TRAY_WIDEST)
+
+
+## The width the tray takes on screen; in landscape never more than tray_wide(), or it covers
 ## the rug that free_rect() gave the room.
 func tray_width() -> float:
 	return _tray.size.x
@@ -185,18 +207,19 @@ func tray_width() -> float:
 func free_rect() -> Rect2:
 	var full: Vector2 = get_viewport_rect().size
 	var edge: Vector4 = SafeArea.insets(self)
+	if _tray_closed:
+		# The run is over: the rug stands low, the ribbon hangs over the room behind it.
+		return Rect2(0.02, 0.0, 0.96, 0.9 if _portrait else 0.94)
 	if _portrait:
 		return Rect2(0.02, 0.0, 0.96, 1.0 - (_tray_high + edge.w + MARGIN) / full.y)
-	var side: float = (TRAY_WIDTH + MARGIN * 2.5 + edge.z) / full.x
+	var side: float = (tray_wide() + MARGIN * 2.5 + edge.z) / full.x
 	var left: float = 0.012 + edge.x / full.x
 	return Rect2(left, 0.0, 1.0 - side - left, 0.93)
 
 
 func refresh(sim: TdSim) -> void:
-	var title: String = ""
-	if sim.plan.is_puzzle():
-		title = "%d. %s" % [puzzle_number, tr(_puzzle_name(sim))]
-	top.refresh(sim, placing, walk_after, title)
+	_sim = sim
+	top.refresh(sim, placing, walk_after, RunWords.puzzle_title(sim, puzzle_number, tr))
 	speed_button.text = "%dx" % speed
 	var building: bool = sim.phase == TdSim.Phase.BUILD
 	var offers: bool = sim.can_place_bricks() and not placing and selected == null
@@ -216,23 +239,27 @@ func refresh(sim: TdSim) -> void:
 	start_button.visible = not placing
 	undo_button.visible = not placing and sim.can_undo_brick()
 	var full: bool = _pieces_row.visible or _place_row.visible or tower.visible
+	# Without bricks on offer the note about the wave has their place.
+	var noted: bool = not full and not boxed
 	if _portrait:
-		var gap: bool = building and not full and not boxed
-		shop.grow(shop.least_height() + OFFER_HIGH + GAP if gap else 0.0)
+		start_button.custom_minimum_size.y = START_HIGH if noted else START_HIGH_TALL
+		shop.grow(0.0)
 	elif not full:
 		var frame: float = _tray.get_theme_stylebox(&"panel").get_minimum_size().y
 		var taken: float = HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH + STRIP_ROOM + GAP * 4.0
 		shop.grow(_tray_height() - frame - taken)
 	else:
 		shop.grow(0.0)
-	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too.
-	var roomy: bool = not full or (not _portrait and shop.rows < 4)
+	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too, or the
+	# three rows of a phone, that never shrink under a finger.
+	var most: int = 4 if tray_wide() <= TRAY_WIDTH else 3
+	var roomy: bool = not full or (not _portrait and shop.rows < most)
 	# While a wave runs the lane above shows its progress; the start row would only repeat it
 	# and the bugs left get its room. A puzzle box keeps it: there it is the retry button.
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	_start_row.visible = not (fighting and not boxed) and not (_portrait and tower.visible)
 	_size_tray(sim, boxed)
-	_house_strip(_portrait and _start_row.visible)
+	_house_strip(_portrait and _start_row.visible and not noted, noted)
 	var room: Vector2 = Vector2(-1.0, -1.0)
 	if _portrait and not strip.low and not tower.visible:
 		room = _strip_room()
@@ -240,7 +267,7 @@ func refresh(sim: TdSim) -> void:
 	strip.refresh(sim, roomy and not tower.visible, not _portrait, room)
 	strip.visible = not tower.visible or (not _portrait and shop.rows < 3)
 	# The start button stays at the bottom, also without the strip that fills the tray.
-	var filled: bool = strip.visible and not strip.low
+	var filled: bool = (strip.visible and not strip.low) or noted
 	_start_row.size_flags_vertical = (
 		Control.SIZE_FILL if filled else Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	)
@@ -259,28 +286,83 @@ func refresh(sim: TdSim) -> void:
 		_told_during = []
 		board.end_banner()
 	board.show_status(status_text, status_bad)
-	_refresh_boss(sim)
-	_refresh_wave(sim)
+	board.follow(sim)
 	board.visible = not tower.visible or board.has_text()
-	var above: Control = strip.lowest() if strip.is_visible_in_tree() else null
+	var above: Control = strip.lowest() if strip.is_visible_in_tree() and not noted else null
 	for button: Button in [start_button, undo_button]:
 		button.focus_neighbor_top = button.get_path_to(above) if above != null else NodePath("")
 	_squeeze_shop()
+	_show_card()
 
 
-## Beside the start button in portrait, above it as a row of its own otherwise.
-func _house_strip(low: bool) -> void:
+## Beside the start button in portrait while bricks are on offer (low), over the shop when the place
+## of the bricks is free (high), else a row of its own over the start button.
+func _house_strip(low: bool, high: bool) -> void:
 	strip.low = low
 	var home: BoxContainer = _start_row if low else _column()
+	var under: Control = start_button
+	if not low:
+		under = shop
+		if not high:
+			under = _start_row
 	if strip.get_parent() == home:
+		if not low and high != (strip.get_index() < shop.get_index()):
+			home.move_child(strip, _index_before(under))
 		return
 	var kept: String = strip.focused()
 	strip.get_parent().remove_child(strip)
 	home.add_child(strip)
-	home.move_child(strip, start_button.get_index() if low else _start_row.get_index())
+	home.move_child(strip, _index_before(under))
 	strip.size_flags_vertical = Control.SIZE_SHRINK_CENTER if low else Control.SIZE_EXPAND_FILL
 	strip.size_flags_horizontal = Control.SIZE_FILL
 	strip.refocus(kept)
+
+
+## Where the strip has to go to stand right before this sister.
+func _index_before(sister: Control) -> int:
+	var at: int = sister.get_index()
+	return at - 1 if strip.get_index() < at else at
+
+
+## The card of the toy in the hand or under the pointer, right above the niches.
+func _show_card() -> void:
+	var toy: int = armed_toy
+	var held: bool = toy >= 0 and not toy_known
+	if not held:
+		toy = _peeked if _peek_wait <= 0.0 else -1
+	var busy: bool = placing or (selected != null and not held) or _tray_closed
+	if toy < 0 or busy or _sim == null or not shop.is_visible_in_tree():
+		toy_card.hide()
+		return
+	var column: Control = _column()
+	var origin: Vector2 = column.global_position - global_position
+	var under: float = shop.position.y - GAP
+	# Over the lane, too: it would say the same words once more.
+	var over: float = maxf(board.position.y, under - ToyCard.MOST)
+	if over > board.position.y + 1.0:
+		# Nor half over it.
+		over = maxf(over, board.position.y + board.size.y + GAP)
+	if under - over < ToyCard.LEAST:
+		# A puzzle box without bricks left: the lane tells it, as it has no room for the card.
+		toy_card.hide()
+		return
+	toy_card.position = origin + Vector2(0.0, over)
+	toy_card.size = Vector2(column.size.x, under - over)
+	var note: String = status_text if status_bad and held else ""
+	toy_card.show_toy(_sim, toy, _icons.texture(toy), toy_stats(_sim, toy), held, note)
+
+
+func _on_peeked(toy: int, by_keys: bool) -> void:
+	_peeked = toy
+	# A mouse that only crosses the niches on its way does not make cards flicker.
+	_peek_wait = 0.0 if by_keys or toy_card.visible else PEEK_WAIT
+	if toy < 0:
+		board.peek("")
+		if armed_toy < 0:
+			toy_card.hide()
+	else:
+		board.peek(tr("TOY_%s_TEXT" % ToyCatalog.IDS[toy].to_upper()))
+	_show_card()
 
 
 ## In portrait the tray is as high as its fullest moment (bricks on offer, the shop, the start row)
@@ -292,7 +374,7 @@ func _size_tray(sim: TdSim, boxed: bool) -> void:
 	high += shop.least_height()
 	if boxed:
 		high += PUZZLE_HIGH + GAP
-	high = minf(high, TRAY_HEIGHT)
+	high = minf(high, TRAY_HEIGHT_TALL if shop.rows > 2 else TRAY_HEIGHT)
 	if is_equal_approx(high, _tray_high):
 		return
 	_tray_high = high
@@ -334,34 +416,13 @@ func _strip_room() -> Vector2:
 	return Vector2(maxf(wide, 0.0), maxf(room, 0.0))
 
 
-func _refresh_boss(sim: TdSim) -> void:
-	var index: int = -1
-	if sim.phase == TdSim.Phase.WAVE:
-		index = TdAreas.boss_of(sim.enemies)
-	if index < 0:
-		board.show_boss("", 0.0)
-		return
-	var share: float = sim.enemies.hp[index] / sim.enemies.max_hp[index]
-	var id: String = EnemyCatalog.IDS[sim.enemies.kind[index]].to_upper()
-	board.show_boss(tr("BUG_%s" % id), share)
-
-
-## The bar of the wave under way: how many of its bugs are still about.
-func _refresh_wave(sim: TdSim) -> void:
-	if sim.phase != TdSim.Phase.WAVE or sim.plan.is_puzzle():
-		_wave_total = 0
-		board.show_wave("", 0.0)
-		return
-	var left: int = sim.enemies.alive_count + sim.enemies_waiting()
-	_wave_total = maxi(_wave_total, left)
-	var text: String = tr("HUD_WAVE_LEFT").format({"wave": sim.wave, "count": left})
-	board.show_wave(text, float(left) / float(maxi(_wave_total, 1)))
-
-
 ## The words in the tray know their height only after a frame of layout, so the tiles are fitted
 ## again every frame. Nothing happens while the height stays the same.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_squeeze_shop()
+	if _peeked >= 0 or armed_toy >= 0:
+		_peek_wait -= delta
+		_show_card()
 	if _portrait and not is_equal_approx(_body.position.y, _tray.position.y):
 		_place_body()
 
@@ -372,7 +433,7 @@ func _squeeze_shop() -> void:
 	var edge: Vector2 = _tray.get_theme_stylebox(&"panel").get_minimum_size()
 	var over: float = _column().get_combined_minimum_size().y - (_tray_height() - edge.y)
 	if strip.visible:
-		over += strip.height_at(TRAY_WIDTH - edge.x) - strip.get_combined_minimum_size().y
+		over += strip.height_at(tray_wide() - edge.x) - strip.get_combined_minimum_size().y
 	shop.squeeze(over)
 
 
@@ -458,13 +519,6 @@ func toy_stats(sim: TdSim, toy: int) -> String:
 	return tower.stats_text(sim, probe)
 
 
-static func _puzzle_name(sim: TdSim) -> String:
-	if not sim is TdPuzzleSim:
-		return ""
-	var box: TdPuzzleSim = sim
-	return box.puzzle.name_key()
-
-
 func _build_tray() -> void:
 	_tray.name = "Tray"
 	_tray.theme_type_variation = &"TrayPanel"
@@ -506,7 +560,7 @@ func _build_tray() -> void:
 	tower.close_button.pressed.connect(close_tower_pressed.emit)
 	shop.setup(_icons)
 	shop.toy_pressed.connect(toy_pressed.emit)
-	shop.peeked.connect(board.peek)
+	shop.peeked.connect(_on_peeked)
 	column.add_child(shop)
 	column.add_child(_puzzle_row)
 	strip.setup(_icons)

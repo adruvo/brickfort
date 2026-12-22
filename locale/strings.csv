@@ -803,3 +803,30 @@ PUZZLE_GOOD_NIGHT_HINT,The beetle and the earwigs share the first wall. The frog
 ACH_PUZZLE_40_NAME,Every last box,Do poslednej škatule
 ACH_PUZZLE_40_TEXT,Solve all 40 puzzle boxes.,Vyrieš všetkých 40 hlavolamov.
 TOAST_KICK,"A kick! The wagon rolls away, look where.","Kopanec! Vozík sa kotúľa inam, pozri kam."
+HUD_PUT_TOY,Tap a brick to put it there.,Ťukni na kocku a postav ju tam.
+HUD_PUT_TOY_PAD,Move to a brick and press {accept}.,Prejdi na kocku a stlač {accept}.
+HUD_COINS_SHORT,Coins missing: {count},Chýbajúce mince: {count}
+HUD_HELPS,Helps:,Pomôže:
+BUG_ANT_SHORT,"No tricks, just many.","Bez trikov, len ich je veľa."
+BUG_SPIDER_SHORT,"Small, but very fast.","Malý, ale veľmi rýchly."
+BUG_BUNNY_SHORT,Splits into two.,Rozpadne sa na dva.
+BUG_BEETLE_SHORT,Hard shell: hit it hard.,Pancier: udri silno.
+BUG_WASP_SHORT,Flies over the bricks.,Letí ponad kocky.
+BUG_QUEEN_SHORT,Boss. Lays more ants.,Boss. Kladie mravce.
+BUG_DUSTLING_SHORT,Small and quick.,Malý a rýchly.
+BUG_ROACH_SHORT,Runs when it is hit.,Po zásahu sa rozbehne.
+BUG_FRUIT_FLY_SHORT,A swarm that flies.,Lietajúci roj.
+BUG_SNAIL_SHORT,Shell takes 8 hits.,Ulita vydrží 8 zásahov.
+BUG_ROACH_KING_SHORT,Boss. Knocks toys over.,Boss. Zhadzuje hračky.
+BUG_SILVERFISH_SHORT,Nothing slows it.,Nič ju nespomalí.
+BUG_WOODLOUSE_SHORT,Rolls up when hurt.,Zranená sa zbalí.
+BUG_CENTIPEDE_SHORT,Boss. Pop its tail first.,Boss. Najprv články.
+BUG_CENTI_PART_SHORT,Guards the head.,Chráni hlavu.
+BUG_FIREFLY_SHORT,Flies and heals others.,Letí a lieči ostatných.
+BUG_LONGLEGS_SHORT,Steps over the bricks.,Prekračuje kocky.
+BUG_STAG_SHORT,Boss. Hold its charge.,Boss. Zdrž jeho rozbeh.
+BUG_EARWIG_SHORT,Goes to the next stop.,Ide k ďalšej zastávke.
+BUG_CATERPILLAR_SHORT,Becomes a butterfly.,Vyletí z nej motýľ.
+BUG_BUTTERFLY_SHORT,Flies over the bricks.,Letí ponad kocky.
+BUG_DUNG_BEETLE_SHORT,Boss. Kicks the wagon.,Boss. Kope do vozíka.
+HUD_STATS_RANGE,Range {range},Dostrel {range}

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Tips that say "tap" or "drag": with a pad in the hand they name its buttons instead.
 const PAD_WORDED: Array[String] = [
-	"TIP_BRICK", "TIP_PLACE", "TIP_TOY_PLACE", "TIP_UPGRADE", "HUD_NEEDS_BRICK"
+	"TIP_BRICK", "TIP_PLACE", "TIP_TOY_PLACE", "TIP_UPGRADE", "HUD_NEEDS_BRICK", "HUD_PUT_TOY"
 ]
 
 

@@ -423,6 +423,38 @@ func test_fourteen_toys_would_fit_beside_the_rug_too() -> void:
 	assert_float(tray.get_combined_minimum_size().y).is_less_equal(1200.0 - 2.0 * GameHud.MARGIN)
 
 
+## Nobody buys blind: the card tells what a toy is before a coin is gone, then it makes room.
+func test_a_toy_is_explained_before_it_costs_anything() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	var card: ToyCard = game.hud.toy_card
+	assert_bool(card.visible).is_false()
+	var cell: Vector2i = Vector2i(2, 5)
+	game.sim.grid.place([cell], 0, -1, 0)
+	game.sim.coins = 500
+	for portrait: bool in [true, false]:
+		game.hud.layout(portrait)
+		game.build.arm_toy(ToyCatalog.Toy.FROG)
+		await runner.simulate_frames(3)
+		assert_bool(card.visible).is_true()
+		assert_str(card.toy_name()).is_equal("Hungry frog")
+		assert_str(card.hint()).is_not_empty()
+		assert_int(game.sim.coins).is_equal(500)
+		# It never lies on the niches or over the edge of the screen.
+		var shop: Rect2 = game.hud.shop.get_global_rect()
+		assert_float(card.get_global_rect().end.y).is_less_equal(shop.position.y)
+		# A press on it puts the toy back.
+		card.pressed.emit()
+		assert_int(game.build.armed_toy).is_equal(-1)
+		assert_bool(card.visible).is_false()
+	game.build.arm_toy(ToyCatalog.Toy.FROG)
+	game.build.tap_cell(cell)
+	await runner.simulate_frames(2)
+	assert_int(game.sim.coins).is_less(500)
+	assert_bool(card.visible).is_false()
+
+
 func test_the_lane_shows_news_before_tips_and_never_lies_on_the_rug() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var board: TrayBoard = _game(runner).hud.board

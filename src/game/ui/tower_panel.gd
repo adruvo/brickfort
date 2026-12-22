@@ -101,6 +101,9 @@ func stats_text(sim: TdSim, tower: TdTower) -> String:
 		"tempo": str(roundi(ToyCatalog.special(tower.toy, tower.variant()) * 100.0)),
 	}
 	var key: String = "HUD_STATS_DRUM" if ToyCatalog.is_support(tower.toy) else "HUD_STATS"
+	if key == "HUD_STATS" and sim.combat.damage_of(tower) <= 0.0:
+		# The frog swallows: "damage 0" would read like a useless toy.
+		key = "HUD_STATS_RANGE"
 	var text: String = tr(key).format(values)
 	var dealt: int = sim.combat.stats.row_damage(tower.row)
 	if dealt > 0:

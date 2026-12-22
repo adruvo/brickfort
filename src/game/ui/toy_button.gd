@@ -2,11 +2,11 @@ class_name ToyButton
 extends Button
 ## One toy in the shop: a niche in the furniture with the toy in it and a price tag on the edge of
 ## the board below. Light falls into the niches the coins reach, the others lie in the dark. With
-## many toys on sale the niches are narrow and leave the name to the lane above (GameHud). Toys
+## many toys on sale the niches are narrow and leave the name to the ToyCard. Toys
 ## that are not unlocked yet are not in the shop at all.
 
 ## The board the toy stands on; the name or the price is pinned to it.
-const BOARD: float = 34.0
+const BOARD: float = 36.0
 ## Under this width a niche shows picture and price only.
 const NARROW: float = 160.0
 ## From this height on the picture stands above the price, over the whole width.
@@ -15,6 +15,7 @@ const TALL: float = 140.0
 const WIDE: float = 1.35
 const COIN_SIDE: float = 26.0
 const SMALLEST_NAME: int = 18
+const LETTERS: int = 28
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
 const SHADE: Color = Color("20141c")
@@ -78,7 +79,7 @@ func refresh(price: int, affordable: bool, is_locked: bool, is_armed: bool, left
 	queue_redraw()
 
 
-## Without its name the lane has to tell what the toy is.
+## Without its name the card has to tell what the toy is.
 func is_narrow() -> bool:
 	return size.x < NARROW
 
@@ -133,7 +134,7 @@ func _place() -> void:
 	_price.size = Vector2(wide, price.size.y)
 	_name.position = _tag.position + Vector2(4.0, 0.0)
 	_name.size = _tag.size - Vector2(8.0, 0.0)
-	_name.add_theme_font_size_override("font_size", _name_size(25))
+	_name.add_theme_font_size_override("font_size", _name_size(LETTERS))
 	_paint_price()
 	queue_redraw()
 

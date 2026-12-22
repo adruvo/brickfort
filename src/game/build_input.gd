@@ -51,6 +51,8 @@ var _touch: bool = false
 var _keys: bool = false
 var _ghost_toy_cell: Vector2i = Vector2i(-9, -9)
 var _ghost_toy_valid: bool = false
+## One of the toy in the hand was bought since it was picked up.
+var _toy_known: bool = false
 var _note: String = ""
 var _note_bad: bool = false
 
@@ -338,7 +340,7 @@ func _press_piece(cell: Vector2i) -> void:
 func _key_input(event: InputEvent) -> bool:
 	if mode == Mode.IDLE:
 		return _idle_key(event)
-	var step: Vector2i = _direction(event)
+	var step: Vector2i = RoomSpace.grid_step(event, hud.is_portrait())
 	var used: bool = true
 	if step != Vector2i.ZERO:
 		_step_cursor(step)
@@ -385,22 +387,6 @@ func _step_cursor(step: Vector2i) -> void:
 	update_view()
 
 
-## Grid step for a direction press. In landscape the room is seen from the side.
-func _direction(event: InputEvent) -> Vector2i:
-	var screen: Vector2i = Vector2i.ZERO
-	if event.is_action_pressed(&"move_left", true) or event.is_action_pressed(&"ui_left", true):
-		screen = Vector2i.LEFT
-	elif event.is_action_pressed(&"move_right", true) or event.is_action_pressed(&"ui_right", true):
-		screen = Vector2i.RIGHT
-	elif event.is_action_pressed(&"move_up", true) or event.is_action_pressed(&"ui_up", true):
-		screen = Vector2i.UP
-	elif event.is_action_pressed(&"move_down", true) or event.is_action_pressed(&"ui_down", true):
-		screen = Vector2i.DOWN
-	if hud.is_portrait():
-		return screen
-	return Vector2i(screen.y, -screen.x)
-
-
 # View
 
 
@@ -444,6 +430,7 @@ func update_view() -> void:
 	hud.placing = mode == Mode.PIECE
 	hud.tower.sell_asks = _sell_armed
 	hud.armed_toy = armed_toy
+	hud.toy_known = _toy_known
 	hud.selected = selected
 	hud.status_text = status
 	hud.status_bad = bad
@@ -517,6 +504,7 @@ func _buy_at(cell: Vector2i) -> void:
 	if sim.buy_toy(armed_toy, cell):
 		GameSfx.play(&"toy_place")
 		BuildTips.mark("toy")
+		_toy_known = true
 		cursor = cell
 		if not sim.can_afford(armed_toy):
 			_reset()
@@ -545,6 +533,7 @@ func _reset() -> void:
 	armed_toy = -1
 	selected = null
 	_dragging = false
+	_toy_known = false
 	_press_cell = Vector2i(-1, -1)
 	_sell_armed = false
 	_note = ""

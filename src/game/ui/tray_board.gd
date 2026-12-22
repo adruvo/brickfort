@@ -21,6 +21,8 @@ var _boss: String = ""
 var _boss_share: float = 0.0
 var _wave: String = ""
 var _wave_share: float = 0.0
+## The most bugs seen in the wave under way, for its bar.
+var _wave_total: int = 0
 ## The bar under the text: 0 none, 1 the boss, 2 the wave.
 var _bar: int = 0
 
@@ -77,6 +79,26 @@ func show_status(text: String, bad: bool) -> void:
 		_status = text
 		_bad = bad
 		_paint()
+
+
+## The boss on the rug, or how many bugs of the wave under way are still about.
+func follow(sim: TdSim) -> void:
+	var fighting: bool = sim.phase == TdSim.Phase.WAVE
+	var index: int = TdAreas.boss_of(sim.enemies) if fighting else -1
+	if index < 0:
+		show_boss("", 0.0)
+	else:
+		var share: float = sim.enemies.hp[index] / sim.enemies.max_hp[index]
+		var id: String = EnemyCatalog.IDS[sim.enemies.kind[index]].to_upper()
+		show_boss(tr("BUG_%s" % id), share)
+	if not fighting or sim.plan.is_puzzle():
+		_wave_total = 0
+		show_wave("", 0.0)
+		return
+	var left: int = sim.enemies.alive_count + sim.enemies_waiting()
+	_wave_total = maxi(_wave_total, left)
+	var text: String = tr("HUD_WAVE_LEFT").format({"wave": sim.wave, "count": left})
+	show_wave(text, float(left) / float(maxi(_wave_total, 1)))
 
 
 ## The boss on the rug and the share of it that is left. "" when there is none.

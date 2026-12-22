@@ -18,3 +18,17 @@ static func cell_center(cell: Vector2i, height: float = 0.0) -> Vector3:
 
 static func cell_of_world(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x + HALF.x), floori(point.z + HALF.y))
+
+
+## Grid step for a direction press. In landscape the room is seen from the side.
+static func grid_step(event: InputEvent, portrait: bool) -> Vector2i:
+	var screen: Vector2i = Vector2i.ZERO
+	if event.is_action_pressed(&"move_left", true) or event.is_action_pressed(&"ui_left", true):
+		screen = Vector2i.LEFT
+	elif event.is_action_pressed(&"move_right", true) or event.is_action_pressed(&"ui_right", true):
+		screen = Vector2i.RIGHT
+	elif event.is_action_pressed(&"move_up", true) or event.is_action_pressed(&"ui_up", true):
+		screen = Vector2i.UP
+	elif event.is_action_pressed(&"move_down", true) or event.is_action_pressed(&"ui_down", true):
+		screen = Vector2i.DOWN
+	return screen if portrait else Vector2i(screen.y, -screen.x)

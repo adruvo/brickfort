@@ -4,13 +4,16 @@ extends GridContainer
 ## when bricks, bugs and stickers need the room.
 
 signal toy_pressed(toy: int)
-## A niche under the pointer or in focus, "" when it is left again.
-signal peeked(text: String)
+## A niche under the pointer or in focus, -1 when it is left again.
+signal peeked(toy: int, by_keys: bool)
 
 const GAP: float = 10.0
-## Tile heights by the number of rows. In portrait more than FEW toys stand in two rows of narrow
-## niches without names (the lane tells the name), and so they do in landscape from MANY toys on.
-const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 100.0]
+## Tile heights by the number of rows, never under the 44 pixels of a finger on a phone. On a tall
+## phone every niche carries its name, also with all toys. On a short one more than FEW toys stand
+## in two rows of narrow niches without names, and so they do in landscape from MANY toys on: there
+## the ToyCard tells the name before anything is bought.
+const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
+const TALL_ASPECT: float = 1.95
 const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 112.0, 92.0]
 const NARROW_LANDSCAPE: float = 118.0
 const FEW: int = 8
@@ -18,6 +21,8 @@ const MANY: int = 13
 ## How much a tile beside the rug may grow into free room, by the number of rows.
 const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 46.0, 40.0]
 const TILE_LEAST: float = 72.0
+## The tray beside the rug of a phone is wider (GameHud.tray_wide), its tiles as high as a finger.
+const TILE_LEAST_WIDE: float = 122.0
 ## 16:10 screens have this much more to share than 16:9.
 const TALLEST: float = 1200.0
 
@@ -82,7 +87,7 @@ func fit(count: int) -> void:
 	if _portrait:
 		columns = clampi(count, 3, 5)
 		if count > 5:
-			columns = 4 if count <= FEW else ceili(float(count) / 2.0)
+			columns = 4 if count <= FEW else (5 if _is_tall() else ceili(float(count) / 2.0))
 	elif count >= MANY:
 		columns = 5
 	rows = maxi(ceili(float(count) / float(columns)), 1)
@@ -95,6 +100,11 @@ func fit(count: int) -> void:
 		_high += clampf(get_viewport_rect().size.y - 1080.0, 0.0, TALLEST - 1080.0) / 10.0
 	_wanted = _high
 	_set_high(_high)
+
+
+func _is_tall() -> bool:
+	var full: Vector2 = get_viewport_rect().size
+	return full.y >= full.x * TALL_ASPECT
 
 
 ## The height all rows take without growing.
@@ -122,7 +132,8 @@ func squeeze(over: float) -> void:
 	# What the tiles want without a squeeze.
 	over += (_wanted - now) * float(rows)
 	var less: float = maxf(ceilf(over / float(rows)), 0.0)
-	var high: float = maxf(_wanted - less, TILE_LEAST)
+	var wide: bool = size.x > GameHud.TRAY_WIDTH
+	var high: float = maxf(_wanted - less, TILE_LEAST_WIDE if wide else TILE_LEAST)
 	if not is_equal_approx(high, now):
 		_set_high(high)
 
@@ -136,8 +147,8 @@ func _set_high(high: float) -> void:
 func _on_focused(toy: int) -> void:
 	for action: StringName in [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]:
 		if Input.is_action_pressed(action):
-			_peek(toy, true)
+			peeked.emit(toy, true)
 
 
 func _peek(toy: int, on: bool) -> void:
-	peeked.emit(tr("TOY_%s_TEXT" % ToyCatalog.IDS[toy].to_upper()) if on else "")
+	peeked.emit(toy if on else -1, false)
