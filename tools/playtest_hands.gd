@@ -373,7 +373,9 @@ func _pad_walk() -> void:
 		await _pad(JOY_BUTTON_DPAD_RIGHT)
 	_focus_kept("results after moving")
 	await _shot("pad_results_moved")
-	await _pad_to("Stats")
+	# The row of numbers in the tray has the same name.
+	var numbers: Control = game.results().find_child("Stats", true, false)
+	await _pad_to_control(numbers)
 	await _pad(JOY_BUTTON_A)
 	await _wait(0.5)
 	_expect_node("StatsScreen")
