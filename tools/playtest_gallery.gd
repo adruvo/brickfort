@@ -7,6 +7,8 @@ extends PlaytestHands
 ##   tools\autoplay.cmd 1920x1080 gallery
 ##   tools\autoplay.cmd 1920x1080 galleryrooms    only the rooms, for a quick look
 ##   tools\autoplay.cmd 1920x1080 gallerylife     every room from the empty first wave to its loss
+##   tools\autoplay.cmd 390x844 gallerycrowd     every bug in its thickest wave
+##   tools\autoplay.cmd 390x844 cards           what a toy is, before it costs: touch, mouse, pad
 
 const GALLERY_WAVE: int = 18
 ## The picture is taken once this many bugs walk, or after this many ticks.
@@ -17,6 +19,8 @@ const GALLERY_TOUGH: float = 5.0
 const FILM_WAVE: int = 18
 const FILM_FRAMES: int = 60
 const LIFE_WAVE: int = 14
+## A crowd is this many bugs of one kind on the rug.
+const CROWD_BUGS: int = 14
 
 
 func _gallery(only_rooms: bool = false) -> void:
@@ -166,6 +170,131 @@ func _gallery_win() -> void:
 	await _shot("win_moment")
 	await _wait(6.0)
 	await _shot("win_results")
+
+
+## The card of a toy with all fourteen on sale: by finger, mouse and pad, with bricks on offer,
+## without, and while a wave runs. Looking never costs a coin.
+func _gallery_cards() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	RunRequest.reset()
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(2.0)
+	var game: Game = _game()
+	if game == null:
+		return
+	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+	_quiet_waves(game, bot, 7)
+	game.sim.coins = 100
+	game.build.reset()
+	game.build.changed.emit()
+	await _wait(1.0)
+	var card: ToyCard = game.hud.toy_card
+	await _tap(_center(game.hud.toy_buttons[ToyCatalog.Toy.FROG]))
+	await _wait(0.4)
+	_expect(card.visible and card.toy_name() == tr("TOY_FROG"), "a tap tells what the toy is")
+	_expect(game.sim.coins == 100, "a tap on a niche costs nothing")
+	await _shot("card_touch")
+	await _tap(_cell_point(game, Vector2i(TdGrid.WIDTH - 1, 0)))
+	await _wait(0.3)
+	_expect(game.sim.coins == 100, "a tap on the floor costs nothing")
+	await _shot("card_wrong_place")
+	await _tap(_center(card))
+	await _wait(0.3)
+	_expect(not card.visible and game.build.armed_toy < 0, "a tap on the card puts the toy back")
+	await _tap(_center(game.hud.toy_buttons[ToyCatalog.Toy.TRAIN]))
+	await _wait(0.4)
+	await _shot("card_too_dear")
+	await _tap(_center(card))
+	await _mouse_move(_center(game.hud.toy_buttons[ToyCatalog.Toy.JACK]))
+	await _wait(0.5)
+	_expect(card.visible and card.toy_name() == tr("TOY_JACK"), "the mouse tells what a toy is")
+	await _shot("card_mouse")
+	await _mouse_move(Vector2(200.0, 420.0))
+	await _wait(0.3)
+	_expect(not card.visible, "the card goes with the mouse")
+	UiOverlay.focus(game.hud.toy_buttons[ToyCatalog.Toy.WATER])
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	await _wait(0.3)
+	_expect(card.visible and card.toy_name() == tr("TOY_PLANE"), "the pad tells what a toy is")
+	await _shot("card_pad")
+	await _pad(JOY_BUTTON_A)
+	await _wait(0.3)
+	_expect(card.visible and game.sim.coins == 100, "the pad takes the toy, nothing is paid")
+	await _shot("card_pad_held")
+	await _pad(JOY_BUTTON_B)
+	while game.sim.can_place_bricks():
+		game.build.skip()
+	await _wait(0.5)
+	await _shot("card_note_before_the_wave")
+	await _tap(_center(game.hud.toy_buttons[ToyCatalog.Toy.PAINT]))
+	await _wait(0.4)
+	await _shot("card_without_bricks")
+	await _tap(_center(card))
+	game.start_wave()
+	game.fast_forward(200)
+	await _wait(0.6)
+	game.hud.end_banner()
+	await _tap(_center(game.hud.toy_buttons[ToyCatalog.Toy.LENS]))
+	await _wait(0.4)
+	await _shot("card_in_a_wave")
+
+
+## Every bug in the wave that brings the most of it, at the moment the way is full.
+func _gallery_crowd() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	for kind: int in EnemyCatalog.COUNT:
+		if EnemyCatalog.is_boss(kind):
+			continue
+		var best: Vector3i = _thickest(kind)
+		if best.z == 0:
+			continue
+		RunRequest.reset()
+		RunRequest.room = best.x
+		RunRequest.forced_seed = ROOM_SEED
+		SceneRouter.go_to_game()
+		await _wait(1.6)
+		var game: Game = _game()
+		if game == null:
+			return
+		var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+		game.sim.lives = 999
+		_quiet_waves(game, bot, best.y)
+		bot.play_build(game.sim)
+		game.build.reset()
+		game.build.changed.emit()
+		game.start_wave()
+		game.sim.enemies.hp_mult *= GALLERY_TOUGH
+		var ticks: int = 0
+		while _walking(game, kind) < mini(CROWD_BUGS, best.z) and ticks < GALLERY_TICKS * 2:
+			game.fast_forward(1)
+			ticks += 1
+		await _wait(1.5)
+		game.hud.end_banner()
+		await _wait(0.5)
+		await _shot("crowd_%s_%s" % [EnemyCatalog.IDS[kind], RoomCatalog.IDS[best.x]])
+
+
+## Room, wave and number of the thickest wave of a bug.
+func _thickest(kind: int) -> Vector3i:
+	var best: Vector3i = Vector3i.ZERO
+	for room: int in RoomCatalog.COUNT:
+		var plan: WavePlan = WavePlan.create(room, 0)
+		for wave: int in range(2, WaveTable.COUNT):
+			for entry: Vector2i in plan.summary(wave):
+				if entry.x == kind and entry.y > best.z:
+					best = Vector3i(room, wave, entry.y)
+	return best
+
+
+func _walking(game: Game, kind: int) -> int:
+	var count: int = 0
+	for slot: int in game.sim.enemies.count:
+		count += int(game.sim.enemies.alive[slot] != 0 and game.sim.enemies.kind[slot] == kind)
+	return count
 
 
 func _know_everything() -> void:
