@@ -1,6 +1,7 @@
 class_name PuzzleTile
 extends Button
-## The lid of one puzzle box: number, floor plan, name and the stars it earned.
+## The lid of one puzzle box: number, floor plan, name and the stars it earned. One that is not
+## open yet is wrapped as a present: no lock, no plan, only the color of its room.
 
 const SMALLEST_NAME: int = 16
 ## Floor of each room.
@@ -20,6 +21,8 @@ var mark: int = 0
 var open: bool = true
 ## Locked because it belongs to the full game.
 var paid: bool = false
+## The box to open now: it has a bright frame.
+var next: bool = false
 ## Only the floor plan, without lid, number and name.
 var bare: bool = false:
 	set(value):
@@ -84,11 +87,16 @@ func _fit_name() -> void:
 
 
 func _draw() -> void:
-	var fade: float = 1.0 if open else 0.3
-	_name.modulate.a = 1.0 if open else 0.5
+	_name.modulate.a = 1.0 if open else 0.6
 	var area: Rect2 = Rect2(16.0, 14.0, size.x - 32.0, size.y - _foot)
 	if bare:
-		area = Rect2(Vector2(4.0, 4.0), size - Vector2(8.0, 8.0))
+		# As wide as the floor is for its height, in the middle.
+		var high: float = size.y - 8.0
+		var wide: float = minf(size.x - 8.0, high * float(TdGrid.WIDTH) / float(TdGrid.HEIGHT))
+		area = Rect2((size.x - wide) * 0.5, 4.0, wide, high)
+	if not open:
+		_draw_present(area)
+		return
 	var cell: float = minf(area.size.x / float(TdGrid.WIDTH), area.size.y / float(TdGrid.HEIGHT))
 	var one: Vector2 = Vector2(cell, cell)
 	var rug: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * cell
@@ -96,48 +104,90 @@ func _draw() -> void:
 	var ground: Color = GROUND[_def.room]
 	# The lid has the color of its room, so the boxes come in groups.
 	var lid: StyleBoxFlat = StyleBoxFlat.new()
-	lid.bg_color = Color(LID[_def.room], 0.9 if open else 0.3)
+	lid.bg_color = Color(LID[_def.room], 0.9)
 	lid.set_corner_radius_all(10)
 	if not bare:
 		draw_style_box(lid, Rect2(7.0, 7.0, size.x - 14.0, area.end.y + 1.0))
-	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5 * fade))
-	draw_rect(Rect2(at, rug), Color(ground, fade))
+	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5))
+	draw_rect(Rect2(at, rug), ground)
 	for belt: Vector2i in _belts:
-		draw_rect(Rect2(at + Vector2(belt) * cell, one), Color(BELT, fade))
+		draw_rect(Rect2(at + Vector2(belt) * cell, one), BELT)
 	var ends: Array[Vector2i] = RoomCatalog.pipe(_def.room, _def.floor_seed)
 	if ends.size() == 2:
 		var half: Vector2 = one * 0.5
 		var from: Vector2 = at + Vector2(ends[0]) * cell + half
-		draw_line(from, at + Vector2(ends[1]) * cell + half, Color(PIPE, fade), cell * 0.5)
+		draw_line(from, at + Vector2(ends[1]) * cell + half, PIPE, cell * 0.5)
 		for end: Vector2i in ends:
-			draw_circle(at + Vector2(end) * cell + half, cell * 0.6, Color(BELT, fade))
+			draw_circle(at + Vector2(end) * cell + half, cell * 0.6, BELT)
 	var stops: Array[Vector2i] = RoomCatalog.stops(_def.room, _def.floor_seed)
 	if not stops.is_empty():
-		draw_rect(Rect2(at + Vector2(stops[0]) * cell, one), Color(BOX, fade))
-		draw_circle(
-			at + (Vector2(stops[1]) + Vector2(0.5, 0.5)) * cell, cell * 0.5, Color(NEXT, fade)
-		)
+		draw_rect(Rect2(at + Vector2(stops[0]) * cell, one), BOX)
+		draw_circle(at + (Vector2(stops[1]) + Vector2(0.5, 0.5)) * cell, cell * 0.5, NEXT)
 	if _def.room == RoomCatalog.Room.ATTIC:
-		draw_rect(Rect2(at + Vector2(RoomCatalog.goal(_def.room)) * cell, one), Color(BOX, fade))
+		draw_rect(Rect2(at + Vector2(RoomCatalog.goal(_def.room)) * cell, one), BOX)
 	for y: int in _def.map.size():
 		for x: int in TdGrid.WIDTH:
 			var color: int = PuzzleDef.color_of(_def.map[y][x])
 			if color >= 0:
 				var brick: Rect2 = Rect2(at + Vector2(x, y) * cell, one - Vector2.ONE)
-				draw_rect(brick, Color(GameColors.brick(color), fade))
+				draw_rect(brick, GameColors.brick(color))
 	if not bare:
 		_draw_marks(area)
 
 
 func _draw_marks(area: Rect2) -> void:
-	var ink: Color = TrayLook.CREAM if open else Color(Palette.TEXT, 0.5)
-	var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
-	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
-	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)
-	if not open:
-		var side: Vector2 = Vector2(54.0, 54.0)
-		var middle: Rect2 = Rect2(area.get_center() - side * 0.5, side)
-		HudIcon.paint(self, HudIcon.Kind.LOCK, middle, Color.WHITE)
+	_draw_number(TrayLook.CREAM)
 	for star: int in mark:
 		var spot: Rect2 = Rect2(size.x - 48.0, 12.0 + float(star) * 38.0, 36.0, 36.0)
 		HudIcon.paint(self, HudIcon.Kind.STAR, spot, Color.WHITE)
+	if next:
+		var frame: StyleBoxFlat = StyleBoxFlat.new()
+		frame.draw_center = false
+		frame.border_color = Palette.STAR
+		frame.set_border_width_all(6)
+		frame.set_corner_radius_all(12)
+		draw_style_box(frame, Rect2(5.0, 5.0, size.x - 10.0, area.end.y + 5.0))
+
+
+func _draw_number(ink: Color) -> void:
+	var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
+	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)
+
+
+## Paper in the color of the room, a ribbon around it and a bow on top.
+func _draw_present(area: Rect2) -> void:
+	var paper: Color = LID[_def.room].lerp(TrayLook.CREAM, 0.35)
+	var ribbon: Color = TrayLook.CREAM.lerp(LID[_def.room], 0.12)
+	var box: Rect2 = area.grow_individual(-6.0, -area.size.y * 0.2, -6.0, 0.0)
+	var wide: float = minf(box.size.x, box.size.y * 1.15)
+	box = Rect2(box.get_center().x - wide * 0.5, box.position.y, wide, box.size.y)
+	var wrap: StyleBoxFlat = StyleBoxFlat.new()
+	wrap.bg_color = paper
+	wrap.set_corner_radius_all(8)
+	draw_style_box(wrap, box)
+	# Dots on the paper.
+	for y: int in 3:
+		for x: int in 4:
+			var share: Vector2 = Vector2(0.12 + 0.25 * float(x), 0.4 + 0.24 * float(y))
+			draw_circle(box.position + box.size * share, wide * 0.025, paper.lightened(0.25))
+	var strip: float = wide * 0.13
+	var middle: Vector2 = box.get_center()
+	draw_rect(Rect2(middle.x - strip * 0.5, box.position.y, strip, box.size.y), ribbon)
+	wrap.bg_color = paper.darkened(0.14)
+	var lid: Rect2 = Rect2(
+		box.position - Vector2(6.0, 0.0), Vector2(wide + 12.0, box.size.y * 0.24)
+	)
+	draw_style_box(wrap, lid)
+	draw_rect(Rect2(middle.x - strip * 0.5, lid.position.y, strip, lid.size.y), ribbon)
+	var knot: Vector2 = Vector2(middle.x, lid.position.y)
+	for side: float in [-1.0, 1.0]:
+		var loop: PackedVector2Array = PackedVector2Array()
+		for step: int in 13:
+			var angle: float = TAU * float(step) / 12.0
+			var at: Vector2 = Vector2(cos(angle) * 0.17, sin(angle) * 0.1) * wide
+			loop.append(knot + at.rotated(side * 0.5) + Vector2(side * 0.15, -0.08) * wide)
+		draw_colored_polygon(loop.slice(0, 12), ribbon)
+	draw_circle(knot, wide * 0.07, ribbon.darkened(0.08), true, -1.0, true)
+	if not bare:
+		_draw_number(Color(Palette.TEXT, 0.75))
