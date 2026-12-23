@@ -22,6 +22,11 @@ boot_splash/image="res://assets/icon/splash.png"
 boot_splash/stretch_mode=0
 config/icon="res://assets/icon/icon.png"
 
+[audio]
+
+; A short buffer runs dry in a late fight on a busy PC, and that crackles.
+driver/output_latency=40
+
 [autoload]
 
 Events="*res://src/autoload/events.gd"

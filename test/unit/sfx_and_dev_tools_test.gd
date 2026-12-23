@@ -160,6 +160,8 @@ func test_a_new_sound_takes_a_free_player_and_spares_a_moment() -> void:
 	var kept: Array[bool] = [false, false, true, false]
 	assert_int(SfxGate.pick(busy, kept, 0)).is_equal(1)
 	busy[1] = true
-	assert_int(SfxGate.pick(busy, kept, 2)).is_equal(3)
+	assert_int(SfxGate.pick(busy, kept, 2, true)).is_equal(3)
 	var all_kept: Array[bool] = [true, true, true, true]
-	assert_int(SfxGate.pick(busy, all_kept, 2)).is_equal(2)
+	assert_int(SfxGate.pick(busy, all_kept, 2, true)).is_equal(2)
+	# A sound of the fight never cuts another one off.
+	assert_int(SfxGate.pick(busy, kept, 0)).is_equal(-1)

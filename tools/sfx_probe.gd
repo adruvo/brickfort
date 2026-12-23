@@ -1,12 +1,12 @@
 extends Node
 ## Measures the sounds without listening: peak, length, clipped samples and silence at the end
 ## of every sound, and what the speaker gets when many bugs pop at once. The fight is mixed
-## offline the way the game plays it: GameSfx's gate, eight pooled players that cut the oldest
-## sound when a ninth starts, the volume the gate gives.
+## offline the way the game plays it: GameSfx's gate, its pooled players and which sounds they
+## leave out when all of them are busy, the volume the gate gives.
 ##   godot --headless --path . -- --sfx-probe
 
 const RATE: int = 22050
-const PLAYERS: int = 8
+const PLAYERS: int = 14
 ## A sound cut with more than this share of it left counts as cut off.
 const CUT_SHARE: float = 0.25
 
@@ -116,6 +116,7 @@ func _scene(title: String, plays: Array) -> void:
 	var next: int = 0
 	var started: int = 0
 	var refused: int = 0
+	var left_out: int = 0
 	var cut: Array[String] = []
 	var busiest: Dictionary[int, int] = {}
 	for play: Array in plays:
@@ -134,7 +135,11 @@ func _scene(title: String, plays: Array) -> void:
 			var playing: bool = holds != &"" and start - player_start[index] < _sounds[holds].size()
 			busy.append(playing)
 			kept.append(playing and gate.keeps(holds))
-		next = SfxGate.pick(busy, kept, next)
+		var slot: int = SfxGate.pick(busy, kept, next, gate.keeps(sound))
+		if slot < 0:
+			left_out += 1
+			continue
+		next = slot
 		# The player taken over stops its sound here.
 		var old: StringName = player_sound[next]
 		if old != &"":
@@ -176,7 +181,7 @@ func _scene(title: String, plays: Array) -> void:
 			% [peak, linear_to_db(peak), over]
 		)
 	)
-	print("  cut off early: %d %s" % [cut.size(), ", ".join(cut)])
+	print("  left out: %d, cut off early: %d %s" % [left_out, cut.size(), ", ".join(cut)])
 
 
 ## Takes back the rest of a sound that a player stopped.

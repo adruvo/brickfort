@@ -13,7 +13,7 @@ extends RefCounted
 ## Every sound of the fight adds this much to the crowd, which fades by itself.
 const CROWD_STEP: float = 0.11
 const CROWD_FADE: float = 1.3
-const CROWD_DB: float = -9.0
+const CROWD_DB: float = -11.0
 ## Starts of fight sounds in one window, and how many of them may be shots and hits.
 const WINDOW_MSEC: int = 100
 const BUDGET: int = 5
@@ -76,14 +76,17 @@ static func is_pop(sound: StringName) -> bool:
 	return str(sound).begins_with("pop_")
 
 
-## The player for the next sound: the first free one from next on, else the first that does
-## not hold a sound that is kept, else next itself. busy and kept have one entry per player.
-static func pick(busy: Array[bool], kept: Array[bool], next: int) -> int:
+## The player for the next sound: the first free one from next on. When all are busy, a sound of
+## the fight (keep is false) is left out, -1: a sound cut off in its middle clicks, and many of
+## them crackle. A moment takes the first player that holds no other moment, else next itself.
+static func pick(busy: Array[bool], kept: Array[bool], next: int, keep: bool = false) -> int:
 	var count: int = busy.size()
 	for step: int in count:
 		var index: int = (next + step) % count
 		if not busy[index]:
 			return index
+	if not keep:
+		return -1
 	for step: int in count:
 		var index: int = (next + step) % count
 		if not kept[index]:

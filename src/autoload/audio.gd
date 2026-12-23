@@ -2,7 +2,7 @@ extends Node
 ## Plays sounds through pooled players on the SFX and UI buses and one music player.
 ## Buttons get hover and click sounds automatically. No game rules here.
 
-const SFX_PLAYERS: int = 8
+const SFX_PLAYERS: int = 14
 const UI_PLAYERS: int = 4
 const LIMIT_DB: float = -1.0
 const MUSIC_FADE_SECONDS: float = 0.6
@@ -48,7 +48,8 @@ func has_sound(sound: StringName) -> bool:
 	return _streams.has(sound)
 
 
-## keep: a moment that a later sound must not cut off. A new sound takes a free player first.
+## keep: a moment that a later sound must not cut off. A new sound takes a free player first;
+## a sound of the fight that finds none is left out (SfxGate.pick).
 func play_sfx(
 	sound: StringName, pitch_variation: float = 0.0, volume_db: float = 0.0, keep: bool = false
 ) -> void:
@@ -56,7 +57,9 @@ func play_sfx(
 	for index: int in _sfx_players.size():
 		busy.append(_sfx_players[index].playing)
 		_sfx_kept[index] = _sfx_kept[index] and busy[index]
-	var slot: int = SfxGate.pick(busy, _sfx_kept, _next_sfx)
+	var slot: int = SfxGate.pick(busy, _sfx_kept, _next_sfx, keep)
+	if slot < 0:
+		return
 	if _streams.has(sound):
 		_sfx_kept[slot] = keep
 	_next_sfx = _play(_sfx_players, slot, sound, pitch_variation, volume_db)
@@ -122,7 +125,7 @@ func _ensure_bus(bus: StringName) -> void:
 	AudioServer.set_bus_send(index, &"Master")
 
 
-## Eight loud sounds at once stay below full level.
+## Many loud sounds at once stay below full level.
 func _limit(bus: StringName) -> void:
 	var index: int = AudioServer.get_bus_index(bus)
 	if AudioServer.get_bus_effect_count(index) > 0:
