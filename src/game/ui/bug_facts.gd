@@ -21,6 +21,12 @@ const LINE_LEAST: float = 54.0
 const LINE_TOY_MOST: float = 66.0
 const LINE_GAP: float = 8.0
 
+## From this height on a line of the note says the trick of the bug under its name. In a full tray
+## it only names the bug: the trick is a tap away.
+const TRICK_FROM: float = 84.0
+
+static var _slim: FontVariation
+
 var picture: TextureRect = TextureRect.new()
 var count: Label = Label.new()
 
@@ -69,10 +75,18 @@ func _fill_line(
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(words)
 	words.add_child(_head(id, number, 34 if place.y >= 100.0 else (28 if tall else 26)))
-	words.add_child(_trick(kind, place.y))
+	if place.y >= TRICK_FROM:
+		words.add_child(_trick(kind, place.y))
 	var row: HBoxContainer = _toy_row(icons, answers, line_toy(place.y, toys_wide, answers.size()))
 	row.custom_minimum_size.x = toys_wide
 	add_child(row)
+
+
+## Narrow letters, made once.
+static func slim() -> FontVariation:
+	if _slim == null:
+		_slim = ThemeBuilder.slim()
+	return _slim
 
 
 func _trick(kind: int, high: float) -> Label:
@@ -90,7 +104,7 @@ func _trick(kind: int, high: float) -> Label:
 	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.size_flags_vertical = Control.SIZE_FILL
-	text.add_theme_font_override("font", ToyButton.slim())
+	text.add_theme_font_override("font", slim())
 	return text
 
 

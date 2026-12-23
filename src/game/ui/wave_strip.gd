@@ -37,7 +37,6 @@ const LINE_MOST: float = 190.0
 const STEP: float = 16.0
 const LINE_GAP: float = 4.0
 const TOYS_WIDE: float = 0.33
-const TOYS_WIDE_LOW: float = 0.15
 ## What the bugs carry: a picture with its name, on the small notes only the picture.
 const LOAD: float = 46.0
 const LOAD_GAP: float = 6.0
@@ -117,6 +116,7 @@ func refresh(
 	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big) + 8 * int(low)
 	var fit: Vector2i = Vector2i(room / STEP) if big and known else Vector2i(-1, -1)
 	var key: String = "%d %d %s %d %s" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit)]
+	key += " %d" % sim.plan.dare
 	if key != _shown_key:
 		_shown_key = key
 		var space: Vector2 = Vector2(fit) * STEP
@@ -215,7 +215,9 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		_stickers.add_child(badge)
 	_stickers.visible = not sim.stickers.is_empty()
 	_add_loads(LuggageCatalog.of_plan(sim.plan, sim.wave), large or stacked)
-	var facts: bool = space != Vector2.ZERO
+	# While a wave runs one look has to do: how many of whom are left.
+	var fighting: bool = sim.phase == TdSim.Phase.WAVE
+	var facts: bool = space != Vector2.ZERO and not fighting
 	if stacked and _line_high(summary.size(), _free_high(space)) < LINE_LEAST:
 		facts = false
 	_portrait_of = -1
@@ -312,14 +314,12 @@ func _add_loads(things: Array[Vector2i], named: bool) -> void:
 func _add_lines(sim: TdSim, summary: Array[Vector2i], space: Vector2) -> void:
 	var high: float = _line_high(summary.size(), space.y)
 	var place: Vector2 = Vector2(space.x, minf(high, LINE_MOST))
-	# In low lines the trick stands beside the name and leaves less for the toys.
-	var most: int = BugCounsel.SHOWN if high >= BugFacts.LINE_LEAST else 2
-	var toys: float = floorf(space.x * (TOYS_WIDE if most > 2 else TOYS_WIDE_LOW))
+	var toys: float = floorf(space.x * TOYS_WIDE)
 	_facts.add_child(_heads(toys))
 	for entry: Vector2i in summary:
 		var answers: Array[int] = BugCounsel.toys(entry.x, sim.setup)
 		var line: BugFacts = BugFacts.line(
-			entry.x, entry.y, _icons, answers.slice(0, most), place, toys
+			entry.x, entry.y, _icons, answers.slice(0, BugCounsel.SHOWN), place, toys
 		)
 		_labels[entry.x] = line.count
 		_cards[entry.x] = line
@@ -467,7 +467,7 @@ func _bug_card(
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
 	_pictures.append(picture)
-	if large:
+	if large and not (stacked and big):
 		var title: Label = Label.new()
 		title.theme_type_variation = &"KeycapLabel"
 		title.text = "BUG_%s" % EnemyCatalog.IDS[kind].to_upper()

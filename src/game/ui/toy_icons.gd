@@ -8,9 +8,6 @@ const LONG_FEELERS: Array[int] = [
 	EnemyCatalog.Kind.ROACH_KING,
 ]
 
-## False leaves the bugs out: the toy shelf shows only toys.
-var with_bugs: bool = true
-
 var _viewports: Array[SubViewport] = []
 var _bugs: Array[SubViewport] = []
 var _luggage: Array[SubViewport] = []
@@ -20,8 +17,11 @@ func _ready() -> void:
 	GameMaterials.use(GameMaterials.NO_ROOM)
 	for toy: int in ToyCatalog.COUNT:
 		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.icon())
-		_viewports.append(_render(model, 1.08, 0.46))
-	for kind: int in EnemyCatalog.COUNT if with_bugs else 0:
+		var toy_box: AABB = ToyLayer.head_mesh(toy, 0).get_aabb()
+		# Seen from a third above: the height counts whole, the depth a half.
+		var high: float = toy_box.end.y * 0.86 + toy_box.size.z * 0.5
+		_viewports.append(_render(model, maxf(high, 1.0) * 1.06, toy_box.end.y * 0.5))
+	for kind: int in EnemyCatalog.COUNT:
 		var bug: MeshInstance3D = MeshInstance3D.new()
 		bug.mesh = EnemyModels.mesh(kind)
 		bug.material_override = GameMaterials.bug_picture()

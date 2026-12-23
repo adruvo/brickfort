@@ -38,6 +38,15 @@ func commit() -> ArrayMesh:
 	return _tool.commit()
 
 
+## The mesh bigger by these factors, measured from a height that stays where it is.
+func commit_stretched(factors: Vector3, from_y: float) -> ArrayMesh:
+	var bigger: SurfaceTool = SurfaceTool.new()
+	var turn: Basis = Basis.from_scale(factors)
+	var shift: Vector3 = Vector3(0.0, from_y * (1.0 - factors.y), 0.0)
+	bigger.append_from(_tool.commit(), 0, Transform3D(turn, shift))
+	return bigger.commit()
+
+
 func box(center: Vector3, size: Vector3, color: Color, basis: Basis = Basis.IDENTITY) -> void:
 	_grained(size.max_axis_index())
 	var half: Vector3 = size * 0.5

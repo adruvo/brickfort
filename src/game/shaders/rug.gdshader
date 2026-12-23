@@ -27,6 +27,26 @@ vec2 border_at(vec2 p, vec2 edge) {
 	return edge.x < edge.y ? vec2(p.y, edge.x) : vec2(p.x, edge.y);
 }
 
+// A woven ornament in the middle of an old carpet and a quarter of it in every corner: x how much
+// of the first color, y of the second. It keeps out of the way of the cells and stays faint.
+vec2 medallion(vec2 p) {
+	vec2 m = p / vec2(3.7, 5.1);
+	float r = length(m) * (1.0 + 0.06 * cos(atan(m.y, m.x) * 10.0));
+	vec2 ink = vec2(smoothstep(1.02, 0.98, r) * smoothstep(0.7, 0.74, r), line(r, 1.06, 0.03) + line(r, 0.66, 0.025));
+	float star = length(m) * (1.0 + 0.24 * cos(atan(m.y, m.x) * 8.0));
+	ink += vec2(smoothstep(0.42, 0.39, star), line(star, 0.47, 0.03) + smoothstep(0.17, 0.14, star));
+	vec2 c = (grid_half - abs(p)) / vec2(2.5, 3.1);
+	float k = length(c) * (1.0 + 0.07 * cos(atan(c.y, c.x) * 12.0));
+	ink += vec2(smoothstep(1.0, 0.96, k) * smoothstep(0.62, 0.66, k), line(k, 1.05, 0.035) + smoothstep(0.36, 0.33, k));
+	return min(ink, vec2(1.0));
+}
+
+// The ring a wet cup left, brown where it dried.
+float cup(vec2 p, vec2 at, float wide) {
+	vec2 q = p - at;
+	return line(length(q) + 0.012 * sin(atan(q.y, q.x) * 5.0), wide, 0.045) * (0.65 + 0.35 * sin(atan(q.y, q.x) + 1.0));
+}
+
 void fragment() {
 	vec2 p = world_pos.xz;
 	vec2 edge = half_size - abs(p);
@@ -49,6 +69,9 @@ void fragment() {
 		float knot = 1.0 - smoothstep(0.1, 0.13, abs(local.x) + abs(local.y));
 		float ring = line(abs(local.x) + abs(local.y), 0.24, 0.03);
 		color = mix(color, trim, (knot + ring) * checker * 0.4 * (1.0 - 0.6 * calm));
+		vec2 ink = medallion(p) * (1.0 - 0.55 * calm);
+		color = mix(color, trim, 0.36 * ink.x);
+		color = mix(color, trim_b, 0.4 * ink.y);
 		vec3 band = trim;
 		float n = b.x * 1.25;
 		vec2 q = vec2(fract(n) - 0.5, (b.y - 0.52) * 1.6);
@@ -68,6 +91,12 @@ void fragment() {
 		slope = vec2(cos(p.x * 62.0), cos(p.y * 80.0)) * 0.18;
 	} else if (style == 1) {
 		color = mix(field, field_b, 0.5 * checker + 0.4 * big);
+		// Broad threads of the second color cross in the cloth, two thin ones beside each.
+		vec2 far = abs(abs(p) - vec2(2.5, 4.5));
+		vec2 thread = smoothstep(vec2(0.56), vec2(0.44), far) * 0.5;
+		thread += (smoothstep(vec2(0.05), vec2(0.02), abs(far - 0.78)) + smoothstep(vec2(0.05), vec2(0.02), abs(far - 0.98))) * 0.6;
+		color = mix(color, trim, 0.34 * (thread.x + thread.y) * (1.0 - 0.6 * calm));
+		color = mix(color, vec3(0.2, 0.13, 0.07), 0.34 * (cup(p, vec2(-3.6, 5.6), 0.62) + cup(p, vec2(-2.9, 6.2), 0.62)));
 		// Woven stripes near the hem, three on every side.
 		vec3 hem = field * 1.02;
 		hem = mix(hem, trim, line(border, 0.62, 0.17));
@@ -85,6 +114,9 @@ void fragment() {
 		color = mix(field, field_b, 0.55 * checker + 0.3 * big);
 		float groove = smoothstep(0.42, 0.49, seam);
 		color = mix(color, trim * 1.1, groove * 0.5 * inside);
+		// A wave woven into the pile, one line for every second cell.
+		float wave = abs(fract(p.y * 0.5 + 0.16 * sin(p.x * 3.1416)) - 0.5);
+		color = mix(color, trim, 0.4 * smoothstep(0.1, 0.05, wave) * (1.0 - 0.6 * calm));
 		vec3 band = mix(field, trim, line(border, 0.5, 0.3));
 		float tooth = abs(fract(b.x * 1.5) - 0.5) * 0.34;
 		band = mix(band, field, line(border, 0.4 + tooth, 0.045));
@@ -127,6 +159,15 @@ void fragment() {
 		color *= 0.76 + 0.08 * twill + 0.26 * fine + 0.12 * big;
 		slope = vec2(cos((p.x + p.y) * 70.0)) * 0.1;
 	}
+	// Where people walked for years it is thin and pale, along a way that has nothing to do with
+	// the maze, and it does not lie flat.
+	float way = abs(p.x + 1.4 * sin(p.y * 0.42 + 0.8) + 0.6);
+	float worn = smoothstep(1.5, 0.3, way + (big - 0.5) * 2.4) * inside;
+	color = mix(color, vec3(dot(color, vec3(0.34, 0.5, 0.16))) * vec3(1.12, 1.06, 0.94), 0.34 * worn);
+	color *= 0.93 + 0.16 * noise2(p * 0.42 + 5.0);
+	// The lamp hangs over the middle, the corners lie in the evening.
+	vec2 off = p / half_size;
+	color *= 1.1 - 0.34 * smoothstep(0.25, 1.5, dot(off, off));
 	// Under the bugs the print fades to one quiet tone.
 	color = mix(color, mix(field, field_b, 0.4) * (0.8 + 0.25 * mid), calm * 0.45 * inside);
 	float creased = floor_contact(p);

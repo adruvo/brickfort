@@ -1,9 +1,14 @@
 class_name CreditsScreen
 extends MenuPage
 ## Who made the game and what it is built with, with the licenses that ask to be shown:
-## the Godot Engine and its parts, the Overpass font and, on Steam, GodotSteam.
+## the Godot Engine and its parts, the Overpass font and, on Steam, GodotSteam. The words roll
+## slowly beside the house at night; whoever scrolls takes over.
 
 const SCROLL_STEP: int = 120
+const COLUMN: float = 860.0
+## Pixels per second, after a moment to read the head.
+const ROLL: float = 34.0
+const ROLL_AFTER: float = 3.0
 ## Name, author line and license of what ships with the game, not translated.
 const PARTS: Array[PackedStringArray] = [
 	["Godot Engine", "Juan Linietsky, Ariel Manzur and contributors", "MIT"],
@@ -12,11 +17,20 @@ const PARTS: Array[PackedStringArray] = [
 ]
 
 var _scroll: ScrollContainer = ScrollContainer.new()
+var _house: HouseView = HouseView.new()
+var _viewport: SubViewport = SubViewport.new()
+var _time: float = 0.0
+var _rolled: float = 0.0
+var _rolls: bool = not Juice.reduced_motion
 
 
 func _ready() -> void:
 	build("CreditsScreen", "CREDITS_TITLE", PageHead.PURPLE)
 	fill_height()
+	_show_house()
+	var glass: StyleBoxFlat = _panel.get_theme_stylebox(&"panel").duplicate()
+	glass.bg_color = Color(glass.bg_color, 0.84)
+	_panel.add_theme_stylebox_override("panel", glass)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(_scroll)
@@ -41,11 +55,40 @@ func _ready() -> void:
 
 
 func layout(portrait: bool, full: Vector2) -> void:
-	set_page_width(full.x - 80.0 if portrait else 1180.0)
+	set_page_width(full.x - 80.0 if portrait else COLUMN)
+	_panel.size_flags_horizontal = Control.SIZE_FILL if portrait else Control.SIZE_SHRINK_END
+	_house.fit(full.x / full.y)
+	# The house stands in what the column leaves free.
+	_house.camera.h_offset = 0.0 if portrait else 4.2
+
+
+func _process(delta: float) -> void:
+	_house.update(delta)
+	_time += delta
+	if not _rolls or _time < ROLL_AFTER:
+		return
+	_rolled += delta * ROLL
+	_scroll.scroll_vertical = int(_rolled)
+
+
+## Behind the words, in place of the dimmed menu.
+func _show_house() -> void:
+	var holder: SubViewportContainer = SubViewportContainer.new()
+	holder.stretch = true
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	move_child(holder, content.get_index())
+	_viewport.own_world_3d = true
+	_viewport.msaa_3d = Viewport.MSAA_4X
+	holder.add_child(_viewport)
+	_viewport.add_child(_house)
 
 
 ## Nothing to press in the list, so up and down scroll it.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenDrag:
+		_rolls = false
 	var step: int = 0
 	if event.is_action_pressed(&"ui_down", true):
 		step = 1
@@ -53,6 +96,7 @@ func _input(event: InputEvent) -> void:
 		step = -1
 	if step != 0:
 		get_viewport().set_input_as_handled()
+		_rolls = false
 		_scroll.scroll_vertical += step * SCROLL_STEP
 
 

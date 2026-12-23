@@ -130,7 +130,7 @@ func test_every_door_says_how_many_bugs_still_come() -> void:
 
 
 ## The note beside the rug and the niches of a full shop, in the size of a 16:9 and a 16:10 window.
-func test_names_tricks_and_helpers_stand_beside_the_rug() -> void:
+func test_names_and_helpers_stand_beside_the_rug() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	var game: Game = runner.scene()
@@ -145,7 +145,8 @@ func test_names_tricks_and_helpers_stand_beside_the_rug() -> void:
 		await runner.simulate_frames(2)
 		assert_float(game.hud.tray_width()).is_less_equal(game.hud.tray_wide())
 		for button: ToyButton in game.hud.toy_buttons:
-			assert_bool(button.shows_name()).is_true()
+			# Fourteen toys: pictures and prices, the card says the name.
+			assert_bool(button.shows_name()).is_false()
 		var kinds: int = game.sim.plan.summary(wave).size()
 		var facts: int = _count(game.hud.strip, "BugFacts") + _count(game.hud.strip, "BugPortrait")
 		assert_int(facts).is_equal(kinds)

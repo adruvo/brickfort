@@ -47,21 +47,24 @@ func _texts(screen: Node) -> String:
 	return "\n".join(texts)
 
 
-## Owned rows take no focus; a pad still scrolls the whole shelf.
-func test_a_full_shelf_scrolls_with_up_and_down() -> void:
+## Every place takes the focus, also what is owned: a pad reads the whole shelf.
+func test_a_pad_walks_over_the_whole_shelf() -> void:
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	var window: Window = get_tree().root
 	var shelf: ShelfScreen = ShelfScreen.new()
 	window.add_child(shelf)
 	for frame: int in 3:
 		await await_idle_frame()
-	assert_int(shelf.scrolled()).is_equal(0)
-	var down: InputEventAction = InputEventAction.new()
-	down.action = &"ui_down"
-	down.pressed = true
-	shelf.get_viewport().push_input(down)
-	await await_idle_frame()
-	assert_int(shelf.scrolled()).is_greater(0)
+	assert_str(shelf.chosen_id()).is_equal(MetaCatalog.ids()[0])
+	var seen: Array[String] = [shelf.chosen_id()]
+	for way: StringName in [&"ui_right", &"ui_down", &"ui_down"]:
+		var press: InputEventAction = InputEventAction.new()
+		press.action = way
+		press.pressed = true
+		shelf.get_viewport().push_input(press)
+		await await_idle_frame()
+		assert_array(seen).not_contains([shelf.chosen_id()])
+		seen.append(shelf.chosen_id())
 	shelf.free()
 
 
