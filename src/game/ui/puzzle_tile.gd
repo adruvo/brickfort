@@ -1,21 +1,23 @@
 class_name PuzzleTile
 extends Button
 ## The lid of one puzzle box: number, floor plan, name and the stars it earned. One that is not
-## open yet is wrapped as a present: no lock, no plan, only the color of its room.
+## open yet is a closed box: no plan, only wood in the color of its room.
 
 const SMALLEST_NAME: int = 16
 ## Floor of each room.
 const GROUND: Array[Color] = [
-	Color("7fc4d4"), Color("e9eef2"), Color("f0c9bd"), Color("b98ac4"), Color("dcc48c")
+	Color("3a4657"), Color("5b5f62"), Color("4a5f66"), Color("5c4a3e"), Color("4b5540")
 ]
 ## The lid of the boxes of each room.
 const LID: Array[Color] = [
-	Color("3c84b8"), Color("d9922e"), Color("cf6a62"), Color("7a4a9c"), Color("5f9440")
+	Color("26344a"), Color("5a3f22"), Color("24464c"), Color("4a2f26"), Color("33432a")
 ]
-const BELT: Color = Color("5d6470")
-const PIPE: Color = Color("8fa6b8")
-const NEXT: Color = Color("e0631a")
-const BOX: Color = Color("b5742f")
+const BELT: Color = Color("23262b")
+const PIPE: Color = Color("7d8a94")
+const NEXT: Color = Color("d08a3c")
+const BOX: Color = Color("a8783c")
+const WOOD: Color = Color("2e2620")
+const BRASS: Color = Color("8c7a58")
 
 var mark: int = 0
 var open: bool = true
@@ -95,7 +97,7 @@ func _draw() -> void:
 		var wide: float = minf(size.x - 8.0, high * float(TdGrid.WIDTH) / float(TdGrid.HEIGHT))
 		area = Rect2((size.x - wide) * 0.5, 4.0, wide, high)
 	if not open:
-		_draw_present(area)
+		_draw_closed(area)
 		return
 	var cell: float = minf(area.size.x / float(TdGrid.WIDTH), area.size.y / float(TdGrid.HEIGHT))
 	var one: Vector2 = Vector2(cell, cell)
@@ -104,11 +106,11 @@ func _draw() -> void:
 	var ground: Color = GROUND[_def.room]
 	# The lid has the color of its room, so the boxes come in groups.
 	var lid: StyleBoxFlat = StyleBoxFlat.new()
-	lid.bg_color = Color(LID[_def.room], 0.9)
-	lid.set_corner_radius_all(10)
+	lid.bg_color = LID[_def.room]
+	lid.set_corner_radius_all(1)
 	if not bare:
 		draw_style_box(lid, Rect2(7.0, 7.0, size.x - 14.0, area.end.y + 1.0))
-	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.TEXT, 0.5))
+	draw_rect(Rect2(at - Vector2(4, 4), rug + Vector2(8, 8)), Color(Palette.BACKGROUND_DEEP, 0.7))
 	draw_rect(Rect2(at, rug), ground)
 	for belt: Vector2i in _belts:
 		draw_rect(Rect2(at + Vector2(belt) * cell, one), BELT)
@@ -144,8 +146,8 @@ func _draw_marks(area: Rect2) -> void:
 		var frame: StyleBoxFlat = StyleBoxFlat.new()
 		frame.draw_center = false
 		frame.border_color = Palette.STAR
-		frame.set_border_width_all(6)
-		frame.set_corner_radius_all(12)
+		frame.set_border_width_all(3)
+		frame.set_corner_radius_all(2)
 		draw_style_box(frame, Rect2(5.0, 5.0, size.x - 10.0, area.end.y + 5.0))
 
 
@@ -155,39 +157,41 @@ func _draw_number(ink: Color) -> void:
 	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)
 
 
-## Paper in the color of the room, a ribbon around it and a bow on top.
-func _draw_present(area: Rect2) -> void:
-	var paper: Color = LID[_def.room].lerp(TrayLook.CREAM, 0.35)
-	var ribbon: Color = TrayLook.CREAM.lerp(LID[_def.room], 0.12)
-	var box: Rect2 = area.grow_individual(-6.0, -area.size.y * 0.2, -6.0, 0.0)
-	var wide: float = minf(box.size.x, box.size.y * 1.15)
-	box = Rect2(box.get_center().x - wide * 0.5, box.position.y, wide, box.size.y)
-	var wrap: StyleBoxFlat = StyleBoxFlat.new()
-	wrap.bg_color = paper
-	wrap.set_corner_radius_all(8)
-	draw_style_box(wrap, box)
-	# Dots on the paper.
-	for y: int in 3:
-		for x: int in 4:
-			var share: Vector2 = Vector2(0.12 + 0.25 * float(x), 0.4 + 0.24 * float(y))
-			draw_circle(box.position + box.size * share, wide * 0.025, paper.lightened(0.25))
-	var strip: float = wide * 0.13
+## A closed wooden box: a plank lid stained in the color of the room, brass corners and a lock.
+func _draw_closed(area: Rect2) -> void:
+	var wide: float = minf(area.size.x, area.size.y * 1.2)
+	var high: float = minf(area.size.y, wide * 0.8)
+	var box: Rect2 = Rect2(area.get_center().x - wide * 0.5, area.end.y - high, wide, high)
+	var stain: Color = WOOD.lerp(LID[_def.room], 0.45)
+	draw_rect(box, stain)
+	var plank: float = high / 4.0
+	for row: int in 4:
+		var from: Vector2 = box.position + Vector2(0.0, plank * float(row))
+		draw_rect(Rect2(from, Vector2(wide, 1.5)), stain.lightened(0.16))
+		draw_rect(Rect2(from + Vector2(0.0, plank - 1.5), Vector2(wide, 1.5)), stain.darkened(0.5))
+		var knot: float = fposmod(float(_index * 7 + row * 5) * 0.137, 0.8) + 0.1
+		draw_line(
+			from + Vector2(wide * knot * 0.6, plank * 0.55),
+			from + Vector2(wide * (knot * 0.6 + 0.3), plank * 0.5),
+			stain.darkened(0.25),
+			1.5
+		)
+	draw_rect(box, stain.darkened(0.6), false, 2.0)
+	var metal: float = wide * 0.12
+	for corner: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2.ONE]:
+		var at: Vector2 = box.position + box.size * corner
+		var way: Vector2 = Vector2.ONE - corner * 2.0
+		draw_colored_polygon(
+			[at, at + Vector2(way.x * metal, 0.0), at + Vector2(0.0, way.y * metal)], BRASS
+		)
 	var middle: Vector2 = box.get_center()
-	draw_rect(Rect2(middle.x - strip * 0.5, box.position.y, strip, box.size.y), ribbon)
-	wrap.bg_color = paper.darkened(0.14)
-	var lid: Rect2 = Rect2(
-		box.position - Vector2(6.0, 0.0), Vector2(wide + 12.0, box.size.y * 0.24)
+	var plate: Vector2 = Vector2(0.17, 0.24) * high
+	draw_rect(Rect2(middle - plate, plate * 2.0), BRASS)
+	draw_rect(Rect2(middle - plate, plate * 2.0), BRASS.darkened(0.5), false, 1.5)
+	draw_circle(middle - Vector2(0.0, plate.y * 0.25), plate.x * 0.34, WOOD.darkened(0.6))
+	draw_rect(
+		Rect2(middle.x - plate.x * 0.15, middle.y - plate.y * 0.2, plate.x * 0.3, plate.y * 0.75),
+		WOOD.darkened(0.6)
 	)
-	draw_style_box(wrap, lid)
-	draw_rect(Rect2(middle.x - strip * 0.5, lid.position.y, strip, lid.size.y), ribbon)
-	var knot: Vector2 = Vector2(middle.x, lid.position.y)
-	for side: float in [-1.0, 1.0]:
-		var loop: PackedVector2Array = PackedVector2Array()
-		for step: int in 13:
-			var angle: float = TAU * float(step) / 12.0
-			var at: Vector2 = Vector2(cos(angle) * 0.17, sin(angle) * 0.1) * wide
-			loop.append(knot + at.rotated(side * 0.5) + Vector2(side * 0.15, -0.08) * wide)
-		draw_colored_polygon(loop.slice(0, 12), ribbon)
-	draw_circle(knot, wide * 0.07, ribbon.darkened(0.08), true, -1.0, true)
 	if not bare:
-		_draw_number(Color(Palette.TEXT, 0.75))
+		_draw_number(TrayLook.CREAM)

@@ -17,9 +17,7 @@ func after() -> void:
 
 
 func test_every_word_of_a_toy_name_fits_its_label() -> void:
-	var font: Font = ToyButton.slim(
-		ThemeDB.get_project_theme().get_font(&"font", &"SmallBoldLabel")
-	)
+	var font: Font = ToyButton.slim()
 	for locale: String in ["en", "sk"]:
 		TranslationServer.set_locale(locale)
 		var names: PackedStringArray = PackedStringArray()
@@ -43,7 +41,7 @@ func test_every_word_of_a_toy_name_fits_its_label() -> void:
 func test_name_and_trick_of_every_bug_fit_beside_each_other() -> void:
 	var theme: Theme = ThemeDB.get_project_theme()
 	var bold: Font = theme.get_font(&"font", &"SmallBoldLabel")
-	var slim: Font = ToyButton.slim(theme.default_font)
+	var slim: Font = ToyButton.slim()
 	# The note without its edges, the toys, the picture and the gaps between them.
 	var note: float = GameHud.TRAY_WIDTH - 52.0 - WaveStrip.NOTE_EDGE * 2.0
 	var free: float = note * (1.0 - WaveStrip.TOYS_WIDE_LOW) - 40.0 - 8.0 * 4.0

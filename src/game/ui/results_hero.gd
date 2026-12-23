@@ -25,11 +25,16 @@ static func create(
 	card.picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	card.picture.custom_minimum_size = Vector2(SIDE, SIDE)
 	card.picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.picture.draw.connect(card._draw_rays.bind(tone))
+	var ring: Control = Control.new()
+	ring.show_behind_parent = true
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ring.draw.connect(_draw_ring.bind(ring, tone))
+	card.picture.add_child(ring)
 	card.picture.visible = texture != null
 	column.add_child(card.picture)
 	if stamped:
-		card.picture.add_child(_stamp())
+		card.picture.add_child(_pin())
 	var name_line: Label = _line(head, &"SmallBoldLabel")
 	column.add_child(name_line)
 	var line: Label = _line(text, &"SmallBoldLabel")
@@ -48,33 +53,26 @@ static func _line(text: String, style: StringName) -> Label:
 	return line
 
 
-## Soft rays behind the picture, in the color of the card.
-func _draw_rays(tone: Color) -> void:
-	var middle: Vector2 = picture.size * 0.5
-	var rays: Color = Color(tone.lightened(0.45), 0.4)
-	for ray: int in 10:
-		var way: float = TAU * float(ray) / 10.0
-		var far: float = SIDE * 0.52
-		var corner: Vector2 = middle + Vector2.from_angle(way - 0.14) * far
-		var other: Vector2 = middle + Vector2.from_angle(way + 0.14) * far
-		picture.draw_colored_polygon(PackedVector2Array([middle, corner, other]), rays)
+## A thin ring behind the picture, like the edge of a specimen dish, in the color of the card.
+static func _draw_ring(ring: Control, tone: Color) -> void:
+	var middle: Vector2 = ring.size * 0.5
+	ring.draw_circle(middle, SIDE * 0.5, Color("20252f"), true, -1.0, true)
+	ring.draw_arc(middle, SIDE * 0.5, 0.0, TAU, 48, Color(tone, 0.8), 2.0, true)
 
 
-## A crossed-out bug: two strokes of a red crayon.
-static func _stamp() -> Control:
-	var stamp: Control = Control.new()
-	stamp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.draw.connect(
+## A beaten bug belongs to the collection: a pin with a brass head goes through it.
+static func _pin() -> Control:
+	var pin: Control = Control.new()
+	pin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pin.draw.connect(
 		func() -> void:
-			var middle: Vector2 = stamp.size * 0.5
-			for way: float in [-1.0, 1.0]:
-				var points: PackedVector2Array = PackedVector2Array()
-				for step: int in 9:
-					var t: float = float(step) / 4.0 - 1.0
-					var bow: float = 4.0 * sin(t * 2.6 + way)
-					points.append(middle + Vector2(t * 50.0, way * t * 46.0 + bow))
-				stamp.draw_polyline(points, Color(1.0, 1.0, 1.0, 0.9), 17.0, true)
-				stamp.draw_polyline(points, Color("e0383b"), 11.0, true)
+			var foot: Vector2 = pin.size * 0.5 + Vector2(-2.0, 2.0)
+			var head: Vector2 = foot + Vector2(20.0, -58.0)
+			pin.draw_line(foot, foot + Vector2(34.0, 12.0), Color(0.0, 0.0, 0.0, 0.45), 3.0, true)
+			pin.draw_line(foot, head, Color("aeb4bd"), 3.0, true)
+			pin.draw_circle(head, 7.0, Color("6e5426"), true, -1.0, true)
+			pin.draw_circle(head + Vector2(-0.5, -0.5), 5.5, Color("d6ab5e"), true, -1.0, true)
+			pin.draw_circle(head + Vector2(-2.0, -2.0), 1.8, Color("fbeecb"), true, -1.0, true)
 	)
-	return stamp
+	return pin

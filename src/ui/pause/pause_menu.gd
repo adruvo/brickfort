@@ -42,7 +42,7 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = "PAUSE_TITLE"
 	column.add_child(title)
-	BrickHeader.dress(_panel, title, BrickHeader.BLUE)
+	PageHead.dress(_panel, title, PageHead.BLUE)
 	if not where.is_empty():
 		var place: Label = Label.new()
 		place.name = "Where"

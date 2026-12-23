@@ -1,245 +1,321 @@
 class_name KitchenDecor
 extends RefCounted
-## Builds the kitchen around the picnic blanket: the tiled floor, the fridge the bugs come
-## out from under, the cupboards with the hole in the skirting board, the oven, a picnic
-## basket as the toy box and the breakfast that fell on the floor.
+## The kitchen at night: a lamp over the worktop, two tall windows, copper pans, a stove with the
+## last embers, a hole gnawed under the cupboards and a linen cloth on the floor.
 
-const HALF: Vector2 = RoomDecor.RUG_HALF
-const CUPBOARD: Color = Color("f3ead6")
-const DOOR: Color = Color("8fc1b5")
-const COUNTER: Color = Color("b97a48")
-const FRIDGE: Color = Color("f25f4c")
-const STEEL: Color = Color("cfd6df")
+const PAINT: Color = Color("4a625c")
+const WOOD: Color = Color("6e4c32")
+const BRASS: Color = Color("a8853f")
+const LAMP: Vector3 = Vector3(-9.0, 6.9, 1.2)
 
 
-static func build(parent: Node3D) -> void:
-	RoomDecor.add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.tiles())
-	RoomDecor.add_plane(parent, HALF * 2.0, 0.006, GameMaterials.picnic())
-	# Furniture at the edges casts no shadow: it would lie as a dark band over the blanket.
-	for mesh: Mesh in [_fridge(), _back_row(), _side_row()]:
-		var big: MeshInstance3D = RoomDecor.add(parent, mesh, GameMaterials.matte())
-		big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	RoomDecor.add(parent, _basket(), GameMaterials.matte())
-	RoomDecor.add(parent, _breakfast(), GameMaterials.plastic())
-	var dark: MeshInstance3D = RoomDecor.add(parent, _darkness(), RoomDecor.dark_material())
-	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## Middle of the entry cell at the top edge, in world x.
-static func _door_x() -> float:
-	return RoomSpace.cell_center(RoomCatalog.entries(RoomCatalog.Room.KITCHEN)[0]).x
-
-
-## Middle of the entry cell at the left edge, in world z.
-static func _hole_z() -> float:
-	return RoomSpace.cell_center(RoomCatalog.entries(RoomCatalog.Room.KITCHEN)[1]).z
-
-
-static func _darkness() -> ArrayMesh:
+static func build(room: Node3D, walls: Node3D, tall: Node3D) -> void:
+	var ground: Dictionary = {
+		"style": 0,
+		"size": 2.3,
+		"tone_a": Color("56606a"),
+		"tone_b": Color("343c46"),
+		"joint": Color("12151a"),
+		"gloss": 0.5,
+	}
+	var rug: Dictionary = {
+		"style": 1,
+		"field": Color("8b8674"),
+		"field_b": Color("7a7667"),
+		"trim": Color("3c4a63"),
+		"trim_b": Color("7a352c"),
+	}
+	RoomDecor.floors(room, ground, rug)
+	_walls(walls)
+	_furniture(room)
+	_things(room)
 	var kit: MeshKit = MeshKit.new()
-	var front: float = -HALF.y - 0.95
-	kit.box(Vector3(_door_x(), 0.5, front - 2.0), Vector3(4.6, 1.0, 4.0), Color.WHITE)
-	kit.box(Vector3(-HALF.x - 1.2, 0.42, _hole_z()), Vector3(0.5, 0.84, 1.5), Color.WHITE)
-	return kit.commit()
+	RoomProps.fruit(kit, Vector3(-4.6, 0.0, 12.2), 1.1, Color("8b7d3a"))
+	FloorFinds.keys(kit, Vector3(4.4, 0.0, 12.2), 1.0)
+	RoomDecor.add(tall, kit.commit(), GameMaterials.prop(0.8, 0.16))
 
 
-static func _fridge() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var front: float = -HALF.y - 0.75
-	var x: float = _door_x()
-	for side: float in [-2.3, 2.3]:
-		kit.box(Vector3(x + side, 0.5, front - 0.4), Vector3(0.34, 1.0, 0.5), GameColors.INK)
-	kit.bevel_box(Vector3(x, 1.95, front - 2.3), Vector3(5.3, 2.1, 4.4), 0.2, FRIDGE)
-	# The steel strip with the handle, then magnets and a drawing.
-	kit.box(Vector3(x, 1.28, front - 0.06), Vector3(5.1, 0.12, 0.08), STEEL)
-	kit.box(Vector3(x + 1.9, 2.1, front + 0.02), Vector3(0.18, 1.3, 0.2), STEEL)
-	kit.box(Vector3(x - 0.4, 2.1, front - 0.06), Vector3(1.3, 1.0, 0.04), Color.WHITE)
-	kit.cylinder(
-		Vector3(x - 0.55, 2.2, front - 0.02),
-		0.24,
-		0.04,
-		GameColors.GOLD,
-		12,
-		-1.0,
-		ToyModels.FORWARD
+static func _walls(walls: Node3D) -> void:
+	var side: WallKit = WallKit.create(true, Vector3(-11.6, -1.8, 0.0))
+	var back: WallKit = WallKit.create(false, Vector3(0.0, -1.8, -13.3))
+	var look: Dictionary = {
+		"style": 1,
+		"base": Color("55625f"),
+		"second": Color("7a8378"),
+		"panel_height": 0.0,
+		"shine": Vector3(1.5, 0.94, 0.52),
+		"shine_at": Vector2(LAMP.z, 7.4),
+		"shine_size": 0.018,
+		"corner": -13.3,
+	}
+	side.paper(walls, look)
+	look.merge(
+		{"shine_at": Vector2(-3.0, 7.0), "shine": Vector3(0.8, 0.5, 0.28), "corner": -11.6}, true
 	)
-	kit.box(Vector3(x - 0.2, 1.8, front - 0.02), Vector3(0.8, 0.12, 0.04), Color("3dba5c"))
-	var magnets: Array[Color] = [Color("2f7fe6"), Color("ffc61a"), Color("3dba5c"), Color("9d5bd6")]
-	for index: int in magnets.size():
-		var at: Vector3 = Vector3(
-			x - 2.1 + float(index % 2) * 0.5, 2.5 - float(index) * 0.28, front - 0.03
+	back.paper(walls, look)
+	for middle: float in [-8.6, 0.4]:
+		var moon: Vector2 = Vector2(0.74 if middle > -1.0 else 2.0, 0.6)
+		side.window(
+			walls, Vector2(middle, 9.0), Vector2(5.0, 5.6), Color("756c60"), {"disc_at": moon}
 		)
-		var turn: Basis = Basis(Vector3.BACK, float(index) * 0.7)
-		kit.box(at, Vector3(0.26, 0.26, 0.08), magnets[index], turn)
-	return kit.commit()
+	# Copper pans on a rail and a shelf of jars.
+	side.kit.finish(MeshKit.Finish.STEEL)
+	side.rod(Vector3(4.4, 10.9, 0.5), Vector3(12.4, 10.9, 0.5), 0.07, Color("6a6c6f"))
+	for pan: int in 4:
+		var x: float = 5.2 + 2.0 * float(pan)
+		var big: float = 0.95 - 0.12 * float(pan)
+		side.kit.finish(MeshKit.Finish.STEEL)
+		side.rod(Vector3(x, 10.9, 0.55), Vector3(x, 9.3, 0.55), 0.075, Color("6d665d"))
+		side.kit.finish(MeshKit.Finish.BRASS)
+		side.peg(Vector3(x, 9.3 - big, 0.5), big, 0.3, Color("b8693c"), 30)
+		side.peg(Vector3(x, 9.3 - big, 0.67), big * 0.86, 0.05, Color("8f5330"), 30)
+	back.shelf(Vector3(2.0, 8.6, 0.0), 15.0, 1.7, WOOD)
+	var glass: Array[Color] = [Color("3f5a49"), Color("6a4327"), Color("4d646e")]
+	for jar: int in 7:
+		var foot: Vector3 = back.to_room(Vector3(-4.4 + 2.0 * float(jar), 8.72, 0.95))
+		RoomProps.bottle(
+			back.kit, foot, 0.75 + 0.12 * float(jar % 3), glass[jar % 3], Color("b3a88a")
+		)
+	_cuckoo(back, Vector3(-5.6, 12.2, 0.2))
+	side.finish_into(walls)
+	back.finish_into(walls)
 
 
-## Cupboards and the oven to both sides of the fridge, and the wall behind.
-static func _back_row() -> ArrayMesh:
+## A clock with weights on chains.
+static func _cuckoo(wall: WallKit, at: Vector3) -> void:
+	wall.kit.finish(MeshKit.Finish.WOOD)
+	wall.box(at, Vector3(1.7, 2.0, 0.5), Color("4a3222"))
+	for side: float in [-1.0, 1.0]:
+		wall.box(
+			at + Vector3(side * 0.62, 1.32, 0.0),
+			Vector3(1.7, 0.22, 0.8),
+			Color("5c3f2a"),
+			-side * 0.75
+		)
+	wall.kit.finish(MeshKit.Finish.CLOTH)
+	wall.peg(at + Vector3(0.0, -0.1, 0.28), 0.6, 0.06, Color("b5ab8e"), 24)
+	wall.kit.finish(MeshKit.Finish.BRASS)
+	for weight: float in [-0.35, 0.35]:
+		wall.rod(
+			at + Vector3(weight, -1.0, 0.0), at + Vector3(weight, -3.2 - weight, 0.0), 0.02, BRASS
+		)
+		wall.rod(
+			at + Vector3(weight, -3.2 - weight, 0.0),
+			at + Vector3(weight, -4.0 - weight, 0.0),
+			0.12,
+			BRASS
+		)
+	wall.kit.finish(MeshKit.Finish.CLOTH)
+	wall.rod(at + Vector3(0.0, -0.1, 0.33), at + Vector3(0.1, 0.32, 0.33), 0.03, GameColors.INK)
+	wall.rod(at + Vector3(0.0, -0.1, 0.33), at + Vector3(-0.26, -0.2, 0.33), 0.035, GameColors.INK)
+
+
+static func _furniture(room: Node3D) -> void:
 	var kit: MeshKit = MeshKit.new()
-	var front: float = -HALF.y - 0.75
-	var left: float = _door_x() - 2.7
-	var right: float = _door_x() + 2.7
-	_cupboard(kit, Vector3(left - 3.0, 0.0, front), 6.0, 3)
-	# The oven with its warm window and a row of knobs.
-	var oven: float = right + 1.7
-	kit.box(Vector3(oven, 1.1, front - 2.0), Vector3(3.2, 2.2, 4.0), STEEL)
-	kit.box(Vector3(oven, 0.95, front + 0.02), Vector3(2.5, 1.1, 0.08), Color("3a3444"))
-	kit.box(Vector3(oven, 0.95, front + 0.06), Vector3(2.0, 0.7, 0.06), Color("ff9a3c"))
-	kit.box(Vector3(oven, 1.62, front + 0.12), Vector3(2.4, 0.1, 0.12), Color.WHITE)
-	for knob: int in 5:
-		var at: Vector3 = Vector3(oven - 1.1 + float(knob) * 0.55, 1.95, front + 0.06)
-		kit.cylinder(at, 0.14, 0.12, GameColors.INK, 10, -1.0, ToyModels.FORWARD)
-	kit.box(Vector3(oven, 2.24, front - 2.0), Vector3(3.2, 0.08, 4.0), Color("3a3444"))
-	# A pot on the stove.
-	kit.cylinder(Vector3(oven, 2.6, front - 1.2), 0.75, 0.7, Color("2f7fe6"), 16)
-	kit.cylinder(Vector3(oven, 2.98, front - 1.2), 0.78, 0.08, STEEL, 16, 0.5)
-	_cupboard(kit, Vector3(oven + 6.1, 0.0, front), 9.0, 4)
-	return kit.commit()
-
-
-## The cupboards along the left wall. The skirting board has a hole: entry two.
-static func _side_row() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var x: float = -HALF.x - 1.3
-	var hole: float = _hole_z()
-	var depth: float = 4.0
-	for part: int in 2:
-		var length: float = 9.4 if part == 0 else 14.0
-		var way: float = -1.0 if part == 0 else 1.0
-		var mid: float = hole + way * (0.8 + length * 0.5)
+	var paint: Color = PAINT
+	var top: Color = Color("6e4c32")
+	var hole: float = RoomDecor.entry(RoomCatalog.Room.KITCHEN, 1).z
+	var x: float = -RoomDecor.RUG_HALF.x - 1.3
+	RoomProps.cupboards(kit, Vector3(x, 0.0, hole + 2.3), 25.0, 10, paint, top, BRASS)
+	kit.finish(MeshKit.Finish.WOOD)
+	# The board below has a hole gnawed into it.
+	kit.box(Vector3(x - 0.3, 0.34, hole - 6.0), Vector3(0.3, 0.7, 10.3), paint.darkened(0.5))
+	kit.box(Vector3(x - 0.3, 0.34, hole + 8.1), Vector3(0.3, 0.7, 14.5), paint.darkened(0.5))
+	for tooth: int in 7:
+		var side: float = -1.0 if tooth % 2 == 0 else 1.0
 		kit.box(
-			Vector3(x - 0.25 - depth * 0.5, 0.45, mid), Vector3(depth, 0.9, length), Color("5d7f78")
+			Vector3(
+				x - 0.3, 0.12 + 0.1 * float(tooth), hole + side * (0.78 + 0.05 * float(tooth % 3))
+			),
+			Vector3(0.31, 0.11, 0.2),
+			paint.darkened(0.45),
+			Basis(Vector3.RIGHT, 0.3 * side)
 		)
-	var start: float = hole - 10.2
-	var total: float = 25.0
-	var middle: float = start + total * 0.5
-	kit.box(Vector3(x - depth * 0.5, 1.5, middle), Vector3(depth, 1.25, total), CUPBOARD)
-	kit.box(Vector3(x - depth * 0.5 + 0.1, 2.2, middle), Vector3(depth + 0.3, 0.16, total), COUNTER)
-	for door: int in 10:
-		var z: float = start + 1.25 + float(door) * 2.5
-		kit.box(Vector3(x + 0.04, 1.5, z), Vector3(0.08, 1.0, 2.2), DOOR)
-		kit.box(Vector3(x + 0.1, 1.5, z), Vector3(0.04, 0.7, 1.8), DOOR.lightened(0.18))
-		kit.box(Vector3(x + 0.16, 1.82, z), Vector3(0.1, 0.1, 0.5), STEEL)
-	# Frame of the hole.
-	for side: float in [-0.82, 0.82]:
-		kit.box(Vector3(x - 0.1, 0.45, hole + side), Vector3(0.36, 0.9, 0.16), COUNTER)
-	# Things on the counter.
-	var jars: Array[Color] = [Color("d9342b"), Color("ffc61a"), Color("3dba5c")]
-	for index: int in jars.size():
-		var at: Vector3 = Vector3(x - 1.2, 2.65, hole - 5.0 + float(index) * 1.1)
-		kit.cylinder(at, 0.4, 0.75, jars[index], 12)
-		kit.cylinder(at + Vector3(0.0, 0.44, 0.0), 0.42, 0.14, COUNTER.lightened(0.2), 12)
-	kit.cylinder(Vector3(x - 1.3, 2.5, hole + 4.0), 0.55, 0.44, Color.WHITE, 16, 1.0)
-	var fruits: Array[Color] = [Color("e5383b"), Color("ff8a1f"), Color("7ac74f")]
-	for fruit: int in 3:
-		var angle: float = TAU * float(fruit) / 3.0
-		kit.ball(
-			Vector3(x - 1.3 + cos(angle) * 0.4, 2.85, hole + 4.0 + sin(angle) * 0.4),
-			Vector3.ONE * 0.36,
-			fruits[fruit],
-			12,
-			7
+	# The dresser at the far end, on feet: the first entry leads under it.
+	var door: float = RoomDecor.entry(RoomCatalog.Room.KITCHEN, 0).x
+	var front: float = -RoomDecor.RUG_HALF.y - 0.75
+	kit.box(Vector3(door + 3.4, 1.95, front - 2.3), Vector3(17.0, 2.1, 4.4), paint.darkened(0.1))
+	kit.box(Vector3(door + 3.4, 3.08, front - 2.2), Vector3(17.2, 0.18, 4.7), top)
+	for drawer: int in 6:
+		var at: float = door - 3.6 + 2.8 * float(drawer)
+		kit.box(Vector3(at, 1.95, front - 0.06), Vector3(2.6, 1.8, 0.1), paint)
+		kit.box(Vector3(at, 1.95, front - 0.01), Vector3(2.1, 1.3, 0.08), paint.lightened(0.05))
+		kit.finish(MeshKit.Finish.BRASS)
+		kit.ball(Vector3(at + 0.9, 2.05, front + 0.06), Vector3.ONE * 0.12, BRASS, 10, 6)
+		kit.finish(MeshKit.Finish.WOOD)
+	for foot: float in [-2.6, 2.4, 8.0]:
+		kit.cylinder(
+			Vector3(door + foot, 0.45, front - 0.4), 0.22, 0.9, top.darkened(0.2), 12, 0.32
 		)
-	return kit.commit()
+	_stove(kit, Vector3(x + 0.12, 0.0, -7.6))
+	RoomDecor.add(room, kit.commit(), GameMaterials.prop(0.5, 0.25), false)
+	var dark: MeshKit = MeshKit.new()
+	dark.box(Vector3(door + 3.4, 0.45, front - 3.0), Vector3(17.0, 0.9, 4.0), Color("050506"))
+	dark.box(Vector3(x - 0.6, 0.4, hole), Vector3(0.4, 0.8, 1.7), Color("050506"))
+	RoomDecor.add_dark(room, dark)
 
 
-static func _cupboard(kit: MeshKit, at: Vector3, length: float, doors: int) -> void:
-	kit.box(at + Vector3(0.0, 0.25, -2.2), Vector3(length, 0.5, 3.8), Color("5d7f78"))
-	kit.box(at + Vector3(0.0, 1.3, -2.0), Vector3(length, 1.65, 4.0), CUPBOARD)
-	kit.box(at + Vector3(0.0, 2.2, -1.9), Vector3(length, 0.16, 4.3), COUNTER)
-	var wide: float = length / float(doors)
-	for door: int in doors:
-		var x: float = -length * 0.5 + (float(door) + 0.5) * wide
-		kit.box(at + Vector3(x, 1.3, 0.04), Vector3(wide - 0.25, 1.4, 0.08), DOOR)
-		kit.box(at + Vector3(x, 1.3, 0.1), Vector3(wide - 0.7, 1.0, 0.04), DOOR.lightened(0.18))
-		kit.box(at + Vector3(x, 1.8, 0.16), Vector3(0.5, 0.1, 0.1), STEEL)
-
-
-## The toy box of this room: a picnic basket with the toys in it.
-static func _basket() -> ArrayMesh:
+## What stands on the worktop, hangs over it and lies around the rug.
+static func _things(room: Node3D) -> void:
 	var kit: MeshKit = MeshKit.new()
-	var goal: Vector2i = RoomCatalog.goal(RoomCatalog.Room.KITCHEN)
-	var center: Vector3 = RoomSpace.cell_center(goal) + Vector3(0.0, 0.0, 0.42)
-	var wicker: Color = Color("c98f4a")
-	var wide: float = 1.9
-	var deep: float = 1.25
-	for row: int in 5:
-		var tone: Color = wicker if row % 2 == 0 else wicker.darkened(0.18)
-		var y: float = 0.07 + float(row) * 0.13
-		var out: float = float(row) * 0.02
-		kit.box(
-			center + Vector3(0.0, y, deep * 0.5 + out), Vector3(wide + out * 2.0, 0.12, 0.12), tone
-		)
-		for side: float in [-1.0, 1.0]:
-			kit.box(
-				center + Vector3(side * (wide * 0.5 + out), y, 0.0),
-				Vector3(0.12, 0.12, deep + out),
-				tone
-			)
-			# The front is open in the middle: that is where the bugs climb in.
-			if row < 3:
-				kit.box(
-					center + Vector3(side * 0.66, y, -deep * 0.5), Vector3(0.56, 0.12, 0.12), tone
-				)
-	kit.box(center + Vector3(0.0, 0.03, 0.0), Vector3(wide, 0.06, deep), wicker.darkened(0.35))
-	# A red cloth over the back edge and the handle.
-	for fold: int in 6:
-		var red: Color = Color("e5383b") if fold % 2 == 0 else Color.WHITE
-		kit.box(
-			center + Vector3(-0.8 + float(fold) * 0.32, 0.62, deep * 0.5 + 0.1),
-			Vector3(0.32, 0.22, 0.2),
-			red
-		)
-	for piece: int in 9:
-		var angle: float = PI * float(piece) / 8.0
-		var at: Vector3 = center + Vector3(cos(angle) * 1.0, 0.6 + sin(angle) * 0.75, 0.0)
-		kit.box(at, Vector3(0.12, 0.42, 0.14), wicker, Basis(Vector3.BACK, angle))
-	kit.ball(center + Vector3(-0.5, 0.5, 0.15), Vector3.ONE * 0.3, Color("2f7fe6"), 12, 7)
-	kit.ball(center + Vector3(0.42, 0.5, 0.2), Vector3.ONE * 0.27, Color("ffc61a"), 10, 6)
-	kit.box(center + Vector3(0.0, 0.5, 0.3), Vector3(0.36, 0.36, 0.36), Color("3dba5c"))
-	return kit.commit()
-
-
-## Breakfast things left lying around the blanket.
-static func _breakfast() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	# Cereal box on its side with the loops that rolled out.
-	var lie: Basis = Basis(Vector3.UP, 0.35)
-	kit.box(Vector3(8.4, 0.3, -5.2), Vector3(1.5, 0.6, 2.2), Color("ffb01f"), lie)
-	kit.box(Vector3(8.4, 0.61, -5.2), Vector3(1.1, 0.02, 1.2), Color("e5383b"), lie)
-	kit.cylinder(Vector3(8.4, 0.63, -5.2), 0.36, 0.03, Color("fff3c4"), 14)
-	var loops: Array[Color] = [Color("e5383b"), Color("3dba5c"), Color("9d5bd6"), Color("ff8a1f")]
-	for index: int in 9:
-		var at: Vector3 = Vector3(
-			7.15 + sin(float(index) * 2.1) * 0.35, 0.08, -3.7 + float(index) * 0.34
-		)
-		kit.cylinder(at, 0.16, 0.12, loops[index % 4], 10)
-		kit.cylinder(at + Vector3(0.0, 0.065, 0.0), 0.07, 0.01, GameColors.INK, 8)
-	# A mug on its side, a spoon and an apple with a bite.
-	var roll: Basis = Basis(Vector3.UP, 0.8) * Basis(Vector3.BACK, PI * 0.5)
-	kit.cylinder(Vector3(8.3, 0.5, 3.4), 0.5, 1.1, Color("2f7fe6"), 16, -1.0, roll)
-	kit.cylinder(
-		Vector3(8.3, 0.5, 3.4) + roll * Vector3(0.0, 0.56, 0.0),
-		0.42,
-		0.02,
-		GameColors.INK,
-		16,
-		-1.0,
-		roll
+	var x: float = -RoomDecor.RUG_HALF.x - 1.3
+	var high: float = 2.31
+	var lamp: MeshKit = MeshKit.new()
+	RoomProps.lamp(lamp, LAMP, 1.1, Color("4a665c"), 9.0)
+	RoomDecor.add(room, lamp.commit(), GameMaterials.prop(0.8, 0.16), false)
+	RoomProps.bottle(kit, Vector3(x - 1.5, high, -5.2), 0.95, Color("35523f"), Color("b8ab8a"))
+	RoomProps.bottle(kit, Vector3(x - 2.1, high, -6.1), 0.8, Color("6a4327"), Color("a08a60"))
+	RoomProps.pot(kit, Vector3(x - 1.7, high, -3.2), 0.95, Color("b8693c"), MeshKit.Finish.BRASS)
+	RoomProps.mug(kit, Vector3(x - 0.9, high, -1.2), 0.62, Color("9aa0a4"), Color("1c120b"), 0.8)
+	# A bowl of pears.
+	kit.finish(MeshKit.Finish.STONE)
+	kit.turned(
+		Vector3(x - 1.5, high, 4.2),
+		(
+			[
+				Vector2(0.4, 0.0),
+				Vector2(0.45, 0.08),
+				Vector2(0.95, 0.42),
+				Vector2(1.12, 0.62),
+				Vector2(1.04, 0.6),
+				Vector2(0.5, 0.2)
+			]
+			as Array[Vector2]
+		),
+		Color("8b887c"),
+		26
 	)
-	kit.box(Vector3(7.6, 0.06, 6.0), Vector3(0.16, 0.06, 1.5), STEEL, Basis(Vector3.UP, -0.4))
-	kit.ball(Vector3(7.25, 0.1, 6.85), Vector3(0.26, 0.08, 0.36), STEEL, 10, 5)
-	kit.ball(Vector3(8.8, 0.42, 7.6), Vector3(0.46, 0.42, 0.46), Color("e5383b"), 14, 8)
-	kit.ball(Vector3(8.42, 0.5, 7.75), Vector3(0.24, 0.26, 0.24), Color("fff3c4"), 10, 6)
-	kit.cylinder(Vector3(8.8, 0.9, 7.6), 0.03, 0.22, GameColors.WOOD, 6)
-	kit.ball(Vector3(8.95, 0.95, 7.6), Vector3(0.16, 0.03, 0.08), Color("3dba5c"), 8, 4)
-	# Grapes and a milk carton in the near corners.
-	for grape: int in 7:
-		var off: Vector3 = Vector3(float(grape % 3) * 0.3, 0.17, float(grape / 3.0) * 0.28)
-		kit.ball(Vector3(-7.0, 0.0, 9.4) + off, Vector3.ONE * 0.18, Color("7a3fd0"), 8, 5)
-	kit.box(Vector3(2.4, 0.35, 10.3), Vector3(1.8, 0.7, 0.75), Color.WHITE, Basis(Vector3.UP, 0.2))
+	var skins: Array[Color] = [Color("8b7d3a"), Color("6f6f34"), Color("8a5a2c")]
+	for pear: int in 5:
+		var a: float = TAU * float(pear) / 5.0
+		RoomProps.fruit(
+			kit,
+			Vector3(x - 1.5 + cos(a) * 0.5, high + 0.32, 4.2 + sin(a) * 0.5),
+			0.85,
+			skins[pear % 3]
+		)
+	# A board with a heel of bread and a knife.
+	kit.finish(MeshKit.Finish.WOOD)
 	kit.box(
-		Vector3(2.4, 0.35, 10.3), Vector3(1.0, 0.72, 0.77), Color("53b9ff"), Basis(Vector3.UP, 0.2)
+		Vector3(x - 1.4, high + 0.06, 8.2),
+		Vector3(1.9, 0.12, 2.8),
+		Color("8a6440"),
+		Basis(Vector3.UP, 0.15)
 	)
-	return kit.commit()
+	kit.finish(MeshKit.Finish.STONE)
+	kit.ball(Vector3(x - 1.5, high + 0.42, 7.8), Vector3(0.62, 0.44, 0.9), Color("8a5a30"), 14, 8)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.box(
+		Vector3(x - 0.75, high + 0.15, 8.4),
+		Vector3(0.2, 0.03, 1.3),
+		Color("9a9da0"),
+		Basis(Vector3.UP, 0.3)
+	)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.box(
+		Vector3(x - 1.02, high + 0.16, 7.5),
+		Vector3(0.18, 0.1, 0.7),
+		Color("2a1c14"),
+		Basis(Vector3.UP, 0.3)
+	)
+	RoomProps.candle(kit, Vector3(x - 0.8, high, 11.4), 0.7, 0.16)
+	RoomProps.chest(kit, RoomDecor.goal(RoomCatalog.Room.KITCHEN), Color("6b4a30"), BRASS)
+	# On the floor: a plate, a tin with a key, a fork, corks, a match box.
+	kit.finish(MeshKit.Finish.STONE)
+	kit.turned(
+		Vector3(-0.9, 0.0, 9.8),
+		(
+			[
+				Vector2(0.55, 0.0),
+				Vector2(0.7, 0.05),
+				Vector2(1.05, 0.14),
+				Vector2(1.03, 0.17),
+				Vector2(0.62, 0.08),
+				Vector2(0.0, 0.07)
+			]
+			as Array[Vector2]
+		),
+		Color("a3a093"),
+		28
+	)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.rod(Vector3(-1.5, 0.2, 9.2), Vector3(0.9, 0.12, 10.9), 0.07, 0.1, Color("9a9da0"), 6)
+	RoomProps.trunk(kit, Vector3(4.9, 0.0, 10.4), Vector3(1.1, 0.5, 1.7), Color("6e6a55"), 0.4)
+	for cork: int in 3:
+		kit.finish(MeshKit.Finish.WOOD)
+		var at: Vector3 = Vector3(7.5 + 0.3 * float(cork), 0.16, 2.0 - 1.1 * float(cork))
+		var lie: Vector3 = Vector3(sin(float(cork) * 2.0), 0.0, cos(float(cork) * 2.0)) * 0.24
+		kit.rod(at - lie, at + lie, 0.15, 0.17, Color("a07c52"), 12)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.rod(Vector3(-7.1, 0.07, 6.6), Vector3(-7.2, 0.07, 3.4), 0.08, 0.07, Color("8d9092"), 6)
+	kit.ball(Vector3(-7.2, 0.12, 3.0), Vector3(0.24, 0.08, 0.38), Color("8d9092"), 12, 6)
+	FloorFinds.spool(kit, Vector3(7.6, 0.0, -2.6), 1.1, Color("6b2a26"), 0.7)
+	FloorFinds.coins(kit, Vector3(7.7, 0.0, 5.6), 5)
+	RoomProps.grinder(kit, Vector3(-5.2, 0.0, 10.4), 1.35)
+	_mouse_trap(kit, Vector3(-7.0, 0.0, -4.4))
+	RoomDecor.add(room, kit.commit(), GameMaterials.prop(0.8, 0.16))
+
+
+## The iron stove in the row of cupboards. Embers glow behind its grate.
+static func _stove(kit: MeshKit, at: Vector3) -> void:
+	var iron: Color = Color("3a3c40")
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.box(at + Vector3(-1.4, 1.35, 0.0), Vector3(2.8, 1.75, 3.2), iron)
+	kit.box(at + Vector3(-1.4, 2.3, 0.0), Vector3(3.0, 0.2, 3.4), iron.lightened(0.1))
+	kit.finish(MeshKit.Finish.LAMP)
+	kit.box(at + Vector3(0.0, 1.2, 0.0), Vector3(0.06, 0.66, 1.3), Color("ff6a2a"))
+	kit.finish(MeshKit.Finish.STEEL)
+	for bar: int in 7:
+		var z: float = -0.6 + 0.2 * float(bar)
+		kit.box(at + Vector3(0.05, 1.2, z), Vector3(0.05, 0.7, 0.09), Color("202226"))
+	for side: float in [-1.0, 1.0]:
+		kit.box(
+			at + Vector3(0.05, 1.2 + side * 0.42, 0.0),
+			Vector3(0.08, 0.14, 1.7),
+			iron.lightened(0.14)
+		)
+		kit.box(
+			at + Vector3(0.05, 1.2, side * 0.76), Vector3(0.08, 0.98, 0.16), iron.lightened(0.14)
+		)
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.rod(at + Vector3(0.2, 1.95, -1.4), at + Vector3(0.2, 1.95, 1.4), 0.05, 0.05, BRASS, 8)
+	kit.finish(MeshKit.Finish.STEEL)
+	# A black kettle on top.
+	var kettle: Array[Vector2] = [
+		Vector2(0.62, 0.0),
+		Vector2(0.74, 0.16),
+		Vector2(0.66, 0.6),
+		Vector2(0.3, 0.86),
+		Vector2(0.1, 0.9),
+		Vector2(0.0, 1.04)
+	]
+	kit.turned(at + Vector3(-1.2, 2.4, 0.3), kettle, iron.lightened(0.06), 20)
+	kit.rod(at + Vector3(-1.2, 2.8, 0.9), at + Vector3(-1.2, 3.3, 1.45), 0.14, 0.07, iron, 8)
+
+
+static func _mouse_trap(kit: MeshKit, at: Vector3) -> void:
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.box(at + Vector3(0.0, 0.06, 0.0), Vector3(0.8, 0.12, 1.7), Color("8a6a48"))
+	kit.finish(MeshKit.Finish.STEEL)
+	for side: float in [-0.3, 0.3]:
+		kit.rod(
+			at + Vector3(side, 0.15, 0.0),
+			at + Vector3(side, 0.18, 0.7),
+			0.03,
+			0.03,
+			Color("8d9094"),
+			5
+		)
+	kit.rod(
+		at + Vector3(-0.3, 0.18, 0.7), at + Vector3(0.3, 0.18, 0.7), 0.03, 0.03, Color("8d9094"), 5
+	)
+	kit.rod(
+		at + Vector3(-0.34, 0.16, 0.0),
+		at + Vector3(0.34, 0.16, 0.0),
+		0.06,
+		0.06,
+		Color("8d9094"),
+		7
+	)
+	kit.finish(MeshKit.Finish.WAX)
+	kit.ball(at + Vector3(0.0, 0.2, -0.45), Vector3(0.14, 0.1, 0.12), Color("b9963f"), 8, 5)

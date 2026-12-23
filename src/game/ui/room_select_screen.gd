@@ -71,7 +71,7 @@ func _ready() -> void:
 	title.text = "ROOMS_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	BrickHeader.dress(panel, title, BrickHeader.GREEN)
+	PageHead.dress(panel, title, PageHead.GREEN)
 	_card_box.add_theme_constant_override("h_separation", 14)
 	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)
@@ -335,7 +335,7 @@ func _refresh_endless() -> void:
 
 func _draw_pip(pip: Control, step: int) -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.set_corner_radius_all(8)
+	box.set_corner_radius_all(1)
 	var won: bool = step <= MetaProgress.room_rung(Save.data, room)
 	if won:
 		box.bg_color = Palette.STAR

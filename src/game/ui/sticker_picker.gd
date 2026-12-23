@@ -35,7 +35,7 @@ func _ready() -> void:
 	title.text = "STICKER_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	BrickHeader.dress(panel, title, BrickHeader.PURPLE)
+	PageHead.dress(panel, title, PageHead.PURPLE)
 	var hint: Label = Label.new()
 	hint.theme_type_variation = &"DimLabel"
 	hint.text = "STICKER_HINT"

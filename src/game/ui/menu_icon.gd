@@ -5,11 +5,12 @@ extends Control
 
 enum Kind { ROOMS, PUZZLE, CALENDAR, SHELF, TROPHY, GEAR, EXIT, ENDLESS, BULB, WEEK }
 
-const RED: Color = Color("e5383b")
-const BLUE: Color = Color("2f7fe6")
-const GOLD: Color = Color("ffd23e")
-const GREEN: Color = Color("37a85a")
-const WOOD: Color = Color("b9703a")
+const RED: Color = Color("a8523f")
+const BLUE: Color = Color("6b8299")
+const GOLD: Color = Color("d6b06a")
+const GREEN: Color = Color("7d9270")
+const WOOD: Color = Color("8a6a48")
+const PAPER: Color = Color("cfc5ac")
 
 var kind: Kind = Kind.ROOMS
 
@@ -71,30 +72,31 @@ func _puzzle() -> void:
 
 func _calendar() -> void:
 	_box(-0.85, -0.7, 1.7, 1.55, Palette.TEXT)
-	_box(-0.76, -0.25, 1.52, 1.0, Color.WHITE)
+	_box(-0.76, -0.25, 1.52, 1.0, PAPER)
 	_box(-0.76, -0.61, 1.52, 0.36, RED)
 	for hook: float in [-0.5, 0.38]:
 		_box(hook, -0.95, 0.12, 0.4, Palette.TEXT)
 	if kind == Kind.CALENDAR:
-		_shape(HudIcon.star_points(Vector2(0.0, 0.26), 0.45, 0.2), GOLD)
+		_shape(HudIcon.star_points(Vector2(0.0, 0.26), 0.45, 0.2), Color("7a5a24"))
 		return
 	for day: int in 7:
 		@warning_ignore("integer_division")
 		var line: int = day / 4
-		_box(-0.62 + float(day % 4) * 0.34, -0.08 + float(line) * 0.4, 0.22, 0.26, BLUE)
+		_box(-0.62 + float(day % 4) * 0.34, -0.08 + float(line) * 0.4, 0.22, 0.26, Color("4a4f58"))
 
 
 func _shelf() -> void:
 	_box(-0.95, 0.45, 1.9, 0.18, WOOD)
 	_box(-0.8, 0.63, 0.14, 0.3, WOOD)
 	_box(0.66, 0.63, 0.14, 0.3, WOOD)
-	_box(-0.8, -0.1, 0.55, 0.55, RED)
-	_dot(-0.52, -0.3, 0.2, GOLD)
-	_dot(0.38, 0.1, 0.36, BLUE)
-	_dot(0.14, -0.22, 0.15, BLUE)
-	_dot(0.62, -0.22, 0.15, BLUE)
-	_dot(0.28, 0.02, 0.06, Color.WHITE)
-	_dot(0.48, 0.02, 0.06, Color.WHITE)
+	# A tin soldier and a spinning top.
+	_box(-0.7, -0.15, 0.36, 0.6, RED)
+	_dot(-0.52, -0.3, 0.17, PAPER)
+	_box(-0.68, -0.72, 0.32, 0.34, Palette.TEXT)
+	_box(-0.26, -0.55, 0.07, 1.0, WOOD.lightened(0.3))
+	_shape([Vector2(0.02, -0.12), Vector2(0.78, -0.12), Vector2(0.4, 0.45)], GOLD)
+	_box(0.02, -0.26, 0.76, 0.14, BLUE)
+	_box(0.35, -0.66, 0.1, 0.42, PAPER)
 
 
 func _trophy() -> void:
@@ -114,7 +116,7 @@ func _trophy() -> void:
 	)
 	_box(-0.1, 0.2, 0.2, 0.4, dark)
 	_box(-0.5, 0.58, 1.0, 0.3, WOOD)
-	_box(-0.36, -0.72, 0.16, 0.5, Color(1, 1, 1, 0.55))
+	_box(-0.36, -0.72, 0.16, 0.5, Color(1, 1, 1, 0.3))
 
 
 func _gear() -> void:
@@ -140,7 +142,7 @@ func _bulb() -> void:
 	_box(-0.28, 0.25, 0.56, 0.24, GOLD)
 	_box(-0.28, 0.52, 0.56, 0.12, Palette.TEXT)
 	_box(-0.2, 0.7, 0.4, 0.12, Palette.TEXT)
-	_dot(-0.2, -0.42, 0.14, Color(1, 1, 1, 0.8))
+	_dot(-0.2, -0.42, 0.14, Color(1, 1, 1, 0.45))
 
 
 func _box(x: float, y: float, w: float, h: float, color: Color) -> void:

@@ -41,7 +41,7 @@ var alarm: BoxAlarm = BoxAlarm.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
 var luggage: LuggageLayer = LuggageLayer.new()
-## The glove of the player, and what the toys did after a wave.
+## The hand of the player, and what the toys did after a wave.
 var hand: FlickHand = FlickHand.new()
 var tags: ToyTags = ToyTags.new()
 var path: PathLayer = PathLayer.new(Color("5a3f34"), 0.55, 1.0)
@@ -111,25 +111,9 @@ func _ready() -> void:
 	camera.far = 140.0
 	add_child(camera)
 	camera.make_current()
-	_sun.rotation = Vector3(
-		deg_to_rad(RoomLight.SUN_PITCH[room]), deg_to_rad(RoomLight.SUN_YAW[room]), 0.0
-	)
-	_sun.light_color = RoomLight.SUN[room]
-	_sun.light_energy = RoomLight.SUN_ENERGY[room]
-	_sun.shadow_enabled = true
-	_sun.shadow_opacity = 0.72
-	_sun.shadow_blur = 2.2
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_sun.directional_shadow_max_distance = 60.0
 	add_child(_sun)
 	var world: WorldEnvironment = WorldEnvironment.new()
-	_environment.background_mode = Environment.BG_COLOR
-	_environment.background_color = RoomLight.DEPTH[room]
-	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_environment.ambient_light_color = RoomLight.SKY[room]
-	_environment.ambient_light_energy = RoomLight.SKY_ENERGY[room]
-	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_environment.tonemap_white = 2.4
+	RoomLight.shine(_sun, _environment, room)
 	world.environment = _environment
 	add_child(world)
 	add_child(alarm)
@@ -194,6 +178,8 @@ func bind(sim: TdSim) -> void:
 	toys.sync(sim.combat, false)
 	wagon.sync(sim.grid, sim.plan.box_stays(sim.wave) == 1, false)
 	show_current_path()
+	if not _bound:
+		add_child(FirstDraw.of(self))
 	_bound = true
 
 
@@ -205,7 +191,7 @@ func refresh() -> Vector2i:
 	belts.sync(_sim.grid)
 	var fresh: Array[Vector2i] = bricks.sync(_sim.grid)
 	for cell: Vector2i in fresh:
-		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("e9dcc0"), 7, 2.0)
+		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("8f8776"), 7, 2.0)
 	if not fresh.is_empty():
 		moments.brick_lands(fresh, calm())
 	var changed: Array[Vector2i] = toys.sync(_sim.combat)
@@ -267,11 +253,11 @@ func play_event(events: TdEvents, index: int) -> void:
 		TdEvents.Kind.IMPACT:
 			var shot: int = int(a)
 			var marble: bool = shot == TdCombat.Shot.MARBLE or shot == TdCombat.Shot.JAM
-			var color: Color = Color("5f86ff") if marble else Color("ffe28a")
+			var color: Color = Color("4e7197") if marble else Color("dcc292")
 			if shot == TdCombat.Shot.JAM:
-				color = Color("ff4d7a")
+				color = Color("6f4a8c")
 			elif shot == TdCombat.Shot.BOMBER:
-				color = Color("ff9d3c")
+				color = Color("d4a64b")
 			color.a = full
 			var at: Vector3 = RoomSpace.world(x, y, 0.3 if marble else 1.3)
 			var kind: FxLayer.Hit = FxLayer.Hit.STAR
@@ -299,45 +285,45 @@ func play_event(events: TdEvents, index: int) -> void:
 				else:
 					pay.call()
 		TdEvents.Kind.LEAKED:
-			fx.ring(RoomSpace.world(x, y, 0.7), 1.3, Color("ff5a5a"), 0.45)
-			fx.number(RoomSpace.world(x, y, 1.5), "-%d" % int(d), Color("ff6b6b"), true)
+			fx.ring(RoomSpace.world(x, y, 0.7), 1.3, Color("bd4e42"), 0.45)
+			fx.number(RoomSpace.world(x, y, 1.5), "-%d" % int(d), Color("bd4e42"), true)
 		TdEvents.Kind.STUD_COINS:
 			fx.burst(RoomSpace.world(x, y, RoomSpace.BRICK_HEIGHT + 0.4), GameColors.GOLD, 5, 2.2)
 		TdEvents.Kind.SHELL_BROKE:
-			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.SNAIL_SHELL, 8, 2.8)
+			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(EnemyCatalog.Kind.SNAIL), 8, 2.8)
 		TdEvents.Kind.STOMP:
-			fx.ring(RoomSpace.world(x, y, 0.1), d * 1.1, Color("ff7a3c"), 0.6)
-			fx.ring(RoomSpace.world(x, y, 0.75), d, Color("ffe0a0"), 0.45)
-			fx.burst(RoomSpace.world(x, y, 0.3), Color("d8c9a8"), 18, 3.4)
+			fx.ring(RoomSpace.world(x, y, 0.1), d * 1.1, Color("cc7744"), 0.6)
+			fx.ring(RoomSpace.world(x, y, 0.75), d, Color("dcc292"), 0.45)
+			fx.burst(RoomSpace.world(x, y, 0.3), Color("d6cdb8"), 18, 3.4)
 		TdEvents.Kind.BANG:
-			fx.ring(RoomSpace.world(x, y, 0.1), d, Color("ffb13c"), 0.35)
+			fx.ring(RoomSpace.world(x, y, 0.1), d, Color("d4a64b"), 0.35)
 			if a > 0.5:
-				for color: Color in [Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a")]:
+				for color: Color in [Color("eae0ca"), Color("5c929d"), Color("d4a64b")]:
 					fx.burst(RoomSpace.world(x, y, 0.7), color, roundi(8.0 * full), 3.2)
 			else:
-				fx.burst(RoomSpace.world(x, y, 0.4), Color("ff8a1f"), roundi(12.0 * full), 3.4)
+				fx.burst(RoomSpace.world(x, y, 0.4), Color("cc7744"), roundi(12.0 * full), 3.4)
 		TdEvents.Kind.BOING:
-			fx.ring(RoomSpace.world(x, y, 0.08), d, Color("ff6b6b"), 0.45)
+			fx.ring(RoomSpace.world(x, y, 0.08), d, Color("bd4e42"), 0.45)
 			if _shouted != _sim.wave:
 				_shouted = _sim.wave
-				fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("ffb13c"))
+				fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("d4a64b"))
 		TdEvents.Kind.PIPE, TdEvents.Kind.LUMP, TdEvents.Kind.GLOW:
 			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.CHARGE, TdEvents.Kind.CURL, TdEvents.Kind.RAM:
 			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.GUARDED:
-			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("53d3ff"), 0.45)
-			fx.burst(RoomSpace.world(x, y, 0.8), Color("53d3ff"), 10, 3.0)
+			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("5c929d"), 0.45)
+			fx.burst(RoomSpace.world(x, y, 0.8), Color("5c929d"), 10, 3.0)
 		TdEvents.Kind.KICK:
 			wagon.kick()
-			fx.number(RoomSpace.world(x, y, 2.4), "!", Color("ff5a3c"), true)
-			fx.burst(wagon.middle(), Color("e9d3a0"), 16, 3.2)
+			fx.number(RoomSpace.world(x, y, 2.4), "!", Color("bd4e42"), true)
+			fx.burst(wagon.middle(), Color("dfd5c0"), 16, 3.2)
 		TdEvents.Kind.ROLLED:
 			wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
 			show_current_path()
-			fx.ring(RoomSpace.world(x, y, 0.08), EnemyCatalog.WAGON_RADIUS, Color("ffd23e"), 0.7)
+			fx.ring(RoomSpace.world(x, y, 0.08), EnemyCatalog.WAGON_RADIUS, Color("d4a64b"), 0.7)
 		TdEvents.Kind.SPLAT:
-			var wet: Color = GameColors.GOLD if int(a) == ToyCatalog.Branch.B else Color("ff3f9a")
+			var wet: Color = GameColors.GOLD if int(a) == ToyCatalog.Branch.B else Color("eae0ca")
 			fx.ring(RoomSpace.world(x, y, 0.07), d, Color(wet, full), 0.4)
 			fx.hit(RoomSpace.world(x, y, 0.4), 0.7, wet, FxLayer.Hit.SPLAT, 0.3)
 		TdEvents.Kind.GULP:
@@ -360,7 +346,7 @@ func _pop_bug(kind: int, at: Vector2, full: float) -> void:
 	var strength: float = maxf(full / CALM_LANDSCAPE, POP_FLOOR)
 	var size: float = 1.7 if _aspect < 1.0 else 1.2
 	var color: Color = GameColors.bug(kind)
-	var puff: Color = Color("fff4e2").lerp(color, 0.12)
+	var puff: Color = Color("eae0ca").lerp(color, 0.12)
 	# In a crowd the cloud is small and thin: the bugs behind it walk on.
 	puff.a = lerpf(0.45, 1.0, clampf(full / CALM_LANDSCAPE, 0.0, 1.0))
 	if not boss:
@@ -395,8 +381,7 @@ func frame(alpha: float, delta: float) -> void:
 	camera.position = _home + moments.look_shift(_target) + moments.slide_shift()
 	path.burn(moments.night_share())
 	var bright: float = moments.light_share()
-	_sun.light_energy = RoomLight.SUN_ENERGY[room] * bright
-	_environment.ambient_light_energy = RoomLight.SKY_ENERGY[room] * lerpf(1.0, bright, 0.8)
+	RoomLight.dim(_sun, _environment, room, bright)
 
 
 ## Where the toy box stands now, also on its wagon.
@@ -419,8 +404,7 @@ func fit(free: Rect2, aspect: float, sideways: bool, zoom: float = 1.0) -> void:
 	_pitch = PITCH_WIDE if sideways else PITCH_TALL
 	_fov = FOV_WIDE if sideways else FOV_TALL
 	moments.reach = 1.0 if sideways else 0.4
-	RoomDressing.orient(self, not sideways)
-	RoomBackdrop.sink(self, room, sideways)
+	RoomDecor.suit(self, room, not sideways, sideways)
 	var headroom: float = HEADROOM if sideways else HEADROOM_TALL
 	var frame: Rect2 = free.grow_side(SIDE_TOP, -free.size.y * headroom)
 	_target = Vector3.ZERO
@@ -499,8 +483,7 @@ func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vec
 func stage(portrait: bool, aspect: float) -> void:
 	_aspect = aspect
 	_fov = FOV
-	RoomDressing.orient(self, not portrait)
-	RoomBackdrop.sink(self, room, false)
+	RoomDecor.suit(self, room, portrait, false)
 	_pitch = deg_to_rad(31.0 if portrait else 29.0)
 	_yaw = 0.16 if portrait else PI * 0.5 - 0.42
 	_target = Vector3(-0.6, 1.0, -1.4) if portrait else Vector3(-3.0, 2.5, 2.6)
@@ -517,13 +500,13 @@ func _on_setting(_key: StringName) -> void:
 func set_quality(high: bool) -> void:
 	_shafts.visible = high
 	_environment.glow_enabled = high
-	_environment.glow_intensity = 0.55
-	_environment.glow_bloom = 0.04
+	_environment.glow_intensity = 0.65
+	_environment.glow_bloom = 0.03
 	_environment.glow_hdr_threshold = 0.95
 	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	_environment.ssao_enabled = high
-	_environment.ssao_radius = 0.7
-	_environment.ssao_intensity = 1.6
+	_environment.ssao_radius = 0.8
+	_environment.ssao_intensity = 2.0
 
 
 func _apply_camera() -> void:
@@ -568,20 +551,20 @@ func _play_ground(kind: int, look: int, at: Vector2, radius: float) -> void:
 	var low: Vector3 = RoomSpace.world(at.x, at.y, 0.25)
 	match kind:
 		TdEvents.Kind.PIPE:
-			fx.burst(low, Color("9fdcf0"), roundi(6.0 * full), 2.0)
+			fx.burst(low, Color("5c929d"), roundi(6.0 * full), 2.0)
 		TdEvents.Kind.LUMP:
 			var clay: Color = GameColors.TOYS[ToyCatalog.Toy.CLAY]
 			if look == ToyCatalog.Branch.B:
-				clay = Color("ff8a3c")
+				clay = Color("cc7744")
 			fx.ring(RoomSpace.world(at.x, at.y, 0.07), radius, Color(clay, full), 0.35)
 			fx.burst(low, clay, roundi(9.0 * full), 2.8)
 		TdEvents.Kind.GLOW:
-			var glow: Color = Color(Color("b8f05a"), 0.7 * full)
+			var glow: Color = Color(Color("e2d9c3"), 0.7 * full)
 			fx.ring(RoomSpace.world(at.x, at.y, 0.4), radius, glow, 0.5)
 		TdEvents.Kind.CHARGE:
-			fx.number(RoomSpace.world(at.x, at.y, 2.2), "!", Color("ff5a3c"), true)
-			fx.burst(low, Color("d8c9a8"), 14, 3.0)
+			fx.number(RoomSpace.world(at.x, at.y, 2.2), "!", Color("bd4e42"), true)
+			fx.burst(low, Color("d6cdb8"), 14, 3.0)
 		TdEvents.Kind.CURL:
-			fx.burst(low, Color("c9d6e6"), roundi(5.0 * full), 1.8)
+			fx.burst(low, Color("abb2bc"), roundi(5.0 * full), 1.8)
 		TdEvents.Kind.RAM:
-			fx.burst(low, Color("ffe27a"), roundi(6.0 * full), 3.0)
+			fx.burst(low, Color("dcc292"), roundi(6.0 * full), 3.0)

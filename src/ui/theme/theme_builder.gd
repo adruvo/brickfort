@@ -3,22 +3,29 @@ extends RefCounted
 ## Builds the UI theme in code. tools/build_theme.gd saves the result to main_theme.tres,
 ## which the project uses as its default theme. Edit here, rebuild, commit both.
 
-const FONT_PATH: String = "res://assets/fonts/Fredoka-Variable.ttf"
+const FONT_PATH: String = "res://assets/fonts/Overpass-Variable.ttf"
 const FONT_SIZE: int = 30
 const FONT_SIZE_SMALL: int = 26
 const FONT_SIZE_BUTTON: int = 32
-const FONT_SIZE_HEADER: int = 60
-const FONT_SIZE_TITLE: int = 132
-const RADIUS: int = 16
+const FONT_SIZE_HEADER: int = 50
+const FONT_SIZE_TITLE: int = 96
+const RADIUS: int = 2
+## How narrow the letters of the small labels in the tray are.
+const SLIM: float = 0.82
+## The button a page is about: dark wood with an edge of brass.
+const PRIMARY: Color = Color("2b2114")
+const PRIMARY_EDGE: Color = Color("c99a55")
+## Slates behind the numbers and words on the tray.
+const SLATE: Color = Color("0c0f14")
 ## Boards of the tray, see TrayBody. Named here: this file must not need any scene code.
 const TRAY_FRAME: float = 20.0
 
 
 static func build() -> Theme:
 	var theme: Theme = Theme.new()
-	var regular: Font = _font(400)
-	var medium: Font = _font(550)
-	var bold: Font = _font(750)
+	var regular: Font = font(350)
+	var medium: Font = font(480)
+	var bold: Font = font(620)
 	theme.default_font = regular
 	theme.default_font_size = FONT_SIZE
 	_labels(theme, medium, bold)
@@ -30,13 +37,22 @@ static func build() -> Theme:
 	return theme
 
 
-static func _font(weight: int) -> FontVariation:
-	var font: FontVariation = FontVariation.new()
+static func font(weight: int) -> FontVariation:
+	var letters: FontVariation = FontVariation.new()
 	var base: Font = load(FONT_PATH)
-	font.base_font = base
+	letters.base_font = base
 	var tag: int = TextServerManager.get_primary_interface().name_to_tag("wght")
-	font.variation_opentype = {tag: weight}
-	return font
+	letters.variation_opentype = {tag: weight}
+	return letters
+
+
+## Narrow letters for the labels under the toys.
+static func slim() -> FontVariation:
+	var letters: FontVariation = font(520)
+	letters.variation_transform = Transform2D(Vector2(SLIM, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	# The transform makes the letters narrower, not the way from one to the next.
+	letters.spacing_glyph = -2
+	return letters
 
 
 static func _labels(theme: Theme, medium: Font, bold: Font) -> void:
@@ -50,13 +66,14 @@ static func _labels(theme: Theme, medium: Font, bold: Font) -> void:
 	_label_variation(theme, "ScoreLabel", bold, 72, Palette.TEXT)
 	_label_variation(theme, "StatLabel", bold, 40, Palette.TEXT)
 	_label_variation(theme, "SmallBoldLabel", bold, 26, Palette.TEXT)
-	_label_variation(theme, "LightLabel", medium, 28, Palette.SURFACE)
-	theme.set_color("font_outline_color", "TitleLabel", Palette.SURFACE)
-	theme.set_constant("outline_size", "TitleLabel", 22)
-	theme.set_color("font_color", "TitleLabel", Palette.ACCENT)
-	theme.set_color("font_shadow_color", "TitleLabel", Color(Palette.BACKGROUND_DEEP, 0.35))
-	theme.set_constant("shadow_offset_y", "TitleLabel", 8)
-	theme.set_constant("shadow_outline_size", "TitleLabel", 22)
+	_label_variation(theme, "LightLabel", medium, 28, Palette.LIGHT)
+	var title: FontVariation = font(300)
+	title.spacing_glyph = 14
+	theme.set_font("font", "TitleLabel", title)
+	theme.set_color("font_color", "TitleLabel", Color("ece6d8"))
+	theme.set_color("font_shadow_color", "TitleLabel", Color(0.0, 0.0, 0.0, 0.6))
+	theme.set_constant("shadow_offset_y", "TitleLabel", 3)
+	theme.set_constant("shadow_outline_size", "TitleLabel", 8)
 
 
 static func _label_variation(
@@ -77,10 +94,10 @@ static func _buttons(theme: Theme, font: Font) -> void:
 	theme.set_color("font_pressed_color", "Button", Palette.ACCENT_TEXT)
 	theme.set_color("font_hover_pressed_color", "Button", Palette.ACCENT_TEXT)
 	theme.set_color("font_disabled_color", "Button", Color(Palette.TEXT_DIM, 0.6))
-	theme.set_stylebox("normal", "Button", _box(Palette.SURFACE_RAISED, Palette.OUTLINE, 2))
-	theme.set_stylebox("hover", "Button", _box(Palette.SURFACE_HOVER, Palette.OUTLINE_BRIGHT, 2))
-	theme.set_stylebox("pressed", "Button", _box(Palette.ACCENT, Palette.ACCENT.darkened(0.3), 2))
-	theme.set_stylebox("disabled", "Button", _box(Palette.SURFACE, Palette.SURFACE_RAISED, 2))
+	theme.set_stylebox("normal", "Button", _box(Palette.SURFACE_RAISED, Palette.OUTLINE, 1))
+	theme.set_stylebox("hover", "Button", _box(Palette.SURFACE_HOVER, Palette.OUTLINE_BRIGHT, 1))
+	theme.set_stylebox("pressed", "Button", _box(Color("3a2f1d"), PRIMARY_EDGE, 1))
+	theme.set_stylebox("disabled", "Button", _box(Palette.SURFACE, Palette.SURFACE_RAISED, 1))
 	theme.set_stylebox("focus", "Button", _focus_ring(Palette.FOCUS))
 
 	theme.set_type_variation("PrimaryButton", "Button")
@@ -88,31 +105,16 @@ static func _buttons(theme: Theme, font: Font) -> void:
 	theme.set_color("font_hover_color", "PrimaryButton", Palette.ACCENT_TEXT)
 	theme.set_color("font_focus_color", "PrimaryButton", Palette.ACCENT_TEXT)
 	theme.set_color("font_pressed_color", "PrimaryButton", Palette.ACCENT_TEXT)
-	theme.set_stylebox(
-		"normal", "PrimaryButton", _box(Palette.ACCENT_BRIGHT, Palette.ACCENT.darkened(0.25), 2)
-	)
-	var primary_hover: StyleBoxFlat = _box(
-		Palette.ACCENT_BRIGHT.lightened(0.12), Palette.ACCENT.darkened(0.25), 2
-	)
-	theme.set_stylebox("hover", "PrimaryButton", primary_hover)
-	var primary_pressed: StyleBoxFlat = _box(Palette.ACCENT, Palette.ACCENT.darkened(0.3), 2)
-	theme.set_stylebox("pressed", "PrimaryButton", primary_pressed)
+	theme.set_stylebox("normal", "PrimaryButton", _box(PRIMARY, PRIMARY_EDGE, 1))
+	theme.set_stylebox("hover", "PrimaryButton", _box(PRIMARY.lightened(0.09), Palette.FOCUS, 1))
+	theme.set_stylebox("pressed", "PrimaryButton", _box(PRIMARY.lightened(0.16), PRIMARY_EDGE, 1))
 	theme.set_stylebox("focus", "PrimaryButton", _focus_ring(Palette.FOCUS))
 
 	# The bricks on offer lie in open drawers.
 	theme.set_type_variation("DrawerButton", "Button")
-	var drawer: StyleBoxFlat = _box(Color("ffeec8"), Color("6d4634"), 3)
-	drawer.set_corner_radius_all(12)
-	drawer.border_width_top = 7
-	drawer.border_width_bottom = 3
-	drawer.border_blend = false
-	theme.set_stylebox("normal", "DrawerButton", drawer)
-	var drawer_hover: StyleBoxFlat = drawer.duplicate()
-	drawer_hover.bg_color = Color("fff8e6")
-	theme.set_stylebox("hover", "DrawerButton", drawer_hover)
-	var drawer_pressed: StyleBoxFlat = drawer.duplicate()
-	drawer_pressed.bg_color = Color("ffd97a")
-	theme.set_stylebox("pressed", "DrawerButton", drawer_pressed)
+	theme.set_stylebox("normal", "DrawerButton", _box(Color("171b22"), Palette.OUTLINE, 1))
+	theme.set_stylebox("hover", "DrawerButton", _box(Color("1f242e"), Palette.OUTLINE_BRIGHT, 1))
+	theme.set_stylebox("pressed", "DrawerButton", _box(Color("26241f"), PRIMARY_EDGE, 1))
 	theme.set_color("font_pressed_color", "DrawerButton", Palette.TEXT)
 	theme.set_color("font_hover_pressed_color", "DrawerButton", Palette.TEXT)
 	# A niche of the shop draws itself (ToyButton).
@@ -124,59 +126,48 @@ static func _buttons(theme: Theme, font: Font) -> void:
 	theme.set_font_size("font_size", "SmallButton", FONT_SIZE_SMALL)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var small: StyleBoxFlat = theme.get_stylebox(state, "Button").duplicate()
-		small.set_corner_radius_all(12)
 		small.content_margin_left = 20.0
 		small.content_margin_right = 20.0
 		small.content_margin_top = 8.0
 		small.content_margin_bottom = 8.0
 		theme.set_stylebox(state, "SmallButton", small)
 	var small_focus: StyleBoxFlat = _focus_ring(Palette.FOCUS)
-	small_focus.set_corner_radius_all(15)
 	theme.set_stylebox("focus", "SmallButton", small_focus)
 
 
 static func _panels(theme: Theme) -> void:
-	var panel: StyleBoxFlat = _box(Palette.SURFACE, Palette.OUTLINE, 2)
-	panel.set_corner_radius_all(28)
-	panel.border_width_bottom = 8
+	var panel: StyleBoxFlat = _box(Palette.SURFACE, Palette.OUTLINE, 1)
 	panel.set_content_margin_all(48.0)
-	panel.shadow_color = Color(Palette.BACKGROUND_DEEP, 0.3)
+	panel.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
 	panel.shadow_size = 24
 	panel.shadow_offset = Vector2(0.0, 12.0)
 	theme.set_stylebox("panel", "PanelContainer", panel)
 
 	var row: StyleBoxFlat = _box(Color(Palette.SURFACE_RAISED, 0.6), Color.TRANSPARENT, 0)
-	row.set_corner_radius_all(14)
 	row.content_margin_left = 28.0
 	row.content_margin_right = 20.0
 	row.content_margin_top = 10.0
 	row.content_margin_bottom = 10.0
-	var hud: StyleBoxFlat = _box(Palette.SURFACE, Palette.OUTLINE, 3)
-	hud.set_corner_radius_all(22)
+	var hud: StyleBoxFlat = _box(Palette.SURFACE, Palette.OUTLINE, 1)
 	hud.set_content_margin_all(14.0)
-	hud.border_width_bottom = 7
-	hud.shadow_color = Color(Palette.BACKGROUND_DEEP, 0.28)
+	hud.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
 	hud.shadow_size = 10
 	hud.shadow_offset = Vector2(0.0, 4.0)
 	theme.set_type_variation("HudPanel", "PanelContainer")
 	theme.set_stylebox("panel", "HudPanel", hud)
-	var bubble: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.SURFACE, 3)
-	bubble.set_corner_radius_all(26)
+	var bubble: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.OUTLINE, 1)
 	bubble.content_margin_left = 30.0
 	bubble.content_margin_right = 30.0
 	bubble.content_margin_top = 12.0
 	bubble.content_margin_bottom = 14.0
 	theme.set_type_variation("BubblePanel", "PanelContainer")
 	theme.set_stylebox("panel", "BubblePanel", bubble)
-	var plate: StyleBoxFlat = _box(Palette.BACKGROUND_DEEP, Palette.STAR, 3)
-	plate.border_width_bottom = 3
-	plate.set_corner_radius_all(12)
+	var plate: StyleBoxFlat = _box(SLATE, Palette.OUTLINE_BRIGHT, 1)
 	plate.set_content_margin_all(8.0)
 	theme.set_type_variation("BoardPlate", "PanelContainer")
 	theme.set_stylebox("panel", "BoardPlate", plate)
 	var plain: StyleBoxFlat = plate.duplicate()
-	plain.bg_color = Color("332b3c")
-	plain.border_color = Color("594a4c")
+	plain.border_color = Palette.OUTLINE
 	theme.set_type_variation("BoardPlain", "PanelContainer")
 	theme.set_stylebox("panel", "BoardPlain", plain)
 	# The tray is a piece of furniture (TrayBody): only the room inside its frame is given here.
@@ -184,8 +175,7 @@ static func _panels(theme: Theme) -> void:
 	tray.set_content_margin_all(TRAY_FRAME)
 	theme.set_type_variation("TrayPanel", "PanelContainer")
 	theme.set_stylebox("panel", "TrayPanel", tray)
-	var hint: StyleBoxFlat = _box(Color(Palette.SURFACE, 0.92), Palette.OUTLINE, 2)
-	hint.set_corner_radius_all(18)
+	var hint: StyleBoxFlat = _box(Color(Palette.SURFACE, 0.92), Palette.OUTLINE, 1)
 	hint.content_margin_left = 16.0
 	hint.content_margin_right = 4.0
 	hint.content_margin_top = 6.0
@@ -195,9 +185,7 @@ static func _panels(theme: Theme) -> void:
 	theme.set_type_variation("RowPanel", "PanelContainer")
 	theme.set_stylebox("panel", "RowPanel", row)
 
-	var keycap: StyleBoxFlat = _box(Palette.SURFACE_RAISED, Palette.OUTLINE_BRIGHT, 2)
-	keycap.set_corner_radius_all(9)
-	keycap.border_width_bottom = 5
+	var keycap: StyleBoxFlat = _box(Palette.SURFACE_RAISED, Palette.OUTLINE_BRIGHT, 1)
 	keycap.bg_color = Palette.SURFACE
 	keycap.content_margin_left = 14.0
 	keycap.content_margin_right = 14.0
@@ -206,19 +194,17 @@ static func _panels(theme: Theme) -> void:
 	theme.set_type_variation("KeycapPanel", "PanelContainer")
 	theme.set_stylebox("panel", "KeycapPanel", keycap)
 
-	var toast: StyleBoxFlat = _box(Palette.SURFACE_RAISED, Palette.ACCENT, 2)
-	toast.set_corner_radius_all(18)
+	var toast: StyleBoxFlat = _box(Palette.SURFACE_RAISED, Palette.ACCENT, 1)
 	toast.content_margin_left = 36.0
 	toast.content_margin_right = 36.0
 	toast.content_margin_top = 18.0
 	toast.content_margin_bottom = 18.0
-	toast.shadow_color = Color(0.0, 0.0, 0.0, 0.4)
+	toast.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
 	toast.shadow_size = 20
 	theme.set_type_variation("ToastPanel", "PanelContainer")
 	theme.set_stylebox("panel", "ToastPanel", toast)
 
-	var badge: StyleBoxFlat = _box(Color(Palette.ACCENT, 0.16), Palette.ACCENT, 2)
-	badge.set_corner_radius_all(10)
+	var badge: StyleBoxFlat = _box(Color(Palette.ACCENT, 0.16), Palette.ACCENT, 1)
 	badge.content_margin_left = 16.0
 	badge.content_margin_right = 16.0
 	badge.content_margin_top = 2.0
@@ -228,7 +214,7 @@ static func _panels(theme: Theme) -> void:
 
 	var line: StyleBoxLine = StyleBoxLine.new()
 	line.color = Palette.OUTLINE
-	line.thickness = 2
+	line.thickness = 1
 	theme.set_stylebox("separator", "HSeparator", line)
 	theme.set_constant("separation", "HSeparator", 24)
 	theme.set_constant("separation", "VBoxContainer", 14)
@@ -236,15 +222,15 @@ static func _panels(theme: Theme) -> void:
 
 
 static func _sliders(theme: Theme) -> void:
-	var track: StyleBoxFlat = _bar(Palette.OUTLINE, 10)
+	var track: StyleBoxFlat = _bar(Palette.OUTLINE, 4)
 	theme.set_stylebox("slider", "HSlider", track)
-	theme.set_stylebox("grabber_area", "HSlider", _bar(Palette.TEXT_DIM, 10))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", _bar(Palette.ACCENT, 10))
-	theme.set_icon("grabber", "HSlider", ThemeIcons.knob(34, Palette.TEXT, Palette.SURFACE))
-	var hot: Texture2D = ThemeIcons.knob(40, Palette.ACCENT, Color.WHITE)
+	theme.set_stylebox("grabber_area", "HSlider", _bar(Palette.OUTLINE_BRIGHT, 4))
+	theme.set_stylebox("grabber_area_highlight", "HSlider", _bar(Palette.ACCENT, 4))
+	theme.set_icon("grabber", "HSlider", ThemeIcons.knob(26, Palette.TEXT, Palette.SURFACE))
+	var hot: Texture2D = ThemeIcons.knob(30, Palette.ACCENT, Palette.SURFACE)
 	theme.set_icon("grabber_highlight", "HSlider", hot)
 	theme.set_icon(
-		"grabber_disabled", "HSlider", ThemeIcons.knob(34, Palette.OUTLINE, Palette.SURFACE)
+		"grabber_disabled", "HSlider", ThemeIcons.knob(26, Palette.OUTLINE, Palette.SURFACE)
 	)
 
 
@@ -260,7 +246,6 @@ static func _switches(theme: Theme) -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		theme.set_stylebox(state, "CheckButton", empty)
 	var ring: StyleBoxFlat = _focus_ring(Palette.FOCUS)
-	ring.set_corner_radius_all(24)
 	ring.set_expand_margin_all(2.0)
 	theme.set_stylebox("focus", "CheckButton", ring)
 	theme.set_color("font_pressed_color", "CheckButton", Palette.TEXT)
@@ -288,7 +273,6 @@ static func _box(fill: Color, border: Color, border_width: int) -> StyleBoxFlat:
 	box.content_margin_top = 16.0
 	box.content_margin_bottom = 16.0
 	box.anti_aliasing_size = 1.5
-	box.border_width_bottom = border_width * 3
 	return box
 
 
@@ -296,9 +280,9 @@ static func _focus_ring(color: Color) -> StyleBoxFlat:
 	var ring: StyleBoxFlat = StyleBoxFlat.new()
 	ring.draw_center = false
 	ring.border_color = color
-	ring.set_border_width_all(4)
-	ring.set_corner_radius_all(RADIUS + 6)
-	ring.set_expand_margin_all(7.0)
+	ring.set_border_width_all(3)
+	ring.set_corner_radius_all(RADIUS + 2)
+	ring.set_expand_margin_all(4.0)
 	ring.anti_aliasing_size = 1.5
 	return ring
 

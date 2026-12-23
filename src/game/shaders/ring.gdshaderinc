@@ -36,7 +36,7 @@ void fragment() {
 		float band = smoothstep(0.87, 0.9, d) * (1.0 - smoothstep(0.96, 0.975, d));
 		float rim = smoothstep(0.955, 0.975, d) * (1.0 - smoothstep(0.995, 1.0, d));
 		float lit = band * mix(0.55, 1.0, dashes);
-		albedo = mix(color.rgb, vec3(0.16, 0.12, 0.22), rim * (1.0 - lit));
+		albedo = mix(color.rgb, vec3(0.05, 0.045, 0.045), rim * (1.0 - lit));
 		alpha = max(max(inner, lit * edge), rim * 0.7 * outline);
 	}
 	ALBEDO = albedo;

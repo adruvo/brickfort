@@ -72,7 +72,7 @@ tools\export.cmd demo             demo builds (feature tag "demo")
 - [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) 6.2.3, MIT, in `addons/gdUnit4`
 - [GodotSteam](https://codeberg.org/godotsteam/godotsteam) 4.24, MIT, fetched by a script;
   only its extension file and license are in `addons/godotsteam`
-- [Fredoka](https://github.com/hafontia/Fredoka-One) font, SIL Open Font License 1.1,
+- [Overpass](https://github.com/RedHatOfficial/Overpass) font, SIL Open Font License 1.1,
   license in `assets/fonts/OFL.txt`
 
 ## License

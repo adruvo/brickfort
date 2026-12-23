@@ -4,7 +4,7 @@ extends Panel
 ## of it, and throws its shadow into the room. Pure picture, the content lies in GameHud's tray.
 
 const FRAME: float = ThemeBuilder.TRAY_FRAME
-const CORNER: float = 26.0
+const CORNER: float = 3.0
 ## It reaches this far over the edge of the screen it stands at, so no gap shows there.
 const OVER: float = 24.0
 

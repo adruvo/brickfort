@@ -30,8 +30,8 @@ const LABEL_SHARE: float = 0.46
 const CORNER_TAG: float = 32.0
 ## The rendered pictures have a margin around the toy.
 const OVERSCAN: float = 1.22
-const SHADE: Color = Color("20141c")
-const POOR_TAG: Color = Color("c2a98a")
+const SHADE: Color = Color("050403")
+const POOR_TAG: Color = Color("171a20")
 const POOR_PICTURE: Color = Color(0.8, 0.76, 0.82)
 ## The light in a niche comes and goes in this many seconds: with the coins of one bug half of the
 ## shop can come in reach at once, and it must not blink.
@@ -152,14 +152,10 @@ func write(on_label: bool, with_letters: int) -> void:
 	_place()
 
 
-## The bold letters of the theme, a little narrower: "Modelling" has to fit beside four others.
-static func slim(of: Font) -> FontVariation:
+## The narrow letters of the labels: "Modelling" has to fit beside four others.
+static func slim() -> FontVariation:
 	if _slim == null:
-		_slim = FontVariation.new()
-		var from: FontVariation = of as FontVariation
-		_slim.base_font = from.base_font if from != null else of
-		var server: TextServer = TextServerManager.get_primary_interface()
-		_slim.variation_opentype = {server.name_to_tag("wght"): 590, server.name_to_tag("wdth"): 75}
+		_slim = ThemeBuilder.slim()
 	return _slim
 
 
@@ -254,7 +250,7 @@ func _write_name(on_label: bool) -> void:
 		_name.remove_theme_font_override("font")
 		_name.remove_theme_constant_override("line_spacing")
 		return
-	_name.add_theme_font_override("font", slim(get_theme_font(&"font", &"SmallBoldLabel")))
+	_name.add_theme_font_override("font", slim())
 	_name.add_theme_constant_override("line_spacing", LABEL_SPACING)
 
 
@@ -307,10 +303,10 @@ func _name_size(wanted: int) -> int:
 func _draw() -> void:
 	var hot: bool = is_hovered() or button_pressed
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.set_corner_radius_all(8)
+	box.set_corner_radius_all(1)
 	box.bg_color = look.dark.lerp(look.lit, lerpf(0.24, 1.0, _shine()))
 	if armed:
-		box.bg_color = Color("ffd24a")
+		box.bg_color = Color("4a3a22")
 	elif hot:
 		box.bg_color = box.bg_color.lightened(0.14)
 	var niche: Rect2 = Rect2(Vector2.ZERO, Vector2(size.x, size.y - BOARD * 0.5))
@@ -329,13 +325,13 @@ func _draw() -> void:
 	# The board with its lit upper edge.
 	var board: Rect2 = Rect2(0.0, board_at + 1.0, size.x, size.y - board_at - 1.0)
 	box.bg_color = look.body
-	box.set_corner_radius_all(4)
+	box.set_corner_radius_all(0)
 	draw_style_box(box, board)
-	draw_rect(Rect2(0.0, board.position.y, size.x, 4.0), look.body.lightened(0.3))
-	draw_rect(Rect2(0.0, size.y - 4.0, size.x, 4.0), look.body.darkened(0.4))
+	draw_rect(Rect2(0.0, board.position.y, size.x, 2.0), look.body.lightened(0.22))
+	draw_rect(Rect2(0.0, size.y - 3.0, size.x, 3.0), look.body.darkened(0.4))
 	# The tag pinned to it.
 	box.bg_color = _tag_color()
-	box.set_corner_radius_all(7)
+	box.set_corner_radius_all(1)
 	box.shadow_color = Color(SHADE, 0.35)
 	box.shadow_size = 2
 	box.shadow_offset = Vector2(0.0, 2.0)
@@ -350,8 +346,8 @@ func _draw_corner() -> void:
 		return
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = _tag_color()
-	box.corner_radius_top_left = 8
-	box.corner_radius_bottom_right = 10
+	box.corner_radius_top_left = 1
+	box.corner_radius_bottom_right = 1
 	box.shadow_color = Color(SHADE, 0.35)
 	box.shadow_size = 2
 	box.shadow_offset = Vector2(0.0, 2.0)

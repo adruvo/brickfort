@@ -69,7 +69,7 @@ func test_landscape_shows_the_room_behind_the_rug() -> void:
 	assert_float(far.y).is_greater(0.25)
 	assert_float(near.y - far.y).is_greater(0.5)
 	# The sill of the window stands on the screen, in the menu it hangs higher.
-	var walls: Node3D = game.room.get_node(RoomBackdrop.NODE)
+	var walls: Node3D = game.room.get_node(RoomDecor.WALLS)
 	assert_float(walls.position.y).is_less(0.0)
 	game.room.stage(false, 16.0 / 9.0)
 	assert_float(walls.position.y).is_equal(0.0)
@@ -187,6 +187,19 @@ func test_the_camera_comes_closer_only_when_the_run_is_over() -> void:
 
 
 ## A heavy wave with a boss, thirty toys, leaks and a kicked wagon: the picture stands still.
+## Every hidden effect is drawn once as a speck while the room opens, then the specks are gone: a
+## shader compiled in the middle of a wave held the picture for up to 20 ms.
+func test_the_first_frames_draw_what_is_hidden_and_then_clean_up() -> void:
+	var specks: FirstDraw = FirstDraw.of(_game(await _start()).room)
+	assert_int(specks.get_child_count()).is_greater(10)
+	specks.free()
+	var game: Game = _game(await _start())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_object(game.room.get_node_or_null("FirstDraw")).is_null()
+
+
 func test_the_camera_never_moves_during_a_wave() -> void:
 	Settings.set_reduced_motion(false)
 	Save.data["unlocked"] = Array(MetaCatalog.ids())

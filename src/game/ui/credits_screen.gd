@@ -1,13 +1,13 @@
 class_name CreditsScreen
 extends MenuPage
 ## Who made the game and what it is built with, with the licenses that ask to be shown:
-## the Godot Engine and its parts, the Fredoka font and, on Steam, GodotSteam.
+## the Godot Engine and its parts, the Overpass font and, on Steam, GodotSteam.
 
 const SCROLL_STEP: int = 120
 ## Name, author line and license of what ships with the game, not translated.
 const PARTS: Array[PackedStringArray] = [
 	["Godot Engine", "Juan Linietsky, Ariel Manzur and contributors", "MIT"],
-	["Fredoka", "The Fredoka Project Authors", "SIL Open Font License 1.1"],
+	["Overpass", "The Overpass Project Authors", "SIL Open Font License 1.1"],
 	["GodotSteam", "GP Garcia, Chris Ridenour and contributors", "MIT"],
 ]
 
@@ -15,7 +15,7 @@ var _scroll: ScrollContainer = ScrollContainer.new()
 
 
 func _ready() -> void:
-	build("CreditsScreen", "CREDITS_TITLE", BrickHeader.PURPLE)
+	build("CreditsScreen", "CREDITS_TITLE", PageHead.PURPLE)
 	fill_height()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -25,15 +25,15 @@ func _ready() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 10)
 	_scroll.add_child(rows)
-	rows.add_child(BrickHeader.section("CREDITS_MADE_BY", BrickHeader.PURPLE))
+	rows.add_child(PageHead.section("CREDITS_MADE_BY", PageHead.PURPLE))
 	rows.add_child(label("CREDITS_MADE_TEXT", &"DimLabel"))
-	rows.add_child(BrickHeader.section("CREDITS_ART", BrickHeader.ORANGE))
+	rows.add_child(PageHead.section("CREDITS_ART", PageHead.ORANGE))
 	rows.add_child(label("CREDITS_ART_TEXT", &"DimLabel"))
-	rows.add_child(BrickHeader.section("CREDITS_BUILT_WITH", BrickHeader.BLUE))
+	rows.add_child(PageHead.section("CREDITS_BUILT_WITH", PageHead.BLUE))
 	for part: PackedStringArray in PARTS:
 		rows.add_child(_part(part))
-	rows.add_child(BrickHeader.section("CREDITS_THANKS", BrickHeader.RED))
-	rows.add_child(BrickHeader.section("CREDITS_LICENSES", BrickHeader.GREEN))
+	rows.add_child(PageHead.section("CREDITS_THANKS", PageHead.RED))
+	rows.add_child(PageHead.section("CREDITS_LICENSES", PageHead.GREEN))
 	rows.add_child(label(paragraphs(Engine.get_license_text()), &"DimLabel", false))
 	rows.add_child(label(_engine_parts(), &"DimLabel", false))
 	relayout()

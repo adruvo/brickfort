@@ -51,7 +51,7 @@ func _ready() -> void:
 	title.theme_type_variation = &"HeaderLabel"
 	title.text = _title
 	column.add_child(title)
-	BrickHeader.dress(_panel, title, BrickHeader.ORANGE)
+	PageHead.dress(_panel, title, PageHead.ORANGE)
 	var message: Label = Label.new()
 	message.theme_type_variation = &"DimLabel"
 	message.text = _message

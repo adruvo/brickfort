@@ -1,8 +1,8 @@
-// See-through plastic for the brick or toy that is being placed (see plastic.gdshader).
+// See-through plastic for the brick or toy that is being placed.
 shader_type spatial;
 
-uniform float roughness : hint_range(0.0, 1.0) = 0.22;
-uniform float coat : hint_range(0.0, 1.0) = 0.7;
+uniform float roughness : hint_range(0.0, 1.0) = 0.4;
+uniform float coat : hint_range(0.0, 1.0) = 0.2;
 uniform float rim_power : hint_range(0.0, 1.0) = 0.35;
 uniform float alpha : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 tint : source_color = vec3(1.0);

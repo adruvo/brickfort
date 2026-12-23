@@ -1,18 +1,16 @@
 class_name RoomMoments
 extends RefCounted
-## The big moments of a run in the room: a boss at the door and its end, the last bug of a wave,
-## a cleared wave, the end of a run. They speak with rings, dust, confetti and the light, where they
-## happen. The camera stands still while a run goes on: only when it is over it comes slowly closer
-## to the toy box, and with reduced motion not even then.
+## The big moments of a run in the room: a boss at the door and its end, the last bug of a wave, a
+## cleared wave, the end of a run. They speak with rings, dust, scraps of paper and the light,
+## where they happen. The camera stands still while a run goes on: only when it is over it comes
+## slowly closer to the toy box, and with reduced motion not even then.
 
-const BOSS_RED: Color = Color("ff3d2e")
-const CREAM: Color = Color("fff3c4")
-## Colors of the confetti for a cleared wave, a felled boss and an upgrade.
-const CONFETTI: Array[Color] = [
-	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
+const BOSS_RED: Color = Color("b8402c")
+const CREAM: Color = Color("d8c59a")
+## Scraps of old paper and brass for a cleared wave and a felled boss.
+const SCRAPS: Array[Color] = [
+	Color("b48d45"), Color("aa9e82"), Color("8e4a36"), Color("5f7c84"), Color("9a7434")
 ]
-## Golden sparks of an upgrade.
-const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
 ## Seconds between the two drum hits of the boss_arrive sound.
 const DRUM_GAP: float = 0.42
 ## Looking at a place narrows the view by this share and moves the camera this far toward it.
@@ -110,14 +108,14 @@ func night_share() -> float:
 	return smoothstep(0.0, 1.0, _night)
 
 
-## Confetti and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
+## Paper scraps and a golden ring at the toy box: a wave is cleared. Bigger after a boss.
 func celebrate(box: Vector3, big: bool) -> void:
 	_fx.ring(box + Vector3(0.0, 0.06, 0.0), 2.6 if big else 1.8, GameColors.GOLD, 0.7)
-	_fx.confetti(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 70 if big else 40, 7.5 if big else 6.0)
+	_fx.scraps(box + Vector3(0.0, 0.9, 0.0), SCRAPS, 24 if big else 12, 6.5 if big else 5.0)
 	if big:
 		_fx.ring(box + Vector3(0.0, 0.08, 0.0), 4.0, CREAM, 1.0)
 		# A second cloud on the chord of the boss fanfare.
-		var again: Callable = _fx.confetti.bind(box + Vector3(0.0, 0.9, 0.0), CONFETTI, 50, 8.5)
+		var again: Callable = _fx.scraps.bind(box + Vector3(0.0, 0.9, 0.0), SCRAPS, 50, 8.5)
 		_fx.later(0.36, again)
 
 
@@ -131,10 +129,10 @@ func boss_arrives(door: Vector3) -> void:
 
 func _drum(door: Vector3, strength: float) -> void:
 	_fx.ring(door, 2.4 * strength, BOSS_RED, 0.8)
-	_fx.ring(door, 1.4 * strength, Color("ffe0a0"), 0.5)
+	_fx.ring(door, 1.4 * strength, Color("c99a5a"), 0.5)
 	for part: int in 5:
 		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * float(part) / 5.0)
-		_fx.burst(door + way * 0.7 * strength + Vector3.UP * 0.2, Color("8a745a"), 9, 3.6, 2.0)
+		_fx.burst(door + way * 0.7 * strength + Vector3.UP * 0.2, Color("6e6253"), 9, 3.6, 2.0)
 
 
 ## Rings run out from a boss that swells up before it bursts.
@@ -145,16 +143,16 @@ func boss_swells(at: Vector3, seconds: float) -> void:
 		_fx.later(seconds * (0.2 + 0.26 * float(beat)), ring)
 
 
-## A boss bursts: rings one after the other, sparks, two clouds of confetti and falling coins.
+## A boss bursts: rings one after the other, sparks, two clouds of paper scraps and falling coins.
 func boss_bursts(at: Vector3) -> void:
 	var low: Vector3 = Vector3(at.x, 0.06, at.z)
 	_fx.hit(at, 3.2, GameColors.GOLD, FxLayer.Hit.SPARKS, 0.5)
 	_fx.hit(at, 1.9, Color.WHITE, FxLayer.Hit.STAR, 0.28)
 	for wave: int in 3:
-		var tone: Color = [GameColors.GOLD, Color("ff8a5c"), CREAM][wave]
+		var tone: Color = [GameColors.GOLD, Color("b0663a"), CREAM][wave]
 		_fx.later(0.11 * float(wave), _fx.ring.bind(low, 2.6 + 1.5 * float(wave), tone, 0.8))
-	_fx.confetti(at + Vector3(0.0, 0.2, 0.0), CONFETTI, 70, 7.5)
-	_fx.later(0.22, _fx.confetti.bind(at + Vector3(0.0, 0.4, 0.0), CONFETTI, 50, 9.0))
+	_fx.scraps(at + Vector3(0.0, 0.2, 0.0), SCRAPS, 36, 7.0)
+	_fx.later(0.22, _fx.scraps.bind(at + Vector3(0.0, 0.4, 0.0), SCRAPS, 50, 9.0))
 	for coin: int in 5:
 		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * float(coin) / 5.0) * 0.9
 		_fx.later(0.05 * float(coin), _fx.burst.bind(at + way, GameColors.GOLD, 8, 4.4, 1.5))
@@ -166,7 +164,7 @@ func last_bug(at: Vector3) -> void:
 	_fx.burst(at + Vector3(0.0, 0.6, 0.0), GameColors.GOLD, 12, 3.6, 1.2)
 
 
-## The run is over. Won: bright light and confetti all over the rug. Lost: the light goes out
+## The run is over. Won: bright light and paper scraps all over the rug. Lost: the light goes out
 ## around the toy box and the bugs climb into it.
 func run_over(box: Vector3, won: bool) -> void:
 	light(DAWN_WON if won else DUSK_LOST, 0.0)
@@ -178,7 +176,7 @@ func run_over(box: Vector3, won: bool) -> void:
 			var spot: Vector3 = Vector3(
 				4.0 * sin(float(cloud) * 2.4), 0.8, 6.0 * cos(float(cloud) * 1.7)
 			)
-			_fx.later(0.26 * float(cloud), _fx.confetti.bind(spot, CONFETTI, 46, 9.0))
+			_fx.later(0.26 * float(cloud), _fx.scraps.bind(spot, SCRAPS, 46, 9.0))
 			_fx.later(
 				0.26 * float(cloud), _fx.ring.bind(Vector3(spot.x, 0.07, spot.z), 2.6, CREAM, 0.7)
 			)
@@ -200,10 +198,10 @@ func brick_lands(cells: Array[Vector2i], calm: float) -> void:
 	_fx.later(
 		BrickLayer.DROP_SECONDS * 0.45,
 		func() -> void:
-			_fx.ring(middle, wide, Color(Color("fff6dc"), 0.6 * calm), 0.3)
+			_fx.ring(middle, wide, Color(Color("cbbf9f"), 0.6 * calm), 0.3)
 			for cell: Vector2i in cells:
 				var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.12)
-				_fx.hit(top, 0.36 * calm, Color("fff3c4"), FxLayer.Hit.SPARKS, 0.26)
+				_fx.hit(top, 0.36 * calm, Color("e2c98e"), FxLayer.Hit.SPARKS, 0.26)
 	)
 
 
@@ -212,6 +210,5 @@ func brick_lands(cells: Array[Vector2i], calm: float) -> void:
 func upgraded(cell: Vector2i) -> void:
 	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
 	_fx.ring(top, 1.4, GameColors.GOLD, 0.7)
-	_fx.ring(top, 0.85, Color("fff3c4"), 0.45)
-	_fx.confetti(top + Vector3(0.0, 0.3, 0.0), SPARKS, 34, 4.8)
+	_fx.ring(top, 0.85, Color("e2c98e"), 0.45)
 	_fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)

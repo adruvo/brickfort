@@ -48,7 +48,7 @@ func _ready() -> void:
 	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(picture)
-	picture.self_modulate = Color.WHITE if open else Color(0.45, 0.42, 0.55)
+	picture.self_modulate = Color.WHITE if open else Color(0.5, 0.52, 0.6)
 	if not open:
 		# A closed door reads as closed at a glance, not only by its darker picture.
 		var lock: CenterContainer = CenterContainer.new()
@@ -79,7 +79,7 @@ func _ready() -> void:
 	head.add_child(progress)
 	if MetaProgress.room_rung(Save.data, id) >= LadderCatalog.GOLD:
 		progress.text += "  -  " + tr("ROOMS_GOLD")
-		progress.add_theme_color_override("font_color", Color("ffd766"))
+		progress.add_theme_color_override("font_color", Palette.STAR)
 	var text: Label = _text
 	text.theme_type_variation = &"DimLabel"
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -93,10 +93,9 @@ func _ready() -> void:
 static func plate_of(room: int, lit: bool) -> StyleBoxFlat:
 	var look: TrayLook = TrayLook.of(room)
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = look.back if lit else look.back.lerp(Color("5a5566"), 0.6)
-	box.border_color = look.body
-	box.border_width_top = 5
-	box.set_corner_radius_all(6)
+	box.bg_color = look.back if lit else look.back.lerp(Palette.SURFACE, 0.6)
+	box.border_color = look.metal
+	box.border_width_top = 2
 	box.content_margin_left = 12.0
 	box.content_margin_right = 8.0
 	box.content_margin_top = 6.0
@@ -124,8 +123,8 @@ func _draw() -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(Palette.ACCENT_BRIGHT, 0.0)
 	box.border_color = Palette.ACCENT_BRIGHT
-	box.set_border_width_all(6)
-	box.set_corner_radius_all(16)
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(2)
 	draw_style_box(box, Rect2(Vector2.ZERO, size))
 
 

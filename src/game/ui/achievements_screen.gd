@@ -9,7 +9,7 @@ var _scroll: ScrollContainer = ScrollContainer.new()
 
 
 func _ready() -> void:
-	build("AchievementsScreen", "ACH_TITLE", BrickHeader.ORANGE)
+	build("AchievementsScreen", "ACH_TITLE", PageHead.ORANGE)
 	fill_height()
 	add_count("%d/%d" % [AchievementBook.count(Save.data), AchievementCatalog.ITEMS.size()])
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -73,7 +73,7 @@ func _row(id: String) -> Control:
 	line.add_theme_constant_override("separation", 20)
 	panel.add_child(line)
 	var cup: MenuIcon = MenuIcon.create(MenuIcon.Kind.TROPHY, 70.0)
-	cup.modulate = Color.WHITE if earned else Color(0.35, 0.35, 0.45, 0.35)
+	cup.modulate = Color.WHITE if earned else Color(0.3, 0.31, 0.35, 0.6)
 	line.add_child(cup)
 	if earned:
 		# Earned rows have a golden frame and a tick: not the tint of the cup alone.
@@ -81,7 +81,7 @@ func _row(id: String) -> Control:
 		var frame: StyleBoxFlat = base.duplicate() as StyleBoxFlat
 		if frame != null:
 			frame.border_color = Palette.STAR
-			frame.set_border_width_all(4)
+			frame.set_border_width_all(1)
 			panel.add_theme_stylebox_override(&"panel", frame)
 		var tick: Control = Control.new()
 		tick.name = "Tick"
@@ -115,19 +115,19 @@ func _row(id: String) -> Control:
 func _draw_tick(tick: Control) -> void:
 	var middle: Vector2 = tick.size * 0.5
 	var radius: float = minf(tick.size.x, tick.size.y) * 0.5
-	tick.draw_circle(middle, radius, Color.WHITE, true, -1.0, true)
-	tick.draw_circle(middle, radius - 2.5, Palette.positive(), true, -1.0, true)
+	tick.draw_circle(middle, radius, Palette.BACKGROUND_DEEP, true, -1.0, true)
+	tick.draw_circle(middle, radius - 2.5, Palette.positive().darkened(0.45), true, -1.0, true)
 	var points: PackedVector2Array = [
 		middle + Vector2(-0.45, 0.0) * radius,
 		middle + Vector2(-0.12, 0.35) * radius,
 		middle + Vector2(0.45, -0.32) * radius
 	]
-	tick.draw_polyline(points, Color.WHITE, 3.5, true)
+	tick.draw_polyline(points, Palette.LIGHT, 3.0, true)
 
 
 func _draw_bar(bar: Control, share: float) -> void:
 	var back: StyleBoxFlat = StyleBoxFlat.new()
-	back.set_corner_radius_all(7)
+	back.set_corner_radius_all(1)
 	back.bg_color = Color(Palette.TEXT, 0.14)
 	bar.draw_style_box(back, Rect2(Vector2.ZERO, bar.size))
 	if share <= 0.0:

@@ -18,9 +18,9 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	for branch: int in 2:
-		_add(_lumps[branch], LateToyModels.lump(branch == 1), LUMPS, GameMaterials.plastic())
+		_add(_lumps[branch], ShotModels.lump(branch == 1), LUMPS, GameMaterials.surface())
 	for branch: int in 3:
-		_add(_trains[branch], LateToyModels.train(branch), TRAINS, GameMaterials.plastic())
+		_add(_trains[branch], ShotModels.train(branch), TRAINS, GameMaterials.surface())
 	var light: StandardMaterial3D = StandardMaterial3D.new()
 	light.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	light.vertex_color_use_as_albedo = true
@@ -29,7 +29,7 @@ func _ready() -> void:
 	var beam: BoxMesh = BoxMesh.new()
 	beam.size = Vector3.ONE
 	_add(_rays, beam, RAYS, light)
-	_add(_flames, LateToyModels.flame(), TdFire.CAPACITY, light)
+	_add(_flames, ShotModels.flame(), TdFire.CAPACITY, light)
 	_yaw.resize(TRAINS)
 
 
@@ -90,7 +90,7 @@ func _draw_rays(combat: TdCombat) -> void:
 			var turn: Basis = Basis.looking_at(way, Vector3.UP)
 			turn = turn.scaled_local(Vector3(wide, wide, way.length()))
 			_rays.set_instance_transform(used, Transform3D(turn, (from + to) * 0.5))
-			var tone: Color = Color("ffd94a").lerp(Color("fff4d0"), tower.heat)
+			var tone: Color = Color("d8a24a").lerp(Color("f3dfb0"), tower.heat)
 			_rays.set_instance_color(used, Color(tone, 0.35 + 0.25 * tower.heat))
 			used += 1
 	_rays.visible_instance_count = used

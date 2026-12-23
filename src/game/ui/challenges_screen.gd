@@ -13,7 +13,7 @@ var _panels: Array[Control] = []
 
 
 func _ready() -> void:
-	build("ChallengesScreen", "CHALLENGES_TITLE", BrickHeader.RED)
+	build("ChallengesScreen", "CHALLENGES_TITLE", PageHead.RED)
 	body.add_child(
 		label(
 			"CHALLENGES_HINT" if Platform.entitlements.is_full_game() else "CHALLENGES_HINT_FREE",
@@ -41,7 +41,7 @@ func _add_daily(now: int) -> void:
 	var room: int = RunStart.daily_room(now, full_game)
 	var rules: DailyRules = DailyRules.for_date(key, full_game)
 	var column: VBoxContainer = _card(
-		MenuIcon.Kind.CALENDAR, "CHALLENGE_DAILY", key, room, BrickHeader.TEAL
+		MenuIcon.Kind.CALENDAR, "CHALLENGE_DAILY", key, room, PageHead.TEAL
 	)
 	var details: VBoxContainer = VBoxContainer.new()
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -64,7 +64,7 @@ func _add_weekly(now: int) -> void:
 	var week: String = MetaProgress.week_key(now)
 	var room: int = RunStart.weekly_room(week)
 	var column: VBoxContainer = _card(
-		MenuIcon.Kind.WEEK, "CHALLENGE_WEEKLY", week, room, BrickHeader.PURPLE
+		MenuIcon.Kind.WEEK, "CHALLENGE_WEEKLY", week, room, PageHead.PURPLE
 	)
 	var rules: VBoxContainer = VBoxContainer.new()
 	rules.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -94,10 +94,9 @@ func _card(
 	head.add_theme_constant_override("separation", 20)
 	var band: PanelContainer = PanelContainer.new()
 	var paint: StyleBoxFlat = StyleBoxFlat.new()
-	paint.bg_color = color
-	paint.border_color = color.darkened(0.28)
-	paint.border_width_bottom = 6
-	paint.set_corner_radius_all(12)
+	paint.bg_color = PageHead.BAR
+	paint.border_color = color
+	paint.border_width_bottom = 2
 	paint.set_content_margin_all(12.0)
 	band.add_theme_stylebox_override("panel", paint)
 	column.add_child(band)
@@ -153,7 +152,7 @@ func _draw_arrow(arrow: Control, helps: bool) -> void:
 		middle + Vector2(11.0, -5.0 * way),
 		middle + Vector2(0.0, 11.0 * way)
 	]
-	arrow.draw_colored_polygon(points, Color.WHITE)
+	arrow.draw_colored_polygon(points, Palette.LIGHT)
 
 
 func _on_upsell() -> void:

@@ -1,15 +1,15 @@
-// The bugs behind a toy or a brick: their bodies shine through as flat stickers with a dark edge, so
+// The bugs behind a toy or a brick: their bodies shine through as flat shapes with a dark edge, so
 // nobody walks unseen. Drawn only where something hides them (the inverted depth test) and never over
-// a bug in plain sight or over another one of these (the stencil, see enemy.gdshader). Moves like
-// enemy.gdshader, without legs and wings.
+// a bug in plain sight or over another one of these (the stencil, see bug.gdshader). Moves like
+// bug.gdshader, without legs and wings.
 shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_inverted, shadows_disabled;
 stencil_mode read, write, compare_not_equal, 1;
 
 uniform float head_from = 0.12;
 uniform float strength : hint_range(0.0, 1.0) = 0.5;
-uniform vec3 paper : source_color = vec3(1.0, 0.93, 0.78);
-uniform vec3 ink : source_color = vec3(0.12, 0.07, 0.16);
+uniform vec3 paper : source_color = vec3(0.85, 0.68, 0.42);
+uniform vec3 ink : source_color = vec3(0.03, 0.025, 0.03);
 
 varying vec3 spot;
 varying float tone;

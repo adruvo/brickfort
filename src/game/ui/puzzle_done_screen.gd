@@ -47,7 +47,7 @@ func _ready() -> void:
 	var mark: int = MetaProgress.PUZZLE_HINTED if _hinted else MetaProgress.PUZZLE_CLEAN
 	for star: int in MetaProgress.PUZZLE_CLEAN:
 		var icon: HudIcon = HudIcon.create(HudIcon.Kind.STAR, 84.0)
-		icon.modulate = Color.WHITE if star < mark else Color(0.3, 0.3, 0.4, 0.3)
+		icon.modulate = Color.WHITE if star < mark else Color(0.32, 0.33, 0.37, 0.6)
 		row.add_child(icon)
 	_line(column, "PUZZLE_WITH_HINT" if _hinted else "PUZZLE_NO_HINT", &"DimLabel")
 	if _stars > 0:

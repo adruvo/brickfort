@@ -100,10 +100,10 @@ func show_box(puzzle: int, tile: PuzzleTile, next: bool) -> void:
 	_plan.add_child(plan)
 	var over: String = "PUZZLE_NOW" if next else ("PUZZLE_SOLVED" if _mark > 0 else "PUZZLE_OPEN")
 	if not tile.open:
-		over = "PUZZLE_WRAPPED"
+		over = "PUZZLE_CLOSED"
 	_over.text = "%d. %s" % [puzzle + 1, tr(over)]
 	_title.text = def.name_key()
-	_text.text = tr(def.text_key()) if tile.open else wrapped_line(puzzle, tile.paid)
+	_text.text = tr(def.text_key()) if tile.open else closed_line(puzzle, tile.paid)
 	_bugs.visible = tile.open
 	_toys.visible = tile.open
 	_stars.visible = tile.open
@@ -118,7 +118,7 @@ func show_box(puzzle: int, tile: PuzzleTile, next: bool) -> void:
 
 
 ## Which boxes open this one.
-func wrapped_line(puzzle: int, paid: bool) -> String:
+func closed_line(puzzle: int, paid: bool) -> String:
 	if paid:
 		return tr("PUZZLE_MORE_FULL")
 	var names: Array[String] = []
@@ -160,5 +160,5 @@ func _thing(row: HBoxContainer, texture: Texture2D, number: int) -> void:
 func _draw_stars() -> void:
 	for star: int in MetaProgress.PUZZLE_CLEAN:
 		var spot: Rect2 = Rect2(float(star) * (STAR + 8.0), 0.0, STAR, STAR)
-		var tint: Color = Color.WHITE if star < _mark else Color(0.45, 0.38, 0.36, 0.4)
+		var tint: Color = Color.WHITE if star < _mark else Color(0.32, 0.33, 0.37, 0.6)
 		HudIcon.paint(_stars, HudIcon.Kind.STAR, spot, tint)

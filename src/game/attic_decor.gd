@@ -1,274 +1,337 @@
 class_name AtticDecor
 extends RefCounted
-## Builds the attic around the patchwork quilt: dusty boards, the hole in the gable under
-## the round window, the trapdoor, boxes under the roof beams, and an old suitcase in the
-## middle of the quilt as the toy box.
+## The attic at night: the moon in the round window, an oil lamp on a beam, things under sheets, a
+## gramophone, a rocking horse, and an old suitcase in the middle of the quilt as the toy box.
 
 const HALF: Vector2 = RoomDecor.RUG_HALF
-const BEAM: Color = Color("6e4a32")
-const WALL: Color = Color("9a7458")
-const CARD: Color = Color("c99b63")
-const LEATHER: Color = Color("a4532f")
-const BRASS: Color = Color("f0c24a")
+const BEAM: Color = Color("5a4130")
+const WALL: Color = Color("705540")
+const CARD: Color = Color("8f7350")
+const LEATHER: Color = Color("7a4a30")
+const BRASS: Color = Color("ad8a42")
+const STEEL: Color = Color("7a7f82")
+const SHEET: Color = Color("918d82")
 ## The round window in the gable.
 const WINDOW_Y: float = 6.2
 const WINDOW_R: float = 2.5
-## The sun goes down behind the roofs of the town.
-const SUNSET: Dictionary = {
-	"high": Color("8a4f8f"),
-	"low": Color("ffb469"),
-	"cloud": Color("ff9d86"),
-	"land": Color("5a3560"),
-	"land_height": 0.3,
-	"sun": Color("fff0b8"),
-	"sun_at": Vector2(0.64, 0.5),
-}
+const NIGHT: Dictionary = {"disc_at": Vector2(0.56, 0.62), "disc_size": 0.13, "roofs": 1.6}
 
 
-static func build(parent: Node3D) -> void:
-	RoomDecor.add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.attic_boards())
-	RoomDecor.add_plane(parent, HALF * 2.0, 0.006, GameMaterials.quilt())
+static func build(room: Node3D, walls: Node3D, tall: Node3D) -> void:
+	var ground: Dictionary = {
+		"style": 1,
+		"size": 2.1,
+		"tone_a": Color("6d5138"),
+		"tone_b": Color("57402e"),
+		"joint": Color("140d08"),
+		"gloss": 0.12,
+		"dusty": 0.45,
+	}
+	var rug: Dictionary = {
+		"style": 3,
+		"field": Color("8a7f64"),
+		"field_b": Color("7d8068"),
+		"trim": Color("3e4f42"),
+		"trim_b": Color("5e3229"),
+	}
+	RoomDecor.floors(room, ground, rug)
+	_windows(walls)
+	var kit: MeshKit = MeshKit.new()
+	_gable(kit)
+	_eaves(kit)
 	# Furniture at the edges casts no shadow: it would lie as a dark band over the quilt.
-	for mesh: Mesh in [_gable(), _eaves()]:
-		var big: MeshInstance3D = RoomDecor.add(parent, mesh, GameMaterials.matte())
-		big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	RoomDecor.add(parent, _suitcase(), GameMaterials.matte())
-	RoomDecor.add(parent, _junk(), GameMaterials.matte())
-	var dark: MeshInstance3D = RoomDecor.add(parent, _darkness(), RoomDecor.dark_material())
-	var lights: MeshInstance3D = RoomDecor.add(parent, _lights(), _glowing())
-	_windows(parent)
-	for flat: MeshInstance3D in [dark, lights]:
-		flat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	RoomDecor.add(room, kit.commit(), GameMaterials.prop(0.5, 0.45), false)
+	_holes(room)
+	var things: MeshKit = MeshKit.new()
+	_suitcase(things)
+	_junk(things)
+	RoomDecor.add(room, things.commit(), GameMaterials.prop(0.8, 0.3))
+	var more: MeshKit = MeshKit.new()
+	FloorFinds.dominoes(more, Vector3(3.0, 0.0, 12.2), Vector3(0.4, 0.0, 0.12), 8)
+	FloorFinds.keys(more, Vector3(-5.2, 0.0, 12.0), 1.0)
+	RoomDecor.add(tall, more.commit(), GameMaterials.prop(0.8, 0.3))
 
 
 ## The round window in the gable, and one under the roof that landscape sees behind the quilt.
-static func _windows(parent: Node3D) -> void:
+static func _windows(walls: Node3D) -> void:
 	var gable: WallKit = WallKit.create(false, Vector3(0.0, 0.0, -HALF.y - 1.0))
-	var sky: ShaderMaterial = GameMaterials.special(GameMaterials.SKY, SUNSET)
-	gable.porthole(parent, Vector3(0.0, WINDOW_Y, 0.0), WINDOW_R, BEAM, sky)
-	gable.finish_into(parent)
+	gable.porthole(walls, Vector3(0.0, WINDOW_Y, 0.0), WINDOW_R, BEAM.lightened(0.1), NIGHT)
+	gable.finish_into(walls)
 	var roof: WallKit = WallKit.create(true, Vector3(-HALF.x - 3.2, 0.0, 0.0))
-	sky = GameMaterials.special(GameMaterials.SKY, SUNSET)
-	roof.porthole(parent, Vector3(-1.0, 4.6, 0.0), 2.0, BEAM, sky)
-	roof.finish_into(parent)
-
-
-static func _glowing() -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	return material
+	roof.porthole(walls, Vector3(-1.0, 4.6, 0.0), 2.0, BEAM.lightened(0.1), NIGHT)
+	roof.finish_into(walls)
+	# The dark under the ridge.
+	var look: Dictionary = {
+		"style": 2,
+		"base": WALL,
+		"second": WALL.darkened(0.2),
+		"shine": Vector3(1.1, 0.6, 0.26),
+		"shine_at": Vector2(3.0, 5.0),
+		"shine_size": 0.02,
+		"corner": -11.0,
+	}
+	var side: WallKit = WallKit.create(true, Vector3(-HALF.x - 6.4, 0.0, 0.0))
+	side.paper(walls, look)
+	look.merge({"shine_at": Vector2(-6.0, 4.0), "shine": Vector3(0.8, 0.45, 0.2)}, true)
+	var back: WallKit = WallKit.create(false, Vector3(0.0, 0.0, -HALF.y - 1.5))
+	back.paper(walls, look)
 
 
 ## The hole in the gable and the open trapdoor.
-static func _darkness() -> ArrayMesh:
+static func _holes(room: Node3D) -> void:
 	var kit: MeshKit = MeshKit.new()
 	var front: float = -HALF.y - 1.0
-	kit.box(Vector3(0.0, 0.5, front - 0.1), Vector3(1.9, 1.0, 0.3), Color.WHITE)
+	kit.box(Vector3(0.0, 0.5, front - 0.1), Vector3(1.9, 1.0, 0.3), Color.BLACK)
 	kit.cylinder(
-		Vector3(0.0, 1.0, front - 0.1), 0.95, 0.3, Color.WHITE, 20, -1.0, ToyModels.FORWARD
+		Vector3(0.0, 1.0, front - 0.1), 0.95, 0.3, Color.BLACK, 20, -1.0, ToyModels.FORWARD
 	)
-	kit.box(Vector3(0.0, 0.012, HALF.y + 1.15), Vector3(2.6, 0.02, 1.7), Color.WHITE)
-	return kit.commit()
+	kit.box(Vector3(0.0, 0.012, HALF.y + 1.15), Vector3(2.6, 0.02, 1.7), Color.BLACK)
+	RoomDecor.add_dark(room, kit)
 
 
-## The bulbs on the string.
-static func _lights() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+static func _gable(kit: MeshKit) -> void:
 	var front: float = -HALF.y - 1.0
-	for bulb: int in 15:
-		var t: float = float(bulb) / 14.0
-		var sag: float = 0.55 * absf(sin(t * PI * 3.0))
-		var color: Color = [Color("ffd98a"), Color("ff9d6b"), Color("9fe0d0")][bulb % 3]
-		kit.ball(
-			Vector3(lerpf(-11.0, 11.0, t), 2.75 - sag, front + 0.5), Vector3.ONE * 0.15, color, 8, 5
-		)
-		kit.ball(
-			Vector3(-HALF.x - 2.0, 2.9 - sag, lerpf(-7.0, 11.0, t)), Vector3.ONE * 0.15, color, 8, 5
-		)
-	return kit.commit()
-
-
-static func _gable() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var front: float = -HALF.y - 1.0
-	for board: int in 24:
-		var y: float = 0.28 + float(board % 8) * 0.56
-		var tone: Color = WALL.darkened(0.05 * float(board % 3))
+	kit.finish(MeshKit.Finish.WOOD)
+	for board: int in 8:
+		var y: float = 0.28 + float(board) * 0.56
+		var tone: Color = WALL.darkened(0.06 * float(board % 3))
 		if y < 2.0:
 			# Boards end at the hole.
 			kit.box(Vector3(-8.0, y, front - 0.3), Vector3(14.1, 0.53, 0.2), tone)
 			kit.box(Vector3(8.0, y, front - 0.3), Vector3(14.1, 0.53, 0.2), tone)
-		else:
+		elif y < WINDOW_Y - WINDOW_R:
 			kit.box(Vector3(0.0, y, front - 0.3), Vector3(30.0, 0.53, 0.2), tone)
-	# Splintered edge of the hole.
-	for splinter: int in 9:
-		var angle: float = PI * float(splinter) / 8.0
-		var at: Vector3 = Vector3(cos(angle) * 1.0, 1.0 + sin(angle) * 1.0, front - 0.1)
-		kit.box(
-			at,
-			Vector3(0.22, 0.5 + 0.2 * float(splinter % 2), 0.16),
-			WALL.lightened(0.18),
-			Basis(Vector3.BACK, angle - PI * 0.5 + 0.25 * sin(float(splinter) * 3.0))
-		)
+	for splinter: int in 11:
+		var angle: float = PI * float(splinter) / 10.0
+		var at: Vector3 = Vector3(cos(angle), 1.0 + sin(angle), front - 0.1)
+		var turn: float = angle - PI * 0.5 + 0.35 * sin(float(splinter) * 3.0)
+		var size: Vector3 = Vector3(0.17, 0.46 + 0.26 * float(splinter % 2), 0.12)
+		kit.box(at, size, WALL.lightened(0.14), Basis(Vector3.BACK, turn))
 	for x: float in [-11.0, -5.2, 5.2, 11.0]:
 		kit.box(Vector3(x, 2.2, front + 0.05), Vector3(0.5, 4.6, 0.5), BEAM)
-	_carton(kit, Vector3(-3.4, 0.0, front + 0.35), Vector3(2.0, 1.2, 1.2), 0.1, Color("3f7fc0"))
-	_carton(kit, Vector3(-3.2, 1.2, front + 0.3), Vector3(1.4, 0.8, 1.0), -0.2, Color("d9534f"))
-	_carton(kit, Vector3(3.5, 0.0, front + 0.3), Vector3(1.9, 1.5, 1.2), -0.1, Color("3f9e5a"))
-	_trunk(kit, Vector3(8.2, 0.0, front + 0.1), Vector3(3.6, 1.5, 1.6), Color("40617a"))
-	_trunk(kit, Vector3(-8.2, 0.0, front + 0.1), Vector3(3.6, 1.4, 1.6), Color("7a4a6a"))
-	return kit.commit()
+	FloorFinds.web(
+		kit, Vector3(5.0, 4.4, front + 0.34), Vector3(-2.3, 0.0, 0.0), Vector3(0.0, -2.0, 0.0)
+	)
+	_carton(kit, Vector3(-3.4, 0.0, front + 0.35), Vector3(2.0, 1.2, 1.2), 0.1)
+	_carton(kit, Vector3(-3.2, 1.2, front + 0.3), Vector3(1.4, 0.8, 1.0), -0.2)
+	_covered(kit, Vector3(-8.0, 0.0, front - 0.2), Vector3(3.8, 2.6, 1.6))
+	_carton(kit, Vector3(3.5, 0.0, front + 0.3), Vector3(1.9, 1.5, 1.2), -0.1)
+	RoomProps.tome(
+		kit, Vector3(3.5, 1.5, front + 0.3), Vector3(1.0, 0.22, 0.8), 0.3, Color("6a3431")
+	)
+	RoomProps.tome(
+		kit, Vector3(3.5, 1.72, front + 0.3), Vector3(0.9, 0.2, 0.7), -0.1, Color("465a42")
+	)
+	RoomProps.trunk(kit, Vector3(8.2, 0.0, front + 0.1), Vector3(3.6, 1.5, 1.6), Color("4a5a60"))
+	FloorFinds.clock(kit, Vector3(7.4, 1.5, front + 0.3), 0.9, 0.2)
 
 
-## The low side under the roof: slanted beams and everything nobody needs any more.
-static func _eaves() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+## The low side under the roof: beams and everything nobody needs any more.
+static func _eaves(kit: MeshKit) -> void:
 	var x: float = -HALF.x - 1.2
-	for board: int in 11:
-		var tone: Color = WALL.darkened(0.12 + 0.05 * float(board % 3))
+	kit.finish(MeshKit.Finish.WOOD)
+	for board: int in 5:
+		var tone: Color = WALL.darkened(0.12 + 0.06 * float(board % 3))
 		var out: float = float(board) * 0.46
-		kit.box(
-			Vector3(x - 2.9 + out * 0.16, 0.3 + out, 0.0),
-			Vector3(0.2, 0.5, 44.0),
-			tone,
-			Basis(Vector3.BACK, -0.2)
-		)
+		var at: Vector3 = Vector3(x - 2.9 + out * 0.16, 0.3 + out, 0.0)
+		kit.box(at, Vector3(0.2, 0.5, 44.0), tone, Basis(Vector3.BACK, -0.2))
 	for beam: int in 6:
-		var z: float = -8.0 + float(beam) * 4.4
-		kit.box(
-			Vector3(x - 2.0, 2.2, z), Vector3(0.45, 5.4, 0.45), BEAM, Basis(Vector3.BACK, -0.24)
-		)
-	_carton(kit, Vector3(x - 0.9, 0.0, -5.8), Vector3(1.8, 1.7, 2.4), 0.06, Color("f0c24a"))
-	_carton(kit, Vector3(x - 1.0, 1.7, -5.9), Vector3(1.5, 0.9, 1.7), -0.15, Color("3f7fc0"))
-	_trunk(kit, Vector3(x - 1.0, 0.0, -1.6), Vector3(1.8, 1.5, 3.4), Color("8c3b3b"))
-	# Books on the trunk.
-	for book: int in 4:
-		var tone: Color = [Color("3f9e5a"), Color("d9534f"), Color("f0c24a"), Color("3f7fc0")][book]
-		kit.box(
-			Vector3(x - 1.0, 1.72 + float(book) * 0.2, -2.2),
-			Vector3(1.1 - float(book) * 0.08, 0.19, 1.5),
-			tone,
-			Basis(Vector3.UP, 0.2 * sin(float(book) * 2.0))
-		)
+		var at: Vector3 = Vector3(x - 2.0, 2.6, -8.0 + float(beam) * 4.4)
+		kit.box(at, Vector3(0.45, 6.2, 0.45), BEAM, Basis(Vector3.BACK, -0.24))
+	_carton(kit, Vector3(x - 0.9, 0.0, -5.8), Vector3(1.8, 1.5, 2.4), 0.06)
+	RoomProps.gramophone(kit, Vector3(x - 0.9, 1.5, -5.8), 0.95)
+	RoomProps.trunk(kit, Vector3(x - 1.0, 0.0, -1.6), Vector3(1.8, 1.4, 3.4), Color("6a3431"))
+	RoomProps.tome(kit, Vector3(x - 0.9, 1.42, -2.4), Vector3(1.1, 0.24, 1.4), 0.1, Color("3b515a"))
+	RoomProps.tome(kit, Vector3(x - 0.9, 1.66, -2.4), Vector3(1.0, 0.2, 1.3), 0.4, Color("7a6238"))
+	_oil_lamp(kit, Vector3(x - 0.8, 1.42, -0.7))
 	_horse(kit, Vector3(x - 0.5, 0.0, 3.4))
-	_carton(kit, Vector3(x - 1.1, 0.0, 7.4), Vector3(1.8, 1.3, 2.2), -0.08, Color("d9534f"))
-	# An old globe on the carton.
-	kit.cylinder(Vector3(x - 1.1, 1.45, 7.4), 0.4, 0.16, BEAM, 14, 0.28)
-	kit.ball(Vector3(x - 1.1, 2.2, 7.4), Vector3.ONE * 0.62, Color("5aa7c4"), 16, 10)
-	kit.ball(Vector3(x - 0.86, 2.4, 7.2), Vector3(0.44, 0.4, 0.4), Color("8fb85a"), 10, 6)
-	kit.ball(Vector3(x - 0.9, 1.98, 7.75), Vector3(0.36, 0.34, 0.34), Color("8fb85a"), 10, 6)
-	_carton(kit, Vector3(x - 1.0, 0.0, 10.8), Vector3(1.9, 1.8, 2.4), 0.1, Color("3f9e5a"))
-	return kit.commit()
+	_carton(kit, Vector3(x - 1.1, 0.0, 7.4), Vector3(1.8, 1.3, 2.2), -0.08)
+	_globe(kit, Vector3(x - 1.1, 1.3, 7.4))
+	_covered(kit, Vector3(x - 1.2, 0.0, 11.0), Vector3(2.0, 2.4, 2.8))
 
 
-static func _carton(kit: MeshKit, at: Vector3, size: Vector3, turn: float, tape: Color) -> void:
+## A sheet over something with corners: it hangs in folds down to the floor.
+static func _covered(kit: MeshKit, at: Vector3, size: Vector3) -> void:
+	kit.finish(MeshKit.Finish.CLOTH)
+	var shape: Callable = func(u: float, v: float) -> Vector3:
+		var a: float = u * TAU
+		var square: float = 1.0 / maxf(absf(cos(a)), absf(sin(a)))
+		var round_out: float = lerpf(square, 1.12, 0.35)
+		if v < 0.35:
+			var flat: float = v / 0.35
+			var bump: float = 0.08 * sin(a * 2.0 + 1.0) * flat + 0.3 * (1.0 - flat)
+			var top: Vector3 = (
+				Vector3(cos(a) * size.x, 0.0, sin(a) * size.z) * 0.5 * round_out * flat
+			)
+			return at + top + Vector3(0.0, size.y + bump, 0.0)
+		var fall: float = (v - 0.35) / 0.65
+		var fold: float = 1.0 + fall * (0.14 + 0.09 * sin(a * 9.0))
+		var side: Vector3 = Vector3(cos(a) * size.x, 0.0, sin(a) * size.z) * 0.5 * round_out * fold
+		return at + side + Vector3(0.0, size.y * (1.0 - fall), 0.0)
+	var paint: Callable = func(u: float, v: float) -> Color:
+		return SHEET.darkened(0.12 * v * (0.5 + 0.5 * sin(u * TAU * 9.0 + 2.0)))
+	kit.sheet(72, 14, Vector3.UP, shape, paint)
+
+
+## A paraffin lamp with a small flame.
+static func _oil_lamp(kit: MeshKit, at: Vector3) -> void:
+	kit.finish(MeshKit.Finish.BRASS)
+	var foot: Array[Vector2] = [
+		Vector2(0.4, 0.0),
+		Vector2(0.38, 0.1),
+		Vector2(0.12, 0.2),
+		Vector2(0.12, 0.3),
+		Vector2(0.36, 0.42),
+		Vector2(0.36, 0.6),
+		Vector2(0.16, 0.74),
+		Vector2(0.2, 0.82)
+	]
+	kit.turned(at, foot, BRASS, 20)
+	kit.finish(MeshKit.Finish.LAMP)
+	var glass: Array[Vector2] = [
+		Vector2(0.12, 0.0), Vector2(0.22, 0.2), Vector2(0.2, 0.4), Vector2(0.1, 0.6)
+	]
+	kit.turned(at + Vector3(0.0, 0.82, 0.0), glass, Color("ffb45e"), 16)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.cylinder(at + Vector3(0.0, 1.6, 0.0), 0.1, 0.34, Color("4a4540"), 14, 0.12)
+
+
+static func _globe(kit: MeshKit, at: Vector3) -> void:
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.cylinder(at + Vector3(0.0, 0.1, 0.0), 0.42, 0.2, BEAM, 18, 0.26)
+	kit.finish(MeshKit.Finish.BRASS)
+	var middle: Vector3 = at + Vector3(0.0, 0.95, 0.0)
+	for piece: int in 14:
+		var a: float = lerpf(-1.9, 1.9, float(piece) / 14.0)
+		var b: float = lerpf(-1.9, 1.9, float(piece + 1) / 14.0)
+		var from: Vector3 = Vector3(0.0, sin(a), cos(a)) * 0.7
+		kit.rod(middle + from, middle + Vector3(0.0, sin(b), cos(b)) * 0.7, 0.035, 0.035, BRASS, 5)
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.ball(middle, Vector3.ONE * 0.62, Color("6d7f78"), 20, 12)
+	var land: Color = Color("9a8a5e")
+	for patch: Vector3 in [
+		Vector3(0.8, 0.4, -0.3),
+		Vector3(0.7, -0.3, 0.5),
+		Vector3(0.5, 0.6, 0.6),
+		Vector3(0.1, 0.2, 0.95)
+	]:
+		kit.ball(middle + patch.normalized() * 0.3, Vector3.ONE * 0.335, land, 12, 8)
+
+
+static func _carton(kit: MeshKit, at: Vector3, size: Vector3, turn: float) -> void:
 	var way: Basis = Basis(Vector3.UP, turn)
 	var mid: Vector3 = at + Vector3(0.0, size.y * 0.5, 0.0)
+	kit.finish(MeshKit.Finish.CLOTH)
 	kit.box(mid, size, CARD, way)
-	kit.box(mid, Vector3(size.x * 0.22, size.y + 0.02, size.z + 0.02), CARD.darkened(0.16), way)
+	kit.box(mid, Vector3(size.x + 0.02, size.y + 0.02, size.z * 0.16), CARD.darkened(0.25), way)
 	kit.box(
-		mid + way * Vector3(size.x * 0.28, -size.y * 0.1, 0.0),
-		Vector3(size.x * 0.3, size.y * 0.36, size.z + 0.03),
-		tape,
+		mid + way * Vector3(0.0, -size.y * 0.1, size.z * 0.3),
+		Vector3(size.x + 0.03, size.y * 0.3, size.z * 0.24),
+		Color("a89c7f"),
 		way
 	)
 	kit.box(
-		mid + way * Vector3(0.0, -size.y * 0.1, size.z * 0.22),
-		Vector3(size.x + 0.03, size.y * 0.36, size.z * 0.3),
-		tape,
+		mid + way * Vector3(size.x * 0.26, -size.y * 0.1, 0.0),
+		Vector3(size.x * 0.26, size.y * 0.3, size.z + 0.03),
+		Color("a89c7f"),
 		way
 	)
 
 
-static func _trunk(kit: MeshKit, at: Vector3, size: Vector3, color: Color) -> void:
-	var mid: Vector3 = at + Vector3(0.0, size.y * 0.5, 0.0)
-	kit.bevel_box(mid, size, 0.16, color)
-	var long_x: bool = size.x > size.z
-	for part: float in [-0.3, 0.3]:
-		var band: Vector3 = Vector3(0.2, size.y + 0.04, size.z + 0.04)
-		var off: Vector3 = Vector3(size.x * part, 0.0, 0.0)
-		if not long_x:
-			band = Vector3(size.x + 0.04, size.y + 0.04, 0.2)
-			off = Vector3(0.0, 0.0, size.z * part)
-		kit.box(mid + off, band, BRASS.darkened(0.15))
-	var lock: Vector3 = Vector3(0.0, size.y * 0.1, size.z * 0.5 + 0.04)
-	if not long_x:
-		lock = Vector3(size.x * 0.5 + 0.04, size.y * 0.1, 0.0)
-	kit.box(mid + lock, Vector3(0.34, 0.34, 0.34) * 0.8, BRASS)
-
-
+## A rocking horse whose paint came off, with a mane of real hair.
 static func _horse(kit: MeshKit, at: Vector3) -> void:
-	var coat: Color = Color("e8dcc6")
-	var red: Color = Color("c9443c")
+	var coat: Color = Color("8f8672")
+	var dark: Color = Color("3a2c24")
+	var red: Color = Color("6b2a26")
+	kit.finish(MeshKit.Finish.WOOD)
 	for side: float in [-0.35, 0.35]:
 		for piece: int in 7:
-			var t: float = float(piece) / 6.0 * 2.0 - 1.0
-			kit.box(
-				at + Vector3(side, 0.08 + t * t * 0.3, t * 1.15),
-				Vector3(0.12, 0.12, 0.42),
-				red,
-				Basis(Vector3.RIGHT, -t * 0.5)
-			)
+			var t: float = float(piece) / 3.0 - 1.0
+			var spot: Vector3 = at + Vector3(side, 0.08 + t * t * 0.3, t * 1.15)
+			kit.box(spot, Vector3(0.12, 0.12, 0.42), red, Basis(Vector3.RIGHT, -t * 0.5))
 		for leg: float in [-0.5, 0.5]:
-			kit.cylinder(at + Vector3(side * 0.85, 0.55, leg), 0.1, 0.9, coat, 8)
-	kit.ball(at + Vector3(0.0, 1.2, 0.0), Vector3(0.42, 0.42, 0.8), coat, 14, 8)
-	var neck: Basis = Basis(Vector3.RIGHT, 0.6)
-	kit.cylinder(at + Vector3(0.0, 1.65, 0.7), 0.3, 0.95, coat, 10, 0.2, neck)
-	kit.ball(at + Vector3(0.0, 2.1, 1.1), Vector3(0.22, 0.24, 0.42), coat, 10, 6, neck)
-	for tuft: int in 5:
-		kit.ball(
-			at + Vector3(0.0, 1.55 + float(tuft) * 0.16, 0.42 + float(tuft) * 0.12),
-			Vector3(0.1, 0.17, 0.14),
-			red,
-			8,
-			5
+			var hip: Vector3 = at + Vector3(side * 0.6, 1.05, leg * 0.9)
+			var knee: Vector3 = at + Vector3(side * 0.85, 0.62, leg * 1.35)
+			kit.rod(hip, knee, 0.16, 0.09, coat, 9)
+			kit.rod(knee, at + Vector3(side * 0.95, 0.2, leg * 1.5), 0.085, 0.07, coat, 8)
+	kit.ball(at + Vector3(0.0, 1.2, 0.0), Vector3(0.38, 0.4, 0.82), coat, 18, 10)
+	kit.rod(at + Vector3(0.0, 1.35, 0.55), at + Vector3(0.0, 2.05, 0.95), 0.33, 0.19, coat, 12)
+	kit.rod(at + Vector3(0.0, 2.1, 0.88), at + Vector3(0.0, 1.78, 1.42), 0.22, 0.12, coat, 12)
+	for side: float in [-1.0, 1.0]:
+		kit.rod(
+			at + Vector3(side * 0.1, 2.2, 0.86),
+			at + Vector3(side * 0.13, 2.42, 0.86),
+			0.06,
+			0.01,
+			coat,
+			6
 		)
-	kit.ball(at + Vector3(0.0, 1.2, -0.95), Vector3(0.12, 0.4, 0.16), red, 8, 5)
-	kit.bevel_box(at + Vector3(0.0, 1.62, 0.0), Vector3(0.7, 0.16, 0.6), 0.06, red)
+	kit.finish(MeshKit.Finish.CLOTH)
+	for tuft: int in 8:
+		var t: float = float(tuft) / 7.0
+		var root: Vector3 = at + Vector3(0.0, 2.3, 0.78).lerp(Vector3(0.0, 1.5, 0.3), t)
+		kit.rod(
+			root, root + Vector3(0.12 * sin(float(tuft) * 2.0), -0.34, -0.14), 0.08, 0.02, dark, 6
+		)
+	kit.rod(at + Vector3(0.0, 1.3, -0.78), at + Vector3(0.06, 0.7, -1.2), 0.12, 0.03, dark, 8)
+	kit.box(at + Vector3(0.0, 1.6, 0.02), Vector3(0.62, 0.1, 0.62), red)
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.rod(at + Vector3(-0.24, 1.9, 1.16), at + Vector3(0.24, 1.9, 1.16), 0.03, 0.03, BRASS, 6)
 
 
 ## The toy box of this room stands in the middle: a small open suitcase, as big as its cell.
-static func _suitcase() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+static func _suitcase(kit: MeshKit) -> void:
 	var center: Vector3 = RoomSpace.cell_center(RoomCatalog.goal(RoomCatalog.Room.ATTIC))
 	var wide: float = 0.94
 	var high: float = 0.34
-	kit.box(center + Vector3(0.0, 0.03, 0.0), Vector3(wide, 0.06, wide), LEATHER.darkened(0.4))
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.box(center + Vector3(0.0, 0.03, 0.0), Vector3(wide, 0.06, wide), LEATHER.darkened(0.5))
 	for side: float in [-1.0, 1.0]:
 		var edge: float = side * wide * 0.5
+		kit.finish(MeshKit.Finish.CLOTH)
 		kit.box(center + Vector3(edge, high * 0.5, 0.0), Vector3(0.09, high, wide), LEATHER)
 		kit.box(center + Vector3(0.0, high * 0.5, edge), Vector3(wide, high, 0.09), LEATHER)
+		kit.finish(MeshKit.Finish.BRASS)
 		for other: float in [-1.0, 1.0]:
-			kit.box(
-				center + Vector3(edge, high * 0.5, other * wide * 0.5),
-				Vector3(0.17, high + 0.06, 0.17),
-				BRASS
-			)
+			var corner: Vector3 = center + Vector3(edge, high * 0.5, other * wide * 0.5)
+			kit.box(corner, Vector3(0.15, high + 0.05, 0.15), BRASS)
 	# The lid leans back on the side away from both cameras.
 	var lean: Basis = Basis(Vector3.UP, -PI * 0.25) * Basis(Vector3.RIGHT, -0.5)
 	var hinge: Vector3 = center + Vector3(-0.38, high + 0.3, -0.38)
-	kit.box(hinge, Vector3(0.95, 0.72, 0.1), LEATHER.lightened(0.08), lean)
-	kit.box(hinge + lean * Vector3(0.0, 0.0, 0.06), Vector3(0.8, 0.56, 0.02), Color("e9c9a0"), lean)
-	kit.cylinder(
-		hinge + lean * Vector3(0.0, 0.0, 0.09), 0.2, 0.03, BRASS, 5, -1.0, lean * ToyModels.FORWARD
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.box(hinge, Vector3(0.95, 0.72, 0.1), LEATHER, lean)
+	kit.box(hinge + lean * Vector3(0.0, 0.0, 0.06), Vector3(0.8, 0.56, 0.02), Color("a08f6c"), lean)
+	kit.box(
+		hinge + lean * Vector3(0.12, 0.06, 0.075),
+		Vector3(0.3, 0.22, 0.01),
+		Color("5f6a62"),
+		lean * Basis(Vector3.BACK, 0.15)
 	)
-	kit.ball(center + Vector3(-0.16, 0.36, 0.14), Vector3.ONE * 0.21, Color("2f7fe6"), 12, 7)
-	kit.ball(center + Vector3(0.2, 0.36, -0.1), Vector3.ONE * 0.19, Color("ffc61a"), 12, 7)
+	kit.finish(MeshKit.Finish.TIN)
+	kit.ball(center + Vector3(-0.16, 0.34, 0.14), Vector3.ONE * 0.21, GameColors.TOYS[1], 14, 8)
+	kit.ball(center + Vector3(0.2, 0.34, -0.12), Vector3.ONE * 0.19, GameColors.TOYS[0], 14, 8)
+	kit.finish(MeshKit.Finish.WOOD)
 	kit.box(
 		center + Vector3(0.2, 0.36, 0.22),
-		Vector3(0.24, 0.24, 0.24),
-		Color("3dba5c"),
+		Vector3.ONE * 0.24,
+		Color("a08355"),
 		Basis(Vector3.UP, 0.6)
 	)
-	kit.ball(center + Vector3(-0.18, 0.38, -0.18), Vector3.ONE * 0.17, Color("e5383b"), 10, 6)
-	return kit.commit()
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.rod(
+		center + Vector3(-0.3, 0.3, -0.1),
+		center + Vector3(-0.05, 0.62, -0.22),
+		0.03,
+		0.06,
+		BRASS,
+		8
+	)
 
 
 ## The frame and the lid of the trapdoor and what lies around the quilt.
-static func _junk() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+static func _junk(kit: MeshKit) -> void:
 	var trap: Vector3 = Vector3(0.0, 0.05, HALF.y + 1.15)
+	kit.finish(MeshKit.Finish.WOOD)
 	for side: float in [-1.0, 1.0]:
 		kit.box(trap + Vector3(side * 1.4, 0.0, 0.0), Vector3(0.22, 0.12, 2.0), BEAM)
 		kit.box(trap + Vector3(0.0, 0.0, side * 0.94), Vector3(3.0, 0.12, 0.2), BEAM)
@@ -276,54 +339,67 @@ static func _junk() -> ArrayMesh:
 		kit.box(trap + Vector3(side * 0.5, 0.2, 0.5), Vector3(0.14, 0.7, 0.16), CARD)
 	kit.box(trap + Vector3(0.0, 0.22, 0.5), Vector3(1.0, 0.12, 0.12), CARD)
 	for board: int in 3:
-		kit.box(
-			trap + Vector3(2.8, 0.04, -0.5 + float(board) * 0.55),
-			Vector3(2.3, 0.12, 0.5),
-			WALL.lightened(0.05 * float(board))
-		)
+		var at: Vector3 = trap + Vector3(2.8, 0.04, -0.5 + float(board) * 0.55)
+		kit.box(at, Vector3(2.3, 0.12, 0.5), WALL.lightened(0.05 * float(board)))
 	kit.box(trap + Vector3(2.2, 0.12, 0.05), Vector3(0.2, 0.06, 1.6), BEAM)
-	# Right of the quilt: a ball of wool, a chess pawn, marbles, a fan of cards, a key.
-	kit.ball(Vector3(8.4, 0.62, -5.6), Vector3.ONE * 0.62, Color("d9534f"), 16, 9)
-	for loop: int in 4:
-		var spin: Basis = Basis(Vector3(1.0, 0.4 * float(loop), 0.6).normalized(), float(loop))
-		kit.cylinder(Vector3(8.4, 0.62, -5.6), 0.645, 0.08, Color("f08a7a"), 18, -1.0, spin)
-	for knot: int in 9:
-		kit.ball(
-			Vector3(7.7 - 0.14 * sin(float(knot)), 0.05, -5.0 + float(knot) * 0.26),
-			Vector3(0.05, 0.05, 0.17),
-			Color("d9534f"),
-			6,
-			4
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.rod(
+		trap + Vector3(3.7, 0.14, -0.2),
+		trap + Vector3(3.7, 0.14, 0.3),
+		0.05,
+		0.05,
+		Color("6a6c6f"),
+		6
+	)
+	# In front of the quilt: a lantern, wool, chessmen, cards and a torch.
+	_lantern(kit, Vector3(8.6, 0.0, -6.6))
+	kit.finish(MeshKit.Finish.CLOTH)
+	var wool: Vector3 = Vector3(7.9, 0.5, -3.6)
+	kit.ball(wool, Vector3.ONE * 0.5, Color("6a3431"), 16, 9)
+	for loop: int in 9:
+		var spin: Basis = Basis(
+			Vector3(1.0, 0.4 * float(loop), 0.6).normalized(), float(loop) * 1.3
 		)
-	for pawn: int in 2:
-		var at: Vector3 = Vector3(8.0 + float(pawn) * 0.9, 0.0, -0.6 + float(pawn) * 0.7)
-		var tone: Color = Color("f2e6cf") if pawn == 0 else Color("4a3340")
-		kit.cylinder(at + Vector3(0.0, 0.1, 0.0), 0.34, 0.2, tone, 16)
-		kit.cylinder(at + Vector3(0.0, 0.5, 0.0), 0.25, 0.65, tone, 14, 0.12)
-		kit.ball(at + Vector3(0.0, 0.95, 0.0), Vector3.ONE * 0.23, tone, 12, 7)
-	for card: int in 4:
-		var turn: Basis = Basis(Vector3.UP, -0.5 + float(card) * 0.32)
-		var at: Vector3 = (
-			Vector3(8.3, 0.03 + float(card) * 0.015, 3.6) + turn * Vector3(0.0, 0.0, 0.5)
-		)
-		kit.box(at, Vector3(0.75, 0.02, 1.1), Color("f7f0e0"), turn)
-		var pip: Color = Color("c9443c") if card % 2 == 0 else GameColors.INK
-		kit.box(
-			at + Vector3(0.0, 0.014, 0.0),
-			Vector3(0.24, 0.01, 0.24),
-			pip,
-			turn * Basis(Vector3.UP, 0.78)
-		)
-	for marble: int in 5:
-		kit.ball(
-			Vector3(7.5 + sin(float(marble) * 2.4) * 0.5, 0.17, 6.4 + float(marble) * 0.42),
-			Vector3.ONE * 0.17,
-			GameColors.brick(marble),
-			10,
+		kit.cylinder(wool, 0.515, 0.05, Color("7d4139"), 20, -1.0, spin)
+	FloorFinds.chessman(kit, Vector3(7.6, 0.0, -0.8), 0.9, true, Color("a08355"))
+	FloorFinds.chessman(kit, Vector3(8.5, 0.0, 0.1), 0.9, false, Color("33251c"))
+	FloorFinds.cards(kit, Vector3(8.0, 0.0, 3.4), 0.2)
+	FloorFinds.spool(kit, Vector3(7.7, 0.0, 6.6), 1.0, Color("3f5a6a"), 0.5)
+	FloorFinds.keys(kit, Vector3(-5.6, 0.0, 9.8), 1.0)
+	FloorFinds.shoe(kit, Vector3(-3.2, 0.0, 10.4), 1.2, 0.5, Color("4a3626"))
+
+
+## A stable lantern left on the floor: the second light of the attic.
+static func _lantern(kit: MeshKit, at: Vector3) -> void:
+	var tin: Color = Color("4a4f4c")
+	kit.finish(MeshKit.Finish.TIN)
+	var foot: Array[Vector2] = [
+		Vector2(0.5, 0.0), Vector2(0.52, 0.08), Vector2(0.44, 0.34), Vector2(0.3, 0.4)
+	]
+	kit.turned(at, foot, tin, 20)
+	var hat: Array[Vector2] = [
+		Vector2(0.42, 0.0),
+		Vector2(0.3, 0.16),
+		Vector2(0.18, 0.2),
+		Vector2(0.18, 0.34),
+		Vector2(0.0, 0.36)
+	]
+	kit.turned(at + Vector3(0.0, 1.12, 0.0), hat, tin, 20)
+	kit.finish(MeshKit.Finish.LAMP)
+	var glass: Array[Vector2] = [Vector2(0.24, 0.0), Vector2(0.31, 0.3), Vector2(0.22, 0.72)]
+	kit.turned(at + Vector3(0.0, 0.4, 0.0), glass, Color("ffae58"), 18)
+	kit.finish(MeshKit.Finish.STEEL)
+	for side: float in [-1.0, 1.0]:
+		kit.rod(
+			at + Vector3(side * 0.44, 0.3, 0.0),
+			at + Vector3(side * 0.44, 1.2, 0.0),
+			0.03,
+			0.03,
+			STEEL,
 			6
 		)
-	kit.cylinder(Vector3(-5.2, 0.05, 10.0), 0.32, 0.08, BRASS, 14)
-	kit.box(Vector3(-4.3, 0.05, 10.0), Vector3(1.4, 0.08, 0.14), BRASS)
-	for tooth: int in 2:
-		kit.box(Vector3(-3.75 + float(tooth) * 0.24, 0.05, 10.18), Vector3(0.12, 0.08, 0.3), BRASS)
-	return kit.commit()
+	for piece: int in 8:
+		var a: float = PI * float(piece) / 8.0
+		var b: float = PI * float(piece + 1) / 8.0
+		var from: Vector3 = at + Vector3(cos(a) * 0.48, 1.2 + sin(a) * 0.62, 0.0)
+		kit.rod(from, at + Vector3(cos(b) * 0.48, 1.2 + sin(b) * 0.62, 0.0), 0.025, 0.025, STEEL, 5)

@@ -80,13 +80,15 @@ func _full_game() -> bool:
 
 
 func _build_title() -> void:
-	_title_box.add_theme_constant_override("separation", -6)
+	_title_box.add_theme_constant_override("separation", 4)
 	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_box.draw.connect(_draw_title_shade.bind(_title_shade()))
 	_content.add_child(_title_box)
 	var title: Label = Label.new()
 	title.name = "Title"
 	title.theme_type_variation = &"TitleLabel"
 	title.text = "GAME_TITLE"
+	title.uppercase = true
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_box.add_child(title)
 	var tagline: Label = Label.new()
@@ -94,8 +96,28 @@ func _build_title() -> void:
 	tagline.text = "MENU_TAGLINE"
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tagline.add_theme_color_override("font_outline_color", Palette.BACKGROUND_DEEP)
-	tagline.add_theme_constant_override("outline_size", 18)
+	tagline.add_theme_constant_override("outline_size", 6)
 	_title_box.add_child(tagline)
+
+
+## Shade behind the title, so that its thin letters read on every wall.
+static func _title_shade() -> Texture2D:
+	var fade: Gradient = Gradient.new()
+	fade.set_color(0, Color(Palette.BACKGROUND_DEEP, 0.72))
+	fade.set_color(1, Color(Palette.BACKGROUND_DEEP, 0.0))
+	var shade: GradientTexture2D = GradientTexture2D.new()
+	shade.gradient = fade
+	shade.fill = GradientTexture2D.FILL_RADIAL
+	shade.fill_from = Vector2(0.5, 0.5)
+	shade.fill_to = Vector2(1.0, 0.5)
+	return shade
+
+
+func _draw_title_shade(shade: Texture2D) -> void:
+	var around: Vector2 = _title_box.size * Vector2(0.4, 0.9)
+	_title_box.draw_texture_rect(
+		shade, Rect2(-around, _title_box.size + around * 2.0), false, Color.WHITE
+	)
 
 
 func _build_panel() -> void:
@@ -134,10 +156,10 @@ func _build_panel() -> void:
 	_tiles.add_theme_constant_override("h_separation", 12)
 	_tiles.add_theme_constant_override("v_separation", 12)
 	column.add_child(_tiles)
-	_rooms = _tile("Rooms", MenuIcon.Kind.ROOMS, "MENU_ROOMS", BrickHeader.GREEN)
-	_puzzles = _tile("Puzzles", MenuIcon.Kind.PUZZLE, "MENU_PUZZLES", BrickHeader.BLUE)
-	_challenges = _tile("Challenges", MenuIcon.Kind.CALENDAR, "MENU_CHALLENGES", BrickHeader.RED)
-	_shelf = _tile("Shelf", MenuIcon.Kind.SHELF, "MENU_SHELF_SHORT", BrickHeader.ORANGE)
+	_rooms = _tile("Rooms", MenuIcon.Kind.ROOMS, "MENU_ROOMS", PageHead.GREEN)
+	_puzzles = _tile("Puzzles", MenuIcon.Kind.PUZZLE, "MENU_PUZZLES", PageHead.BLUE)
+	_challenges = _tile("Challenges", MenuIcon.Kind.CALENDAR, "MENU_CHALLENGES", PageHead.RED)
+	_shelf = _tile("Shelf", MenuIcon.Kind.SHELF, "MENU_SHELF_SHORT", PageHead.ORANGE)
 	_rooms.pressed.connect(_on_rooms)
 	_puzzles.pressed.connect(_on_puzzles)
 	_challenges.pressed.connect(_on_challenges)

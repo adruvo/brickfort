@@ -83,14 +83,6 @@ const SWARM: Array[int] = [
 ## Long-legs step over the bricks, so they have the room beside the way too: four files instead of
 ## two, the far ones this many times farther out.
 const STRIDE_FILES: Array[float] = [1.9, 1.9, 0.65, 0.65]
-## Dark bugs have a light rim around the dark one: they cross dark floors. On pale ones it would
-## tie a crowd together like a net.
-const DARK: Array[int] = [
-	EnemyCatalog.Kind.ANT,
-	EnemyCatalog.Kind.SPIDER,
-	EnemyCatalog.Kind.BEETLE,
-	EnemyCatalog.Kind.ROACH,
-]
 ## The bug closest to the toy box stands before the others: this much nearer to the camera.
 const FRONT_LIFT: float = 0.45
 const BAR_SIZE: float = 0.95
@@ -166,7 +158,7 @@ func _ready() -> void:
 			_boss_of_kind.append(int(EnemyCatalog.is_boss(kind)))
 	for kind: int in MESH_KINDS:
 		var boss: bool = EnemyCatalog.is_boss(kind)
-		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if boss else CAPACITY, DARK.has(kind))
+		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if boss else CAPACITY)
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
 	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
 	_used.resize(_multis.size())
@@ -558,7 +550,7 @@ func turn(slot: int) -> float:
 	return _yaw[slot] if slot < _yaw.size() else 0.0
 
 
-func _add_model(mesh: ArrayMesh, capacity: int, dark: bool = false) -> void:
+func _add_model(mesh: ArrayMesh, capacity: int) -> void:
 	var multi: MultiMesh = MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_custom_data = true
@@ -573,7 +565,7 @@ func _add_model(mesh: ArrayMesh, capacity: int, dark: bool = false) -> void:
 	_multis.append(multi)
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = GameMaterials.enemy(capacity == BOSS_CAPACITY, dark)
+	instance.material_override = GameMaterials.bug(capacity == BOSS_CAPACITY)
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
 	# The same bugs once more, only where something hides them.

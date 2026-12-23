@@ -137,7 +137,7 @@ func test_results_lead_to_the_next_goal() -> void:
 	results.next_button().pressed.emit()
 	assert_int(steps.size()).is_equal(1)
 	assert_int(steps[0].kind).is_not_equal(NextStep.Kind.FIRST_RUN)
-	assert_str(_texts(results)).contains("Step 1 of the difficulty ladder is open!")
+	assert_str(_texts(results)).contains("Step 1 of the difficulty ladder is open.")
 	assert_object(results.find_child("Earned_first_win", true, false)).is_not_null()
 
 

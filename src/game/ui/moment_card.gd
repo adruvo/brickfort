@@ -1,6 +1,6 @@
 class_name MomentCard
 extends Control
-## A ribbon across the room for the big moments: a boss with its name as it steps in, a boss that
+## A dark band across the room for the big moments: a boss with its name as it steps in, a boss that
 ## fell, the end of a run. It slides in, stays a moment and leaves by itself. It takes no input.
 
 const HIGH: float = 156.0
@@ -26,7 +26,7 @@ func _init() -> void:
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_color_override("font_color", Palette.LIGHT)
 		add_child(label)
 	_title.theme_type_variation = &"HeaderLabel"
 	_line.theme_type_variation = &"LightLabel"
@@ -49,13 +49,11 @@ static func create(
 
 func _build(tone: Color, pictured: bool) -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(tone, 0.94)
-	box.border_color = Palette.SURFACE
-	box.border_width_top = 5
-	box.border_width_bottom = 5
-	box.set_corner_radius_all(26)
-	box.border_width_left = 5
-	box.border_width_right = 5
+	box.bg_color = Color(Palette.BACKGROUND_DEEP, 0.92)
+	box.border_color = tone
+	box.border_width_top = 2
+	box.border_width_bottom = 2
+	box.set_corner_radius_all(2)
 	box.shadow_color = Color(Palette.BACKGROUND_DEEP, 0.4)
 	box.shadow_size = 18
 	_band.add_theme_stylebox_override("panel", box)
@@ -127,14 +125,14 @@ func play(seconds: float) -> void:
 		tween
 		. parallel()
 		. tween_property(self, "scale", Vector2.ONE, SLIDE)
-		. set_trans(Tween.TRANS_BACK)
+		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_OUT)
 	)
 	(
 		tween
 		. parallel()
 		. tween_property(_picture, "scale", Vector2.ONE, SLIDE * 2.0)
-		. set_trans(Tween.TRANS_BACK)
+		. set_trans(Tween.TRANS_CUBIC)
 		. set_ease(Tween.EASE_OUT)
 	)
 	tween.tween_interval(seconds)

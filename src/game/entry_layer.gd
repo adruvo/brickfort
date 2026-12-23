@@ -5,8 +5,8 @@ extends Node3D
 ## walked out of the bed or a door that the tray or the top bar hides, and a new player had to guess
 ## where the way starts. A door that opens later pops in with the wave that uses it.
 
-const RED: Color = Color("ff4a3a")
-const PALE: Color = Color("fff3e6")
+const RED: Color = Color("a8402e")
+const PALE: Color = Color("e2ddd0")
 ## How far the marker sits outside the entry cell, in cells.
 const OUT: float = 0.95
 const NUDGE_SPEED: float = 1.8
@@ -46,7 +46,7 @@ func _ready() -> void:
 		var plane: PlaneMesh = PlaneMesh.new()
 		plane.size = Vector2(1.9, 1.9)
 		ring.mesh = plane
-		var material: ShaderMaterial = GameMaterials.ring(RED, 0.34, true)
+		var material: ShaderMaterial = GameMaterials.ring(RED, 0.12, true)
 		material.set_shader_parameter("outline", 1.0)
 		ring.material_override = material
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -54,7 +54,7 @@ func _ready() -> void:
 		mark.add_child(ring)
 		var arrow: MeshInstance3D = MeshInstance3D.new()
 		arrow.mesh = arrow_mesh
-		arrow.material_override = GameMaterials.plastic()
+		arrow.material_override = GameMaterials.surface()
 		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mark.add_child(arrow)
 		_counts.append(_make_count(mark))
@@ -124,7 +124,7 @@ static func _make_count(mark: Node3D) -> Label3D:
 	label.font_size = 72
 	label.outline_size = 26
 	label.modulate = PALE
-	label.outline_modulate = Color("8c1d22")
+	label.outline_modulate = Color("120d0b")
 	label.pixel_size = 0.0085
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true

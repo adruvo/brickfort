@@ -1,5 +1,5 @@
 // Where a shot lands, on a small card that faces the camera. One shape per kind of hit:
-// 0 star, 1 splash with drops, 2 splat, 3 spark ring, 4 cloud of a pop.
+// 0 star of four thin rays, 1 splash with drops, 2 splat, 3 spark ring, 4 cloud of a pop.
 // All hits are one MultiMesh (FxCards): the color of the instance and INSTANCE_CUSTOM: x = fade, runs
 // from 1 to 0, y = style, z = turn, differs from hit to hit, w = alpha.
 shader_type spatial;

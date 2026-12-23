@@ -1,7 +1,7 @@
 class_name FlickAim
 extends RefCounted
 ## Finds the bug the player means: under the mouse, under a finger or beside the rug cursor. The
-## glove of the room (FlickHand) follows it.
+## hand of the room (FlickHand) follows it.
 
 ## How far beside a bug a click or a finger still means it, in cells, and the rug cursor.
 const MOUSE: float = 0.7
@@ -16,7 +16,7 @@ var pointer: Vector2 = Vector2(-1.0, -1.0)
 var _turn: int = 0
 
 
-## The glove goes to the bug the player means now. Bugs walk on under a mouse that rests, so it
+## The hand goes to the bug the player means now. Bugs walk on under a mouse that rests, so it
 ## looks every second frame.
 func follow(build: BuildInput, by_mouse: bool) -> void:
 	_turn += 1

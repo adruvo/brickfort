@@ -197,8 +197,8 @@ func _draw() -> void:
 	var tint: Color = Palette.ACCENT_BRIGHT if _bar == 1 else Palette.STAR
 	var bar: Rect2 = Rect2(24.0, size.y - 32.0, size.x - 48.0, 20.0)
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.set_corner_radius_all(10)
-	box.bg_color = Color(Palette.SURFACE, 0.2)
+	box.set_corner_radius_all(1)
+	box.bg_color = Color(Palette.LIGHT, 0.2)
 	draw_style_box(box, bar)
 	box.bg_color = tint
 	bar.size.x = maxf(bar.size.x * clampf(share, 0.0, 1.0), 24.0)

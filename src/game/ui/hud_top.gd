@@ -9,7 +9,7 @@ const ICON: float = 44.0
 const LETTERS: int = 38
 const LETTERS_LEAST: int = 26
 const STATS_HIGH: float = 56.0
-const SHADE: Color = Color("2a1a1c")
+const SHADE: Color = Color("07080b")
 
 var speed_button: Button = Button.new()
 var pause_button: Button = Button.new()
@@ -122,7 +122,6 @@ func _refresh_walk(sim: TdSim, placing: bool, walk_after: int) -> void:
 	if placing and walk_after >= 0 and walk_after != _walk_now:
 		_walk.text += " > %d" % walk_after
 		tone = Palette.positive() if walk_after > _walk_now else Palette.negative()
-		tone = tone.lightened(0.55)
 	_walk.add_theme_color_override("font_color", tone)
 
 
@@ -152,7 +151,7 @@ func _stat(icon: HudIcon, label: Label) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", TrayLook.CREAM)
 	label.add_theme_color_override("font_outline_color", SHADE)
-	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_constant_override("outline_size", 5)
 	stats.add_child(label)
 	_numbers.append(label)
 

@@ -72,7 +72,7 @@ PAUSE_RESTART_TITLE,Start this run over?,Začať túto hru odznova?
 PAUSE_RESTART_TEXT,"The bricks and toys of this run are lost. The new run has the same room, step and rules.","Kocky a hračky tejto hry sa stratia. Nová hra má rovnakú miestnosť, stupeň a pravidlá."
 PAUSE_RESTART_CONFIRM,Start over,Odznova
 PAUSE_STEP,Step {step},Stupeň {step}
-TOAST_NEW_BEST,New best score!,Nové najlepšie skóre!
+TOAST_NEW_BEST,New best score.,Nové najlepšie skóre.
 TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
@@ -95,6 +95,8 @@ HUD_START,Start wave {wave},Spustiť vlnu {wave}
 HUD_BUGS_LEFT,Bugs left: {count},Zostáva chrobákov: {count}
 HUD_WAVE_LEFT,"Wave {wave}, bugs left: {count}","Vlna {wave}, zostáva chrobákov: {count}"
 HUD_TOWER,{name} - level {level},{name} - úr. {level}
+HUD_TURN,Wind it tighter,Natiahni pružinu
+HUD_TURN_TEXT,"{percent}% stronger. Turn {turn} of {max}, endless runs only.","O {percent} % silnejšia. Otočka {turn} z {max}, len v hre bez konca."
 HUD_MAX_LEVEL,This toy has everything. Nothing left to upgrade.,Táto hračka má všetko. Už niet čo vylepšiť.
 HUD_SELL,Sell,Predať
 HUD_SELL_SURE,Sell it?,Predať?
@@ -111,7 +113,8 @@ HUD_OUTSIDE,The brick must lie on the rug.,Kocka musí ležať na koberci.
 HUD_NEEDS_BRICK,Toys stand on bricks. Tap a brick.,Hračky stoja na kockách. Ťukni na kocku.
 HUD_NEEDS_BRICK_PAD,Toys stand on bricks. Move to a brick.,Hračky stoja na kockách. Prejdi na kocku.
 HUD_NO_COINS,Not enough coins.,Nemáš dosť mincí.
-HUD_DEFEND,You have coins. Add or upgrade a toy!,Máš mince. Pridaj alebo vylepši hračku!
+HUD_FLICKS,Tap to flick,Ťukni a cvrnkni
+HUD_DEFEND,You have coins. Add or upgrade a toy.,Máš mince. Pridaj alebo vylepši hračku.
 HUD_PICK_BRICK,Pick a brick and make the bugs walk more than {steps} steps.,Vyber kocku a donúť chrobáky prejsť viac ako {steps} krokov.
 HUD_PICK_BRICKS,Pick a brick. Bricks to place: {count},Vyber kocku. Zostáva položiť: {count}
 HUD_READY,Add toys or start the wave.,Pridaj hračky alebo spusti vlnu.
@@ -129,7 +132,7 @@ TIP_BRICK,Drag a brick onto the rug. Bugs must walk around bricks.,Potiahni kock
 TIP_PLACE,"Put it in their way. Tap the brick to turn it, then press Place.","Polož ju chrobákom do cesty. Ťuknutím ju otočíš, potom stlač Položiť."
 TIP_TOY,Now pick the tin soldier. Toys stand on bricks and shoot.,Teraz vyber cínového vojačika. Hračky stoja na kockách a strieľajú.
 TIP_TOY_PLACE,"Tap a brick near the path of the bugs, best at a bend.","Ťukni na kocku blízko cesty chrobákov, najlepšie pri zákrute."
-TIP_START,Put a second soldier there and start the wave. No bug may reach the toy box!,Postav tam ešte druhého vojačika a spusti vlnu. Nepusť chrobáky k debne!
+TIP_START,Put a second soldier there and start the wave. No bug may reach the toy box.,Postav tam ešte druhého vojačika a spusti vlnu. Nepusť chrobáky k debne.
 TIP_MAZE,A longer path gives your toys more time. The blue arrows show the new path.,Dlhšia cesta dá hračkám viac času. Modré šípky ukazujú novú cestu.
 TIP_UPGRADE,Tap a toy to upgrade it. You pick one of two ways and it stays.,"Ťukni na hračku a vylepši ju. Vyber jednu z dvoch ciest, druhá sa zavrie."
 TIP_BRICK_PAD,Pick a brick with {accept} and move it onto the rug. Bugs must walk around bricks.,Vyber kocku tlačidlom {accept} a presuň ju na koberec. Chrobáky musia kocky obchádzať.
@@ -137,11 +140,11 @@ TIP_PLACE_PAD,"Put it in their way. {turn} turns it, {accept} places it.","Polo�
 TIP_TOY_PLACE_PAD,"Move to a brick near the path of the bugs, best at a bend, and press {accept}.","Prejdi na kocku blízko cesty chrobákov, najlepšie pri zákrute, a stlač {accept}."
 TIP_UPGRADE_PAD,{turn} turns on the rug cursor. Move to a toy and press {accept} to upgrade it. You pick one of two ways and it stays.,"{turn} zapne kurzor na koberci. Prejdi na hračku, stlač {accept} a vylepši ju. Vyber jednu z dvoch ciest, druhá sa zavrie."
 TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
-TOAST_WAVE_CLEARED,Wave {wave} cleared! +{coins} coins,Vlna {wave} odrazená! +{coins} mincí
+TOAST_WAVE_CLEARED,Wave {wave} cleared. +{coins} coins,Vlna {wave} odrazená. +{coins} mincí
 STICKER_TITLE,Pick a sticker,Vyber si nálepku
 STICKER_HINT,It stays with you until the end of this run.,Zostane ti do konca tejto hry.
 STICKER_GOLD_STAR_NAME,Gold star,Zlatá hviezda
-STICKER_GOLD_STAR_TEXT,Every 10th popped bug drops 10 extra coins.,Každý 10. chrobák prinesie 10 mincí navyše.
+STICKER_GOLD_STAR_TEXT,Every 10th beaten bug drops 10 extra coins.,Každý 10. chrobák prinesie 10 mincí navyše.
 STICKER_SHARP_PENCIL_NAME,Sharp pencil,Ostrá ceruzka
 STICKER_SHARP_PENCIL_TEXT,The first hit on an unhurt bug counts double.,Prvý zásah do zdravého chrobáka platí dvojnásobne.
 STICKER_RUBBER_BAND_NAME,Rubber band,Gumička
@@ -182,7 +185,7 @@ UNLOCK_BRICKS_FANCY_NAME,Fancy bricks,Zvláštne kocky
 UNLOCK_BRICKS_FANCY_TEXT,Two big brick shapes for trickier mazes: the cross and the cup.,Dva veľké tvary kociek pre zložitejšie bludiská: kríž a miska.
 UNLOCK_STICKERS_B_NAME,Sticker sheet B,Hárok nálepiek B
 UNLOCK_STICKERS_B_TEXT,"Seven new stickers: bubble gum, glitter, price tag, wet paint, jam jar, guard dog and twins.","Sedem nových nálepiek: žuvačka, trblietky, cenovka, čerstvá farba, pohár lekváru, strážny pes a dvojičky."
-UPSELL_TITLE,Four more rooms are waiting!,Čakajú ďalšie štyri miestnosti!
+UPSELL_TITLE,Four more rooms are waiting.,Čakajú ďalšie štyri miestnosti.
 UPSELL_TEXT,Thank you for playing the free bedroom. The full game puts more on the shelf:,Ďakujeme za hru v detskej izbe. Plná hra má na polici viac:
 UPSELL_POINT_TOYS,"Kitchen, bathroom, attic and garden: each with its own rule, new bugs and a boss","Kuchyňa, kúpeľňa, povala a záhrada: každá s vlastným pravidlom, novými chrobákmi a bossom"
 UPSELL_POINT_BRICKS,"Ten more toys, four more sticker sheets and fancy bricks","Ďalších desať hračiek, štyri hárky nálepiek a zvláštne kocky"
@@ -192,20 +195,20 @@ UPSELL_BUY,Unlock the full game,Odomknúť plnú hru
 UPSELL_WISHLIST,Add to wishlist,Pridať do zoznamu želaní
 UPSELL_LATER,Not now,Teraz nie
 UPSELL_WISHLIST_TOAST,The store page opens here once the game is listed.,"Stránka obchodu sa tu otvorí, keď bude hra v obchode."
-UPSELL_THANKS,Thank you! The full game is unlocked.,Ďakujeme! Plná hra je odomknutá.
+UPSELL_THANKS,Thank you. The full game is unlocked.,Ďakujeme. Plná hra je odomknutá.
 UPSELL_RESTORE,Restore purchase,Obnoviť nákup
 UPSELL_FAILED,The purchase was not completed.,Nákup sa nedokončil.
 UPSELL_PENDING,Waiting for the payment. The full game unlocks when it arrives.,"Čakáme na platbu. Plná hra sa odomkne, keď príde."
 UPSELL_NOTHING,No earlier purchase was found.,Nenašli sme žiadny skorší nákup.
 UPSELL_NO_STORE,The store cannot be reached right now.,Obchod teraz nie je dostupný.
 UPSELL_SHORT,Full game,Plná hra
-BOSS_DOWN,{name} is beaten!,Boss porazený: {name}!
-RESULT_WON,The toy box is safe!,Debna je v bezpečí!
-RESULT_LOST,The bugs are in the toy box!,Chrobáky sú v debni!
+BOSS_DOWN,{name} is beaten.,Boss porazený: {name}.
+RESULT_WON,The toy box is safe.,Debna je v bezpečí.
+RESULT_LOST,The bugs are in the toy box.,Chrobáky sú v debni.
 RESULT_SUMMARY,Waves {waves}/{count} - score {score},Vlny {waves}/{count} - skóre {score}
 RESULT_STARS_ONLY,Stars: +{stars} (you have {total}).,Hviezdy: +{stars} (máš {total}).
 RESULT_STARS,Stars: +{stars} (you have {total}). Spend them on the toy shelf.,Hviezdy: +{stars} (máš {total}). Miň ich na polici s hračkami.
-RESULT_HERO_POPPED,Popped!,Puk!
+RESULT_HERO_POPPED,Beaten,Porazený
 RESULT_HERO_IN,Got in: {count}x,V debni: {count}x
 RESULT_HERO_TOY,Toy of the run,Hračka hry
 RESULT_DAILY,Daily run {date},Denná výzva {date}
@@ -222,12 +225,12 @@ BUG_WASP,Wasp,Osa
 BUG_QUEEN,Ant queen,Kráľovná
 BUG_DUSTLING,Dustling,Prášik
 BUG_ANT_TEXT,"Ants have no tricks, there are just many of them.","Mravce nemajú žiadne triky, len je ich veľa."
-BUG_DUSTLING_TEXT,"Dustlings are what is left of a dust bunny: small, but quicker.","Prášiky ostanú z prasknutého chuchvalca: malé, ale rýchlejšie."
-BUG_SPIDER_TEXT,"Spiders! Small, but very fast.","Pavúky! Malé, ale veľmi rýchle."
+BUG_DUSTLING_TEXT,"Dustlings are what is left of a dust bunny: small, but quicker.","Prášiky ostanú z rozpadnutého chuchvalca: malé, ale rýchlejšie."
+BUG_SPIDER_TEXT,"Spiders: small, but very fast.","Pavúky: malé, ale veľmi rýchle."
 BUG_BUNNY_TEXT,Dust bunnies fall apart into two smaller ones.,Chuchvalce prachu sa rozpadnú na dva menšie.
 BUG_BEETLE_TEXT,"Beetles have a hard shell. Use strong hits, not many small ones.",Fúzače majú tvrdý pancier. Pomôžu silné zásahy.
-BUG_WASP_TEXT,Wasps fly straight over your bricks! Marbles cannot hit them.,Osy letia rovno ponad kocky! Guľôčky ich netrafia.
-BUG_QUEEN_TEXT,The ant queen is here! Do not let her reach the toy box!,Prichádza mravčia kráľovná! Nepusť ju k debne!
+BUG_WASP_TEXT,Wasps fly straight over your bricks. Marbles cannot hit them.,Osy letia rovno ponad kocky. Guľôčky ich netrafia.
+BUG_QUEEN_TEXT,She has come herself. Do not let her reach the toy box.,Prišla sama. Nepusť ju k debne.
 HUD_NEXT,Next:,Príde:
 HUD_NOW,Left in this wave:,Zostáva v tejto vlne:
 ACTION_GAME_SPEED,Game speed,Rýchlosť hry
@@ -235,15 +238,15 @@ HUD_ON_BELT,Nothing can stand on a belt. Build next to it.,Na páse nemôže ni�
 HUD_STATS_DRUM,"Toys nearby shoot {tempo}% faster, range {range}","Hračky v okolí strieľajú o {tempo} % rýchlejšie, dosah {range}"
 HUD_DEALT,Dealt so far: {damage},Škody doteraz: {damage}
 HUD_BRANCH_MORE,"The same trick, much stronger.","Ten istý trik, ale oveľa silnejší."
-TIP_BELT,Belts carry bugs. Make them walk against the arrows!,Pásy nesú chrobáky. Donúť ich ísť proti šípkam!
+TIP_BELT,Belts carry bugs. Make them walk against the arrows.,Pásy nesú chrobáky. Donúť ich ísť proti šípkam.
 TIP_HOLE,Careful: bugs now also come out of the second hole.,Pozor: chrobáky už lezú aj z druhej diery.
-TOAST_BELTS,The belts turned around! Check your maze.,Pásy sa otočili! Pozri si bludisko.
+TOAST_BELTS,The belts turned around. Check your maze.,Pásy sa otočili. Pozri si bludisko.
 TOY_TOP,Spinning top,Vĺčik
 TOY_DRUM,Drum,Bubon
 TOY_JACK,Surprise box,Čertík
 TOY_TOP_TEXT,"Spinning top: hits everything right next to it through armor, low flyers at half strength, and bugs in its whirl wobble slower.","Vĺčik: zasiahne všetko hneď pri sebe, aj cez pancier, nízke letce polovičnou silou. Chrobáky v jeho víre spomalia."
 TOY_DRUM_TEXT,Drum: does not shoot. Toys around it shoot faster.,Bubon: nestrieľa. Hračky okolo neho strieľajú rýchlejšie.
-TOY_JACK_TEXT,Surprise box: boing! Throws all bugs around it back the way they came.,"Čertík: bŕnk! Odhodí všetky chrobáky okolo seba späť, odkiaľ prišli."
+TOY_JACK_TEXT,Surprise box: it springs open and throws all bugs around it back the way they came.,"Čertík: vyskočí a odhodí všetky chrobáky okolo seba späť, odkiaľ prišli."
 BRANCH_SOLDIER_A,Sharpshooter,Ostrostrelec
 BRANCH_SOLDIER_A_TEXT,Shoots far and through the whole line of bugs.,Strieľa ďaleko a cez celý rad chrobákov.
 BRANCH_SOLDIER_B,Popgun,Zátková pištoľ
@@ -267,19 +270,19 @@ BRANCH_MARBLE_B_TEXT,Leaves a sticky puddle that slows and hurts.,"Nechá lepkav
 BRANCH_TOP_A,Giant top,Obrí vĺčik
 BRANCH_TOP_A_TEXT,Spins in a much wider circle.,Točí sa v oveľa širšom kruhu.
 BRANCH_TOP_B,Frenzy,Besnenie
-BRANCH_TOP_B_TEXT,Every pop makes it faster until the wave ends.,Každý prasknutý chrobák ho zrýchli až do konca vlny.
+BRANCH_TOP_B_TEXT,Every beaten bug makes it faster until the wave ends.,Každý porazený chrobák ho zrýchli až do konca vlny.
 BRANCH_DRUM_A,Bass drum,Basový bubon
 BRANCH_DRUM_A_TEXT,Its beat also hurts and stops bugs around.,Jeho úder navyše zraňuje a na chvíľu zastaví chrobáky.
 BRANCH_DRUM_B,Golden cymbals,Zlaté činely
-BRANCH_DRUM_B_TEXT,Every bug popped nearby pays an extra coin.,"Za každého chrobáka, ktorý praskne v okolí, je minca navyše."
+BRANCH_DRUM_B_TEXT,Every bug beaten nearby pays an extra coin.,"Za každého chrobáka, ktorý padne v okolí, je minca navyše."
 BRANCH_JACK_A,Boxing glove,Boxerská rukavica
 BRANCH_JACK_A_TEXT,Throws the bugs much farther back.,Odhodí chrobáky oveľa ďalej.
 BRANCH_JACK_B,Confetti,Konfety
 BRANCH_JACK_B_TEXT,"Hits harder, and who it threw lies dizzy for a moment.","Udrie silnejšie a kto odletel, chvíľu leží omráčený."
 STICKER_JAM_JAR_NAME,Jam jar,Pohár lekváru
-STICKER_JAM_JAR_TEXT,Every 3rd popped bug leaves a sticky puddle.,Každý 3. prasknutý chrobák nechá po sebe lepkavú mláku.
+STICKER_JAM_JAR_TEXT,Every 3rd beaten bug leaves a sticky puddle.,Každý 3. porazený chrobák nechá po sebe lepkavú mláku.
 STICKER_FIRECRACKER_NAME,Firecracker,Petarda
-STICKER_FIRECRACKER_TEXT,Every 8th popped bug explodes.,Každý 8. prasknutý chrobák vybuchne.
+STICKER_FIRECRACKER_TEXT,Every 8th beaten bug explodes.,Každý 8. porazený chrobák vybuchne.
 STICKER_DOMINO_NAME,Domino,Domino
 STICKER_DOMINO_TEXT,A toy with toys on two sides hits 25% harder.,Hračka so susedmi na dvoch stranách je o 25 % silnejšia.
 STICKER_LONE_KNIGHT_NAME,Lone knight,Osamelý rytier
@@ -311,7 +314,7 @@ UNLOCK_TOY_TOP_TEXT,"A new toy for tight corners: grinds through armor and slows
 UNLOCK_TOY_DRUM_NAME,Drum,Bubon
 UNLOCK_TOY_DRUM_TEXT,A new toy that makes the toys around it shoot faster.,"Nová hračka, ktorá zrýchli streľbu hračiek okolo seba."
 UNLOCK_TOY_JACK_NAME,Surprise box,Čertík v krabičke
-UNLOCK_TOY_JACK_TEXT,A new toy: boing! Throws all bugs around it back the way they came.,Nová hračka: bŕnk! Odhodí všetky chrobáky okolo seba späť.
+UNLOCK_TOY_JACK_TEXT,A new toy: it springs open and throws all bugs around it back.,Nová hračka: vyskočí a odhodí všetky chrobáky okolo seba späť.
 ROOMS_TITLE,Where do we play?,Kde sa hráme?
 ROOMS_START,Play,Hrať
 ROOMS_WINS,Wins: {wins},Výhry: {wins}
@@ -339,21 +342,21 @@ LADDER_9,Toys and upgrades cost 10% more.,Hračky a vylepšenia stoja o 10 % via
 LADDER_10,Two bosses come in the last wave.,V poslednej vlne prídu dvaja bossovia.
 RESULT_SHELF,Toy shelf,Polica
 RESULT_STATS,Statistics,Štatistika
-RESULT_NEXT_STEP,Step {step} of the difficulty ladder is open!,Stupeň {step} na rebríku obťažnosti je otvorený!
-RESULT_ROOM,{room} is open! You find it under Rooms.,{room}: dvere sú otvorené! Nájdeš ju v Miestnostiach.
+RESULT_NEXT_STEP,Step {step} of the difficulty ladder is open.,Stupeň {step} na rebríku obťažnosti je otvorený.
+RESULT_ROOM,{room} is open. You find it under Rooms.,{room}: dvere sú otvorené. Nájdeš ju v Miestnostiach.
 STATS_TITLE,What the toys did,Čo hračky dokázali
 STATS_TOTAL,Damage together: {damage},Škody spolu: {damage}
-STATS_POPS,Bugs popped: {count},Prasknuté chrobáky: {count}
+STATS_POPS,Bugs beaten: {count},Porazené chrobáky: {count}
 STATS_HELPS,Helped: {count}x,Pomohla: {count}x
 STATS_EMPTY,No toy was bought in this run.,V tejto hre nebola žiadna hračka.
 BUG_ROACH,Roach,Šváb
 BUG_FRUIT_FLY,Fruit fly,Muška
 BUG_SNAIL,Snail,Slimák
 BUG_ROACH_KING,Roach king,Kráľ švábov
-BUG_ROACH_TEXT,Roaches! Hit one and it runs for a moment.,Šváby! Zasiahnutý šváb sa na chvíľu rozbehne.
+BUG_ROACH_TEXT,Roaches. Hit one and it runs for a moment.,Šváby. Zasiahnutý šváb sa na chvíľu rozbehne.
 BUG_FRUIT_FLY_TEXT,Fruit flies come in swarms and fly over your bricks. Toys that hit many bugs help.,"Mušky lietajú v rojoch ponad kocky. Pomôžu hračky, ktoré zasiahnu viac naraz."
-BUG_SNAIL_TEXT,"A snail shell takes 8 hits, weak or strong. Fast toys crack it!","Ulita vydrží 8 zásahov, slabých aj silných. Rýchle hračky ju rozbijú!"
-BUG_ROACH_KING_TEXT,"The roach king! When he stamps, toys near him fall over.","Kráľ švábov! Keď dupne, hračky blízko neho popadajú."
+BUG_SNAIL_TEXT,"A snail shell takes 8 hits, weak or strong. Fast toys crack it.","Ulita vydrží 8 zásahov, slabých aj silných. Rýchle hračky ju rozbijú."
+BUG_ROACH_KING_TEXT,"When he stamps, toys near him fall over.","Keď dupne, hračky blízko neho popadajú."
 MENU_BEST,Best wave: {wave},Najlepšia vlna: {wave}
 MENU_ROOMS_WON,Rooms won: {won}/{total},Vyhrané: {won}/{total}
 MENU_ENDLESS_BEST,Endless: wave {wave},Bez konca: vlna {wave}
@@ -370,11 +373,11 @@ ROOMS_WAVES,20 waves,20 vĺn
 ROOMS_ENDLESS,Endless,Bez konca
 ROOMS_ENDLESS_TEXT,No last wave. Start with a head start and see how far your maze holds.,"Žiadna posledná vlna. Začneš s náskokom a uvidíš, ako dlho bludisko vydrží."
 ROOMS_ENDLESS_LOCK,Win this room once to open the endless run.,Vyhraj túto miestnosť a otvorí sa hra bez konca.
-RESULT_ENDLESS,The endless run of this room is open!,Táto miestnosť má otvorenú hru bez konca!
+RESULT_ENDLESS,The endless run of this room is open.,Táto miestnosť má otvorenú hru bez konca.
 RESULT_ENDLESS_TITLE,Your maze held {waves} waves,Odrazené vlny: {waves}
 RESULT_ENDLESS_SUMMARY,Score {score},Skóre {score}
 RESULT_ENDLESS_BEAT,Best in this room: wave {wave}. Beat it next time.,Najlepšie v tejto miestnosti: vlna {wave}. Prekonaj ju nabudúce.
-RESULT_ENDLESS_NEW_BEST,A new best for this room: wave {wave}!,Nový rekord tejto miestnosti: vlna {wave}!
+RESULT_ENDLESS_NEW_BEST,A new best for this room: wave {wave}.,Nový rekord tejto miestnosti: vlna {wave}.
 RESULT_ENDLESS_NEXT,Next achievement: {name} ({progress}/{goal}),Ďalší úspech: {name} ({progress}/{goal})
 RESULT_ENDLESS_TRY_BOTH,"Try next: {toy} with the sticker {sticker}.","Skús nabudúce: {toy} a nálepku {sticker}."
 RESULT_ENDLESS_TRY_TOY,Try next: {toy}.,Skús nabudúce: {toy}.
@@ -433,17 +436,17 @@ PUZZLE_RETRY,Try again,Skús znova
 PUZZLE_HINT,Hint,Nápoveda
 PUZZLE_CLEAR,Clear all,Všetko späť
 PUZZLE_TAKE_BACK,Take back,Vziať späť
-PUZZLE_DEFEND,Now it is their turn. Not one may get through!,Teraz sú na rade oni. Ani jeden nesmie prejsť!
-PUZZLE_LOST,"One got through. Your layout stays, change something!","Jeden prešiel. Všetko ostalo stáť, niečo zmeň!"
+PUZZLE_DEFEND,Now it is their turn. Not one may get through.,Teraz sú na rade oni. Ani jeden nesmie prejsť.
+PUZZLE_LOST,"One got through. Your layout stays, change something.","Jeden prešiel. Všetko ostalo stáť, niečo zmeň."
 PUZZLE_HINT_BRICK,This brick belongs where the outline is.,"Táto kocka patrí tam, kde je obrys."
 PUZZLE_HINT_TOY,This toy belongs where the ghost stands.,"Táto hračka patrí tam, kde stojí jej priehľadná kópia."
-PUZZLE_HINT_DONE,Everything is in place. Let them come!,Všetko je na mieste. Nech prídu!
-PUZZLE_SOLVED,Solved!,Vyriešené!
-PUZZLE_NO_HINT,Without a hint. Perfect!,Bez nápovedy. Perfektné!
+PUZZLE_HINT_DONE,Everything is in place. Let them come.,Všetko je na mieste. Nech prídu.
+PUZZLE_SOLVED,Solved.,Vyriešené.
+PUZZLE_NO_HINT,Without a hint. Perfect.,Bez nápovedy. Perfektné.
 PUZZLE_WITH_HINT,Solve it without a hint for the second star.,Bez nápovedy dostaneš aj druhú hviezdu.
 PUZZLE_NEXT,Next box,Ďalšia škatuľa
 PUZZLE_MORE_FULL,37 more boxes are in the full game.,V plnej hre je ďalších 37 škatúľ.
-PUZZLE_ALL_DONE,You solved every box!,Všetky škatule sú vyriešené!
+PUZZLE_ALL_DONE,You solved every box.,Všetky škatule sú vyriešené.
 ACH_TITLE,Achievements,Úspechy
 ACH_FIRST_WAVE_NAME,First line,Prvá obrana
 ACH_FIRST_WAVE_TEXT,Clear a wave.,Odraz vlnu.
@@ -470,9 +473,9 @@ ACH_MAZE_50_TEXT,Build a maze of 50 steps.,Postav bludisko na 50 krokov.
 ACH_MAZE_70_NAME,Labyrinth,Labyrint
 ACH_MAZE_70_TEXT,Build a maze of 70 steps.,Postav bludisko na 70 krokov.
 ACH_POPS_1000_NAME,Pest control,Lovec chrobákov
-ACH_POPS_1000_TEXT,Pop 1000 bugs.,Praskni 1000 chrobákov.
+ACH_POPS_1000_TEXT,Beat 1000 bugs.,Poraz 1000 chrobákov.
 ACH_POPS_10000_NAME,Spring cleaning,Jarné upratovanie
-ACH_POPS_10000_TEXT,Pop 10000 bugs.,Praskni 10000 chrobákov.
+ACH_POPS_10000_TEXT,Beat 10000 bugs.,Poraz 10000 chrobákov.
 ACH_BOSSES_10_NAME,Crown collector,Zberateľ korún
 ACH_BOSSES_10_TEXT,Beat 10 bosses.,Poraz 10 bossov.
 ACH_SHELF_5_NAME,Filling up,Polica sa plní
@@ -554,10 +557,10 @@ GIFT_BRICK,+{bricks} bricks,+{bricks} kocky
 GIFT_COINS,+{coins} coins,+{coins} mincí
 GIFT_STICKER,a sticker at the start,nálepka na začiatok
 GIFT_LIVES,+{lives} lives,+{lives} životov
-PARCEL_NEXT,Teddy's parcel for the next try: {gifts}.,Mackov balíček na ďalší pokus: {gifts}.
-PARCEL_HERE,Teddy packed something for you: {gifts}.,Macko ti niečo pribalil: {gifts}.
-PARCEL_OPEN,Teddy's parcel is in: {gifts}. Tap to play without it.,Mackov balíček je pribalený: {gifts}. Ťuknutím ho necháš doma.
-PARCEL_CLOSED,Teddy's parcel stays at home: {gifts}. Tap to take it.,Mackov balíček ostáva doma: {gifts}. Ťuknutím ho vezmeš.
+PARCEL_NEXT,A parcel for the next try: {gifts}.,Balíček na ďalší pokus: {gifts}.
+PARCEL_HERE,A parcel with a few extra things: {gifts}.,Balíček s niečím navyše: {gifts}.
+PARCEL_OPEN,The parcel comes along: {gifts}. Tap to play without it.,Balíček ide s tebou: {gifts}. Ťuknutím ho necháš doma.
+PARCEL_CLOSED,The parcel stays at home: {gifts}. Tap to take it.,Balíček ostáva doma: {gifts}. Ťuknutím ho vezmeš.
 RESULT_STARS_WISH,{missing} more and you can get: {item}.,Ešte {missing} a môžeš mať: {item}.
 REVIEW_LEAKS,Got through: {bugs},Prešli: {bugs}
 REVIEW_BOSS,The boss was too strong. Fully upgrade a few toys and lead him past them twice.,Boss bol prisilný. Vylepši pár hračiek naplno a veď ho okolo nich dvakrát.
@@ -568,8 +571,8 @@ REVIEW_SPARE_COINS,"You still had {coins} coins. Spend them before every wave, s
 REVIEW_FEW_UPGRADES,"Many toys, but hardly any upgrades. One finished toy beats three new ones.","Veľa hračiek, ale málo vylepšení. Jedna dokončená hračka je viac ako tri nové."
 REVIEW_FAST,The fast ones slipped through. Slow them with a water pistol where the other toys can see them.,"Prekĺzli tí rýchli. Spomaľ ich vodnou pištoľou tam, kde na nich dosiahnu aj ostatné hračky."
 REVIEW_SWARM,"There were too many at once. Toys that hit a whole group help, next to a bend of the way.","Bolo ich priveľa naraz. Pomôžu hračky, ktoré zasiahnu celú skupinu, pri zákrute cesty."
-TIP_FLYERS,"The next wave can fly straight to the toy box! Soldiers and water pistols reach them, marbles do not.","Ďalšia vlna poletí rovno k debni! Vojačik a vodná pištoľ ich trafia, guľôčky nie."
-BOING_SHOUT,BOING!,BŔNK!
+TIP_FLYERS,"The next wave can fly straight to the toy box. Soldiers and water pistols reach them, marbles do not.","Ďalšia vlna poletí rovno k debni. Vojačik a vodná pištoľ ich trafia, guľôčky nie."
+BOING_SHOUT,Thrown back,Odhodené
 ROOM_BATHROOM_NAME,Bathroom,Kúpeľňa
 ROOM_BATHROOM_TEXT,A pipe with two ends: bugs take it as a shortcut. Boss: the centipede.,Potrubie s dvoma koncami: chrobáky si ním skracujú cestu. Boss: stonožka.
 ROOM_ATTIC_NAME,Attic,Povala
@@ -582,13 +585,13 @@ BUG_FIREFLY,Firefly,Svetluška
 BUG_LONGLEGS,Long-legs,Kosec
 BUG_STAG,Stag beetle,Roháč
 BUG_SILVERFISH_TEXT,"Silverfish are slippery: nothing slows, holds or pushes them.","Švehly sú klzké: nič ich nespomalí, nezdrží ani neodhodí."
-BUG_WOODLOUSE_TEXT,A hurt woodlouse rolls up for a moment and hardly feels a hit. Finish it fast!,Zranená žižavka sa na chvíľu zbalí do guľôčky a skoro nič necíti. Rýchlo ju dokonči!
-BUG_CENTIPEDE_TEXT,"The centipede! Pop its tail first, until then the head is well protected.","Stonožka! Najprv praskni články, dovtedy je hlava dobre chránená."
+BUG_WOODLOUSE_TEXT,A hurt woodlouse rolls up for a moment and hardly feels a hit. Finish it fast.,Zranená žižavka sa na chvíľu zbalí do guľôčky a skoro nič necíti. Rýchlo ju dokonči.
+BUG_CENTIPEDE_TEXT,"Break its tail first, until then the head is well protected.","Najprv znič články, dovtedy je hlava dobre chránená."
 BUG_CENTI_PART_TEXT,The tail of the centipede.,Články stonožky.
-BUG_FIREFLY_TEXT,Fireflies fly over the bricks and heal everybody around them. Pop them first!,Svetlušky letia ponad kocky a liečia všetkých naokolo. Praskni ich ako prvé!
+BUG_FIREFLY_TEXT,Fireflies fly over the bricks and heal everybody around them. Beat them first.,Svetlušky letia ponad kocky a liečia všetkých naokolo. Poraz ich ako prvé.
 BUG_LONGLEGS_TEXT,"Long-legs step straight over your bricks, but every toy can hit them.","Kosce prekračujú kocky a idú rovno k debni, ale trafí ich každá hračka."
-BUG_STAG_TEXT,The stag beetle! It lowers its horns and charges. Hold it and the charge is over.,Roháč! Skloní parohy a rozbehne sa. Zdrž ho a rozbeh sa skončí.
-TIP_PIPE,Bugs crawl through the pipe. Make its two ends lie badly for them!,"Chrobáky lezú aj potrubím. Postav bludisko tak, aby im skratka nepomohla!"
+BUG_STAG_TEXT,It lowers its horns and charges. Hold it and the charge is over.,Skloní parohy a rozbehne sa. Zdrž ho a rozbeh sa skončí.
+TIP_PIPE,Bugs crawl through the pipe. Make its two ends lie badly for them.,"Chrobáky lezú aj potrubím. Postav bludisko tak, aby im skratka nepomohla."
 TIP_MIDDLE,Here the toy box is in the middle. Wind the way around it like a snail shell.,Debna je tu uprostred. Obtoč cestu okolo nej ako ulitu.
 HUD_ON_PIPE,The end of the pipe has to stay free.,Koniec potrubia musí ostať voľný.
 TOY_CLAY,Modelling clay,Plastelína
@@ -604,7 +607,7 @@ BRANCH_CLAY_B_TEXT,The lumps go off with a bang and hurt the whole group.,Hrudky
 BRANCH_LENS_A,Prism,Hranol
 BRANCH_LENS_A_TEXT,Splits the light: burns two bugs at once.,Rozdelí svetlo: páli dvoch chrobákov naraz.
 BRANCH_LENS_B,Burning glass,Zápalná lupa
-BRANCH_LENS_B_TEXT,Sets bugs on fire. The fire jumps to others when one pops.,"Zapáli chrobáka. Keď praskne, oheň preskočí na ďalších."
+BRANCH_LENS_B_TEXT,Sets bugs on fire. The fire jumps to others when one falls.,"Zapáli chrobáka. Keď padne, oheň preskočí na ďalších."
 BRANCH_TRAIN_A,Freight train,Nákladný vlak
 BRANCH_TRAIN_A_TEXT,Heavy: hits harder and pushes bugs two cells back.,Ťažký: naráža silnejšie a odtlačí chrobáky o dve políčka.
 BRANCH_TRAIN_B,Express,Rýchlik
@@ -628,7 +631,7 @@ STICKER_HOURGLASS_TEXT,Every 15 seconds all bugs stop for a moment.,Každých 15
 STICKER_TWINS_NAME,Twins,Dvojičky
 STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 35% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 35 % rýchlejšie.
 STICKER_SNOWBALL_NAME,Snowball,Snehová guľa
-STICKER_SNOWBALL_TEXT,"Every popped bug makes all toys 1% stronger until the wave ends, up to 35%. Best against crowds.","Každý prasknutý chrobák posilní všetky hračky o 1 % do konca vlny, najviac o 35 %. Najlepšia proti davom."
+STICKER_SNOWBALL_TEXT,"Every beaten bug makes all toys 1% stronger until the wave ends, up to 35%. Best against crowds.","Každý porazený chrobák posilní všetky hračky o 1 % do konca vlny, najviac o 35 %. Najlepšia proti davom."
 STICKER_SHINY_STUD_NAME,Shiny stud,Lesklý výstupok
 STICKER_SHINY_STUD_TEXT,Boost pads give 120% more damage instead of 35%.,Červené podložky pridajú 120 % sily namiesto 35 %.
 STICKER_YARN_NAME,Ball of wool,Klbko vlny
@@ -637,17 +640,17 @@ STICKER_PARTY_HAT_NAME,Party hat,Párty klobúk
 STICKER_PARTY_HAT_TEXT,Fully upgraded toys shoot 25% faster.,Naplno vylepšené hračky strieľajú o 25 % rýchlejšie.
 STICKER_GREEN_CRAYON_NAME,Green crayon,Zelená pastelka
 STICKER_GREEN_CRAYON_TEXT,Toys on green bricks slow whatever they hit.,"Hračky na zelených kockách spomaľujú každého, koho trafia."
-RESCUE_SHOUT,The blanket saved the toy box! Lives: {lives},Deka zachránila debnu! Životy: {lives}
+RESCUE_SHOUT,The blanket saved the toy box. Lives: {lives},Deka zachránila debnu. Životy: {lives}
 ACH_BATHROOM_WIN_NAME,Squeaky clean,Vydrhnuté
 ACH_BATHROOM_WIN_TEXT,Win the bathroom.,Vyhraj kúpeľňu.
 ACH_ATTIC_WIN_NAME,Top of the house,Až pod strechou
 ACH_ATTIC_WIN_TEXT,Win the attic.,Vyhraj povalu.
 ACH_BOSSES_ALL_NAME,Whole house,Celý dom
 ACH_BOSSES_ALL_TEXT,Win in all five rooms.,Vyhraj vo všetkých piatich miestnostiach.
-ACH_JACK_100_NAME,Boing!,Bŕnk!
-ACH_JACK_100_TEXT,Surprise boxes popped 100 bugs.,Čertíky zlikvidovali 100 chrobákov.
+ACH_JACK_100_NAME,On a spring,Na pružine
+ACH_JACK_100_TEXT,Surprise boxes beat 100 bugs.,Čertíky zlikvidovali 100 chrobákov.
 ACH_TRAIN_200_NAME,Right on time,Presne podľa poriadku
-ACH_TRAIN_200_TEXT,Toy trains popped 200 bugs.,Vláčiky zlikvidovali 200 chrobákov.
+ACH_TRAIN_200_TEXT,Toy trains beat 200 bugs.,Vláčiky zlikvidovali 200 chrobákov.
 ACH_PUZZLE_25_NAME,Out of the attic,Až z povaly
 ACH_PUZZLE_25_TEXT,Solve 25 puzzle boxes.,Vyrieš 25 hlavolamov.
 PUZZLE_PIPE_DREAM_NAME,Pipe dream,Rúrou domov
@@ -686,24 +689,24 @@ BUG_EARWIG,Earwig,Ucholak
 BUG_CATERPILLAR,Caterpillar,Húsenica
 BUG_BUTTERFLY,Butterfly,Motýľ
 BUG_DUNG_BEETLE,Dung beetle,Hovnivál
-BUG_EARWIG_TEXT,Earwigs know where the wagon goes next. They walk to the arrow and lie in wait there!,"Ucholaky vedia, kam vozík pôjde. Idú rovno k šípke a tam číhajú!"
-BUG_CATERPILLAR_TEXT,Pop a caterpillar and a butterfly flies straight to the toy box. Pop it far away!,"Z prasknutej húsenice vyletí motýľ, rovno k debni. Praskni ju čo najďalej!"
+BUG_EARWIG_TEXT,Earwigs know where the wagon goes next. They walk to the arrow and lie in wait there.,"Ucholaky vedia, kam vozík pôjde. Idú rovno k šípke a tam číhajú."
+BUG_CATERPILLAR_TEXT,Beat a caterpillar and a butterfly flies straight to the toy box. Beat it far away.,"Z porazenej húsenice vyletí motýľ, rovno k debni. Poraz ju čo najďalej."
 BUG_BUTTERFLY_TEXT,Butterflies come out of caterpillars and fly over your bricks.,Motýle vyletia z húseníc a preletia ponad kocky.
-BUG_DUNG_BEETLE_TEXT,The dung beetle! When he is hurt he kicks the wagon and it rolls on in the middle of the wave.,"Hovnivál! Keď ho zraníš, kopne do vozíka a ten sa presunie uprostred vlny."
+BUG_DUNG_BEETLE_TEXT,When he is hurt he kicks the wagon and it rolls on in the middle of the wave.,"Keď ho zraníš, kopne do vozíka a ten sa presunie uprostred vlny."
 TIP_WAGON,The toy box rolls on to the arrow after every third wave. Build where the ways to all three places run together.,"Debna sa po každej tretej vlne presunie k šípke. Stavaj tam, kadiaľ vedú cesty ku všetkým trom miestam."
-TOAST_WAGON,The wagon rolled on! Check your maze.,Vozík sa presunul! Pozri si bludisko.
+TOAST_WAGON,The wagon rolled on. Check your maze.,Vozík sa presunul. Pozri si bludisko.
 HUD_PATH_LATER,After the wagon moves: {from} -> {to},Po presune vozíka: {from} -> {to}
 REVIEW_AHEAD,The earwigs waited at the next stop of the wagon. Put some toys by the orange arrows too.,Ucholaky čakali pri ďalšej zastávke vozíka. Daj pár hračiek aj k oranžovým šípkam.
 TOY_PAINT,Paint pot,Farba
 TOY_PAINT_TEXT,Paint pot: splashes a group with paint. Painted bugs take more damage from all your toys.,Farba: ofarbí celú skupinu. Ofarbené chrobáky utrpia väčšiu škodu od všetkých hračiek.
 TOY_DOLL,Nesting doll,Matrioška
-TOY_DOLL_TEXT,"Nesting doll: weak at first, but it grows with every wave it stands. Buy it early!","Matrioška: najprv je slabá, ale každou vlnou, ktorú stojí, rastie. Kúp ju včas!"
+TOY_DOLL_TEXT,"Nesting doll: weak at first, but it grows with every wave it stands. Buy it early.","Matrioška: najprv je slabá, ale každou vlnou, ktorú stojí, rastie. Kúp ju včas."
 TOY_FROG,Hungry frog,Žaba
 TOY_FROG_TEXT,"Hungry frog: swallows flying bugs whole, and all others that are almost done. Then it chews for a while.","Žaba: lietajúce chrobáky zhltne celé, ostatné len keď už melú z posledného. Potom chvíľu prežúva."
 BRANCH_PAINT_A,Thinner,Riedidlo
 BRANCH_PAINT_A_TEXT,Eats through shells too: painted bugs have no armor.,Rozožerie aj panciere: ofarbené chrobáky nemajú ochranu.
 BRANCH_PAINT_B,Gold paint,Zlatá farba
-BRANCH_PAINT_B_TEXT,Every painted bug that pops pays extra coins.,"Za každého ofarbeného chrobáka, ktorý praskne, sú mince navyše."
+BRANCH_PAINT_B_TEXT,Every painted bug that falls pays extra coins.,"Za každého ofarbeného chrobáka, ktorý padne, sú mince navyše."
 BRANCH_DOLL_A,Big sister,Veľká sestra
 BRANCH_DOLL_A_TEXT,Grows faster and for much longer.,Rastie rýchlejšie a oveľa dlhšie.
 BRANCH_DOLL_B,Little sisters,Malé sestričky
@@ -746,12 +749,12 @@ ACH_GOLDEN_ALL_NAME,Golden house,Zlatý dom
 ACH_GOLDEN_ALL_TEXT,Turn all five windows golden.,Rozžiar na zlato všetkých päť okien.
 NEXT_CLIMB_GOLD,{room}: win step {step} and its window in the house turns golden.,{room}: vyhraj stupeň {step} a jej okno v dome sa rozžiari na zlato.
 HOUSE_CONTINUE,Continue,Ďalej
-HOUSE_END_1,The last bug is gone. It is getting dark in the garden.,Posledný chrobák je preč. V záhrade sa stmieva.
+HOUSE_END_1,The last bug is gone. The garden is quiet again.,Posledný chrobák je preč. V záhrade je znova ticho.
 HOUSE_END_2,The wagon rolls home and all the toys are in it.,Vozík sa vezie domov a sú v ňom všetky hračky.
-HOUSE_END_3,Good night! And tomorrow? Win step 5 in a room and its window turns golden.,Dobrú noc! A zajtra? Vyhraj v miestnosti stupeň 5 a jej okno sa rozžiari na zlato.
-HOUSE_GOLD_1,{room}: step {step} won. Its window turns golden!,{room}: stupeň {step} je za tebou. Jej okno sa rozžiarilo na zlato!
+HOUSE_END_3,One thing is left: win step 5 in a room and its window turns golden.,Jedno ešte ostáva: vyhraj v miestnosti stupeň 5 a jej okno sa rozžiari na zlato.
+HOUSE_GOLD_1,{room}: step {step} won. Its window turns golden.,{room}: stupeň {step} je za tebou. Jej okno sa rozžiarilo na zlato.
 HOUSE_GOLD_2,Golden windows: {have} of {need},Zlaté okná: {have} z {need}
-HOUSE_GOLD_ALL,All five windows are golden! A golden star stands at your toy box from now on.,Všetkých päť okien je zlatých! Pri debni odteraz stojí zlatá hviezda.
+HOUSE_GOLD_ALL,All five windows are golden. A golden star stands at your toy box from now on.,Všetkých päť okien je zlatých. Pri debni odteraz stojí zlatá hviezda.
 ROOMS_GOLD,Golden window,Zlaté okno
 PUZZLE_WOLF_SPIDERS_NAME,Sisters,Sestričky
 PUZZLE_WOLF_SPIDERS_TEXT,"The little sisters hit two bugs at once, but never a third.","Malé sestričky trafia naraz dvoch, tretieho už nie."
@@ -775,8 +778,8 @@ PUZZLE_FORK_NAME,The fork,Rázcestie
 PUZZLE_FORK_TEXT,Somewhere their ways part. Make it late.,Niekde sa ich cesty rozídu. Nech je to čo najneskôr.
 PUZZLE_FORK_HINT,Keep both ways in one lane as long as you can and put everything beside it.,Drž obe cesty čo najdlhšie v jednej chodbe a všetko postav k nej.
 PUZZLE_COCOON_NAME,Cocoon,Kukla
-PUZZLE_COCOON_TEXT,What you pop comes back with wings.,"Čo praskneš, vráti sa s krídlami."
-PUZZLE_COCOON_HINT,Pop them at the top. Then the popgun has the whole way to the box for the butterflies.,Praskni ich hore. Potom má zátková pištoľ na motýle celú cestu k debni.
+PUZZLE_COCOON_TEXT,What you beat comes back with wings.,"Čo porazíš, vráti sa s krídlami."
+PUZZLE_COCOON_HINT,Beat them at the top. Then the popgun has the whole way to the box for the butterflies.,Poraz ich hore. Potom má zátková pištoľ na motýle celú cestu k debni.
 PUZZLE_BUTTERFLY_NET_NAME,Butterfly net,Sieťka na motýle
 PUZZLE_BUTTERFLY_NET_TEXT,"Caterpillars on the floor, wasps above, butterflies in the end.","Húsenice po zemi, osy vo vzduchu a nakoniec motýle."
 PUZZLE_BUTTERFLY_NET_HINT,Hold the caterpillars with clay where the frog sees the line to the box.,"Zdrž húsenice plastelínou tam, kde žaba vidí na čiaru k debni."
@@ -800,7 +803,7 @@ PUZZLE_GOOD_NIGHT_TEXT,Everybody comes once more. Then it is bedtime.,Všetci pr
 PUZZLE_GOOD_NIGHT_HINT,The beetle and the earwigs share the first wall. The frog guards the sky behind it.,Hovnivál a ucholaky majú spoločnú prvú stenu. Žaba za ňou stráži oblohu.
 ACH_PUZZLE_40_NAME,Every last box,Do poslednej škatule
 ACH_PUZZLE_40_TEXT,Solve all 40 puzzle boxes.,Vyrieš všetkých 40 hlavolamov.
-TOAST_KICK,"A kick! The wagon rolls away, look where.","Kopanec! Vozík sa kotúľa inam, pozri kam."
+TOAST_KICK,"A kick. The wagon rolls away, look where.","Kopanec. Vozík sa kotúľa inam, pozri kam."
 HUD_PUT_TOY,Tap a brick to put it there.,Ťukni na kocku a postav ju tam.
 HUD_PUT_TOY_PAD,Move to a brick and press {accept}.,Prejdi na kocku a stlač {accept}.
 HUD_COINS_SHORT,Coins missing: {count},Chýbajúce mince: {count}
@@ -818,7 +821,7 @@ BUG_SNAIL_SHORT,Shell takes 8 hits.,Ulita vydrží 8 zásahov.
 BUG_ROACH_KING_SHORT,Boss. Knocks toys over.,Boss. Zhadzuje hračky.
 BUG_SILVERFISH_SHORT,Nothing slows it.,Nič ju nespomalí.
 BUG_WOODLOUSE_SHORT,Rolls up when hurt.,Zranená sa zbalí.
-BUG_CENTIPEDE_SHORT,Boss. Pop its tail first.,Boss. Najprv články.
+BUG_CENTIPEDE_SHORT,Boss. Break its tail first.,Boss. Najprv články.
 BUG_CENTI_PART_SHORT,Guards the head.,Chráni hlavu.
 BUG_FIREFLY_SHORT,Flies and heals others.,Letí a lieči ostatných.
 BUG_LONGLEGS_SHORT,Steps over the bricks.,Prekračuje kocky.
@@ -829,28 +832,28 @@ BUG_BUTTERFLY_SHORT,Flies over the bricks.,Letí ponad kocky.
 BUG_DUNG_BEETLE_SHORT,Boss. Kicks the wagon.,Boss. Kope do vozíka.
 HUD_STATS_RANGE,Range {range},Dostrel {range}
 LOAD_BISCUIT,Biscuit,Keks
-LOAD_BISCUIT_TEXT,A biscuit thief! Pop it and the biscuit pays 6 coins.,Zlodej keksov! Praskni ho a keks ti dá 6 mincí.
+LOAD_BISCUIT_TEXT,A biscuit thief. Beat it and the biscuit pays 6 coins.,Zlodej keksov. Poraz ho a keks ti dá 6 mincí.
 LOAD_BALLOON,Balloon,Balón
 LOAD_BALLOON_TEXT,A balloon carries this one over your bricks. The first hit brings it down.,Tohto nesie balón ponad kocky. Prvý zásah ho zhodí na zem.
 LOAD_FIRECRACKER,Firecracker,Petarda
-LOAD_FIRECRACKER_TEXT,Somebody carries a firecracker. Pop it in the middle of the crowd!,Niekto nesie petardu. Praskni ho uprostred davu!
+LOAD_FIRECRACKER_TEXT,Somebody carries a firecracker. Beat it in the middle of the crowd.,Niekto nesie petardu. Poraz ho uprostred davu.
 LOAD_JAM,Jam jar,Lekvár
-LOAD_JAM_TEXT,"A jar of jam! Where it breaks, everybody gets stuck.","Pohár lekváru! Kde sa rozbije, tam sa všetci lepia."
+LOAD_JAM_TEXT,"A jar of jam. Where it breaks, everybody gets stuck.","Pohár lekváru. Kde sa rozbije, tam sa všetci lepia."
 LOAD_BRICK,Stolen brick,Ukradnutá kocka
-LOAD_BRICK_TEXT,That is your brick! Pop the thief and lay one more brick after the wave.,To je tvoja kocka! Praskni zlodeja a po vlne položíš o kocku viac.
+LOAD_BRICK_TEXT,That is your brick. Beat the thief and lay one more brick after the wave.,To je tvoja kocka. Poraz zlodeja a po vlne položíš o kocku viac.
 LOAD_BRICK_SHOUT,+1 brick,+1 kocka
 LOAD_MUSIC_BOX,Music box,Hracia skrinka
-LOAD_MUSIC_BOX_TEXT,Pop the one with the music box and everybody has to dance!,Praskni toho s hracou skrinkou a všetci musia tancovať!
-LOAD_MUSIC_BOX_SHOUT,Dance!,Tanec!
-TIP_FLICK,"Tap a bug and your finger flicks it back! You have three flicks, they return slowly.","Ťukni na chrobáka a prst ho cvrnkne späť! Máš tri cvrnknutia, pomaly sa vracajú."
-TIP_FLICK_PAD,{turn} turns on the rug cursor. Move to a bug and press {accept}: your finger flicks it back!,{turn} zapne kurzor na koberci. Prejdi k chrobákovi a stlač {accept}: prst ho cvrnkne späť!
-TOAST_BEST_TOY,"Best toy: {toy}, bugs popped: {count}","Najlepšia hračka: {toy}, prasknuté chrobáky: {count}"
+LOAD_MUSIC_BOX_TEXT,Beat the one with the music box and everybody has to dance.,Poraz toho s hracou skrinkou a všetci musia tancovať.
+LOAD_MUSIC_BOX_SHOUT,They dance,Tancujú
+TIP_FLICK,"Tap a bug and your finger flicks it back. You have three flicks, they return slowly.","Ťukni na chrobáka a prst ho cvrnkne späť. Máš tri cvrnknutia, pomaly sa vracajú."
+TIP_FLICK_PAD,{turn} turns on the rug cursor. Move to a bug and press {accept}: your finger flicks it back.,{turn} zapne kurzor na koberci. Prejdi k chrobákovi a stlač {accept}: prst ho cvrnkne späť.
+TOAST_BEST_TOY,"Best toy: {toy}, bugs beaten: {count}","Najlepšia hračka: {toy}, porazené chrobáky: {count}"
 PUZZLE_NOW,Your next box,Tvoja ďalšia škatuľa
 PUZZLE_OPEN,Ready to open,Môžeš ju otvoriť
-PUZZLE_WRAPPED,Still wrapped,Ešte zabalená
+PUZZLE_CLOSED,Still closed,Ešte zatvorená
 PUZZLE_PLAY,Open the box,Otvoriť škatuľu
 PUZZLE_AGAIN,Play it again,Zahrať znova
 PUZZLE_FULL_GAME,The full game,Plná hra
-PUZZLE_OPENS,"This present opens when you solve one of these two: {one} or {two}.","Tento darček sa otvorí, keď vyriešiš jednu z týchto dvoch: {one} alebo {two}."
+PUZZLE_OPENS,"This box opens when you solve one of these two: {one} or {two}.","Táto škatuľa sa otvorí, keď vyriešiš jednu z týchto dvoch: {one} alebo {two}."
 PUZZLE_SHELF,Shelf {number},Polica {number}
 PUZZLE_RULE,"Two stars without a hint, one with.","Bez nápovedy dve hviezdy, s nápovedou jedna."

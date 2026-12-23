@@ -9,7 +9,7 @@ const STEP: float = 34.0
 ## Narrower than this it shows one row of arrows and the number.
 const WIDE: float = 440.0
 const DEAF_SECONDS: float = 0.5
-const DIM: Color = Color("d9c39a")
+const DIM: Color = Color("3a3f4a")
 
 var pace: int = 1
 

@@ -1,6 +1,6 @@
 class_name PlaytestMoments
 extends PlaytestTours
-## The big moments in motion: an upgrade, a boss at the door, a felled boss and the confetti
+## The big moments in motion: an upgrade, a boss at the door, a felled boss and the paper scraps
 ## of a cleared wave, recorded as frame sequences. Run with a fixed frame time so the frames
 ## are evenly spaced even though saving a picture takes longer than a frame:
 ##   godot --path . --resolution 1920x1080 --fixed-fps 60 -- --autoplay=moments
@@ -95,7 +95,7 @@ func _moments_in(room: int) -> void:
 		await get_tree().process_frame
 	game.time_boost = 1
 	await _record("%s_boss_down" % id, 2.8, game, _bug_at(game, boss))
-	# The rest of the wave, then the confetti over the toy box.
+	# The rest of the wave, then the paper scraps over the toy box.
 	game.time_boost = 4
 	while game.sim.phase == TdSim.Phase.WAVE:
 		await get_tree().process_frame

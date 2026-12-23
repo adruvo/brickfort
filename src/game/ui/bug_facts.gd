@@ -90,7 +90,7 @@ func _trick(kind: int, high: float) -> Label:
 	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.size_flags_vertical = Control.SIZE_FILL
-	text.add_theme_font_override("font", ToyButton.slim(ThemeDB.get_project_theme().default_font))
+	text.add_theme_font_override("font", ToyButton.slim())
 	return text
 
 

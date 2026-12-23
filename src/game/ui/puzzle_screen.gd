@@ -21,7 +21,7 @@ var _icons: ToyIcons = ToyIcons.new()
 
 
 func _ready() -> void:
-	build("PuzzleScreen", "PUZZLES_TITLE", BrickHeader.BLUE)
+	build("PuzzleScreen", "PUZZLES_TITLE", PageHead.BLUE)
 	var solved: Array = MetaProgress.puzzles_solved(Save.data)
 	var full_game: bool = Platform.entitlements.is_full_game()
 	add_count("%d/%d" % [solved.size(), PuzzleCatalog.count()])

@@ -49,7 +49,7 @@ func _ready() -> void:
 	title.text = "STATS_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	BrickHeader.dress(_panel, title, BrickHeader.BLUE)
+	PageHead.dress(_panel, title, PageHead.BLUE)
 	var total: Label = Label.new()
 	total.theme_type_variation = &"DimLabel"
 	total.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -153,7 +153,7 @@ func _row(entry: Dictionary, best: float) -> Control:
 	bar.value = damage / best
 	bar.custom_minimum_size = Vector2(0.0, 12.0 if tight else 16.0)
 	bar.add_theme_stylebox_override("background", _bar_box(Color(Palette.TEXT, 0.12)))
-	bar.add_theme_stylebox_override("fill", _bar_box(_bar_color(toy)))
+	bar.add_theme_stylebox_override("fill", _bar_box(GameColors.TOYS[toy].lightened(0.15)))
 	middle.add_child(bar)
 	var small: String = tr("STATS_POPS").format({"count": pops})
 	if helps > 0:
@@ -170,15 +170,10 @@ func _label(variation: StringName, text: String) -> Label:
 	return label
 
 
-## The paper planes are white: their bar needs a tone that shows on the panel.
-static func _bar_color(toy: int) -> Color:
-	return Color("8d95a6") if toy == ToyCatalog.Toy.PLANE else GameColors.TOYS[toy]
-
-
 static func _bar_box(color: Color) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(8)
+	box.set_corner_radius_all(1)
 	return box
 
 

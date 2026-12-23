@@ -71,5 +71,5 @@ func _draw_stars() -> void:
 	var mark: int = MetaProgress.puzzle_mark(Save.data, PuzzleCatalog.ids()[index])
 	for star: int in MetaProgress.PUZZLE_CLEAN:
 		var spot: Rect2 = Rect2(float(star) * (STAR + 8.0), 0.0, STAR, STAR)
-		var tint: Color = Color.WHITE if star < mark else Color(0.45, 0.38, 0.36, 0.4)
+		var tint: Color = Color.WHITE if star < mark else Color(0.32, 0.33, 0.37, 0.6)
 		HudIcon.paint(_stars, HudIcon.Kind.STAR, spot, tint)

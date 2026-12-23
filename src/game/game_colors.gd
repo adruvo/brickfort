@@ -2,73 +2,62 @@ class_name GameColors
 extends RefCounted
 ## Colors of the toy room, shared by the 3D view and the HUD drawings.
 
+## The six colors of the bricks differ in how light they are as well, and each has a mark of its own
+## (BrickModels.tint): red with plain studs, ochre with a ring, blue with a slot, moss with a cross,
+## bone with a hole, plum with a triangle.
 const BRICKS: Array[Color] = [
-	Color("e5383b"),
-	Color("ffc61a"),
-	Color("2f7fe6"),
-	Color("3dba5c"),
-	Color("ff8a1f"),
-	Color("9d5bd6")
+	Color("8e3427"),
+	Color("c8a04a"),
+	Color("3a5268"),
+	Color("667d55"),
+	Color("bdb59c"),
+	Color("5c485e")
 ]
-const STUD_BOOST: Color = Color("ff5a1f")
-const STUD_SLOW: Color = Color("35c9d6")
-const STUD_COIN: Color = Color("ffd23e")
+const STUD_BOOST: Color = Color("a8502c")
+const STUD_SLOW: Color = Color("3f7288")
+const STUD_COIN: Color = Color("a07c2e")
 const TOYS: Array[Color] = [
-	Color("d9342b"),
-	Color("3fb7c4"),
-	Color("47c95e"),
-	Color("f2efe6"),
-	Color("7a56d8"),
-	Color("ff5fa2"),
-	Color("2f5fd6"),
-	Color("ff9d2e"),
-	Color("5cc46a"),
-	Color("e0b23c"),
-	Color("d63d4f"),
-	Color("e84fa0"),
-	Color("f0803c"),
-	Color("7ac143"),
+	Color("7f2f28"),
+	Color("3f6a73"),
+	Color("4a6a4d"),
+	Color("b9b09c"),
+	Color("554a6b"),
+	Color("7d4038"),
+	Color("3a5378"),
+	Color("a5713a"),
+	Color("7c8068"),
+	Color("a88a44"),
+	Color("843a34"),
+	Color("356259"),
+	Color("8f5a38"),
+	Color("5b6e3f"),
 ]
-const SKIN: Color = Color("f2c79b")
-const INK: Color = Color("2d2545")
-const GOLD: Color = Color("ffcf3a")
-const WOOD: Color = Color("b98352")
-const ANT: Color = Color("5a2318")
-const ANT_HEAD: Color = Color("8a2f1c")
-const SPIDER: Color = Color("3b2a55")
-const BUNNY: Color = Color("b9b6c4")
-const BEETLE: Color = Color("1f9e86")
-const WASP: Color = Color("ffc21a")
-const QUEEN: Color = Color("6e1f2e")
-const ROACH: Color = Color("b0602a")
-const FRUIT_FLY: Color = Color("d8452f")
-const SNAIL: Color = Color("f0c08a")
-const SNAIL_SHELL: Color = Color("e0567a")
-const ROACH_KING: Color = Color("7c3414")
-const SILVERFISH: Color = Color("5b6f99")
-const WOODLOUSE: Color = Color("55688c")
-const WOODLOUSE_FACE: Color = Color("f2c79a")
-const CENTIPEDE: Color = Color("c4502a")
-const FIREFLY: Color = Color("d8f05a")
-const LONGLEGS: Color = Color("f0dba8")
-const LONGLEGS_BACK: Color = Color("6a3f86")
-const STAG: Color = Color("4a2a3c")
-const EARWIG: Color = Color("93301d")
-const CATERPILLAR: Color = Color("6fc23a")
-const BUTTERFLY: Color = Color("ff8a2a")
-const DUNG_BEETLE: Color = Color("27406e")
-const LATE_BUGS: Dictionary[int, Color] = {
-	EnemyCatalog.Kind.SILVERFISH: SILVERFISH,
-	EnemyCatalog.Kind.WOODLOUSE: WOODLOUSE,
-	EnemyCatalog.Kind.CENTIPEDE: CENTIPEDE,
-	EnemyCatalog.Kind.CENTI_PART: CENTIPEDE,
-	EnemyCatalog.Kind.FIREFLY: FIREFLY,
-	EnemyCatalog.Kind.LONGLEGS: LONGLEGS,
-	EnemyCatalog.Kind.STAG: Color("7d4a63"),
-	EnemyCatalog.Kind.EARWIG: EARWIG,
-	EnemyCatalog.Kind.CATERPILLAR: CATERPILLAR,
-	EnemyCatalog.Kind.BUTTERFLY: BUTTERFLY,
-	EnemyCatalog.Kind.DUNG_BEETLE: Color("4f6fb0"),
+const INK: Color = Color("1a1719")
+const GOLD: Color = Color("f0c46a")
+## What a bug is made of: the bits that fly when it pops.
+const BUGS: Dictionary[int, Color] = {
+	EnemyCatalog.Kind.ANT: Color("4a1a10"),
+	EnemyCatalog.Kind.SPIDER: Color("3a3138"),
+	EnemyCatalog.Kind.BUNNY: Color("8d877d"),
+	EnemyCatalog.Kind.DUSTLING: Color("8d877d"),
+	EnemyCatalog.Kind.BEETLE: Color("1f4a46"),
+	EnemyCatalog.Kind.WASP: Color("c49433"),
+	EnemyCatalog.Kind.QUEEN: Color("5a1f1a"),
+	EnemyCatalog.Kind.ROACH: Color("7a4423"),
+	EnemyCatalog.Kind.FRUIT_FLY: Color("a06a2c"),
+	EnemyCatalog.Kind.SNAIL: Color("8f7f63"),
+	EnemyCatalog.Kind.ROACH_KING: Color("5a2c18"),
+	EnemyCatalog.Kind.SILVERFISH: Color("8d99a6"),
+	EnemyCatalog.Kind.WOODLOUSE: Color("5d6672"),
+	EnemyCatalog.Kind.CENTIPEDE: Color("8a3a20"),
+	EnemyCatalog.Kind.CENTI_PART: Color("8a3a20"),
+	EnemyCatalog.Kind.FIREFLY: Color("a9c84a"),
+	EnemyCatalog.Kind.LONGLEGS: Color("8f7f63"),
+	EnemyCatalog.Kind.STAG: Color("5a2a20"),
+	EnemyCatalog.Kind.EARWIG: Color("7a3a20"),
+	EnemyCatalog.Kind.CATERPILLAR: Color("66704a"),
+	EnemyCatalog.Kind.BUTTERFLY: Color("8a7355"),
+	EnemyCatalog.Kind.DUNG_BEETLE: Color("2f4468"),
 }
 
 
@@ -87,21 +76,6 @@ static func brick(color_index: int) -> Color:
 	return BRICKS[clampi(color_index, 0, BRICKS.size() - 1)]
 
 
-## Main color of a bug: its bits when it pops.
+## Main color of a bug: its bits when it pops. A little brighter than the bug, they are small.
 static func bug(kind: int) -> Color:
-	match kind:
-		EnemyCatalog.Kind.SPIDER:
-			return SPIDER.lightened(0.2)
-		EnemyCatalog.Kind.BUNNY, EnemyCatalog.Kind.DUSTLING:
-			return BUNNY
-		EnemyCatalog.Kind.BEETLE:
-			return BEETLE
-		EnemyCatalog.Kind.WASP:
-			return WASP
-		EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.ROACH_KING:
-			return ROACH
-		EnemyCatalog.Kind.FRUIT_FLY:
-			return FRUIT_FLY
-		EnemyCatalog.Kind.SNAIL:
-			return SNAIL_SHELL
-	return LATE_BUGS.get(kind, ANT_HEAD)
+	return BUGS[kind].lightened(0.12)

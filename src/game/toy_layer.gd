@@ -327,7 +327,7 @@ func set_ghost(toy: int, cell: Vector2i, valid: bool) -> void:
 		_ghost = null
 	if toy < 0:
 		return
-	_ghost_material.set_shader_parameter("tint", Color.WHITE if valid else Color("ff6a6a"))
+	_ghost_material.set_shader_parameter("tint", Color.WHITE if valid else Color("c8483a"))
 	_ghost = build(toy, 0, _ghost_material)
 	var height: float = TOP if valid else 0.1
 	_ghost.position = RoomSpace.cell_center(cell, height)
@@ -349,6 +349,6 @@ func pose_of(cell: Vector2i) -> ToyPose:
 static func _cursor_material() -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = GameMaterials.RING
-	material.set_shader_parameter("color", Color("ffffff"))
+	material.set_shader_parameter("color", Color("f3d9a6"))
 	material.set_shader_parameter("fill", 0.35)
 	return material

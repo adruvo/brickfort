@@ -31,7 +31,7 @@ func _ready() -> void:
 	_multi.transform_format = MultiMesh.TRANSFORM_3D
 	_multi.use_colors = true
 	_multi.use_custom_data = true
-	_multi.mesh = brick_mesh()
+	_multi.mesh = BrickModels.mesh()
 	_multi.instance_count = TdGrid.SIZE
 	_multi.visible_instance_count = 0
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
@@ -58,41 +58,6 @@ func _ready() -> void:
 	add_child(_ghost_stud)
 
 
-## One grid cell of brick: a beveled block with four round studs. White, tinted per instance;
-## brick.gdshader pulls the edges toward neighbours of the same color.
-static func brick_mesh() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var height: float = RoomSpace.BRICK_HEIGHT
-	kit.bevel_box(Vector3(0.0, height * 0.5, 0.0), Vector3(0.96, height, 0.96), 0.075, Color.WHITE)
-	for x: float in [-0.24, 0.24]:
-		for z: float in [-0.24, 0.24]:
-			kit.cylinder(Vector3(x, height + 0.037, z), 0.15, 0.07, Color.WHITE, 14)
-			kit.cylinder(Vector3(x, height + 0.085, z), 0.15, 0.03, Color.WHITE, 14, 0.12)
-	return kit.commit()
-
-
-## The marker of a special stud: a colored plate with four small tokens.
-static func stud_mesh(kind: int) -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var color: Color = GameColors.stud(kind)
-	var top: float = RoomSpace.BRICK_HEIGHT
-	kit.cylinder(Vector3(0.0, top + 0.13, 0.0), 0.44, 0.06, color, 20, 0.4)
-	kit.cylinder(Vector3(0.0, top + 0.17, 0.0), 0.3, 0.03, color.lightened(0.45), 16)
-	match kind:
-		BrickCatalog.Stud.BOOST:
-			for turn: int in 3:
-				var z: float = -0.14 + float(turn) * 0.14
-				kit.box(Vector3(0.0, top + 0.2, z), Vector3(0.3, 0.03, 0.06), Color("ffe14d"))
-		BrickCatalog.Stud.SLOW:
-			for turn: int in 3:
-				var spin: Basis = Basis(Vector3.UP, float(turn) * PI / 3.0)
-				kit.box(Vector3(0.0, top + 0.2, 0.0), Vector3(0.42, 0.03, 0.05), Color.WHITE, spin)
-		_:
-			kit.cylinder(Vector3(0.0, top + 0.21, 0.0), 0.2, 0.05, Color("ffe98a"), 14)
-			kit.box(Vector3(0.0, top + 0.24, 0.0), Vector3(0.05, 0.02, 0.2), Color("c98a12"))
-	return kit.commit()
-
-
 ## Redraws from the grid. Cells that are new since the last call drop in.
 ## Returns the newly placed cells (for the dust puff and the click).
 func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
@@ -114,7 +79,7 @@ func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 				_drop[index] = 0.0
 		_slot_of_cell[index] = slot
 		_colors[index] = value - 1
-		_multi.set_instance_color(slot, GameColors.brick(value - 1))
+		_multi.set_instance_color(slot, BrickModels.tint(value - 1))
 		_multi.set_instance_custom_data(slot, _joined(grid, cell, value))
 		_multi.set_instance_transform(slot, _transform_of(index))
 		slot += 1
@@ -159,7 +124,7 @@ func _process(delta: float) -> void:
 func set_ghost(
 	cells: Array[Vector2i], color: Color, valid: bool, stud_cell: int, stud: int
 ) -> void:
-	var tint: Color = color if valid else Color("ff5a5a")
+	var tint: Color = color if valid else Color("c8483a")
 	_ghost_material.set_shader_parameter("tint", tint)
 	_ghost_material.set_shader_parameter("alpha", 0.72 if valid else 0.5)
 	_ghost_stud.visible = false
@@ -170,7 +135,7 @@ func set_ghost(
 			continue
 		ghost.position = RoomSpace.cell_center(cells[index], 0.12)
 		if index == stud_cell and stud != BrickCatalog.Stud.NONE:
-			_ghost_stud.mesh = stud_mesh(stud)
+			_ghost_stud.mesh = BrickModels.stud(stud)
 			_ghost_stud.material_override = GameMaterials.icon()
 			_ghost_stud.position = ghost.position
 			_ghost_stud.visible = true
@@ -197,7 +162,7 @@ func _add_stud(cell: Vector2i, kind: int) -> void:
 	if not _studs.has(kind):
 		var multi: MultiMesh = MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = stud_mesh(kind)
+		multi.mesh = BrickModels.stud(kind)
 		multi.instance_count = TdGrid.SIZE
 		multi.visible_instance_count = 0
 		_show_many(multi, GameMaterials.stud(), true)

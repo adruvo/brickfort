@@ -5,7 +5,7 @@ extends MeshInstance3D
 
 ## Bugs closer to the toy box than this many cells make it glow.
 const CELLS: float = 7.0
-const RED: Color = Color("ff3d2e")
+const RED: Color = Color("c8452e")
 const SIZE: float = 1.45
 const SPEED: float = 0.7
 

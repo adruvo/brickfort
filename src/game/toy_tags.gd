@@ -7,8 +7,8 @@ const SECONDS: float = 5.0
 const FADE: float = 0.6
 const HIGH: float = 1.75
 const MOST: int = 40
-const PLAIN: Color = Color("fff3dc")
-const BEST: Color = Color("ffcf3a")
+const PLAIN: Color = Color("e2ddd0")
+const BEST: Color = Color("e0b356")
 
 ## Pops of every toy (RunStats rows) when the wave began.
 var _before: PackedInt32Array = PackedInt32Array()
@@ -86,7 +86,7 @@ func _label(index: int) -> Label3D:
 	label.font = ThemeDB.get_project_theme().get_font(&"font", &"StatLabel")
 	label.font_size = 64
 	label.outline_size = 24
-	label.outline_modulate = Color("2a2238")
+	label.outline_modulate = Color("0e0c0c")
 	label.pixel_size = 0.0085
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true

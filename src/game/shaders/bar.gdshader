@@ -25,11 +25,11 @@ void fragment() {
 	float inner = length(vec2(max(abs(p.x) - 2.0, 0.0), p.y)) + 0.17;
 	float filled = step(p.x, -2.36 + health * 4.72);
 	// Red to green, or orange to blue for players who tell red and green apart badly.
-	vec3 low = mix(vec3(0.95, 0.25, 0.2), vec3(1.0, 0.55, 0.0), color_safe);
-	vec3 high = mix(vec3(0.45, 0.85, 0.3), vec3(0.2, 0.55, 1.0), color_safe);
+	vec3 low = mix(vec3(0.78, 0.2, 0.13), vec3(0.92, 0.5, 0.08), color_safe);
+	vec3 high = mix(vec3(0.52, 0.72, 0.36), vec3(0.3, 0.56, 0.9), color_safe);
 	vec3 good = mix(low, high, smoothstep(0.25, 0.6, health));
 	good = mix(good, vec3(1.0), 0.25 * step(p.y, -0.08));
-	vec3 empty = vec3(0.2, 0.15, 0.26);
-	ALBEDO = mix(vec3(0.1, 0.07, 0.14), mix(empty, good, filled), step(inner, 0.5));
+	vec3 empty = vec3(0.12, 0.11, 0.12);
+	ALBEDO = mix(vec3(0.02, 0.018, 0.02), mix(empty, good, filled), step(inner, 0.5));
 	ALPHA = step(d, 0.5) * solid;
 }

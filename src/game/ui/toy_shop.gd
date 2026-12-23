@@ -81,7 +81,7 @@ func _notification(what: int) -> void:
 func _write_labels() -> void:
 	if buttons.is_empty() or size.x < 100.0:
 		return
-	var font: Font = ToyButton.slim(get_theme_font(&"font", &"SmallBoldLabel"))
+	var font: Font = ToyButton.slim()
 	var letters: int = ToyButton.LABEL_LETTERS[-1]
 	if _labelled:
 		var names: PackedStringArray = PackedStringArray()

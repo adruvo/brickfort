@@ -14,7 +14,7 @@ const EARNED_SHOWN: int = 5
 const EARNED_SHOWN_ENDLESS: int = 3
 const STARS_SHOWN: int = 14
 ## The head of the screen after a loss: dusk, no alarm.
-const LOST_TONE: Color = Color("5a4b86")
+const LOST_TONE: Color = Color("8a4a44")
 const LIST_ROWS: int = 5
 const ONLINE_ROWS: int = 3
 
@@ -70,7 +70,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	# The room stays in sight: the confetti after a win, the night after a loss.
+	# The room stays in sight: the paper scraps after a win, the night after a loss.
 	dim.color = Color(Palette.BACKGROUND_DEEP, 0.34)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
@@ -91,12 +91,12 @@ func _ready() -> void:
 	}
 	var title: String = tr("RESULT_WON" if book.won else "RESULT_LOST")
 	var summary: String = tr("RESULT_SUMMARY").format(values)
-	var tone: Color = BrickHeader.GREEN if book.won else LOST_TONE
+	var tone: Color = PageHead.GREEN if book.won else LOST_TONE
 	if book.endless:
 		title = tr("RESULT_ENDLESS_TITLE").format(values)
 		summary = tr("RESULT_ENDLESS_SUMMARY").format(values)
-		tone = BrickHeader.ORANGE
-	BrickHeader.dress(panel, _line(column, title, &"HeaderLabel"), tone)
+		tone = PageHead.ORANGE
+	PageHead.dress(panel, _line(column, title, &"HeaderLabel"), tone)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override("separation", 8)
@@ -204,7 +204,7 @@ func _build_heroes(column: Control, middle: Control, wide: bool) -> void:
 func _bug_card() -> ResultsHero:
 	var kind: int = _boss
 	var text: String = tr("RESULT_HERO_POPPED")
-	var tone: Color = BrickHeader.GREEN
+	var tone: Color = PageHead.GREEN
 	if not book.won:
 		if book.review == null or book.review.leaks.is_empty():
 			return null
@@ -225,7 +225,7 @@ func _toy_card() -> ResultsHero:
 	var toy: int = best[0]["toy"]
 	var picture: Texture2D = icons.texture(toy) if icons != null else null
 	var text: String = tr("RESULT_HERO_TOY")
-	return ResultsHero.create(picture, tr(ToyCatalog.name_key(toy)), text, BrickHeader.BLUE)
+	return ResultsHero.create(picture, tr(ToyCatalog.name_key(toy)), text, PageHead.BLUE)
 
 
 func _fit_row() -> void:

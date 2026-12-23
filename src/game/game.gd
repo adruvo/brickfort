@@ -9,7 +9,7 @@ const SPEEDS: Array[int] = [1, 2, 3]
 ## reduced motion the results come at once.
 const OUTRO_WON: float = 2.9
 const OUTRO_LOST: float = 3.2
-## Seconds between a cleared wave and the choice of a sticker, for the confetti.
+## Seconds between a cleared wave and the choice of a sticker, for the paper scraps.
 const STICKER_WAIT: float = 0.9
 const BOSS_TONE: Color = Color("8f1a2a")
 const WON_TONE: Color = Color("b06a00")
@@ -367,7 +367,7 @@ func _after_wave() -> void:
 		hud.banner(tr("TOAST_WAGON"), 4.5)
 		GameSfx.play(&"wagon", 0.0)
 	if sim.needs_sticker() and not Juice.reduced_motion:
-		# The confetti first, then the choice.
+		# The paper scraps first, then the choice.
 		build.blocked = true
 		create_tween().tween_callback(_offer_sticker).set_delay(STICKER_WAIT)
 		return

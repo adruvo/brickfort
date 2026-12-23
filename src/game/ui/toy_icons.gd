@@ -20,11 +20,11 @@ func _ready() -> void:
 	GameMaterials.use(GameMaterials.NO_ROOM)
 	for toy: int in ToyCatalog.COUNT:
 		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.icon())
-		_viewports.append(_render(model, 1.25, 0.5))
+		_viewports.append(_render(model, 1.08, 0.46))
 	for kind: int in EnemyCatalog.COUNT if with_bugs else 0:
 		var bug: MeshInstance3D = MeshInstance3D.new()
 		bug.mesh = EnemyModels.mesh(kind)
-		bug.material_override = GameMaterials.matte()
+		bug.material_override = GameMaterials.bug_picture()
 		var box: AABB = bug.mesh.get_aabb()
 		# The long feelers of the roaches may reach to the edge: the body is what counts.
 		var feelers: bool = LONG_FEELERS.has(kind)
@@ -73,14 +73,11 @@ func _render(model: Node3D, frame: float, middle: float) -> SubViewport:
 	viewport.add_child(camera)
 	camera.look_at(Vector3(0.0, middle, 0.0))
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(-35.0), 0.0)
 	viewport.add_child(sun)
 	var world: WorldEnvironment = WorldEnvironment.new()
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_CLEAR_COLOR
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("c9cfe6")
-	environment.ambient_light_energy = 0.7
+	RoomLight.picture(sun, environment)
 	world.environment = environment
 	viewport.add_child(world)
 	return viewport

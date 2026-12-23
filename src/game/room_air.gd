@@ -1,6 +1,6 @@
 class_name RoomAir
 extends RefCounted
-## What hangs in the air of a room: dust in the light and the light of the windows itself.
+## What hangs in the air of a room: dust in the light and the moonlight in it.
 
 const SHAFT: Shader = preload("res://src/game/shaders/shaft.gdshader")
 ## Middle of every window in the left wall, along the room (z), and its width.
@@ -11,9 +11,8 @@ const WINDOWS: Array[Array] = [
 	[Vector2(1.0, 3.6)],
 	[],
 ]
-const SHAFT_COLOR: Array[Color] = [
-	Color("ffe2a0"), Color("fff0c8"), Color("d8f6ff"), Color("ffab66"), Color.WHITE
-]
+const MOON: Color = Color("6f97e0")
+const STRENGTH: float = 0.045
 ## Sheets of light one behind the other make one beam.
 const SHEETS: int = 4
 
@@ -24,7 +23,8 @@ static func shafts(room: int) -> Node3D:
 	holder.name = "Shafts"
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHAFT
-	material.set_shader_parameter("color", SHAFT_COLOR[room])
+	material.set_shader_parameter("color", MOON)
+	material.set_shader_parameter("strength", STRENGTH)
 	for place: Vector2 in WINDOWS[room]:
 		var tool: SurfaceTool = SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -69,11 +69,11 @@ static func motes() -> CPUParticles3D:
 	motes.scale_amount_max = 1.3
 	var gradient: Gradient = Gradient.new()
 	gradient.set_color(0, Color(1.0, 1.0, 1.0, 0.0))
-	gradient.add_point(0.3, Color(1.0, 0.96, 0.82, 0.5))
+	gradient.add_point(0.3, Color(1.0, 0.86, 0.62, 0.2))
 	gradient.set_color(2, Color(1.0, 1.0, 1.0, 0.0))
 	motes.color_ramp = gradient
 	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2(0.09, 0.09)
+	quad.size = Vector2.ONE * 0.05
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

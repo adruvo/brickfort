@@ -43,7 +43,8 @@ func test_text_colors_have_enough_contrast() -> void:
 	assert_float(_contrast(Palette.TEXT, Palette.SURFACE)).is_greater(7.0)
 	assert_float(_contrast(Palette.TEXT_DIM, Palette.SURFACE)).is_greater(4.5)
 	# Button text is large and bold: WCAG AA for large text is 3, this asks for more.
-	assert_float(_contrast(Palette.ACCENT_TEXT, Palette.ACCENT)).is_greater(4.5)
+	assert_float(_contrast(Palette.ACCENT_TEXT, ThemeBuilder.PRIMARY)).is_greater(4.5)
+	assert_float(_contrast(Palette.ACCENT, Palette.SURFACE)).is_greater(4.5)
 	assert_float(_contrast(Palette.ACCENT, Palette.BACKGROUND)).is_greater(4.5)
 
 

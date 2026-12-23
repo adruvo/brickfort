@@ -13,11 +13,11 @@ const WINDOW_MODES: PackedStringArray = [
 ]
 
 const SECTION_COLORS: Dictionary[String, Color] = {
-	"SETTINGS_AUDIO": BrickHeader.ORANGE,
-	"SETTINGS_DISPLAY": BrickHeader.BLUE,
-	"SETTINGS_ACCESSIBILITY": BrickHeader.GREEN,
-	"SETTINGS_CONTROLS": BrickHeader.PURPLE,
-	"SETTINGS_ABOUT": BrickHeader.RED,
+	"SETTINGS_AUDIO": PageHead.ORANGE,
+	"SETTINGS_DISPLAY": PageHead.BLUE,
+	"SETTINGS_ACCESSIBILITY": PageHead.GREEN,
+	"SETTINGS_CONTROLS": PageHead.PURPLE,
+	"SETTINGS_ABOUT": PageHead.RED,
 }
 
 var _first_control: Control
@@ -54,7 +54,7 @@ func _ready() -> void:
 	SafeArea.keep(_content)
 	_fit_narrow_screen()
 	var title: Label = %Header
-	BrickHeader.dress(%Panel as PanelContainer, title, BrickHeader.TEAL)
+	PageHead.dress(%Panel as PanelContainer, title, PageHead.TEAL)
 	_build_rows()
 	_back.pressed.connect(close)
 	_reset.pressed.connect(_on_reset)
@@ -155,7 +155,7 @@ func _section(title: String) -> void:
 	var holder: MarginContainer = MarginContainer.new()
 	holder.add_theme_constant_override("margin_top", 18 if _rows.get_child_count() > 0 else 0)
 	holder.add_theme_constant_override("margin_left", 8)
-	holder.add_child(BrickHeader.section(title, SECTION_COLORS[title]))
+	holder.add_child(PageHead.section(title, SECTION_COLORS[title]))
 	_rows.add_child(holder)
 
 

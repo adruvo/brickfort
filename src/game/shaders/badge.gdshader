@@ -1,11 +1,11 @@
-// The number over a gang of bugs, always facing the camera: a cream plate with a dark rim and one
+// The number over a gang of bugs, always facing the camera: a bone plate with a dark rim and one
 // or two digits out of a strip of ten. INSTANCE_CUSTOM.x: the number.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_test_disabled;
 
 uniform sampler2D digits : source_color, filter_linear_mipmap;
-uniform vec3 plate : source_color = vec3(1.0, 0.95, 0.8);
-uniform vec3 ink : source_color = vec3(0.17, 0.12, 0.24);
+uniform vec3 plate : source_color = vec3(0.8, 0.74, 0.6);
+uniform vec3 ink : source_color = vec3(0.05, 0.045, 0.05);
 
 varying float number;
 

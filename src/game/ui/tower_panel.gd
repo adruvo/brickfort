@@ -81,7 +81,9 @@ func show_tower(sim: TdSim, tower: TdTower) -> void:
 	branch_a.visible = price > 0
 	branch_b.visible = price > 0 and tower.level == 0
 	_top_level.visible = price <= 0
-	if price > 0:
+	if price > 0 and tower.level >= ToyCatalog.MAX_LEVEL:
+		branch_a.show_turn(tower.branch, tower.turns, price, affordable)
+	elif price > 0:
 		var first: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.A
 		branch_a.show_branch(toy, first, tower.level, price, affordable)
 		branch_b.show_branch(toy, ToyCatalog.Branch.B, tower.level, price, affordable)

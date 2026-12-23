@@ -1,15 +1,16 @@
 class_name FlickHand
 extends Node3D
-## The hand of the player over the rug: a glove that waits beside the bug under the pointer and
-## flicks it with its finger, and a ring around the bug that says which one is meant.
+## The hand of the player over the rug: the jointed wooden hand of a draughtsman that waits beside
+## the bug under the pointer and flicks it with its finger, and a ring around the bug that says
+## which one is meant.
 
 const REST: float = 0.62
 const SWING: float = 0.16
 const BACK: float = 0.24
 const SIZE: float = 0.78
 const RING: float = 0.62
-const TINT: Color = Color("fff3c4")
-const EMPTY: Color = Color("b9b0c4")
+const TINT: Color = Color("e2c98e")
+const EMPTY: Color = Color("7f858f")
 
 ## Slot of the bug under the pointer, -1 for none.
 var aim: int = -1
@@ -61,7 +62,7 @@ func update(enemies: TdEnemies, layer: EnemyLayer, delta: float) -> void:
 		return
 	if not busy:
 		_target = layer.spot(aim) + Vector3(0.0, 0.25, 0.0)
-	# The glove comes from the near right, its finger points at the bug.
+	# It comes from the near right, its finger points at the bug.
 	var side: Vector3 = Vector3.UP.cross(eye).normalized()
 	var from: Vector3 = (Vector3(eye.x, 0.0, eye.z).normalized() + side * 0.8).normalized()
 	from = (from + Vector3.UP * 0.75).normalized()

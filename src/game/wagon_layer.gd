@@ -1,13 +1,15 @@
 class_name WagonLayer
 extends Node3D
-## The garden: the red wagon with the toy box, the places it rolls to and an arrow over the
+## The garden: the hand cart with the toy box, the places it rolls to and an arrow over the
 ## next one. Empty in the rooms where the toy box stands still.
 
 const ROLL_SECONDS: float = 1.1
-const RED: Color = Color("d9342b")
-const NEXT: Color = Color("ffd23e")
-const SOON: Color = Color("ff7a2a")
-const PLACE: Color = Color("fff6df")
+const RED: Color = Color("8a352b")
+const WOOD: Color = Color("6b4a30")
+const BRASS: Color = Color("b08d45")
+const NEXT: Color = Color("e0b356")
+const SOON: Color = Color("e07a3a")
+const PLACE: Color = Color("bfb79f")
 
 var _stops: Array[Vector2i] = []
 var _wagon: Node3D = Node3D.new()
@@ -25,9 +27,9 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	add_child(_wagon)
-	RoomDecor.add(_wagon, wagon_mesh(), GameMaterials.plastic())
+	RoomDecor.add(_wagon, wagon_mesh(), GameMaterials.surface())
 	_arrow.mesh = _arrow_mesh()
-	_arrow.material_override = GameMaterials.plastic()
+	_arrow.material_override = GameMaterials.surface()
 	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_arrow)
 	var plane: PlaneMesh = PlaneMesh.new()
@@ -47,7 +49,7 @@ func sync(grid: TdGrid, soon: bool, animate: bool = true) -> void:
 	_soon = soon
 	if grid.stops != _stops:
 		_stops = grid.stops.duplicate()
-		var places: MeshInstance3D = RoomDecor.add(self, _places(_stops), GameMaterials.matte())
+		var places: MeshInstance3D = RoomDecor.add(self, _places(_stops), GameMaterials.surface())
 		places.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var target: Vector3 = RoomSpace.cell_center(grid.goal)
 	if target != _to:
@@ -109,53 +111,68 @@ static func _places(stops: Array[Vector2i]) -> ArrayMesh:
 	return kit.commit()
 
 
-## Points down at the next place.
+## Points down at the next place: a brass hand of a clock.
 static func _arrow_mesh() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	kit.cylinder(Vector3(0.0, 0.2, 0.0), 0.02, 0.4, SOON, 14, 0.34)
-	kit.cylinder(Vector3(0.0, 0.65, 0.0), 0.15, 0.5, NEXT, 14)
-	kit.cylinder(Vector3(0.0, 0.43, 0.0), 0.16, 0.06, Color.WHITE, 14)
+	kit.finish(MeshKit.Finish.LAMP)
+	kit.cylinder(Vector3(0.0, 0.2, 0.0), 0.01, 0.4, SOON, 4, 0.26)
+	kit.cylinder(Vector3(0.0, 0.62, 0.0), 0.05, 0.44, NEXT, 8)
+	kit.cylinder(Vector3(0.0, 0.42, 0.0), 0.12, 0.05, NEXT, 8)
 	return kit.commit()
 
 
-## A five-pointed golden star on a short stick.
+## A winged cup of brass: the prize over the box.
 static func trophy_mesh() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	kit.cylinder(Vector3(0.0, 0.2, 0.0), 0.025, 0.4, GameColors.WOOD, 6)
-	for point: int in 5:
-		var way: Basis = Basis(Vector3.BACK, TAU * float(point) / 5.0)
-		var at: Vector3 = Vector3(0.0, 0.62, 0.0) + way * Vector3(0.0, 0.16, 0.0)
-		kit.cylinder(at, 0.11, 0.26, GameColors.GOLD, 4, 0.0, way)
-	kit.ball(Vector3(0.0, 0.62, 0.0), Vector3(0.14, 0.14, 0.09), GameColors.GOLD, 10, 6)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.cylinder(Vector3(0.0, 0.05, 0.0), 0.2, 0.1, Color("2b211b"), 18, 0.17)
+	kit.finish(MeshKit.Finish.BRASS)
+	var cup: Array[Vector2] = [
+		Vector2(0.14, 0.0),
+		Vector2(0.04, 0.07),
+		Vector2(0.04, 0.2),
+		Vector2(0.17, 0.32),
+		Vector2(0.23, 0.55),
+		Vector2(0.2, 0.55),
+		Vector2(0.0, 0.36),
+	]
+	kit.turned(Vector3(0.0, 0.1, 0.0), cup, Color("cfa24c"), 20)
+	for side: float in [-1.0, 1.0]:
+		for piece: int in 6:
+			var a: float = lerpf(-1.3, 1.5, float(piece) / 6.0)
+			var b: float = lerpf(-1.3, 1.5, float(piece + 1) / 6.0)
+			var hub: Vector3 = Vector3(side * 0.2, 0.5, 0.0)
+			var from: Vector3 = hub + Vector3(side * cos(a) * 0.13, sin(a) * 0.13, 0.0)
+			var to: Vector3 = hub + Vector3(side * cos(b) * 0.13, sin(b) * 0.13, 0.0)
+			kit.rod(from, to, 0.018, 0.018, Color("cfa24c"), 5)
 	return kit.commit()
 
 
+## A hand cart of painted boards with iron tyres, and the old toys in it.
 static func wagon_mesh() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
-	var sideways: Basis = Basis(Vector3.BACK, PI * 0.5)
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-0.3, 0.3]:
-			kit.cylinder(Vector3(x * 0.44, 0.17, z), 0.17, 0.1, GameColors.INK, 14, -1.0, sideways)
-			kit.cylinder(Vector3(x * 0.46, 0.17, z), 0.09, 0.1, Color.WHITE, 10, -1.0, sideways)
-	kit.box(Vector3(0.0, 0.25, 0.0), Vector3(0.84, 0.08, 1.0), RED.darkened(0.25))
+			BrassToys.wheel(kit, Vector3(x * 0.47, 0.18, z), 0.18, WOOD)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.box(Vector3(0.0, 0.25, 0.0), Vector3(0.84, 0.08, 1.0), RED.darkened(0.4))
 	for x: float in [-1.0, 1.0]:
-		kit.box(Vector3(x * 0.4, 0.4, 0.0), Vector3(0.07, 0.28, 1.0), RED)
-		kit.box(Vector3(0.0, 0.4, x * 0.47), Vector3(0.84, 0.28, 0.07), RED)
-		kit.box(Vector3(x * 0.4, 0.55, 0.0), Vector3(0.1, 0.05, 1.04), GameColors.GOLD)
-		kit.box(Vector3(0.0, 0.55, x * 0.47), Vector3(0.88, 0.05, 0.1), GameColors.GOLD)
-	kit.cylinder(
-		Vector3(0.0, 0.36, 0.68), 0.03, 0.5, GameColors.INK, 8, -1.0, Basis(Vector3.RIGHT, 1.1)
-	)
-	kit.box(Vector3(0.0, 0.48, 0.9), Vector3(0.3, 0.06, 0.06), GameColors.INK)
-	# The toys in it.
-	kit.ball(Vector3(-0.16, 0.6, 0.16), Vector3.ONE * 0.2, Color("2f7fe6"), 12, 7)
-	kit.box(Vector3(0.18, 0.58, -0.24), Vector3.ONE * 0.26, Color("3dba5c"), Basis(Vector3.UP, 0.5))
-	kit.ball(Vector3(0.16, 0.62, 0.2), Vector3.ONE * 0.18, Color("ffc61a"), 12, 7)
-	# The teddy looks over the edge.
-	var fur: Color = Color("b9814e")
-	kit.ball(Vector3(-0.12, 0.68, -0.2), Vector3.ONE * 0.21, fur, 12, 7)
-	for x: float in [-1.0, 1.0]:
-		kit.ball(Vector3(-0.12 + x * 0.16, 0.86, -0.22), Vector3.ONE * 0.08, fur, 8, 5)
-		kit.ball(Vector3(-0.12 + x * 0.08, 0.72, -0.02), Vector3.ONE * 0.03, GameColors.INK, 6, 4)
-	kit.ball(Vector3(-0.12, 0.64, -0.02), Vector3(0.09, 0.07, 0.06), fur.lightened(0.3), 8, 5)
+		for row: int in 2:
+			var y: float = 0.34 + 0.145 * float(row)
+			kit.box(Vector3(x * 0.4, y, 0.0), Vector3(0.06, 0.13, 1.0), RED)
+			kit.box(Vector3(0.0, y, x * 0.47), Vector3(0.84, 0.13, 0.06), RED)
+	kit.finish(MeshKit.Finish.BRASS)
+	for x: float in [-0.4, 0.4]:
+		for z: float in [-0.47, 0.47]:
+			kit.box(Vector3(x, 0.41, z), Vector3(0.12, 0.32, 0.12), BRASS)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.rod(Vector3(0.0, 0.28, 0.48), Vector3(0.0, 0.5, 0.95), 0.03, 0.03, Color("6a6c6f"), 7)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.rod(Vector3(-0.16, 0.5, 0.95), Vector3(0.16, 0.5, 0.95), 0.035, 0.035, WOOD, 7)
+	kit.box(Vector3(0.18, 0.58, -0.22), Vector3.ONE * 0.26, Color("a08355"), Basis(Vector3.UP, 0.5))
+	kit.finish(MeshKit.Finish.TIN)
+	kit.ball(Vector3(-0.16, 0.6, 0.16), Vector3.ONE * 0.2, GameColors.TOYS[1], 14, 8)
+	kit.ball(Vector3(0.17, 0.6, 0.2), Vector3.ONE * 0.17, GameColors.TOYS[0], 14, 8)
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.rod(Vector3(-0.24, 0.5, -0.3), Vector3(-0.05, 0.86, -0.18), 0.04, 0.09, BRASS, 10)
 	return kit.commit()

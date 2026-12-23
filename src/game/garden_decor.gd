@@ -1,33 +1,53 @@
 class_name GardenDecor
 extends RefCounted
-## Builds the garden around the sandbox: the fence with two gaps the bugs come through,
-## flower beds, a watering can and things left on the lawn. The toy box itself stands on the
-## wagon, see WagonLayer.
+## The garden at night: a plaid on the grass, a weathered fence with two gaps the bugs come through,
+## a lantern on a post, white flowers that shine under the moon and the lit window of the house.
+## The toy box itself stands on the wagon, see WagonLayer.
 
 const HALF: Vector2 = RoomDecor.RUG_HALF
-const FRAME: Color = Color("c98a4b")
-const FENCE: Color = Color("f4ead6")
-const LEAF: Color = Color("3f8f4a")
-const EARTH: Color = Color("6b4a35")
-const CAN: Color = Color("4aa6c9")
+const FENCE: Color = Color("6f665a")
+const LEAF: Color = Color("3f5a40")
+const EARTH: Color = Color("3a2c22")
+const TIN: Color = Color("5a7378")
+const STEEL: Color = Color("868c8e")
+const BRASS: Color = Color("a8853f")
 const PETALS: Array[Color] = [
-	Color("ff6b8a"), Color("ffd23e"), Color("b06be0"), Color("ff8a3c"), Color("ffffff")
+	Color("c3c2b4"), Color("9a8fa6"), Color("b9b38c"), Color("a89a8c"), Color("8f9bb0")
 ]
-## Turns a four sided cone so that it sits flat on a plank.
-const _POINT: Basis = Basis(Vector3(0.7071, 0, -0.1), Vector3(0, 1, 0), Vector3(0.7071, 0, 0.1))
 
 
-static func build(parent: Node3D) -> void:
-	RoomDecor.add_plane(parent, Vector2(90.0, 90.0), 0.0, GameMaterials.lawn())
-	RoomDecor.add_plane(parent, HALF * 2.0, 0.006, GameMaterials.sand())
-	RoomDecor.add(parent, _frame(), GameMaterials.matte())
-	# The fence and the beds cast no shadow: it would lie as a dark band over the sand.
-	for mesh: Mesh in [_fence(), _beds()]:
-		var big: MeshInstance3D = RoomDecor.add(parent, mesh, GameMaterials.matte())
-		big.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	RoomDecor.add(parent, _things(), GameMaterials.plastic())
-	var dark: MeshInstance3D = RoomDecor.add(parent, _darkness(), RoomDecor.dark_material())
-	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+static func build(room: Node3D, walls: Node3D, tall: Node3D) -> void:
+	var ground: Dictionary = {
+		"style": 3,
+		"tone_a": Color("36482f"),
+		"tone_b": Color("26392c"),
+		"joint": Color("5c5140"),
+		"gloss": 0.0,
+	}
+	var rug: Dictionary = {
+		"style": 4,
+		"field": Color("7d7763"),
+		"field_b": Color("767a6e"),
+		"trim": Color("5a2a27"),
+		"trim_b": Color("2c4352"),
+	}
+	RoomDecor.floors(room, ground, rug)
+	_behind(walls)
+	var kit: MeshKit = MeshKit.new()
+	_fence(kit)
+	_beds(kit)
+	_post(kit)
+	# The fence and the beds cast no shadow: it would lie as a dark band over the plaid.
+	RoomDecor.add(room, kit.commit(), GameMaterials.prop(0.6, 0.05), false)
+	var dark: MeshKit = MeshKit.new()
+	for hole: float in _holes():
+		dark.box(Vector3(hole, 0.5, -HALF.y - 1.62), Vector3(1.5, 1.0, 0.1), Color.BLACK)
+	RoomDecor.add_dark(room, dark)
+	_things(room)
+	var more: MeshKit = MeshKit.new()
+	FloorFinds.keys(more, Vector3(-5.0, 0.0, 12.2), 1.0)
+	_mushrooms(more, Vector3(4.6, 0.0, 12.4))
+	RoomDecor.add(tall, more.commit(), GameMaterials.prop(0.8, 0.05))
 
 
 static func _holes() -> Array[float]:
@@ -37,35 +57,82 @@ static func _holes() -> Array[float]:
 	return result
 
 
-## Planks around the sand, open where the bugs come in.
-static func _frame() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	var high: Vector3 = Vector3(0.0, 0.1, 0.0)
+## The hedge, the sky over it with the moon, and the house with one window lit.
+static func _behind(walls: Node3D) -> void:
+	var side: WallKit = WallKit.create(true, Vector3(-HALF.x - 9.0, 0.0, 0.0))
+	var back: WallKit = WallKit.create(false, Vector3(0.0, 0.0, -HALF.y - 8.0))
+	var view: Dictionary = {
+		"disc_at": Vector2(0.58, 0.5),
+		"disc_size": 0.05,
+		"roofs": 0.0,
+		"shape": Vector2(3.0, 1.0),
+		"high": Color("0c1626"),
+		"low": Color("24364d"),
+	}
+	for wall: WallKit in [side, back]:
+		var sky: ShaderMaterial = GameMaterials.lit(GameMaterials.SKY, view)
+		wall.card(walls, Vector3(0.0, 12.0, -1.0), Vector2(90.0, 30.0), sky)
+	for wall: WallKit in [side, back]:
+		_hedge(wall)
+	_house(side)
+	side.finish_into(walls, 0.25)
+	back.finish_into(walls, 0.25)
+
+
+## An old hedge nobody cut for years: a dark mass under many pointed leaves that hang every way.
+static func _hedge(wall: WallKit) -> void:
+	wall.kit.finish(MeshKit.Finish.CLOTH)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 11
+	for bush: int in 18:
+		var x: float = -25.5 + 3.0 * float(bush)
+		var high: float = 4.4 + 1.1 * sin(float(bush) * 1.9)
+		wall.box(Vector3(x, high * 0.45, -0.7), Vector3(3.2, high * 0.9, 1.2), Color("2a3a2c"))
+		for leaf: int in 110:
+			var up: float = rng.randf_range(0.02, 1.04)
+			var root: Vector3 = Vector3(x + rng.randf_range(-1.7, 1.7), high * up, -0.15)
+			var way: Vector3 = Vector3(
+				rng.randf_range(-0.4, 0.4), rng.randf_range(-0.42, 0.2), rng.randf_range(0.1, 0.4)
+			)
+			var tone: Color = Color("6f8a60").lerp(Color("b4c488"), up * rng.randf_range(0.3, 1.0))
+			wall.kit.rod(
+				wall.to_room(root),
+				wall.to_room(root + way),
+				rng.randf_range(0.1, 0.17),
+				0.01,
+				tone.darkened(rng.randf_range(0.0, 0.35)),
+				3
+			)
+		# Weeds and shoots at its foot, so that it grows out of the grass.
+		for shoot: int in 34:
+			var foot: Vector3 = Vector3(
+				x + rng.randf_range(-1.6, 1.6), 0.0, rng.randf_range(-0.1, 0.9)
+			)
+			var tip: Vector3 = Vector3(
+				rng.randf_range(-0.25, 0.25), rng.randf_range(0.2, 0.75), rng.randf_range(0.0, 0.3)
+			)
+			var green: Color = Color("6f8a60").darkened(rng.randf_range(0.0, 0.4))
+			wall.kit.rod(wall.to_room(foot), wall.to_room(foot + tip), 0.06, 0.008, green, 3)
+
+
+static func _house(wall: WallKit) -> void:
+	var at: Vector3 = Vector3(-11.0, 0.0, -0.5)
+	wall.kit.finish(MeshKit.Finish.STONE)
+	wall.box(at + Vector3(0.0, 4.0, 0.0), Vector3(9.0, 8.0, 0.6), Color("4d4742"))
+	wall.kit.finish(MeshKit.Finish.WOOD)
 	for side: float in [-1.0, 1.0]:
-		kit.bevel_box(
-			high + Vector3(side * (HALF.x + 0.14), 0.0, 0.0),
-			Vector3(0.34, 0.22, HALF.y * 2.0 + 0.6),
-			0.05,
-			FRAME
+		wall.box(
+			at + Vector3(side * 2.6, 9.4, 0.1), Vector3(6.6, 0.5, 1.2), Color("3a2f2c"), -side * 0.7
 		)
-	kit.bevel_box(
-		high + Vector3(0.0, 0.0, HALF.y + 0.14), Vector3(HALF.x * 2.0, 0.22, 0.34), 0.05, FRAME
-	)
-	var from: float = -HALF.x
-	for hole: float in _holes() + [HALF.x + 0.62]:
-		var to: float = hole - 0.62
-		kit.bevel_box(
-			high + Vector3((from + to) * 0.5, 0.0, -HALF.y - 0.14),
-			Vector3(to - from, 0.22, 0.34),
-			0.05,
-			FRAME
-		)
-		from = hole + 0.62
-	return kit.commit()
+	wall.kit.finish(MeshKit.Finish.LAMP)
+	wall.box(at + Vector3(1.6, 5.2, 0.32), Vector3(1.5, 1.9, 0.05), Color("ffbe6e"))
+	wall.kit.finish(MeshKit.Finish.WOOD)
+	wall.box(at + Vector3(1.6, 5.2, 0.38), Vector3(0.12, 1.9, 0.06), Color("332a25"))
+	wall.box(at + Vector3(1.6, 5.4, 0.38), Vector3(1.5, 0.12, 0.06), Color("332a25"))
+	wall.box(at + Vector3(-1.9, 5.2, 0.32), Vector3(1.5, 1.9, 0.05), Color("141a22"))
 
 
-static func _fence() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+static func _fence(kit: MeshKit) -> void:
 	var back: float = -HALF.y - 1.5
 	var left: float = -HALF.x - 2.3
 	var holes: Array[float] = _holes()
@@ -76,128 +143,182 @@ static func _fence() -> ArrayMesh:
 			# The planks over a gap are broken off below.
 			if absf(x - hole) < 0.62:
 				low = 0.95
-		_plank(kit, Vector3(x, low, back), 2.3 - low + 0.08 * sin(float(plank) * 2.1), 0.0)
+		_plank(kit, Vector3(x, low, back), 2.3 - low + 0.12 * sin(float(plank) * 2.1), 0.0)
 	for plank: int in 34:
 		var z: float = back + 0.4 + float(plank) * 0.68
-		_plank(kit, Vector3(left, 0.0, z), 2.2 + 0.08 * sin(float(plank) * 1.7), PI * 0.5)
+		_plank(kit, Vector3(left, 0.0, z), 2.2 + 0.12 * sin(float(plank) * 1.7), PI * 0.5)
+	kit.box(Vector3(3.0, 1.65, back - 0.1), Vector3(24.0, 0.16, 0.08), FENCE.darkened(0.3))
 	for rail: float in [0.75, 1.65]:
-		if rail > 1.0:
-			kit.box(Vector3(3.0, rail, back - 0.1), Vector3(24.0, 0.16, 0.08), FENCE.darkened(0.2))
-		kit.box(Vector3(left - 0.1, rail, 2.0), Vector3(0.08, 0.16, 24.0), FENCE.darkened(0.2))
-	return kit.commit()
+		kit.box(Vector3(left - 0.1, rail, 2.0), Vector3(0.08, 0.16, 24.0), FENCE.darkened(0.3))
 
 
+## A plank of weathered wood with a slanted top. Now and then one hangs crooked.
 static func _plank(kit: MeshKit, at: Vector3, high: float, turn: float) -> void:
-	var way: Basis = Basis(Vector3.UP, turn)
-	var tone: Color = FENCE.darkened(0.04 * absf(sin(at.x * 3.1 + at.z * 2.3)))
+	var pick: float = absf(sin(at.x * 3.1 + at.z * 2.3))
+	var crooked: float = 0.07 * (pick - 0.5) if pick < 0.93 else 0.16
+	var way: Basis = Basis(Vector3.UP, turn) * Basis(Vector3.BACK, crooked)
+	var tone: Color = FENCE.darkened(0.22 * pick)
+	kit.finish(MeshKit.Finish.WOOD)
 	kit.box(at + Vector3(0.0, high * 0.5, 0.0), Vector3(0.56, high, 0.09), tone, way)
-	kit.cylinder(at + Vector3(0.0, high + 0.13, 0.0), 0.39, 0.26, tone, 4, 0.0, way * _POINT)
+	var top: Vector3 = at + way * Vector3(0.0, high, 0.0)
+	kit.box(top, Vector3(0.4, 0.4, 0.088), tone, way * Basis(Vector3.BACK, PI * 0.25))
 
 
-## The gaps in the fence.
-static func _darkness() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
-	for hole: float in _holes():
-		kit.box(Vector3(hole, 0.5, -HALF.y - 1.62), Vector3(1.5, 1.0, 0.1), Color.WHITE)
-	return kit.commit()
-
-
-## Flowers along the fence, with room for the gaps.
-static func _beds() -> ArrayMesh:
-	var kit: MeshKit = MeshKit.new()
+## Plants along the fence, with room for the gaps.
+static func _beds(kit: MeshKit) -> void:
 	var left: float = -HALF.x - 1.5
 	var back: float = -HALF.y - 0.9
+	kit.finish(MeshKit.Finish.STONE)
 	kit.box(Vector3(left, 0.05, 1.0), Vector3(1.0, 0.1, 17.0), EARTH)
 	for plant: int in 17:
-		var z: float = -7.0 + float(plant) * 1.0
-		var at: Vector3 = Vector3(left + 0.22 * sin(float(plant) * 2.7), 0.0, z)
-		_flower(kit, at, 0.7 + 0.35 * absf(sin(float(plant) * 1.3)), PETALS[plant % 5])
+		var at: Vector3 = Vector3(left + 0.22 * sin(float(plant) * 2.7), 0.0, -7.0 + float(plant))
+		var high: float = 0.7 + 0.45 * absf(sin(float(plant) * 1.3))
+		if plant % 3 == 1:
+			_fern(kit, at, 0.9 + 0.3 * high)
+		else:
+			_flower(kit, at, high, PETALS[plant % 5])
 	var holes: Array[float] = _holes()
 	for plant: int in 16:
 		var x: float = -HALF.x + 0.4 + float(plant) * 0.86
 		var near: bool = false
 		for hole: float in holes:
 			near = near or absf(x - hole) < 1.1
-		if not near:
-			_flower(
-				kit, Vector3(x, 0.0, back), 0.6 + 0.2 * sin(float(plant)), PETALS[(plant * 2) % 5]
+		if near:
+			continue
+		var at: Vector3 = Vector3(x, 0.0, back)
+		if plant % 3 == 0:
+			_fern(kit, at, 0.9)
+		else:
+			_flower(kit, at, 0.6 + 0.2 * sin(float(plant)), PETALS[(plant * 2) % 5])
+
+
+static func _fern(kit: MeshKit, at: Vector3, s: float) -> void:
+	kit.finish(MeshKit.Finish.CLOTH)
+	for leaf: int in 7:
+		var a: float = TAU * float(leaf) / 7.0 + at.z
+		var out: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		var last: Vector3 = at
+		for piece: int in 4:
+			var t: float = float(piece + 1) / 4.0
+			var next: Vector3 = (
+				at + out * 0.62 * t * s + Vector3(0.0, (1.5 * t - 1.0 * t * t) * s, 0.0)
 			)
-	return kit.commit()
+			kit.rod(
+				last,
+				next,
+				0.05 * s * (1.2 - t),
+				0.05 * s * (1.0 - t) + 0.004,
+				LEAF.lightened(0.05 * float(leaf % 3)),
+				4
+			)
+			var side: Vector3 = out.cross(Vector3.UP) * 0.2 * s * (1.15 - t)
+			kit.rod(next - side, next + side, 0.02 * s, 0.02 * s, LEAF.lightened(0.06), 4)
+			last = next
 
 
 static func _flower(kit: MeshKit, at: Vector3, high: float, color: Color) -> void:
-	kit.cylinder(at + Vector3(0.0, high * 0.5, 0.0), 0.035, high, LEAF, 6)
+	kit.finish(MeshKit.Finish.CLOTH)
+	var head: Vector3 = at + Vector3(0.05 * sin(at.z * 3.0), high, 0.0)
+	kit.rod(at, head, 0.035, 0.022, LEAF, 5)
 	for leaf: float in [-1.0, 1.0]:
-		kit.ball(
-			at + Vector3(leaf * 0.16, high * 0.35, 0.0),
-			Vector3(0.18, 0.05, 0.09),
-			LEAF.lightened(0.1),
-			8,
-			4,
-			Basis(Vector3.BACK, leaf * 0.5)
-		)
+		var root: Vector3 = at + Vector3(0.0, high * 0.3, 0.0)
+		kit.rod(root, root + Vector3(leaf * 0.26, 0.16, 0.08), 0.05, 0.004, LEAF.lightened(0.08), 5)
 	var tilt: Basis = Basis(Vector3.RIGHT, 0.5) * Basis(Vector3.BACK, -0.4)
-	var head: Vector3 = at + Vector3(0.0, high, 0.0)
-	for petal: int in 6:
-		var angle: float = TAU * float(petal) / 6.0
-		kit.ball(
-			head + tilt * Vector3(cos(angle) * 0.17, 0.0, sin(angle) * 0.17),
-			Vector3(0.11, 0.05, 0.11),
-			color,
-			8,
-			4,
-			tilt
+	for petal: int in 7:
+		var angle: float = TAU * float(petal) / 7.0
+		var way: Vector3 = tilt * Vector3(cos(angle), 0.16, sin(angle))
+		kit.rod(head, head + way * 0.24, 0.05, 0.03, color, 5)
+	kit.ball(head + tilt * Vector3(0.0, 0.04, 0.0), Vector3.ONE * 0.07, Color("5a4a26"), 8, 5)
+
+
+## The lantern on its post at the bed: the light one sees over the fence.
+static func _post(kit: MeshKit) -> void:
+	var at: Vector3 = Vector3(-8.6, 0.0, 6.4)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.box(at + Vector3(0.0, 1.2, 0.0), Vector3(0.22, 2.4, 0.22), FENCE.darkened(0.35))
+	kit.finish(MeshKit.Finish.TIN)
+	var iron: Color = Color("34383a")
+	kit.box(at + Vector3(0.0, 2.44, 0.0), Vector3(0.74, 0.1, 0.74), iron)
+	kit.box(at + Vector3(0.0, 3.36, 0.0), Vector3(0.84, 0.1, 0.84), iron)
+	kit.box(at + Vector3(0.0, 3.5, 0.0), Vector3(0.44, 0.2, 0.44), iron)
+	for x: float in [-0.3, 0.3]:
+		for z: float in [-0.3, 0.3]:
+			kit.box(at + Vector3(x, 2.9, z), Vector3(0.06, 0.86, 0.06), iron)
+	kit.finish(MeshKit.Finish.LAMP)
+	kit.box(at + Vector3(0.0, 2.9, 0.0), Vector3(0.5, 0.82, 0.5), Color("ffb766"))
+
+
+static func _mushrooms(kit: MeshKit, at: Vector3) -> void:
+	kit.finish(MeshKit.Finish.WAX)
+	for cap: int in 4:
+		var spot: Vector3 = (
+			at + Vector3(0.5 * sin(float(cap) * 2.2), 0.0, 0.4 * cos(float(cap) * 1.7))
 		)
-	kit.ball(head + tilt * Vector3(0.0, 0.04, 0.0), Vector3.ONE * 0.1, Color("ffc61a"), 8, 5)
+		var high: float = 0.3 + 0.16 * float(cap % 3)
+		kit.rod(spot, spot + Vector3(0.0, high, 0.0), 0.08, 0.06, Color("a59c86"), 8)
+		var hat: Array[Vector2] = [
+			Vector2(0.05, 0.0), Vector2(0.26, 0.02), Vector2(0.2, 0.13), Vector2(0.0, 0.2)
+		]
+		kit.turned(spot + Vector3(0.0, high - 0.02, 0.0), hat, Color("6d4a35"), 14)
 
 
-## On the lawn: the watering can, a bucket with a spade, a ball and sand moulds.
-static func _things() -> ArrayMesh:
+## On the grass: a watering can, a bucket with a trowel, a croquet ball and stepping stones.
+static func _things(room: Node3D) -> void:
 	var kit: MeshKit = MeshKit.new()
-	var can: Vector3 = Vector3(8.6, 0.0, -5.0)
-	kit.cylinder(can + Vector3(0.0, 0.6, 0.0), 0.7, 1.2, CAN, 18, 0.6)
-	var spout: Basis = Basis(Vector3.RIGHT, 0.9)
-	kit.cylinder(can + Vector3(0.0, 0.95, 1.0), 0.16, 1.5, CAN.darkened(0.1), 10, 0.11, spout)
-	kit.cylinder(can + spout * Vector3(0.0, 0.8, 0.0) + Vector3(0.0, 0.95, 1.0), 0.3, 0.16, CAN, 14)
+	var can: Vector3 = Vector3(8.6, 0.0, -5.4)
+	kit.finish(MeshKit.Finish.TIN)
+	kit.cylinder(can + Vector3(0.0, 0.6, 0.0), 0.7, 1.2, TIN, 22, 0.62)
+	kit.rod(can + Vector3(0.0, 0.3, 0.6), can + Vector3(0.0, 1.35, 1.6), 0.15, 0.1, TIN, 10)
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.rod(can + Vector3(0.0, 1.33, 1.58), can + Vector3(0.0, 1.5, 1.76), 0.12, 0.3, BRASS, 14)
+	kit.finish(MeshKit.Finish.TIN)
 	for piece: int in 9:
-		var angle: float = PI * float(piece) / 8.0
-		kit.ball(
-			can + Vector3(0.0, 1.2 + sin(angle) * 0.5, -cos(angle) * 0.5),
-			Vector3.ONE * 0.09,
-			CAN.lightened(0.2),
-			8,
-			5
+		var a: float = PI * float(piece) / 9.0
+		var b: float = PI * float(piece + 1) / 9.0
+		var from: Vector3 = can + Vector3(0.0, 1.15 + sin(a) * 0.5, -cos(a) * 0.5)
+		kit.rod(
+			from,
+			can + Vector3(0.0, 1.15 + sin(b) * 0.5, -cos(b) * 0.5),
+			0.06,
+			0.06,
+			TIN.darkened(0.15),
+			6
 		)
-	var bucket: Vector3 = Vector3(8.2, 0.0, 1.2)
-	kit.cylinder(bucket + Vector3(0.0, 0.42, 0.0), 0.42, 0.84, Color("e5383b"), 16, 0.56)
-	kit.ball(bucket + Vector3(0.0, 0.82, 0.0), Vector3(0.52, 0.22, 0.52), Color("d8b87c"), 14, 7)
-	var dig: Basis = Basis(Vector3.BACK, -0.35)
-	kit.cylinder(bucket + Vector3(0.28, 1.35, 0.0), 0.06, 1.0, Color("ffc61a"), 8, -1.0, dig)
-	kit.box(bucket + Vector3(0.46, 1.85, 0.0), Vector3(0.4, 0.1, 0.1), Color("ffc61a"), dig)
-	for mould: int in 3:
-		var at: Vector3 = Vector3(
-			7.7 + 0.6 * sin(float(mould) * 2.0), 0.0, 3.6 + float(mould) * 1.15
-		)
-		kit.cylinder(at + Vector3(0.0, 0.15, 0.0), 0.42, 0.3, GameColors.brick(mould + 2), 5, 0.3)
-		kit.ball(at + Vector3(0.0, 0.3, 0.0), Vector3(0.16, 0.1, 0.16), Color.WHITE, 8, 4)
-	kit.ball(Vector3(8.5, 0.6, 7.8), Vector3.ONE * 0.6, Color.WHITE, 16, 9)
-	for patch: int in 5:
-		var angle: float = TAU * float(patch) / 5.0
-		kit.ball(
-			Vector3(8.5 + cos(angle) * 0.42, 0.85, 7.8 + sin(angle) * 0.42),
-			Vector3(0.2, 0.2, 0.2),
-			GameColors.brick(patch),
-			8,
-			5
-		)
-	# Stepping stones and a forgotten brick below the sandbox.
+	var bucket: Vector3 = Vector3(8.0, 0.0, 1.2)
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.cylinder(bucket + Vector3(0.0, 0.42, 0.0), 0.42, 0.84, STEEL, 20, 0.56)
+	kit.cylinder(bucket + Vector3(0.0, 0.82, 0.0), 0.59, 0.06, STEEL, 20)
+	kit.finish(MeshKit.Finish.STONE)
+	kit.ball(bucket + Vector3(0.0, 0.8, 0.0), Vector3(0.5, 0.16, 0.5), EARTH, 14, 6)
+	kit.finish(MeshKit.Finish.WOOD)
+	kit.rod(
+		bucket + Vector3(0.16, 0.95, 0.0),
+		bucket + Vector3(0.5, 1.75, 0.1),
+		0.07,
+		0.08,
+		Color("7d5a3a"),
+		8
+	)
+	kit.finish(MeshKit.Finish.WOOD)
+	var ball: Vector3 = Vector3(7.8, 0.42, 4.2)
+	kit.ball(ball, Vector3.ONE * 0.42, Color("8c7a5c"), 18, 11)
+	kit.finish(MeshKit.Finish.TIN)
+	kit.cylinder(
+		ball,
+		0.425,
+		0.14,
+		Color("7a3a30"),
+		22,
+		-1.0,
+		Basis(Vector3(1.0, 0.0, 0.4).normalized(), 0.8)
+	)
+	FloorFinds.torch(kit, Vector3(7.7, 0.0, 7.2), 1.1, 0.6)
+	FloorFinds.spool(kit, Vector3(7.6, 0.0, -1.6), 0.9, Color("3f5a6a"), 1.2)
+	kit.finish(MeshKit.Finish.STONE)
 	for stone: int in 5:
-		kit.cylinder(
-			Vector3(-4.5 + float(stone) * 2.1, 0.03, 10.1 + 0.3 * sin(float(stone) * 2.0)),
-			0.62,
-			0.08,
-			Color("85827c"),
-			9,
-			0.56
+		var at: Vector3 = Vector3(
+			-4.5 + float(stone) * 2.1, 0.03, 10.3 + 0.3 * sin(float(stone) * 2.0)
 		)
-	return kit.commit()
+		kit.cylinder(at, 0.66, 0.08, Color("77766f"), 9, 0.58)
+	_mushrooms(kit, Vector3(-5.6, 0.0, 9.6))
+	RoomDecor.add(room, kit.commit(), GameMaterials.prop(0.8, 0.05))

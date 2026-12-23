@@ -3,10 +3,10 @@ extends Node3D
 ## The pipe in the bathroom: a copper ring with a dark hole at both ends and the hose that
 ## joins them as a dotted line on the mat, so it is clear where a bug comes out again.
 
-const RING: Color = Color("e88a3c")
-const RING_LIGHT: Color = Color("ffc27a")
-const HOLE: Color = Color("1b1526")
-const HOSE: Color = Color("d98a4a")
+const RING: Color = Color("a3643a")
+const RING_LIGHT: Color = Color("d29a62")
+const HOLE: Color = Color("08090c")
+const HOSE: Color = Color("7f5236")
 
 var _shown: PackedInt32Array = PackedInt32Array()
 
@@ -24,15 +24,16 @@ func sync(grid: TdGrid) -> bool:
 			ends.append(RoomSpace.cell_center(TdGrid.cell_of(index)))
 	if ends.size() != 2:
 		return true
-	var rings: MeshInstance3D = RoomDecor.add(self, _rings(ends), GameMaterials.plastic())
+	var rings: MeshInstance3D = RoomDecor.add(self, _rings(ends), GameMaterials.surface())
 	rings.name = "Rings"
-	var hose: MeshInstance3D = RoomDecor.add(self, _hose(ends[0], ends[1]), GameMaterials.matte())
+	var hose: MeshInstance3D = RoomDecor.add(self, _hose(ends[0], ends[1]), GameMaterials.surface())
 	hose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return true
 
 
 static func _rings(ends: Array[Vector3]) -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
+	kit.finish(MeshKit.Finish.BRASS)
 	for at: Vector3 in ends:
 		kit.cylinder(at + Vector3(0.0, 0.03, 0.0), 0.47, 0.06, RING.darkened(0.25), 24)
 		for piece: int in 18:
@@ -44,8 +45,10 @@ static func _rings(ends: Array[Vector3]) -> ArrayMesh:
 				tone,
 				Basis(Vector3.UP, -angle)
 			)
+		kit.finish(MeshKit.Finish.CLOTH)
 		kit.cylinder(at + Vector3(0.0, 0.066, 0.0), 0.34, 0.02, HOLE, 20)
 		kit.cylinder(at + Vector3(0.0, 0.08, 0.0), 0.2, 0.01, HOLE.darkened(0.5), 16)
+		kit.finish(MeshKit.Finish.BRASS)
 	return kit.commit()
 
 

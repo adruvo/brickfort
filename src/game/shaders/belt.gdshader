@@ -1,10 +1,10 @@
-// Conveyor belt of the toy train set: dark rubber ribs that run along -v with bright
+// Conveyor belt of the toy train set: dark rubber ribs that run along -v with worn
 // arrows on top and two steel rails at the sides. It runs only while bugs are about (BeltLayer).
 shader_type spatial;
 
-uniform vec3 rubber : source_color = vec3(0.2, 0.2, 0.27);
-uniform vec3 rail : source_color = vec3(0.72, 0.76, 0.84);
-uniform vec3 arrow : source_color = vec3(1.0, 0.72, 0.16);
+uniform vec3 rubber : source_color = vec3(0.13, 0.125, 0.125);
+uniform vec3 rail : source_color = vec3(0.42, 0.43, 0.44);
+uniform vec3 arrow : source_color = vec3(0.72, 0.5, 0.2);
 // How far the belt has run, in cells.
 uniform float run = 0.0;
 

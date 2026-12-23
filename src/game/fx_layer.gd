@@ -14,9 +14,9 @@ const BURSTS: int = 14
 ## Pops have pools of their own: in a crowd the hits of every toy would take the pieces and
 ## the puff of a pop before they were seen.
 const POPS: int = 16
-## Paper confetti: few emitters, each throws one whole cloud of cards.
-const CONFETTI: int = 6
-const CONFETTI_SECONDS: float = 2.0
+## Paper scraps: few emitters, each throws one whole cloud of cards.
+const SCRAP_CLOUDS: int = 6
+const SCRAP_SECONDS: float = 2.0
 const SHOTS: int = 64
 const NUMBERS: int = 14
 const NUMBER_SECONDS: float = 0.9
@@ -47,8 +47,8 @@ var _bursts: Array[CPUParticles3D] = []
 var _bit: Mesh = _make_bit()
 var _next_burst: int = 0
 var _next_pop: int = 0
-var _confetti: Array[CPUParticles3D] = []
-var _next_confetti: int = 0
+var _scraps: Array[CPUParticles3D] = []
+var _next_scraps: int = 0
 ## Effects that wait for a beat (the second drum of a boss): seconds left and what to do.
 var _later_left: PackedFloat32Array = PackedFloat32Array()
 var _later_calls: Array[Callable] = []
@@ -85,17 +85,17 @@ func _ready() -> void:
 		add_child(burst)
 		_bursts.append(burst)
 	var card: Mesh = _paper_card()
-	for index: int in CONFETTI:
-		var emitter: CPUParticles3D = _make_confetti(card)
+	for index: int in SCRAP_CLOUDS:
+		var emitter: CPUParticles3D = _make_scraps(card)
 		add_child(emitter)
-		_confetti.append(emitter)
+		_scraps.append(emitter)
 	var font: Font = ThemeDB.get_project_theme().get_font(&"font", &"StatLabel")
 	for index: int in NUMBERS:
 		var number: Label3D = Label3D.new()
 		number.font = font
 		number.font_size = 64
-		number.outline_size = 22
-		number.outline_modulate = Color("2a2238")
+		number.outline_size = 12
+		number.outline_modulate = Color("0e0c0c", 0.85)
 		number.pixel_size = 0.0085
 		number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		number.no_depth_test = true
@@ -105,11 +105,11 @@ func _ready() -> void:
 		add_child(number)
 		_numbers.append(number)
 		_number_life.append(0.0)
-	_add_shots(_marbles, ToyModels.marble())
-	_add_shots(_planes, ToyModels.paper_plane())
-	_add_shots(_bombers, ToyModels.bomber())
-	_add_shots(_jam_balls, ToyModels.jam_ball())
-	_add_shots(_puddles, ToyModels.puddle())
+	_add_shots(_marbles, ShotModels.marble())
+	_add_shots(_planes, ShotModels.glider())
+	_add_shots(_bombers, ShotModels.bomber())
+	_add_shots(_jam_balls, ShotModels.jam_ball())
+	_add_shots(_puddles, ShotModels.puddle())
 	_add_shadows()
 
 
@@ -216,11 +216,11 @@ func _burst_in(
 
 ## A cloud of paper cards in these colors that flies up, flutters and sinks slowly.
 ## Speed is how high it goes (about half of it in units).
-func confetti(at: Vector3, colors: Array[Color], amount: int, speed: float) -> void:
+func scraps(at: Vector3, colors: Array[Color], amount: int, speed: float) -> void:
 	if Juice.reduced_motion:
 		amount = maxi(amount / 3, 4)
-	var emitter: CPUParticles3D = _confetti[_next_confetti]
-	_next_confetti = (_next_confetti + 1) % CONFETTI
+	var emitter: CPUParticles3D = _scraps[_next_scraps]
+	_next_scraps = (_next_scraps + 1) % SCRAP_CLOUDS
 	var ramp: Gradient = Gradient.new()
 	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	ramp.offsets = PackedFloat32Array()
@@ -345,7 +345,7 @@ func _add_shots(multi: MultiMesh, mesh: Mesh) -> void:
 	multi.visible_instance_count = 0
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = GameMaterials.plastic()
+	instance.material_override = GameMaterials.surface()
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
 
@@ -411,12 +411,12 @@ static func _make_bit() -> Mesh:
 	return ball
 
 
-func _make_confetti(card: Mesh) -> CPUParticles3D:
+func _make_scraps(card: Mesh) -> CPUParticles3D:
 	var emitter: CPUParticles3D = CPUParticles3D.new()
 	emitter.emitting = false
 	emitter.one_shot = true
 	emitter.explosiveness = 0.92
-	emitter.lifetime = CONFETTI_SECONDS
+	emitter.lifetime = SCRAP_SECONDS
 	emitter.amount = 40
 	emitter.mesh = card
 	emitter.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
@@ -465,6 +465,6 @@ static func _paper_card() -> Mesh:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = 0.55
 	material.emission_enabled = true
-	material.emission = Color(0.25, 0.25, 0.25)
+	material.emission = Color(0.06, 0.055, 0.045)
 	mesh.surface_set_material(0, material)
 	return mesh

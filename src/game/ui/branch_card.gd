@@ -48,10 +48,28 @@ func _init() -> void:
 
 
 func show_branch(toy: int, branch_id: int, level: int, price: int, affordable: bool) -> void:
-	branch = branch_id
-	_stripe = ToyModels.BRANCH_B if branch_id == ToyCatalog.Branch.B else ToyModels.BRANCH_A
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_INHERIT
 	_name.text = ToyCatalog.branch_name_key(toy, branch_id)
 	_text.text = ToyCatalog.branch_text_key(toy, branch_id) if level == 0 else "HUD_BRANCH_MORE"
+	_show_price(branch_id, price, affordable)
+
+
+## The next turn of the spring of a finished toy in an endless run.
+func show_turn(branch_id: int, turns: int, price: int, affordable: bool) -> void:
+	_name.text = "HUD_TURN"
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var words: Dictionary[String, int] = {
+		"percent": roundi(EndlessTable.TURN_POWER * 100.0),
+		"turn": turns + 1,
+		"max": EndlessTable.MAX_TURNS,
+	}
+	_text.text = tr("HUD_TURN_TEXT").format(words)
+	_show_price(branch_id, price, affordable)
+
+
+func _show_price(branch_id: int, price: int, affordable: bool) -> void:
+	branch = branch_id
+	_stripe = ToyModels.BRANCH_B if branch_id == ToyCatalog.Branch.B else ToyModels.BRANCH_A
 	_price.text = str(price)
 	_price.modulate = Palette.negative() if not affordable else Color.WHITE
 	modulate.a = 1.0 if affordable else 0.75
@@ -64,5 +82,5 @@ func _draw() -> void:
 	bar.bg_color = _stripe
 	bar.border_color = _stripe.darkened(0.35)
 	bar.set_border_width_all(2)
-	bar.set_corner_radius_all(5)
+	bar.set_corner_radius_all(1)
 	draw_style_box(bar, Rect2(10.0, 14.0, 10.0, size.y - 28.0))
