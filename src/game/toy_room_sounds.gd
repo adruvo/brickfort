@@ -51,6 +51,11 @@ static func call_of(kind: int) -> StringName:
 	return StringName("boss_%s" % EnemyCatalog.IDS[kind])
 
 
+## The sound of a thing a bug lost (LuggageCatalog.Item).
+static func load_of(item: int) -> StringName:
+	return StringName("load_%s" % LuggageCatalog.IDS[item])
+
+
 ## All of them, name to stream.
 static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	var result: Dictionary[StringName, AudioStreamWAV] = {}
@@ -60,7 +65,65 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_bosses(result)
 	_room_things(result)
 	_moments(result)
+	_luggage(result)
 	return result
+
+
+## What the bugs carry, and the finger of the player.
+static func _luggage(to: Dictionary[StringName, AudioStreamWAV]) -> void:
+	# A finger snaps off the thumb and hits something hollow.
+	to[&"flick"] = (
+		SfxVoice
+		. new(41)
+		. noise(5200.0, 1200.0, 0.035, 0.7)
+		. tone(300.0, 920.0, 0.09, 0.9, 0.02, SfxVoice.Wave.TRIANGLE)
+		. stream(NORMAL)
+	)
+	# A bite, then the coins.
+	to[&"load_biscuit"] = (
+		SfxVoice
+		. new(42)
+		. noise(3600.0, 1400.0, 0.06, 0.9)
+		. noise(3200.0, 900.0, 0.07, 0.8, 0.09)
+		. strike(1320.0, 0.2, 0.5, SfxVoice.GLASS, 0.16)
+		. strike(1760.0, 0.26, 0.5, SfxVoice.GLASS, 0.24)
+		. stream(NORMAL)
+	)
+	# The rubber bursts, the bug falls with a slide whistle.
+	to[&"load_balloon"] = (
+		SfxVoice
+		. new(43)
+		. noise(7000.0, 1500.0, 0.05, 1.0)
+		. tone(1250.0, 330.0, 0.42, 0.45, 0.04, SfxVoice.Wave.SINE)
+		. stream(NORMAL)
+	)
+	# The fuse; the bang is a sound of its own.
+	to[&"load_firecracker"] = (SfxVoice.new(44).noise(6000.0, 7500.0, 0.09, 0.8, 0.0, 40.0).stream(
+		SOFT
+	))
+	to[&"load_jam"] = (
+		SfxVoice
+		. new(45)
+		. strike(1500.0, 0.09, 0.5, SfxVoice.GLASS)
+		. noise(900.0, 260.0, 0.22, 1.0, 0.04)
+		. tone(260.0, 110.0, 0.2, 0.6, 0.05)
+		. stream(NORMAL)
+	)
+	to[&"load_brick"] = (
+		SfxVoice
+		. new(46)
+		. strike(700.0, 0.12, 0.8, SfxVoice.WOOD)
+		. strike(1050.0, 0.12, 0.8, SfxVoice.WOOD, 0.1)
+		. strike(1400.0, 0.22, 0.8, SfxVoice.WOOD, 0.2)
+		. stream(NORMAL)
+	)
+	# The first notes of a polka on tin teeth.
+	var polka: SfxVoice = SfxVoice.new(47)
+	var notes: PackedInt32Array = [0, 7, 4, 7, 5, 9, 7, 12, 11, 7, 12, 12]
+	for index: int in notes.size():
+		var pitch: float = 784.0 * pow(2.0, float(notes[index]) / 12.0)
+		polka.strike(pitch, 0.32, 0.7, SfxVoice.GLASS, 0.17 * float(index))
+	to[&"load_music_box"] = polka.stream(NORMAL)
 
 
 static func _toys(to: Dictionary[StringName, AudioStreamWAV]) -> void:

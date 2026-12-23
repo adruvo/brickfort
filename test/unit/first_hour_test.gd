@@ -127,9 +127,10 @@ func test_bugs_that_got_through_are_counted_and_saved() -> void:
 	sim.start_wave()
 	while sim.phase == TdSim.Phase.WAVE:
 		sim.step()
-	assert_int(sim.enemies.leaked[EnemyCatalog.Kind.ANT]).is_equal(6)
+	var came: int = WaveTable.summary_of(sim.plan.groups(1))[0].y
+	assert_int(sim.enemies.leaked[EnemyCatalog.Kind.ANT]).is_equal(came)
 	var loaded: TdSim = TdSim.from_dict(sim.to_dict())
-	assert_int(loaded.enemies.leaked[EnemyCatalog.Kind.ANT]).is_equal(6)
+	assert_int(loaded.enemies.leaked[EnemyCatalog.Kind.ANT]).is_equal(came)
 
 
 func test_book_of_a_lost_run_has_a_review_and_the_next_gifts() -> void:

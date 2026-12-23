@@ -18,6 +18,8 @@ var grid: TdGrid
 var events: TdEvents = TdEvents.new()
 ## The bugs of the wave under way that still have to come.
 var queue: SpawnQueue = SpawnQueue.new()
+## The finger of the player.
+var flicks: TdFlick = TdFlick.new()
 var rng: SimRng
 var setup: RunSetup
 var mods: RunMods = RunMods.new()
@@ -293,6 +295,8 @@ func start_wave() -> bool:
 	enemies.wagon_kicks = 0
 	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
 	queue.fill(plan.groups(wave), TICKS_PER_SECOND)
+	enemies.loads.pack(LuggageCatalog.of_plan(plan, wave), queue.waiting())
+	flicks.start_wave()
 	_wave_ticks = 0
 	enemies.hp_mult = plan.hp_scale(wave)
 	enemies.speed_mult = plan.speed_scale(wave)
@@ -331,6 +335,7 @@ func step() -> void:
 		var bug: Vector2i = queue.take()
 		_spawn(bug.x, bug.y, order)
 	enemies.last_few = enemies_waiting() == 0 and enemies.alive_count <= StickerCatalog.BROOM_BUGS
+	flicks.step()
 	combat.step()
 	enemies.step()
 	if enemies.wagon_kicks > 0:
@@ -412,6 +417,7 @@ func _roll_wagon() -> void:
 ## Puts one bug of the wave on the rug, with the ladder rules for champions and guests.
 func _spawn(kind: int, entry: int, order: int) -> void:
 	var slot: int = enemies.spawn_at_entry(kind, entry)
+	enemies.loads.give(enemies, grid, slot, order)
 	var every: int = plan.champion_every()
 	if EnemyCatalog.is_boss(kind):
 		if not plan.endless and wave < WaveTable.COUNT:
@@ -423,7 +429,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 		var door: Vector2i = grid.entries[entry]
 		events.push(TdEvents.Kind.BOSS_IN, float(kind), float(door.x) + 0.5, float(door.y) + 0.5)
 	elif every > 0 and order % every == every - 1:
-		enemies.make_champion(slot)
+		TdHabits.make_champion(enemies, slot)
 
 
 ## Bricks that were not placed pay a few coins when the wave starts.
@@ -491,7 +497,8 @@ func _clear_wave() -> void:
 	phase = Phase.BUILD
 	if plan.gives_sticker(wave):
 		_roll_stickers()
-	brick_picks = plan.bricks_after(wave)
+	brick_picks = plan.bricks_after(wave) + enemies.loads.bricks
+	enemies.loads.bricks = 0
 	wave += 1
 	_tag_used = false
 	_lay_floor()

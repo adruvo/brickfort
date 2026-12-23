@@ -55,6 +55,9 @@ var _ghost_toy_valid: bool = false
 var _toy_known: bool = false
 var _note: String = ""
 var _note_bad: bool = false
+## The press of the button flicked a bug: letting go of it does nothing more.
+var _flicked: bool = false
+var _aim: FlickAim = FlickAim.new()
 
 
 func bind(run_sim: TdSim, room_view: RoomView, game_hud: GameHud) -> void:
@@ -104,7 +107,6 @@ func pick_piece(index: int, by_pointer: bool = false) -> void:
 	update_view()
 
 
-## Moves the held piece so its middle is on the cell.
 func move_piece_to(cell: Vector2i) -> void:
 	if mode != Mode.PIECE:
 		return
@@ -149,7 +151,6 @@ func skip() -> void:
 		_refocus()
 
 
-## Takes the last placed brick back.
 func undo() -> void:
 	if sim.undo_brick():
 		GameSfx.play(&"brick_pick")
@@ -185,7 +186,6 @@ func arm_toy(toy: int) -> void:
 	update_view()
 
 
-## A tap or click on a cell of the rug.
 func tap_cell(cell: Vector2i) -> void:
 	if not TdGrid.in_bounds(cell):
 		if mode == Mode.IDLE and selected != null:
@@ -233,6 +233,24 @@ func sell_selected() -> void:
 		_refocus()
 
 
+## False when there is no bug or no flick left.
+func flick(slot: int) -> bool:
+	if slot < 0 or not sim.flicks.use(sim, slot):
+		return false
+	GameSfx.play(&"flick", 0.08)
+	BuildTips.mark("flick")
+	return true
+
+
+## The bug beside the rug cursor. A toy under it comes first.
+func _flick_beside() -> bool:
+	var bug: int = FlickAim.beside(sim, room, cursor)
+	if bug < 0 or sim.combat.tower_at(cursor) != null:
+		return false
+	flick(bug)
+	return true
+
+
 ## Drops any mode when the phase changes or a menu opens.
 func reset() -> void:
 	_reset()
@@ -240,6 +258,11 @@ func reset() -> void:
 
 
 # Input
+
+
+func _process(_delta: float) -> void:
+	if sim != null:
+		_aim.follow(self, not _touch and not _keys)
 
 
 ## Events before the GUI sees them. Returns true when the event is used up.
@@ -262,10 +285,12 @@ func handle_input(event: InputEvent) -> bool:
 func handle_room_input(event: InputEvent) -> void:
 	if blocked or sim == null:
 		return
-	if event is InputEventMouseMotion and mode == Mode.TOY and not _dragging:
+	if event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
-		_keys = false
-		_hover_toy(room.pick_cell(_fraction(motion.position)))
+		_aim.pointer = _fraction(motion.position)
+		if mode == Mode.TOY and not _dragging:
+			_keys = false
+			_hover_toy(room.pick_cell(_aim.pointer))
 	if not event is InputEventMouseButton:
 		return
 	var button: InputEventMouseButton = event
@@ -278,6 +303,12 @@ func handle_room_input(event: InputEvent) -> void:
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	_keys = false
+	_aim.pointer = _fraction(button.position)
+	if button.pressed:
+		var free: bool = mode == Mode.IDLE or (mode == Mode.TOY and not _touch)
+		_flicked = free and flick(_aim.under(self, FlickAim.TOUCH if _touch else FlickAim.MOUSE))
+	if _flicked:
+		return
 	if mode == Mode.TOY and button.pressed and _touch:
 		# A finger shows the toy and its reach while it is down; lifting it buys.
 		_hover_toy(room.pick_cell(_fraction(button.position)))
@@ -347,7 +378,7 @@ func _key_input(event: InputEvent) -> bool:
 	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"action_primary"):
 		if mode == Mode.PIECE:
 			confirm_piece()
-		else:
+		elif mode != Mode.CURSOR or not _flick_beside():
 			tap_cell(cursor)
 	elif event.is_action_pressed(&"action_secondary"):
 		rotate_piece()
@@ -410,19 +441,12 @@ func update_view() -> void:
 		hud.confirm_button.disabled = not valid
 		if valid:
 			walk_after = sim.path_after(offer, rotation, origin)
-			status = tr("HUD_PATH").format({"from": sim.path_now(), "to": walk_after})
-			if sim.grid.walk_ahead() >= 0:
-				var later: int = sim.grid.shortest_walk(sim.grid.fields_with(cells)[1])
-				status += (
-					"\n" + tr("HUD_PATH_LATER").format({"from": sim.grid.walk_ahead(), "to": later})
-				)
-			if piece.stud != BrickCatalog.Stud.NONE:
-				status += "\n" + tr(BrickCatalog.stud_key(piece.stud))
+			status = BuildTips.walk_line(sim, piece, cells, walk_after)
 		else:
 			status = tr(BuildTips.check_key(check))
 			bad = true
 	else:
-		_show_brick_hint()
+		BuildTips.outline(sim, room, _hinted_piece(), hint_brick)
 	hud.walk_after = walk_after
 	_draw_toy_previews()
 	if status.is_empty():
@@ -442,20 +466,6 @@ func update_view() -> void:
 		tip = BuildTips.worded(tip, InputHints.device == InputGlyphs.Device.GAMEPAD)
 	hud.show_tip(tip)
 	BuildTips.button_hints(hud, mode, selected != null)
-
-
-## The outline of the brick a puzzle hint asks for, or nothing.
-func _show_brick_hint() -> void:
-	var cells: Array[Vector2i] = []
-	var piece: BrickPiece = _hinted_piece()
-	if piece == null or sim.phase != TdSim.Phase.BUILD:
-		room.bricks.set_ghost(cells, Color.WHITE, true, -1, 0)
-	else:
-		cells = piece.cells_at(hint_brick.y, Vector2i(hint_brick.z, hint_brick.w))
-		var color: Color = GameColors.brick(piece.color)
-		room.bricks.set_ghost(cells, color, true, piece.stud_cell, piece.stud)
-		cells = []
-	room.show_preview_path(cells)
 
 
 func _hinted_piece() -> BrickPiece:

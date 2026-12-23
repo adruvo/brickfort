@@ -13,6 +13,7 @@ var with_bugs: bool = true
 
 var _viewports: Array[SubViewport] = []
 var _bugs: Array[SubViewport] = []
+var _luggage: Array[SubViewport] = []
 
 
 func _ready() -> void:
@@ -32,6 +33,19 @@ func _ready() -> void:
 		_bugs.append(_render(bug, frame, middle.y))
 		if not feelers:
 			bug.position = -Vector3(middle.x, 0.0, middle.z).rotated(Vector3.UP, bug.rotation.y)
+
+
+## A thing a bug carries (LuggageCatalog.Item), rendered when it is first asked for.
+func luggage_texture(item: int) -> Texture2D:
+	if _luggage.is_empty():
+		_luggage.resize(LuggageCatalog.COUNT)
+	if _luggage[item] == null:
+		var thing: MeshInstance3D = MeshInstance3D.new()
+		thing.mesh = LuggageModels.mesh(item)
+		thing.material_override = GameMaterials.icon()
+		var box: AABB = thing.mesh.get_aabb()
+		_luggage[item] = _render(thing, box.get_longest_axis_size() * 1.12, box.get_center().y)
+	return _luggage[item].get_texture()
 
 
 func texture(toy: int) -> Texture2D:

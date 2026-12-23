@@ -157,6 +157,9 @@ func test_kills_pay_coins_and_coin_studs_pay_per_wave() -> void:
 		+ WaveTable.clear_bonus(1)
 		+ TdSim.COIN_STUD_PAYOUT
 	)
+	for thing: Vector2i in LuggageCatalog.of(0, 1):
+		if thing.x == LuggageCatalog.Item.BISCUIT:
+			expected += thing.y * LuggageCatalog.BISCUIT_COINS
 	assert_int(sim.coins).is_equal(expected)
 	assert_bool(sim.events.has_kind(TdEvents.Kind.STUD_COINS)).is_true()
 	assert_bool(sim.combat.tower_at(Vector2i(4, 5)).fresh).is_false()
@@ -372,8 +375,9 @@ func test_new_kinds_are_introduced_one_by_one() -> void:
 func test_remaining_by_kind_counts_waiting_and_walking_bugs() -> void:
 	var sim: TdSim = TdSim.new(5)
 	sim.start_wave()
-	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(6)
+	var ants: int = sim.plan.enemy_count(1)
+	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(ants)
 	for tick: int in 40:
 		sim.step()
 	assert_int(sim.enemies.alive_count).is_greater(0)
-	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(6)
+	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(ants)

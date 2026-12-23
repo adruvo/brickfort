@@ -6,6 +6,7 @@ extends SceneTree
 ## step-N | ladder (every step),
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
+## flicks (the bot also flicks bugs back),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
@@ -181,6 +182,7 @@ func _run(index: int) -> void:
 	var bot: TdBot = TdBot.new(77 + index, _style)
 	bot.favorite = _favorite
 	bot.random_stickers = _options.has("stickers")
+	bot.flicks = _options.has("flicks")
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:

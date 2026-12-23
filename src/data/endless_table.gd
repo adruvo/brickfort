@@ -38,7 +38,7 @@ static func source_wave(wave: int) -> int:
 static func groups(wave: int, room: int) -> Array:
 	if wave < 1:
 		return []
-	var base: Array = WaveTable.groups(source_wave(wave), room)
+	var base: Array = WaveTable.plain(source_wave(wave), room)
 	if wave < FIRST_BOSS:
 		return base
 	var share: float = 1.0 + MORE_BUGS * float(wave - FIRST_BOSS)

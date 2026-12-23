@@ -289,7 +289,7 @@ func _show_bug(game: Game, kind: int) -> void:
 			kind, left + float(copy) * 1.7, 0.8 + float(kind % 11) * 1.32, 0
 		)
 		if copy == 1:
-			enemies.make_champion(slot)
+			TdHabits.make_champion(enemies, slot)
 		elif copy == 2:
 			enemies.shell[slot] = 0
 			enemies.hp[slot] *= 0.5

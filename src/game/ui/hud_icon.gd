@@ -1,8 +1,8 @@
 class_name HudIcon
 extends Control
-## Small icons drawn in code: heart, coin, star, flag, lock, path, ladder.
+## Small icons drawn in code: heart, coin, star, flag, lock, path, ladder, a pointing glove.
 
-enum Kind { HEART, COIN, STAR, FLAG, LOCK, PATH, PAUSE, LADDER }
+enum Kind { HEART, COIN, STAR, FLAG, LOCK, PATH, PAUSE, LADDER, HAND }
 
 var kind: Kind = Kind.HEART
 var tint: Color = Color.WHITE
@@ -104,6 +104,8 @@ static func paint(
 					),
 					wood
 				)
+		Kind.HAND:
+			_glove(canvas, center, unit, modulate_color)
 		Kind.PAUSE:
 			for side: float in [-0.5, 0.2]:
 				canvas.draw_rect(
@@ -122,6 +124,31 @@ static func paint(
 					unit * 0.2,
 					true
 				)
+
+
+## A white glove that points up, with a blue cuff.
+static func _glove(canvas: CanvasItem, center: Vector2, unit: float, tint: Color) -> void:
+	for pass_index: int in 2:
+		# The dark rim first, then the glove on it.
+		var rim: float = 0.1 * unit if pass_index == 0 else 0.0
+		var cloth: Color = (Color("3a2238") if pass_index == 0 else Color("fffaf0")) * tint
+		var cuff: Color = (Color("3a2238") if pass_index == 0 else Color("2f7fe6")) * tint
+		var tip: Vector2 = center + Vector2(-0.28, -0.85) * unit
+		canvas.draw_circle(tip, 0.2 * unit + rim, cloth, true, -1.0, true)
+		canvas.draw_rect(
+			Rect2(tip - Vector2(0.2 * unit + rim, 0.0), Vector2(0.4 * unit + rim * 2.0, unit)),
+			cloth
+		)
+		for finger: int in 3:
+			var knuckle: Vector2 = center + Vector2(0.02 + 0.27 * float(finger), -0.1) * unit
+			canvas.draw_circle(knuckle, 0.2 * unit + rim, cloth, true, -1.0, true)
+		canvas.draw_circle(
+			center + Vector2(-0.6, 0.12) * unit, 0.19 * unit + rim, cloth, true, -1.0, true
+		)
+		var palm: Rect2 = Rect2(center + Vector2(-0.5, -0.1) * unit, Vector2(1.24, 0.72) * unit)
+		canvas.draw_rect(palm.grow(rim), cloth)
+		var wrist: Rect2 = Rect2(center + Vector2(-0.46, 0.66) * unit, Vector2(1.16, 0.32) * unit)
+		canvas.draw_rect(wrist.grow(rim), cuff)
 
 
 static func star_points(center: Vector2, outer: float, inner: float) -> PackedVector2Array:

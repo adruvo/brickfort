@@ -88,8 +88,9 @@ var ahead: PackedByteArray = PackedByteArray()
 ## Kicks a dung beetle already gave the wagon, and those the sim still has to answer.
 var kicks: PackedByteArray = PackedByteArray()
 var wagon_kicks: int = 0
-## The paint on the bugs.
+## The paint on the bugs, and what they carry.
 var paint: TdPaint = TdPaint.new()
+var loads: TdLuggage = TdLuggage.new()
 ## True when the last few bugs of a wave are on the rug and nobody else comes (the broom).
 var last_few: bool = false
 ## Gap between the last search of first_in_range and the closest bug of all, in cells.
@@ -148,6 +149,7 @@ func clear() -> void:
 	ahead.clear()
 	kicks.clear()
 	paint.clear()
+	loads.clear()
 	wagon_kicks = 0
 	stomps.clear()
 	pops.clear()
@@ -191,6 +193,7 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	moved[slot] = 0.0
 	ahead[slot] = 1 if EnemyCatalog.AHEAD.has(enemy_kind) and not _grid.stops.is_empty() else 0
 	kicks[slot] = 0
+	loads.carry[slot] = 0
 	paint.until[slot] = 0
 	elite[slot] = 0
 	stun_ticks[slot] = 0
@@ -213,13 +216,6 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	return slot
 
 
-## A champion of the difficulty ladder: bigger, with several times the health.
-func make_champion(slot: int) -> void:
-	elite[slot] = 1
-	max_hp[slot] *= LadderCatalog.CHAMPION_HP
-	hp[slot] = max_hp[slot]
-
-
 ## Moves every enemy by one tick. Lost lives land in pending_lives.
 func step() -> void:
 	tick += 1
@@ -240,10 +236,22 @@ func step() -> void:
 	var last_y: PackedFloat32Array = prev_y
 	var steps_done: PackedFloat32Array = moved
 	var targets: PackedInt32Array = target_cell
+	var pushed: PackedFloat32Array = push_left
+	var heads: PackedInt32Array = leader
 	var stunned: PackedInt32Array = stun_ticks
+	var rests: PackedInt32Array = stun_rest
 	var slowed: PackedInt32Array = slow_ticks
+	var paces: PackedFloat32Array = pace
+	var dashes: PackedInt32Array = dash_ticks
+	var habits: PackedByteArray = busy
+	var broad: PackedByteArray = wide
 	var to_stop: PackedByteArray = ahead
+	var left_of: PackedFloat32Array = progress
+	var middle_x: PackedFloat32Array = _grid.middle_x
+	var middle_y: PackedFloat32Array = _grid.middle_y
 	var slow_zone: PackedByteArray = _grid.slow_zone
+	# Most rugs have neither a slow stud nor a belt: then nobody asks which cell a bug is in.
+	var floors: bool = belts or slow_zone.has(1)
 	var flow: PackedInt32Array = _grid.flow
 	var way: PackedInt32Array = _grid.dist
 	var way_ahead: PackedInt32Array = _grid.ahead_dist
@@ -254,12 +262,12 @@ func step() -> void:
 		var from_y: float = at_y[slot]
 		last_x[slot] = from_x
 		last_y[slot] = from_y
-		if push_left[slot] > 0.0:
+		if pushed[slot] > 0.0:
 			TdPush.slide(self, _grid, slot)
 			progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot], ahead[slot] != 0)
 			continue
-		if leader[slot] >= 0:
-			steps_done[slot] += steps_done[leader[slot]]
+		if heads[slot] >= 0:
+			steps_done[slot] += steps_done[heads[slot]]
 			if steps_done[slot] > 0.0:
 				_walk(slot, steps_done[slot], goal)
 				steps_done[slot] = 0.0
@@ -268,36 +276,36 @@ func step() -> void:
 		if stunned[slot] > 0:
 			stunned[slot] -= 1
 			continue
-		if stun_rest[slot] > 0:
-			stun_rest[slot] -= 1
-		var speed: float = pace[slot] * speed_mult
+		if rests[slot] > 0:
+			rests[slot] -= 1
+		var speed: float = paces[slot] * speed_mult
 		if slowed[slot] > 0:
 			slowed[slot] -= 1
 			speed *= slow_factor[slot]
 		if broom and not EnemyCatalog.is_boss(kind[slot]):
 			speed *= StickerCatalog.BROOM_KEEP
-		if dash_ticks[slot] != 0:
+		if dashes[slot] != 0:
 			speed *= TdHabits.dash(self, slot)
-		if busy[slot] != 0:
+		if habits[slot] != 0:
 			TdHabits.turn(self, _events, slot)
 		var target: int = targets[slot]
 		if target < 0:
 			speed *= StickerCatalog.FLY_PAPER_KEEP if sticky and air[slot] != 0 else 1.0
 			_fly(slot, speed * DT, goal_x, goal_y)
 			continue
-		var here: int = clampi(floori(from_y), 0, TdGrid.HEIGHT - 1) * TdGrid.WIDTH
-		here += clampi(floori(from_x), 0, TdGrid.WIDTH - 1)
-		if slow_zone[here] != 0:
-			speed *= TdGrid.SLOW_ZONE_FACTOR
-		var target_x: float = float(target % TdGrid.WIDTH) + 0.5
-		@warning_ignore("integer_division")
-		var target_y: float = float(target / TdGrid.WIDTH) + 0.5
+		var target_x: float = middle_x[target]
+		var target_y: float = middle_y[target]
 		var dx: float = target_x - from_x
 		var dy: float = target_y - from_y
-		if belts and _grid.belt[here] != 0:
-			speed *= _grid.belt_factor(here, dx, dy)
+		if floors:
+			var here: int = clampi(floori(from_y), 0, TdGrid.HEIGHT - 1) * TdGrid.WIDTH
+			here += clampi(floori(from_x), 0, TdGrid.WIDTH - 1)
+			if slow_zone[here] != 0:
+				speed *= TdGrid.SLOW_ZONE_FACTOR
+			if belts and _grid.belt[here] != 0:
+				speed *= _grid.belt_factor(here, dx, dy)
 		var stride: float = speed * DT
-		if wide[slot] != 0:
+		if broad[slot] != 0:
 			stride = _queue.stride(self, slot, flow[target], stride)
 		steps_done[slot] = stride
 		var gap: float = sqrt(dx * dx + dy * dy)
@@ -308,7 +316,7 @@ func step() -> void:
 		at_x[slot] += dx / gap * stride
 		at_y[slot] += dy / gap * stride
 		var left: int = way_ahead[target] if to_stop[slot] != 0 else way[target]
-		progress[slot] = (
+		left_of[slot] = (
 			float(maxi(left, 0)) + absf(target_x - at_x[slot]) + absf(target_y - at_y[slot])
 		)
 
@@ -319,6 +327,9 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 		return false
 	var open: bool = mods.has(StickerCatalog.Sticker.CAN_OPENER) or paint.eats_armor(self, slot)
 	hit_tick[slot] = tick
+	if loads.carry[slot] == LuggageCatalog.Item.BALLOON:
+		loads.burst(self, _grid, _events, slot)
+		return false
 	if shell[slot] > 0 and not open:
 		shell[slot] -= 1
 		if shell[slot] == 0:
@@ -438,23 +449,7 @@ func first_in_range(
 func damage_area(
 	at_x: float, at_y: float, radius: float, amount: float, ground: bool, flying: bool
 ) -> int:
-	var hits: int = 0
-	var radius_sq: float = radius * radius
-	var living: PackedByteArray = alive
-	var all_x: PackedFloat32Array = x
-	var all_y: PackedFloat32Array = y
-	for slot: int in count:
-		if living[slot] == 0:
-			continue
-		var dx: float = all_x[slot] - at_x
-		var dy: float = all_y[slot] - at_y
-		if dx * dx + dy * dy > radius_sq:
-			continue
-		if not (flying if air[slot] != 0 else ground):
-			continue
-		damage(slot, amount)
-		hits += 1
-	return hits
+	return TdAreas.burst(self, at_x, at_y, radius, amount, ground, flying)
 
 
 func is_alive(slot: int) -> bool:
@@ -500,6 +495,7 @@ func _take_slot() -> int:
 	ahead.append(0)
 	kicks.append(0)
 	paint.grow()
+	loads.carry.append(0)
 	return count - 1
 
 
@@ -582,7 +578,7 @@ func _die(slot: int) -> void:
 		bounty = boss_bounty
 		boss_kills += 1
 	kills += 1
-	bounty += pops.popped(self, slot)
+	bounty += pops.popped(self, slot) + loads.drop(self, _events, slot)
 	if paint.is_wet(self, slot):
 		bounty += paint.pay[slot]
 	pending_bounty += bounty

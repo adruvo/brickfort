@@ -149,3 +149,10 @@ static func _heal_around(enemies: TdEnemies, slot: int) -> bool:
 		enemies.hp[other] = minf(enemies.hp[other] + full * share, full)
 		healed = true
 	return healed
+
+
+## A champion of the difficulty ladder: bigger, with several times the health.
+static func make_champion(enemies: TdEnemies, slot: int) -> void:
+	enemies.elite[slot] = 1
+	enemies.max_hp[slot] *= LadderCatalog.CHAMPION_HP
+	enemies.hp[slot] = enemies.max_hp[slot]

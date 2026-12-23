@@ -28,8 +28,6 @@ const NUMBER_FROM_COINS: float = 10.0
 const CALM_LANDSCAPE: float = 0.75
 ## A pop never gets weaker than this share, however full the rug is.
 const POP_FLOOR: float = 0.7
-## Golden sparks of an upgrade.
-const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
 
 ## RoomCatalog.Room to build; set it before the view enters the tree.
 var room: int = RoomCatalog.Room.BEDROOM
@@ -42,6 +40,10 @@ var toys: ToyLayer = ToyLayer.new()
 var alarm: BoxAlarm = BoxAlarm.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
+var luggage: LuggageLayer = LuggageLayer.new()
+## The glove of the player, and what the toys did after a wave.
+var hand: FlickHand = FlickHand.new()
+var tags: ToyTags = ToyTags.new()
 var path: PathLayer = PathLayer.new(Color("5a3f34"), 0.55, 1.0)
 ## The way once the wagon with the toy box rolled on.
 var later: PathLayer = PathLayer.new(Color("e0631a"), 0.42)
@@ -81,7 +83,21 @@ func _ready() -> void:
 	hush(1.0, false)
 	RoomDecor.build(self, room)
 	for layer: Node3D in [
-		belts, pipes, path, later, preview, doors, ground, wagon, bricks, toys, enemies, fx
+		belts,
+		pipes,
+		path,
+		later,
+		preview,
+		doors,
+		ground,
+		wagon,
+		bricks,
+		toys,
+		enemies,
+		luggage,
+		hand,
+		tags,
+		fx,
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
@@ -191,12 +207,12 @@ func refresh() -> Vector2i:
 	for cell: Vector2i in fresh:
 		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("e9dcc0"), 7, 2.0)
 	if not fresh.is_empty():
-		_snapped(fresh)
+		moments.brick_lands(fresh, calm())
 	var changed: Array[Vector2i] = toys.sync(_sim.combat)
 	for cell: Vector2i in changed:
 		fx.burst(RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.3), GameColors.GOLD, 8, 2.6)
 	for cell: Vector2i in toys.upgraded:
-		_upgraded(cell)
+		moments.upgraded(cell)
 	wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
@@ -228,32 +244,6 @@ func _open_entries() -> Array[int]:
 		if _sim.entry_active(entry):
 			entries.append(entry)
 	return entries
-
-
-## An upgraded toy: a golden ring on its brick and golden sparks that rise around it. A
-## beam of light was tried: the side view of landscape lays it flat across the bricks.
-## The piece hits the floor: a flat ring runs out from it, sparks fly and it clicks into place.
-func _snapped(cells: Array[Vector2i]) -> void:
-	var middle: Vector3 = Vector3.ZERO
-	for cell: Vector2i in cells:
-		middle += RoomSpace.cell_center(cell, 0.07) / float(cells.size())
-	var wide: float = minf(0.8 + 0.22 * float(cells.size()), 2.0)
-	fx.later(
-		BrickLayer.DROP_SECONDS * 0.45,
-		func() -> void:
-			fx.ring(middle, wide, Color(Color("fff6dc"), 0.6 * calm()), 0.3)
-			for cell: Vector2i in cells:
-				var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.12)
-				fx.hit(top, 0.36 * calm(), Color("fff3c4"), FxLayer.Hit.SPARKS, 0.26)
-	)
-
-
-func _upgraded(cell: Vector2i) -> void:
-	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
-	fx.ring(top, 1.4, GameColors.GOLD, 0.7)
-	fx.ring(top, 0.85, Color("fff3c4"), 0.45)
-	fx.confetti(top + Vector3(0.0, 0.3, 0.0), SPARKS, 34, 4.8)
-	fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)
 
 
 ## Path the bugs would take with these extra bricks. Empty list hides the preview.
@@ -296,8 +286,8 @@ func play_event(events: TdEvents, index: int) -> void:
 			enemies.gone(kind, RoomSpace.world(x, y))
 			if boss and not Juice.reduced_motion:
 				# It swells first (EnemyLayer.gone), then it goes off.
-				fx.later(EnemyLayer.BOSS_GONE_SECONDS, _pop_bug.bind(kind, Vector2(x, y), full))
-				moments.boss_swells(RoomSpace.world(x, y, 0.07), EnemyLayer.BOSS_GONE_SECONDS)
+				fx.later(GoneBugs.BOSS_SECONDS, _pop_bug.bind(kind, Vector2(x, y), full))
+				moments.boss_swells(RoomSpace.world(x, y, 0.07), GoneBugs.BOSS_SECONDS)
 			else:
 				_pop_bug(kind, Vector2(x, y), full)
 			if d >= NUMBER_FROM_COINS:
@@ -305,7 +295,7 @@ func play_event(events: TdEvents, index: int) -> void:
 				var pay: Callable = fx.number.bind(at, "+%d" % int(d), GameColors.GOLD, boss)
 				# The pay of a boss comes with the bang, or it would hide its face.
 				if boss and not Juice.reduced_motion:
-					fx.later(EnemyLayer.BOSS_GONE_SECONDS, pay)
+					fx.later(GoneBugs.BOSS_SECONDS, pay)
 				else:
 					pay.call()
 		TdEvents.Kind.LEAKED:
@@ -352,6 +342,12 @@ func play_event(events: TdEvents, index: int) -> void:
 			fx.hit(RoomSpace.world(x, y, 0.4), 0.7, wet, FxLayer.Hit.SPLAT, 0.3)
 		TdEvents.Kind.GULP:
 			fx.burst(RoomSpace.world(x, y, 0.5), GameColors.bug(int(d)), roundi(6.0 * full), 1.6)
+		TdEvents.Kind.UNPACKED:
+			LoadShots.unpack(fx, int(a), Vector2(x, y), int(d))
+		TdEvents.Kind.FLICKED:
+			LoadShots.flick(self, int(a), Vector2(x, y), d > 0.5)
+		TdEvents.Kind.WAVE_STARTED:
+			tags.start_wave(_sim.combat.stats)
 		TdEvents.Kind.BOSS_IN:
 			moments.boss_arrives(RoomSpace.world(x, y, 0.08))
 
@@ -389,6 +385,9 @@ func frame(alpha: float, delta: float) -> void:
 	if not Juice.reduced_motion:
 		trophy.rotation.y += delta * 1.2
 	enemies.update(_sim.enemies, alpha, delta)
+	luggage.update(_sim.enemies, enemies, delta)
+	hand.update(_sim.enemies, enemies, delta)
+	tags.update(delta)
 	fx.update(_sim.combat, alpha, delta)
 	ground.update(_sim.combat, alpha)
 	moments.update(delta)
@@ -464,15 +463,21 @@ func screen_fraction(point: Vector3) -> Vector2:
 	)
 
 
-## The cell under a screen point. Brick tops win over the floor behind them.
-## Returns (-1, -1) outside the rug.
-func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vector2i:
+## The line of sight through a screen point: where it starts and which way it goes.
+func ray(fraction: Vector2) -> Array[Vector3]:
 	var half: float = tan(deg_to_rad(camera.fov) * 0.5)
 	var local: Vector3 = Vector3(
 		(fraction.x - 0.5) * 2.0 * half * _aspect, (0.5 - fraction.y) * 2.0 * half, -1.0
 	)
-	var origin: Vector3 = camera.global_position
-	var direction: Vector3 = (camera.global_basis * local).normalized()
+	return [camera.global_position, (camera.global_basis * local).normalized()]
+
+
+## The cell under a screen point. Brick tops win over the floor behind them.
+## Returns (-1, -1) outside the rug.
+func pick_cell(fraction: Vector2, brick_tops: bool = true, edge: int = 0) -> Vector2i:
+	var line: Array[Vector3] = ray(fraction)
+	var origin: Vector3 = line[0]
+	var direction: Vector3 = line[1]
 	if direction.y >= -0.001:
 		return Vector2i(-1, -1)
 	var heights: Array[float] = [0.0]
@@ -529,6 +534,7 @@ func _apply_camera() -> void:
 	_home = camera.position
 	fx.eye = back
 	enemies.eye = back
+	hand.eye = back
 	fx.portrait = _aspect < 1.0
 	toys.size = PORTRAIT_TOYS if _aspect < 1.0 else 1.0
 

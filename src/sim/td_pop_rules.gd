@@ -28,13 +28,18 @@ func popped(enemies: TdEnemies, slot: int) -> int:
 	if mods.has(StickerCatalog.Sticker.FIRECRACKER):
 		if kills % StickerCatalog.FIRECRACKER_EVERY == 0:
 			var power: float = minf(enemies.max_hp[slot], MAX_BANG)
-			_bangs.append(x)
-			_bangs.append(y)
-			_bangs.append(power * StickerCatalog.FIRECRACKER_SHARE)
+			bang(x, y, power * StickerCatalog.FIRECRACKER_SHARE)
 	var coins: int = _coins_nearby(x, y)
 	if mods.has(StickerCatalog.Sticker.GOLD_STAR) and kills % StickerCatalog.GOLD_STAR_EVERY == 0:
 		coins += StickerCatalog.GOLD_STAR_COINS
 	return coins
+
+
+## A firecracker goes off here in the next tick.
+func bang(x: float, y: float, damage: float) -> void:
+	_bangs.append(x)
+	_bangs.append(y)
+	_bangs.append(damage)
 
 
 ## The bangs of the last tick hurt everything around them.

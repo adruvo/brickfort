@@ -31,10 +31,16 @@ const FACT_GAP: float = 6.0
 const NOTE_EDGE: int = 12
 const HEAD_HIGH: float = 30.0
 const LINE_LEAST: float = 30.0
+const LINE_EASY: float = 44.0
 const LINE_MOST: float = 190.0
+## The room is measured in steps of so many pixels, so a frame of layout does not rebuild the cards.
+const STEP: float = 16.0
 const LINE_GAP: float = 4.0
 const TOYS_WIDE: float = 0.33
 const TOYS_WIDE_LOW: float = 0.15
+## What the bugs carry: a picture with its name, on the small notes only the picture.
+const LOAD: float = 46.0
+const LOAD_GAP: float = 6.0
 
 ## The note beside the start button of portrait. Set by the HUD before refresh().
 var low: bool = false
@@ -45,6 +51,8 @@ var _bugs: HBoxContainer = HBoxContainer.new()
 ## Stickers wrap into more rows: a long endless run collects more than the tray is wide, and
 ## one row of them used to push the tray over the rug.
 var _stickers: HFlowContainer = HFlowContainer.new()
+## What some bugs of the wave carry (LuggageCatalog).
+var _loads: HBoxContainer = HBoxContainer.new()
 ## Keeps the list off the edges of the note.
 var _facts_home: MarginContainer = MarginContainer.new()
 var _portraits: VBoxContainer = VBoxContainer.new()
@@ -85,6 +93,9 @@ func setup(icons: ToyIcons) -> void:
 	_facts_home.add_child(_facts)
 	add_child(_facts_home)
 	add_child(_bugs)
+	_loads.add_theme_constant_override("separation", 22)
+	_loads.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_loads)
 	add_child(_stickers)
 
 
@@ -104,12 +115,11 @@ func refresh(
 		large = false
 		big = false
 	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big) + 8 * int(low)
-	# Steps of 16 pixels, so a frame of layout does not rebuild the cards.
-	var fit: Vector2i = Vector2i(room / 16.0) if big and known else Vector2i(-1, -1)
+	var fit: Vector2i = Vector2i(room / STEP) if big and known else Vector2i(-1, -1)
 	var key: String = "%d %d %s %d %s" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit)]
 	if key != _shown_key:
 		_shown_key = key
-		var space: Vector2 = Vector2(fit) * 16.0
+		var space: Vector2 = Vector2(fit) * STEP
 		_rebuild(sim, large, stacked, big, space if fit.y >= 0 else Vector2.ZERO)
 		_skipped = COUNT_EVERY
 	if not fighting:
@@ -134,6 +144,18 @@ func height_at(width: float) -> float:
 	return known + _stickers_height(width)
 
 
+## The height the list beside the rug needs for this wave, with its luggage and the stickers.
+func comfort(sim: TdSim, width: float) -> float:
+	var lines: int = sim.plan.summary(sim.wave).size()
+	var high: float = STEP + 16.0 + HEAD_HIGH + float(lines) * (LINE_EASY + LINE_GAP)
+	if not LuggageCatalog.of_plan(sim.plan, sim.wave).is_empty():
+		high += LOAD + LOAD_GAP
+	var stickers: int = sim.stickers.size()
+	return (
+		high + (_rows_high(stickers, _badge_side(stickers), width) + 8.0 if stickers > 0 else 0.0)
+	)
+
+
 ## Number of bug kinds on show.
 func kind_count() -> int:
 	return _labels.size()
@@ -141,6 +163,11 @@ func kind_count() -> int:
 
 func sticker_count() -> int:
 	return _stickers.get_child_count()
+
+
+## How many kinds of luggage are on show.
+func load_count() -> int:
+	return _loads.get_child_count()
 
 
 ## The side of the largest bug picture on show, for the tests.
@@ -156,7 +183,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 	var kept: String = focused()
 	vertical = large or stacked or low
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	for holder: Control in [_portraits, _facts, _bugs, _stickers]:
+	for holder: Control in [_portraits, _facts, _bugs, _loads, _stickers]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
@@ -167,8 +194,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 	_stickers.alignment = (
 		FlowContainer.ALIGNMENT_CENTER if vertical else FlowContainer.ALIGNMENT_END
 	)
-	# With many stickers each one gets smaller before a third row is needed.
-	var badge_side: float = 50.0 if sim.stickers.size() <= STICKERS_FULL else 42.0
+	var badge_side: float = _badge_side(sim.stickers.size())
 	_title.text = "HUD_NOW" if sim.phase == TdSim.Phase.WAVE else "HUD_NEXT"
 	var summary: Array[Vector2i] = sim.plan.summary(sim.wave)
 	var side: float = LARGE
@@ -188,6 +214,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		_tells(badge, _sticker_text.bind(sticker), "sticker %d" % sticker)
 		_stickers.add_child(badge)
 	_stickers.visible = not sim.stickers.is_empty()
+	_add_loads(LuggageCatalog.of_plan(sim.plan, sim.wave), large or stacked)
 	var facts: bool = space != Vector2.ZERO
 	if stacked and _line_high(summary.size(), _free_high(space)) < LINE_LEAST:
 		facts = false
@@ -217,8 +244,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 ## A card per bug, as wide as it can be, over the stickers.
 func _add_facts(sim: TdSim, summary: Array[Vector2i], space: Vector2) -> void:
 	var high: float = space.y
-	if _stickers.visible:
-		high -= _stickers_height(space.x) + 8.0
+	high -= _under(space.x)
 	var wide: int = BugFacts.columns(summary.size(), high)
 	var rows: int = ceili(float(summary.size()) / float(wide))
 	var row: HBoxContainer = null
@@ -246,7 +272,40 @@ func _add_facts(sim: TdSim, summary: Array[Vector2i], space: Vector2) -> void:
 
 ## The height the stickers leave of the room for the note.
 func _free_high(space: Vector2) -> float:
-	return space.y - 16.0 - (_stickers_height(space.x) + 8.0 if _stickers.visible else 0.0)
+	return space.y - 16.0 - _under(space.x)
+
+
+## The height of what lies under the bugs: their luggage and the stickers.
+func _under(wide: float) -> float:
+	var high: float = LOAD + LOAD_GAP if _loads.visible else 0.0
+	return high + (_stickers_height(wide) + 8.0 if _stickers.visible else 0.0)
+
+
+## A picture for every thing the bugs carry, with its number and, where there is room, its name.
+func _add_loads(things: Array[Vector2i], named: bool) -> void:
+	_loads.visible = not things.is_empty()
+	_loads.add_theme_constant_override("separation", 22 if named else 8)
+	for thing: Vector2i in things:
+		var card: HBoxContainer = HBoxContainer.new()
+		card.add_theme_constant_override("separation", 4)
+		var picture: TextureRect = TextureRect.new()
+		picture.texture = _icons.luggage_texture(thing.x)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = Vector2(LOAD, LOAD)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(picture)
+		var label: Label = Label.new()
+		label.theme_type_variation = &"SmallBoldLabel"
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 24)
+		label.text = "%dx" % thing.y
+		if named:
+			label.text += " " + tr(LuggageCatalog.name_key(thing.x))
+		card.add_child(label)
+		_tells(card, _load_text.bind(thing.x), "load %d" % thing.x)
+		_loads.add_child(card)
 
 
 ## The list beside the rug: a line per bug under two heads.
@@ -315,8 +374,9 @@ func _link() -> void:
 func lowest() -> Control:
 	if low:
 		return null
-	var count: int = _stickers.get_child_count()
-	return _stickers.get_child(count / 2) as Control if count > 0 and vertical else null
+	var row: Control = _stickers if _stickers.get_child_count() > 0 else _loads
+	var count: int = row.get_child_count()
+	return row.get_child(count / 2) as Control if count > 0 and vertical else null
 
 
 func _add_portrait(sim: TdSim, entry: Vector2i, high: float) -> void:
@@ -371,8 +431,15 @@ func _stickers_height(width: float) -> float:
 	var count: int = _stickers.get_child_count()
 	if count == 0:
 		return 0.0
-	var badge: Control = _stickers.get_child(0)
-	var side: float = badge.custom_minimum_size.y
+	return _rows_high(count, _badge_side(count), width)
+
+
+## With many stickers each one gets smaller before a third row is needed.
+static func _badge_side(stickers: int) -> float:
+	return 50.0 if stickers <= STICKERS_FULL else 42.0
+
+
+static func _rows_high(count: int, side: float, width: float) -> float:
 	var in_row: int = maxi(int((width + STICKER_GAP) / (side + STICKER_GAP)), 1)
 	var rows: int = ceili(float(count) / float(in_row))
 	return float(rows) * (side + STICKER_GAP) - STICKER_GAP
@@ -459,6 +526,10 @@ func _tells(control: Control, text: Callable, id: String) -> void:
 func _sticker_text(sticker: int) -> String:
 	var name_text: String = tr(StickerCatalog.name_key(sticker))
 	return "%s: %s" % [name_text, tr(StickerCatalog.text_key(sticker))]
+
+
+func _load_text(item: int) -> String:
+	return tr(LuggageCatalog.text_key(item))
 
 
 func _bug_text(kind: int) -> String:

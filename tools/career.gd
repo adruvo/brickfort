@@ -3,7 +3,8 @@ extends SceneTree
 ## spent on the toy shelf in between, until the first win. The tuning view of the first hour.
 ##   godot --headless --path . -s res://tools/career.gd -- [careers] [options]
 ## Options: mazer | focus (default novice), kitchen or another room id, alone (no gifts from
-## Teddy's parcel), free (the free version), max-N (runs per career, default 12), each.
+## Teddy's parcel), flicks (the bot flicks bugs back),
+## free (the free version), max-N (runs per career, default 12), each.
 
 const THREADS: int = 12
 const DAY: int = 86400
@@ -56,7 +57,9 @@ func _play(index: int) -> void:
 	for run: int in _max_runs:
 		var run_seed: int = 5000 + index * 101 + run * 7
 		var start: RunStart = _start(data, full, run_seed)
-		TdBot.new(run_seed * 3 + 1, _style).run(start.sim)
+		var bot: TdBot = TdBot.new(run_seed * 3 + 1, _style)
+		bot.flicks = _options.has("flicks")
+		bot.run(start.sim)
 		_minutes[index] += float(start.sim.ticks) / 1800.0
 		waves.append(start.sim.waves_cleared)
 		RunBook.finish(data, start, full, DAY * run)

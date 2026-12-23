@@ -13,6 +13,7 @@ const SHADE: Color = Color("2a1a1c")
 
 var speed_button: Button = Button.new()
 var pause_button: Button = Button.new()
+var flicks: FlickBadge = FlickBadge.new()
 ## The row of numbers, a child of the tray.
 var stats: HBoxContainer = HBoxContainer.new()
 ## How wide the row may get.
@@ -54,6 +55,8 @@ func _init() -> void:
 	_stat(_step_icon, _step)
 	_keys_row.add_theme_constant_override("separation", 10)
 	add_child(_keys_row)
+	_keys_row.add_child(flicks)
+	flicks.visible = false
 	speed_button.name = "Speed"
 	speed_button.custom_minimum_size = Vector2(108.0, 88.0)
 	speed_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -71,6 +74,8 @@ func _init() -> void:
 ## right: how much of the right side belongs to the tray.
 func layout(portrait: bool, right: float) -> void:
 	_portrait = portrait
+	# Beside the rug the bar of the tray sets the speed (PaceButton): one control, not two.
+	speed_button.visible = portrait
 	_keys_row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
 	_keys_row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_keys_row.offset_right = -right - MARGIN
@@ -80,6 +85,7 @@ func layout(portrait: bool, right: float) -> void:
 
 ## walk_after: the walk with the brick in hand, -1 without one. title: the name of a puzzle box.
 func refresh(sim: TdSim, placing: bool, walk_after: int, title: String) -> void:
+	flicks.refresh(sim)
 	if _shown_lives != sim.lives:
 		if _shown_lives >= 0:
 			_punch(_lives)

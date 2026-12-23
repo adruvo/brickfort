@@ -5,7 +5,13 @@ extends RefCounted
 
 ## Tips that say "tap" or "drag": with a pad in the hand they name its buttons instead.
 const PAD_WORDED: Array[String] = [
-	"TIP_BRICK", "TIP_PLACE", "TIP_TOY_PLACE", "TIP_UPGRADE", "HUD_NEEDS_BRICK", "HUD_PUT_TOY"
+	"TIP_BRICK",
+	"TIP_PLACE",
+	"TIP_TOY_PLACE",
+	"TIP_UPGRADE",
+	"HUD_NEEDS_BRICK",
+	"HUD_PUT_TOY",
+	"TIP_FLICK"
 ]
 
 
@@ -68,6 +74,32 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 			return _tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
 		return _tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
 	return _tr("HUD_READY")
+
+
+## How the walk of the bugs changes with the piece in hand, and what its stud does.
+static func walk_line(sim: TdSim, piece: BrickPiece, cells: Array[Vector2i], after: int) -> String:
+	var line: String = _tr("HUD_PATH").format({"from": sim.path_now(), "to": after})
+	if sim.grid.walk_ahead() >= 0:
+		var later: int = sim.grid.shortest_walk(sim.grid.fields_with(cells)[1])
+		var words: Dictionary[String, int] = {"from": sim.grid.walk_ahead(), "to": later}
+		line += "\n" + _tr("HUD_PATH_LATER").format(words)
+	if piece.stud != BrickCatalog.Stud.NONE:
+		line += "\n" + _tr(BrickCatalog.stud_key(piece.stud))
+	return line
+
+
+## The outline of the brick a puzzle hint asks for, or nothing. hint: BuildInput.hint_brick.
+static func outline(sim: TdSim, room: RoomView, piece: BrickPiece, hint: Vector4i) -> void:
+	var cells: Array[Vector2i] = []
+	if piece == null or sim.phase != TdSim.Phase.BUILD:
+		room.bricks.set_ghost(cells, Color.WHITE, true, -1, 0)
+	else:
+		cells = piece.cells_at(hint.y, Vector2i(hint.z, hint.w))
+		room.bricks.set_ghost(
+			cells, GameColors.brick(piece.color), true, piece.stud_cell, piece.stud
+		)
+		cells = []
+	room.show_preview_path(cells)
 
 
 ## The button hints under the room for what the player holds (keyboard and pad).

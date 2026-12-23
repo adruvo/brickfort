@@ -427,8 +427,6 @@ NEXT_PUZZLE,"Next box: ""{puzzle}"".","Ďalšia škatuľa: ""{puzzle}""."
 NEXT_BEAT_ENDLESS,{room}: reach wave {need} and beat your record.,{room}: dosiahni vlnu {need} a prekonaj svoj rekord.
 NEXT_FULL_GAME,You have seen the whole free part. There is much more in the full game.,Celú voľnú časť máš za sebou. V plnej hre je toho oveľa viac.
 PUZZLES_TITLE,Puzzle boxes,Hlavolamy
-PUZZLES_HINT,"One wave, fixed bricks and toys. Two stars without a hint, one with.","Jedna vlna, dané kocky a hračky. Bez nápovedy dve hviezdy, s nápovedou jedna."
-PUZZLES_LOCKED,Solve one of the two boxes before it first.,Najprv vyrieš jednu z dvoch škatúľ pred ňou.
 PUZZLE_BUILD,Bug walk: {steps} steps. Not one bug may get through.,Cesta chrobákov: {steps} krokov. Nesmie prejsť ani jeden.
 PUZZLE_START,Let them come,Nech prídu
 PUZZLE_RETRY,Try again,Skús znova
@@ -830,3 +828,29 @@ BUG_CATERPILLAR_SHORT,Becomes a butterfly.,Vyletí z nej motýľ.
 BUG_BUTTERFLY_SHORT,Flies over the bricks.,Letí ponad kocky.
 BUG_DUNG_BEETLE_SHORT,Boss. Kicks the wagon.,Boss. Kope do vozíka.
 HUD_STATS_RANGE,Range {range},Dostrel {range}
+LOAD_BISCUIT,Biscuit,Keks
+LOAD_BISCUIT_TEXT,A biscuit thief! Pop it and the biscuit pays 6 coins.,Zlodej keksov! Praskni ho a keks ti dá 6 mincí.
+LOAD_BALLOON,Balloon,Balón
+LOAD_BALLOON_TEXT,A balloon carries this one over your bricks. The first hit brings it down.,Tohto nesie balón ponad kocky. Prvý zásah ho zhodí na zem.
+LOAD_FIRECRACKER,Firecracker,Petarda
+LOAD_FIRECRACKER_TEXT,Somebody carries a firecracker. Pop it in the middle of the crowd!,Niekto nesie petardu. Praskni ho uprostred davu!
+LOAD_JAM,Jam jar,Lekvár
+LOAD_JAM_TEXT,"A jar of jam! Where it breaks, everybody gets stuck.","Pohár lekváru! Kde sa rozbije, tam sa všetci lepia."
+LOAD_BRICK,Stolen brick,Ukradnutá kocka
+LOAD_BRICK_TEXT,That is your brick! Pop the thief and lay one more brick after the wave.,To je tvoja kocka! Praskni zlodeja a po vlne položíš o kocku viac.
+LOAD_BRICK_SHOUT,+1 brick,+1 kocka
+LOAD_MUSIC_BOX,Music box,Hracia skrinka
+LOAD_MUSIC_BOX_TEXT,Pop the one with the music box and everybody has to dance!,Praskni toho s hracou skrinkou a všetci musia tancovať!
+LOAD_MUSIC_BOX_SHOUT,Dance!,Tanec!
+TIP_FLICK,"Tap a bug and your finger flicks it back! You have three flicks, they return slowly.","Ťukni na chrobáka a prst ho cvrnkne späť! Máš tri cvrnknutia, pomaly sa vracajú."
+TIP_FLICK_PAD,{turn} turns on the rug cursor. Move to a bug and press {accept}: your finger flicks it back!,{turn} zapne kurzor na koberci. Prejdi k chrobákovi a stlač {accept}: prst ho cvrnkne späť!
+TOAST_BEST_TOY,"Best toy: {toy}, bugs popped: {count}","Najlepšia hračka: {toy}, prasknuté chrobáky: {count}"
+PUZZLE_NOW,Your next box,Tvoja ďalšia škatuľa
+PUZZLE_OPEN,Ready to open,Môžeš ju otvoriť
+PUZZLE_WRAPPED,Still wrapped,Ešte zabalená
+PUZZLE_PLAY,Open the box,Otvoriť škatuľu
+PUZZLE_AGAIN,Play it again,Zahrať znova
+PUZZLE_FULL_GAME,The full game,Plná hra
+PUZZLE_OPENS,"This present opens when you solve one of these two: {one} or {two}.","Tento darček sa otvorí, keď vyriešiš jednu z týchto dvoch: {one} alebo {two}."
+PUZZLE_SHELF,Shelf {number},Polica {number}
+PUZZLE_RULE,"Two stars without a hint, one with.","Bez nápovedy dve hviezdy, s nápovedou jedna."

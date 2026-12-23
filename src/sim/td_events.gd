@@ -30,6 +30,8 @@ enum Kind {
 	GULP,  ## a = tower index, b c = position of a bug the frog swallowed, d = enemy kind
 	SPLAT,  ## a = branch, b c = position, d = radius of the paint
 	BOSS_IN,  ## a = enemy kind, b c = the first cell of the rug it walks onto
+	UNPACKED,  ## a = LuggageCatalog.Item, b c = position of the bug that lost it, d = coins
+	FLICKED,  ## a = enemy kind, b c = position, d = 1 when the bug popped
 }
 
 const STRIDE: int = 5

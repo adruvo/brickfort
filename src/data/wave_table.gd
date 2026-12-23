@@ -35,7 +35,7 @@ const _BOSSES: Array[int] = [Q, K, C, X, D]
 ## the ladder is decided by the maze and not by the first coins.
 const WARM_UP_MAX_RUNG: int = 2
 const WARM_UP_WAVES: float = 9.0
-const WARM_UP_HP: float = 0.55
+const WARM_UP_HP: float = 0.4
 const WARM_UP_HP_LADDER: float = 0.65
 
 ## Health factor of a room over the bedroom.
@@ -157,13 +157,19 @@ const _GARDEN: Array[Array] = [
 const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN]
 
 
+## The groups of a wave as the table has them, for the endless run.
+static func plain(wave: int, room: int = BEDROOM) -> Array:
+	return _TABLES[room][wave - 1] if wave >= 1 and wave <= COUNT else []
+
+
 ## The groups of a wave, with the ladder rules that change who comes and from where.
 static func groups(wave: int, room: int = BEDROOM, rung: int = 0) -> Array:
 	if wave < 1 or wave > COUNT:
 		return []
-	var base: Array = _TABLES[room][wave - 1]
-	if rung < LadderCatalog.Step.OPEN_DOORS:
-		return base
+	if rung <= WARM_UP_MAX_RUNG:
+		var first: Array = FirstWaves.groups(wave, room)
+		return plain(wave, room) if first.is_empty() else first
+	var base: Array = plain(wave, room)
 	var result: Array = _through_both_doors(base) if wave >= LadderCatalog.OPEN_DOORS_FROM else base
 	if rung >= LadderCatalog.Step.EARLY_BOSS and wave == LadderCatalog.EARLY_BOSS_WAVE:
 		result = result + [[boss_of(room), 1, 1.0, 5.0, 0]]

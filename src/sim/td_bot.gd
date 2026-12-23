@@ -24,6 +24,10 @@ const NOVICE_TIP_TOYS: int = 2
 const LATER_SHARE: float = 0.5
 ## What a point of a flyer lane in front of the toy box counts for a top.
 const BOX_GUARD: int = 4
+## A person looks for a bug and clicks about twice in a second, on bugs this close to the box.
+const FLICK_EVERY: int = 15
+const FLICK_CLOSE: float = 5.0
+const FLICK_SPARE: float = 9.0
 const NO_CELLS: Array[Vector2i] = []
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
@@ -94,6 +98,9 @@ const FOCUS_STICKERS: Array[int] = [
 ]
 
 var style: Style = Style.MAZER
+## Uses the flicks of the player, on the bug closest to the toy box. Off by default: the balance
+## has to hold for somebody who never touches a bug.
+var flicks: bool = false
 var bought: int = 0
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
@@ -122,11 +129,29 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 			play_build(sim)
 			sim.start_wave()
 		else:
+			if flicks:
+				play_wave(sim)
 			sim.step()
 			sim.events.clear()
 			if sim.phase != TdSim.Phase.WAVE:
 				lives_after_wave.append(sim.lives)
 	return sim.is_over()
+
+
+## Flicks the first bug once it comes close, with a spare one earlier.
+func play_wave(sim: TdSim) -> void:
+	if sim.ticks % FLICK_EVERY != 0 or not sim.flicks.can_use(sim):
+		return
+	var enemies: TdEnemies = sim.enemies
+	var first: int = -1
+	for slot: int in enemies.count:
+		if enemies.alive[slot] == 0 or enemies.push_left[slot] > 0.0:
+			continue
+		if first < 0 or enemies.progress[slot] < enemies.progress[first]:
+			first = slot
+	var near: float = FLICK_SPARE if sim.flicks.charges == TdFlick.MOST else FLICK_CLOSE
+	if first >= 0 and enemies.progress[first] < near:
+		sim.flicks.use(sim, first)
 
 
 ## Everything a player does between two waves.

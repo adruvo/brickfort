@@ -11,6 +11,8 @@ const CREAM: Color = Color("fff3c4")
 const CONFETTI: Array[Color] = [
 	Color("ff5fa2"), Color("53d3ff"), Color("ffcf3a"), Color("7be36b"), Color("b98cff")
 ]
+## Golden sparks of an upgrade.
+const SPARKS: Array[Color] = [Color("ffd84a"), Color("fff3c4"), Color("ffb52e")]
 ## Seconds between the two drum hits of the boss_arrive sound.
 const DRUM_GAP: float = 0.42
 ## Looking at a place narrows the view by this share and moves the camera this far toward it.
@@ -187,3 +189,29 @@ func run_over(box: Vector3, won: bool) -> void:
 			0.34 * float(beat),
 			_fx.burst.bind(box + Vector3.UP * 0.6, Color("6a5a4c"), 10, 3.4, 1.8)
 		)
+
+
+## A piece hits the floor: a flat ring runs out from it, sparks fly and it clicks into place.
+func brick_lands(cells: Array[Vector2i], calm: float) -> void:
+	var middle: Vector3 = Vector3.ZERO
+	for cell: Vector2i in cells:
+		middle += RoomSpace.cell_center(cell, 0.07) / float(cells.size())
+	var wide: float = minf(0.8 + 0.22 * float(cells.size()), 2.0)
+	_fx.later(
+		BrickLayer.DROP_SECONDS * 0.45,
+		func() -> void:
+			_fx.ring(middle, wide, Color(Color("fff6dc"), 0.6 * calm), 0.3)
+			for cell: Vector2i in cells:
+				var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.12)
+				_fx.hit(top, 0.36 * calm, Color("fff3c4"), FxLayer.Hit.SPARKS, 0.26)
+	)
+
+
+## An upgraded toy: a golden ring on its brick and golden sparks that rise around it. A beam of
+## light was tried: the side view of landscape lays it flat across the bricks.
+func upgraded(cell: Vector2i) -> void:
+	var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.16)
+	_fx.ring(top, 1.4, GameColors.GOLD, 0.7)
+	_fx.ring(top, 0.85, Color("fff3c4"), 0.45)
+	_fx.confetti(top + Vector3(0.0, 0.3, 0.0), SPARKS, 34, 4.8)
+	_fx.burst(top + Vector3(0.0, 0.5, 0.0), GameColors.GOLD, 14, 3.4)

@@ -160,7 +160,7 @@ func start_wave() -> void:
 	room.refresh()
 	_play_events()
 	if not sim.plan.is_puzzle():
-		_announce_bug(sim.plan.new_kind(sim.wave))
+		WaveNews.tell(self)
 	hud.refresh(sim)
 	keep_focus()
 
@@ -182,15 +182,6 @@ func _mark_seen() -> void:
 		MetaProgress.mark_hint(Save.data, "middle")
 	if sim.room == RoomCatalog.Room.GARDEN:
 		MetaProgress.mark_hint(Save.data, "wagon")
-
-
-## Introduces a bug the first time a run meets it.
-func _announce_bug(kind: int) -> void:
-	# The bugs of the bedroom are old friends in the rooms behind it.
-	var later: bool = sim.room != RoomCatalog.Room.BEDROOM
-	if kind <= EnemyCatalog.Kind.ANT or (later and kind < EnemyCatalog.Kind.ROACH):
-		return
-	hud.banner(tr("BUG_%s_TEXT" % EnemyCatalog.IDS[kind].to_upper()), 4.0)
 
 
 func open_pause() -> void:
@@ -299,6 +290,8 @@ func _play_events() -> void:
 				GameSfx.play(&"win", 0.0)
 				var left: int = int(events.value(index, 0))
 				hud.banner(tr("RESCUE_SHOUT").format({"lives": left}), 3.5)
+			TdEvents.Kind.UNPACKED:
+				GameSfx.play(ToyRoomSounds.load_of(int(events.value(index, 0))), 0.05)
 			TdEvents.Kind.GUARDED:
 				GameSfx.play(&"bark")
 			TdEvents.Kind.GULP:
@@ -321,7 +314,14 @@ func _on_wave_cleared(wave: int, bonus: int) -> void:
 	room.moments.celebrate(room.toy_box(), boss)
 	if sim.plan.is_puzzle():
 		return
-	hud.banner(tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus}))
+	var line: String = tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus})
+	var best: Vector2i = room.tags.show_wave(sim.combat)
+	if best.x >= 0:
+		line += (
+			"\n"
+			+ tr("TOAST_BEST_TOY").format({"toy": tr(ToyCatalog.name_key(best.x)), "count": best.y})
+		)
+	hud.banner(line, 3.4)
 	_after_wave.call_deferred()
 
 

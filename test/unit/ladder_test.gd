@@ -57,11 +57,12 @@ func test_open_doors_uses_both_entries_from_wave_three() -> void:
 	assert_bool(sim.entry_active(1)).is_false()
 	sim.wave = 3
 	assert_bool(sim.entry_active(1)).is_true()
-	# The same bugs, only from two sides.
+	# The same bugs as in the table (FirstWaves are for the steps below), only from two sides.
 	for wave: int in range(1, 8):
-		assert_int(WavePlan.create(0, 3).enemy_count(wave)).is_equal(
-			WavePlan.create(0, 0).enemy_count(wave)
-		)
+		var bugs: int = 0
+		for one: Vector2i in WaveTable.summary_of(WaveTable.plain(wave)):
+			bugs += one.y
+		assert_int(WavePlan.create(0, 3).enemy_count(wave)).is_equal(bugs)
 
 
 func test_thrift_and_prices_cost_coins() -> void:
@@ -96,15 +97,13 @@ func test_every_tenth_bug_is_a_champion() -> void:
 				seen[born] = true
 				champions += sim.enemies.elite[slot]
 	@warning_ignore("integer_division")
-	assert_int(champions).is_equal(
-		WavePlan.create(0, 0).enemy_count(4) / LadderCatalog.CHAMPION_EVERY
-	)
+	assert_int(champions).is_equal(sim.plan.enemy_count(4) / LadderCatalog.CHAMPION_EVERY)
 
 
 func test_champions_have_more_health_and_pay_as_usual() -> void:
 	var sim: TdSim = _sim(LadderCatalog.Step.CHAMPIONS)
 	var slot: int = sim.enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 5.5, 60)
-	sim.enemies.make_champion(slot)
+	TdHabits.make_champion(sim.enemies, slot)
 	var health: float = EnemyCatalog.HP[0] * LadderCatalog.CHAMPION_HP
 	assert_float(sim.enemies.hp[slot]).is_equal(health)
 	sim.enemies.damage(slot, 999.0)
