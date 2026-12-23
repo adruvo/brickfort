@@ -16,6 +16,9 @@ const FIRST_BOSS: int = 10
 const MORE_BOSSES_EVERY: int = 10
 const BELTS_TURN_EVERY: int = 3
 const MORE_BUGS: float = 0.09
+## No wave has more than this many times the bugs of the wave it is made of: more of them are only
+## a heap nobody can read. What is missing in number comes back as health.
+const MOST_BUGS: float = 1.7
 const FASTER: float = 0.02
 const FASTEST: float = 1.8
 ## An endless wave counts for this many normal ones.
@@ -24,6 +27,12 @@ const WAVE_STEP: float = 1.6
 const TOUGHER: float = 1.08
 ## What slows, stuns, pushes and the surprise box lose per wave after the first boss.
 const GRIP_LOSS: float = 0.04
+## A finished toy can be wound tighter with the coins that would lie idle: every turn makes it
+## this much stronger and the next one dearer.
+const TURN_POWER: float = 0.1
+const TURN_COST: int = 150
+const TURN_DEARER: int = 75
+const MAX_TURNS: int = 10
 ## Waves of the normal run that come back after the first boss.
 const _LATE: PackedInt32Array = [17, 14, 19, 15, 18, 16]
 
@@ -41,8 +50,7 @@ static func groups(wave: int, room: int) -> Array:
 	var base: Array = WaveTable.plain(source_wave(wave), room)
 	if wave < FIRST_BOSS:
 		return base
-	var share: float = 1.0 + MORE_BUGS * float(wave - FIRST_BOSS)
-	var result: Array = WaveTable.scaled(base, share)
+	var result: Array = WaveTable.scaled(base, minf(_bug_share(wave), MOST_BUGS))
 	if wave % BOSS_EVERY == 0:
 		@warning_ignore("integer_division")
 		var bosses: int = 1 + (wave - FIRST_BOSS) / MORE_BOSSES_EVERY
@@ -53,7 +61,20 @@ static func groups(wave: int, room: int) -> Array:
 ## The curve of the normal run in longer steps and without an end.
 static func hp_scale(wave: int, room: int) -> float:
 	var extra: float = pow(TOUGHER, float(maxi(wave - FIRST_BOSS, 0)))
-	return WaveTable.hp_at(1.0 + WAVE_STEP * float(wave), room) * extra
+	return (
+		WaveTable.hp_at(1.0 + WAVE_STEP * float(wave), room)
+		* extra
+		* maxf(_bug_share(wave) / MOST_BUGS, 1.0)
+	)
+
+
+## Price of the next turn of a finished toy, 0 when it has them all.
+static func turn_cost(turns: int) -> int:
+	return TURN_COST + TURN_DEARER * turns if turns < MAX_TURNS else 0
+
+
+static func _bug_share(wave: int) -> float:
+	return 1.0 + MORE_BUGS * float(maxi(wave - FIRST_BOSS, 0))
 
 
 static func grip(wave: int) -> float:

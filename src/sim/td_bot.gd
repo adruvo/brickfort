@@ -499,13 +499,16 @@ func _toys_nearby(sim: TdSim, cell: Vector2i, reach: float) -> int:
 
 func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 	var best: TdTower = null
-	var best_seen: int = -1
+	var best_seen: int = -10000
 	for tower: TdTower in sim.combat.towers:
 		var price: int = sim.upgrade_price(tower)
 		if price <= 0 or price > sim.coins:
 			continue
 		# A branch that was started is finished before the next one begins.
 		var seen: int = _coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
+		if tower.level >= ToyCatalog.MAX_LEVEL:
+			# Winding a finished toy comes after everything else.
+			seen -= 1000 * (tower.turns + 1)
 		if seen > best_seen:
 			best_seen = seen
 			best = tower

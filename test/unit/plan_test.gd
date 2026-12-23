@@ -55,6 +55,41 @@ func test_endless_starts_with_a_head_start_and_survives_a_restart() -> void:
 	assert_int(loaded.wave).is_equal(27)
 
 
+func test_a_late_endless_wave_grows_in_health_and_not_in_number() -> void:
+	var most: float = EndlessTable.MOST_BUGS
+	for wave: int in [22, 28, 34, 40]:
+		var source: int = _count(WaveTable.plain(EndlessTable.source_wave(wave), BEDROOM))
+		assert_int(_count(EndlessTable.groups(wave, BEDROOM))).is_between(
+			source, ceili(source * most) + 4
+		)
+
+
+func test_a_finished_toy_is_wound_tighter_in_an_endless_run_only() -> void:
+	var sim: TdSim = _endless()
+	sim.choose_sticker(0)
+	var tower: TdTower = TdTower.new()
+	tower.toy = ToyCatalog.Toy.SOLDIER
+	tower.level = ToyCatalog.MAX_LEVEL
+	tower.branch = ToyCatalog.Branch.A
+	tower.cell = Vector2i(4, 5)
+	sim.combat.add(tower)
+	var before: float = sim.combat.damage_of(tower)
+	assert_int(sim.upgrade_price(tower)).is_equal(EndlessTable.TURN_COST)
+	sim.coins = 100000
+	for turn: int in EndlessTable.MAX_TURNS:
+		assert_bool(sim.upgrade_toy(tower.cell)).is_true()
+		assert_int(tower.level).is_equal(ToyCatalog.MAX_LEVEL)
+	assert_float(sim.combat.damage_of(tower)).is_equal_approx(
+		before * (1.0 + EndlessTable.TURN_POWER * EndlessTable.MAX_TURNS), 0.01
+	)
+	assert_int(sim.upgrade_price(tower)).is_equal(0)
+	assert_bool(sim.upgrade_toy(tower.cell)).is_false()
+	assert_int(TdTower.from_dict(tower.to_dict()).turns).is_equal(EndlessTable.MAX_TURNS)
+	sim.plan.endless = false
+	tower.turns = 0
+	assert_int(sim.upgrade_price(tower)).is_equal(0)
+
+
 func test_endless_ends_by_pressure() -> void:
 	for style: TdBot.Style in [TdBot.Style.MAZER, TdBot.Style.FOCUS]:
 		var sim: TdSim = _endless(1001)
@@ -136,3 +171,10 @@ func test_wide_bugs_of_one_lane_keep_their_distance() -> void:
 			if sim.enemies.lane[one] == sim.enemies.lane[other]:
 				var gap: float = absf(sim.enemies.progress[one] - sim.enemies.progress[other])
 				assert_float(gap).is_greater(0.35)
+
+
+func _count(groups: Array) -> int:
+	var sum: int = 0
+	for one: Vector2i in WaveTable.summary_of(groups):
+		sum += one.y
+	return sum

@@ -10,6 +10,11 @@ static func refresh(combat: TdCombat, grid: TdGrid, enemies: TdEnemies, tower: T
 	if tower.boosted and mods.has(StickerCatalog.Sticker.SHINY_STUD):
 		tower.damage_mult = StickerCatalog.SHINY_STUD_DAMAGE
 	tower.rate_mult = 1.0
+	var wound: float = 1.0 + EndlessTable.TURN_POWER * float(tower.turns)
+	if ToyCatalog.damage(tower.toy, tower.variant()) > 0.0:
+		tower.damage_mult *= wound
+	else:
+		tower.rate_mult = wound
 	tower.reach_bonus = mods.extra_reach
 	tower.hurry = 0.0
 	tower.drum_row = -1

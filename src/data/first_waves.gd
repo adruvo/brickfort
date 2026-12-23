@@ -4,6 +4,7 @@ extends RefCounted
 ## faster and are weaker, so the first minutes have a crowd to shoot at and not six ants in a row.
 ## From the third step on, in the endless run and in all later waves WaveTable alone counts, so the
 ## upper ladder and the records of the endless run stay what they were.
+## The seventeenth wave of the kitchen is here too: with few toys its fruit flies were a wall.
 ## Rows as in WaveTable: [kind, count, seconds between two, delay, entry].
 
 const _A: int = EnemyCatalog.Kind.ANT
@@ -57,10 +58,16 @@ const _GARDEN: Array[Array] = [
 	[[_A, 13, 0.55, 0.0, 0], [_E, 2, 2.2, 3.5, 0]],
 	[[_E, 6, 1.35, 0.0, 0], [_P, 2, 2.8, 3.5, 0]],
 ]
+## Fewer bugs than in WaveTable, and the fruit flies come slower and in two groups.
+const _KITCHEN_17: Array = [
+	[_A, 50, 0.26, 0.0, 1], [_T, 10, 1.6, 4.0, 0], [_F, 12, 0.34, 9.0, 1], [_F, 14, 0.34, 18.0, 1]
+]
 const _ROOMS: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN]
 
 
-## The groups of an early wave, empty when WaveTable has the word.
+## The groups of an early wave (or the eased one of the kitchen), empty when WaveTable has the word.
 static func groups(wave: int, room: int) -> Array:
+	if room == RoomCatalog.Room.KITCHEN and wave == 17:
+		return _KITCHEN_17
 	var waves: Array = _ROOMS[room]
 	return waves[wave - 1] if wave >= 1 and wave <= waves.size() else []

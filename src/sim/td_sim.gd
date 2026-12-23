@@ -217,6 +217,9 @@ func has_tag_discount() -> bool:
 
 func upgrade_price(tower: TdTower) -> int:
 	var base: float = float(ToyCatalog.upgrade_cost(tower.toy, tower.level))
+	if plan.endless and tower.level >= ToyCatalog.MAX_LEVEL:
+		# A drum only sets the pace of others, there is nothing in it to wind.
+		base = 0.0 if ToyCatalog.is_support(tower.toy) else EndlessTable.turn_cost(tower.turns)
 	if mods.has(StickerCatalog.Sticker.COUPON):
 		base *= StickerCatalog.COUPON_MULT
 	return mods.price(roundi(base)) if base > 0.0 else 0
@@ -251,7 +254,8 @@ func buy_toy(toy: int, cell: Vector2i) -> bool:
 	return true
 
 
-## The first upgrade picks the branch (ToyCatalog.Branch), the second one keeps it.
+## The first upgrade picks the branch (ToyCatalog.Branch), the second one keeps it. In an endless
+## run a finished toy is wound tighter instead.
 func upgrade_toy(cell: Vector2i, branch: int = ToyCatalog.Branch.A) -> bool:
 	var tower: TdTower = combat.tower_at(cell)
 	if tower == null or is_over():
@@ -261,6 +265,10 @@ func upgrade_toy(cell: Vector2i, branch: int = ToyCatalog.Branch.A) -> bool:
 		return false
 	coins -= price
 	tower.spent += price
+	if tower.level >= ToyCatalog.MAX_LEVEL:
+		tower.turns += 1
+		combat.refresh()
+		return true
 	tower.level += 1
 	if tower.level == 1:
 		tower.branch = clampi(branch, ToyCatalog.Branch.A, ToyCatalog.Branch.B)
