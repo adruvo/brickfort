@@ -122,8 +122,9 @@ func _ready() -> void:
 	for opened: Dictionary in book.news:
 		var opened_key: String = opened["key"]
 		var opened_values: Dictionary = opened["values"]
-		if opened_values.has("room"):
-			opened_values = {"room": tr(str(opened_values["room"]))}
+		for named: String in ["room", "thing"]:
+			if opened_values.has(named):
+				opened_values = {named: tr(str(opened_values[named]))}
 		var note: PanelContainer = PanelContainer.new()
 		note.theme_type_variation = &"RowPanel"
 		news.add_child(note)

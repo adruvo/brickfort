@@ -71,6 +71,16 @@ func adopt(run_mods: RunMods, run_stats: RunStats) -> void:
 	refresh()
 
 
+## Do as many of this toy stand as the glass marble allows?
+func kind_is_full(toy: int) -> bool:
+	if mods.kind_limit <= 0:
+		return false
+	var standing: int = 0
+	for tower: TdTower in towers:
+		standing += 1 if tower.toy == toy else 0
+	return standing >= mods.kind_limit
+
+
 func tower_at(cell: Vector2i) -> TdTower:
 	return _by_cell.get(TdGrid.index_of(cell))
 

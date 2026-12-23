@@ -16,6 +16,8 @@ var gifts: int = 0
 ## The wave of a puzzle box, empty for every other run.
 var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
+## The dare the player took for the wave that comes or runs (TdDares), NONE for none.
+var dare: int = DareCatalog.NONE
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -47,14 +49,10 @@ func last_wave() -> int:
 func groups(wave: int) -> Array:
 	if is_puzzle():
 		return puzzle_groups if wave == 1 else []
-	if endless:
-		return EndlessTable.groups(wave, room)
-	var base: Array = WaveTable.groups(wave, room, rung)
-	if has(TwistCatalog.Twist.SWARM):
-		return WaveTable.scaled(base, TwistCatalog.SWARM_COUNT)
-	if has(TwistCatalog.Twist.GIANTS):
-		return WaveTable.scaled(base, TwistCatalog.GIANTS_COUNT)
-	return base
+	var planned: Array = _groups(wave)
+	if dare == DareCatalog.Dare.CROWD:
+		return WaveTable.scaled(planned, DareCatalog.CROWD_COUNT)
+	return planned
 
 
 func summary(wave: int) -> Array[Vector2i]:
@@ -91,9 +89,12 @@ func new_kind(wave: int) -> int:
 func hp_scale(wave: int) -> float:
 	if is_puzzle():
 		return puzzle_hp
+	var tough: float = DareCatalog.SHELLS_HP if dare == DareCatalog.Dare.SHELLS else 1.0
 	if endless:
-		return EndlessTable.hp_scale(wave, room)
-	var scale: float = WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung, room)
+		return EndlessTable.hp_scale(wave, room) * tough
+	var scale: float = (
+		tough * WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung, room)
+	)
 	if has(TwistCatalog.Twist.SWARM):
 		scale *= TwistCatalog.SWARM_HP
 	if has(TwistCatalog.Twist.GIANTS):
@@ -102,9 +103,11 @@ func hp_scale(wave: int) -> float:
 
 
 func speed_scale(wave: int) -> float:
+	var scale: float = DareCatalog.HURRY_SPEED if dare == DareCatalog.Dare.HURRY else 1.0
 	if endless:
-		return EndlessTable.speed_scale(wave)
-	var scale: float = LadderCatalog.HURRY_SPEED if rung >= LadderCatalog.Step.HURRY else 1.0
+		return EndlessTable.speed_scale(wave) * scale
+	if rung >= LadderCatalog.Step.HURRY:
+		scale *= LadderCatalog.HURRY_SPEED
 	if has(TwistCatalog.Twist.RUSH):
 		scale *= TwistCatalog.RUSH_SPEED
 	return scale
@@ -117,6 +120,8 @@ func grip(wave: int) -> float:
 
 ## Every how many bugs a champion comes, 0 for never.
 func champion_every() -> int:
+	if dare == DareCatalog.Dare.CHAMPIONS:
+		return DareCatalog.CHAMPION_EVERY
 	if has(TwistCatalog.Twist.CHAMPIONS):
 		return TwistCatalog.CHAMPION_EVERY
 	return LadderCatalog.CHAMPION_EVERY if rung >= LadderCatalog.Step.CHAMPIONS else 0
@@ -228,3 +233,14 @@ func load_dict(data: Dictionary) -> void:
 	endless = is_same(data.get("endless"), true)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
+
+
+func _groups(wave: int) -> Array:
+	if endless:
+		return EndlessTable.groups(wave, room)
+	var base: Array = WaveTable.groups(wave, room, rung)
+	if has(TwistCatalog.Twist.SWARM):
+		return WaveTable.scaled(base, TwistCatalog.SWARM_COUNT)
+	if has(TwistCatalog.Twist.GIANTS):
+		return WaveTable.scaled(base, TwistCatalog.GIANTS_COUNT)
+	return base

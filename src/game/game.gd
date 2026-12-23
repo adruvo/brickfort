@@ -66,6 +66,7 @@ func _ready() -> void:
 	hud.start_pressed.connect(_on_start)
 	hud.speed_pressed.connect(_on_speed)
 	hud.pause_pressed.connect(open_pause)
+	hud.dare.pressed.connect(DareCard.flip.bind(self))
 	hud.speed = chosen_speed
 	if sim is TdPuzzleSim:
 		var box: TdPuzzleSim = sim
@@ -172,6 +173,8 @@ func _mark_seen() -> void:
 	MetaProgress.mark_hint(Save.data, "start")
 	if sim.wave >= 2:
 		MetaProgress.mark_hint(Save.data, "maze")
+	if sim.dares.offer != DareCatalog.NONE:
+		MetaProgress.mark_hint(Save.data, "dare")
 	for kind: Vector2i in sim.plan.summary(sim.wave):
 		if EnemyCatalog.FLYING[kind.x]:
 			MetaProgress.mark_hint(Save.data, "flyers")
@@ -319,12 +322,13 @@ func _on_wave_cleared(wave: int, bonus: int) -> void:
 		return
 	var line: String = tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus})
 	var best: Vector2i = room.tags.show_wave(sim.combat)
-	if best.x >= 0:
+	var dared: String = RunWords.dare(sim, tr)
+	if best.x >= 0 and dared.is_empty():
 		line += (
 			"\n"
 			+ tr("TOAST_BEST_TOY").format({"toy": tr(ToyCatalog.name_key(best.x)), "count": best.y})
 		)
-	hud.banner(line, 3.4)
+	hud.banner(line + dared, 3.4)
 	_after_wave.call_deferred()
 
 
@@ -339,14 +343,14 @@ func _boss_in(kind: int, y: float) -> void:
 	# Its name is the title: "The stag beetle! It lowers its horns" starts at "It".
 	var line: String = tr("BUG_%s_TEXT" % id).get_slice("! ", 1)
 	var low: bool = y < TdGrid.HEIGHT * 0.5
-	hud.show_moment(tr("BUG_%s" % id), line, BOSS_TONE, hud.bug_picture(kind), 2.0, low)
+	MomentCard.over(hud, [tr("BUG_%s" % id), line], BOSS_TONE, hud.bug_picture(kind), 2.0, low)
 
 
 func _boss_down(kind: int, y: float) -> void:
 	var title: String = tr("BOSS_DOWN").format(
 		{"name": tr("BUG_%s" % EnemyCatalog.IDS[kind].to_upper())}
 	)
-	hud.show_moment(title, "", WON_TONE, null, 1.7, y < TdGrid.HEIGHT * 0.5)
+	MomentCard.over(hud, [title, ""], WON_TONE, null, 1.7, y < TdGrid.HEIGHT * 0.5)
 
 
 ## Did a boss walk in this wave?
@@ -458,13 +462,14 @@ func _finish() -> void:
 ## one that cost the most.
 func _show_outcome(won: bool, seconds: float) -> void:
 	if won:
-		hud.show_moment(tr("RESULT_WON"), "", WON_TONE, null, seconds, false)
+		MomentCard.over(hud, [tr("RESULT_WON"), ""], WON_TONE, null, seconds, false)
 		return
 	var review: RunReview = RunReview.of(sim)
 	var culprit: Texture2D = null
 	if not review.leaks.is_empty():
 		culprit = hud.bug_picture(review.leaks[0].x)
-	hud.show_moment(tr("RESULT_LOST"), review.leak_line(tr), BOSS_TONE, culprit, seconds, false)
+	var words: PackedStringArray = [tr("RESULT_LOST"), review.leak_line(tr)]
+	MomentCard.over(hud, words, BOSS_TONE, culprit, seconds, false)
 
 
 func _show_end(book: RunBook) -> void:
@@ -555,6 +560,7 @@ func _on_again() -> void:
 	_leaving = true
 	RunRequest.room = sim.room
 	RunRequest.rung = sim.rung
+	RunRequest.keepsake = sim.setup.keepsake
 	if not start.daily_key.is_empty():
 		RunRequest.mode = RunRequest.Mode.DAILY
 	elif not start.week.is_empty():

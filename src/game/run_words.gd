@@ -14,6 +14,8 @@ static func where(sim: TdSim, start: RunStart, translate: Callable) -> String:
 		parts.append(_say(translate, "ROOMS_ENDLESS"))
 	elif sim.rung > 0:
 		parts.append(_say(translate, "PAUSE_STEP").format({"step": sim.rung}))
+	if KeepsakeCatalog.is_valid(sim.setup.keepsake):
+		parts.append(_say(translate, KeepsakeCatalog.name_key(sim.setup.keepsake)))
 	if sim.plan.is_puzzle():
 		return "  -  ".join(parts)
 	var values: Dictionary[String, int] = {"wave": sim.wave, "count": WaveTable.COUNT}
@@ -42,3 +44,14 @@ static func puzzle_title(sim: TdSim, number: int, translate: Callable) -> String
 static func _say(translate: Callable, key: String) -> String:
 	var text: String = translate.call(key)
 	return text
+
+
+## How the dare of the last wave ended, on a line of its own. "" when none was taken.
+static func dare(sim: TdSim, translate: Callable) -> String:
+	var paid: Vector3i = sim.dares.paid
+	if paid.x == DareCatalog.NONE:
+		return ""
+	if paid.z <= 0:
+		return "\n" + str(translate.call("DARE_LOST"))
+	var gift: String = DareCard.gift_words(paid.y, paid.z, translate)
+	return "\n" + str(translate.call("DARE_KEPT")).format({"gift": gift})

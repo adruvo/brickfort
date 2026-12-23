@@ -35,9 +35,9 @@ func share() -> float:
 	return float(_ticks) / float(_needed()) if charges < MOST else 0.0
 
 
-## A puzzle box is solved by bricks and toys alone.
+## A puzzle box is solved by bricks and toys alone, and one of the dares is to keep still.
 static func allowed(plan: WavePlan) -> bool:
-	return not plan.is_puzzle()
+	return not plan.is_puzzle() and plan.dare != DareCatalog.Dare.HANDS_OFF
 
 
 func can_use(sim: TdSim) -> bool:

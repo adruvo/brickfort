@@ -106,6 +106,9 @@ func test_keyboard_picks_moves_turns_and_places_a_brick() -> void:
 	assert_int(game.sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS - 1)
 	assert_bool(MetaProgress.hint_seen(Save.data, "brick")).is_true()
 	assert_str(game.hud.tip_key()).is_equal("TIP_TOY")
+	# Without the brick the soldier would have nothing to stand on.
+	game.build.undo()
+	assert_str(game.hud.tip_key()).is_equal("TIP_BRICK")
 
 
 func test_escape_puts_the_held_piece_back() -> void:

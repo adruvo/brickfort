@@ -531,7 +531,7 @@ func _buy_at(cell: Vector2i) -> void:
 			var pad: bool = InputHints.device == InputGlyphs.Device.GAMEPAD
 			_note = tr(BuildTips.worded("HUD_NEEDS_BRICK", pad))
 		else:
-			_note = tr("HUD_NONE_LEFT" if sim.plan.is_puzzle() else "HUD_NO_COINS")
+			_note = tr(BuildTips.refusal(sim, armed_toy))
 	update_view()
 
 

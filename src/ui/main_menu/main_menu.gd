@@ -329,6 +329,7 @@ func _on_room_chosen(room: int, rung: int, rooms: RoomSelectScreen) -> void:
 	RunRequest.mode = RunRequest.Mode.ENDLESS if rooms.endless else RunRequest.Mode.NEW
 	RunRequest.room = room
 	RunRequest.rung = rung
+	RunRequest.keepsake = rooms.keepsakes().keepsake
 	_start_new_run(rooms.content(), rooms)
 
 

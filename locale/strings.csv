@@ -118,6 +118,7 @@ HUD_DEFEND,You have coins. Add or upgrade a toy.,Máš mince. Pridaj alebo vylep
 HUD_PICK_BRICK,Pick a brick and make the bugs walk more than {steps} steps.,Vyber kocku a donúť chrobáky prejsť viac ako {steps} krokov.
 HUD_PICK_BRICKS,Pick a brick. Bricks to place: {count},Vyber kocku. Zostáva položiť: {count}
 HUD_READY,Add toys or start the wave.,Pridaj hračky alebo spusti vlnu.
+HUD_READY_POOR,You can start the wave.,Môžeš spustiť vlnu.
 TOY_SOLDIER,Tin soldier,Cínový vojačik
 TOY_ROBOT,Robot,Robot
 TOY_WATER,Water pistol,Vodná pištoľ
@@ -139,6 +140,7 @@ TIP_BRICK_PAD,Pick a brick with {accept} and move it onto the rug. Bugs must wal
 TIP_PLACE_PAD,"Put it in their way. {turn} turns it, {accept} places it.","Polož ju chrobákom do cesty. {turn} ju otočí, {accept} ju položí."
 TIP_TOY_PLACE_PAD,"Move to a brick near the path of the bugs, best at a bend, and press {accept}.","Prejdi na kocku blízko cesty chrobákov, najlepšie pri zákrute, a stlač {accept}."
 TIP_UPGRADE_PAD,{turn} turns on the rug cursor. Move to a toy and press {accept} to upgrade it. You pick one of two ways and it stays.,"{turn} zapne kurzor na koberci. Prejdi na hračku, stlač {accept} a vylepši ju. Vyber jednu z dvoch ciest, druhá sa zavrie."
+TIP_DARE,A dare makes this wave harder. If no bug gets in you win its gift. You can leave it.,"Stávka vlnu sťaží. Keď nikto neprejde, vyhráš, čo sľubuje. Môžeš ju nechať tak."
 TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
 TOAST_WAVE_CLEARED,Wave {wave} cleared. +{coins} coins,Vlna {wave} odrazená. +{coins} mincí
 STICKER_TITLE,Pick a sticker,Vyber si nálepku
@@ -170,6 +172,7 @@ STICKER_SPARE_BRICKS_TEXT,Place 2 extra bricks right now.,Polož hneď 2 kocky n
 SHELF_TITLE,Toy shelf,Polica s hračkami
 SHELF_HINT,Every run earns stars. Spend them here: what you unlock appears in your next runs.,"Každá hra prináša hviezdy. Tu ich miňaš: čo odomkneš, objaví sa v ďalších hrách."
 SHELF_OWNED,Unlocked,Odomknuté
+SHELF_MISSING,Stars missing: {count},Chýba hviezd: {count}
 SHELF_FULL_GAME,Full game,Plná hra
 UNLOCK_STUD_COIN_NAME,Coin studs,Mincové kocky
 UNLOCK_STUD_COIN_TEXT,Some bricks carry a coin stud that pays 6 coins after every wave.,"Niektoré kocky majú mincu, ktorá po každej vlne vyplatí 6 mincí."
@@ -857,3 +860,31 @@ PUZZLE_FULL_GAME,The full game,Plná hra
 PUZZLE_OPENS,"This box opens when you solve one of these two: {one} or {two}.","Táto škatuľa sa otvorí, keď vyriešiš jednu z týchto dvoch: {one} alebo {two}."
 PUZZLE_SHELF,Shelf {number},Polica {number}
 PUZZLE_RULE,"Two stars without a hint, one with.","Bez nápovedy dve hviezdy, s nápovedou jedna."
+DARE_HURRY_TEXT,Dare: {more} % faster bugs,Stávka: o {more} % rýchlejšie
+DARE_CROWD_TEXT,Dare: twice as many bugs,Stávka: dvakrát toľko chrobákov
+DARE_SHELLS_TEXT,Dare: {more} % more health,Stávka: vydržia o {more} % viac
+DARE_SHORT_ARMS_TEXT,Dare: toys reach 1 cell less,Stávka: dosah hračiek o 1 menej
+DARE_CHAMPIONS_TEXT,Dare: every third is a champion,Stávka: každý tretí je šampión
+DARE_HANDS_OFF_TEXT,Dare: no flicks this wave,Stávka: bez cvrnkania
+DARE_FOR,Nobody gets in: {gift},Nik neprejde: {gift}
+DARE_FEE,(leave it: -{coins}),(inak -{coins})
+DARE_LOST,Somebody got in - the dare is lost,Niekto prešiel - stávka je preč
+DARE_KEPT,Dare kept: {gift},Stávka vyšla: {gift}
+DARE_GIFT_COINS,{count} coins,{count} mincí
+DARE_GIFT_BRICK,bricks +{count},kocky +{count}
+DARE_GIFT_LIVES,lives +{count},životy +{count}
+DARE_GIFT_STICKER,a sticker,nálepka
+KEEPSAKE_NONE,Nothing taken along,Bez spomienky
+KEEPSAKE_NONE_TEXT,"The room as it is. A keepsake gives something, takes something and earns its own star.","Izba taká, aká je. Spomienka niečo dá, niečo vezme a má vlastnú hviezdu."
+KEEPSAKE_KEY,Skeleton key,Starý kľúč
+KEEPSAKE_KEY_TEXT,A kept dare pays double. Leaving one costs 12 coins.,Dodržaná stávka platí dvojnásobne. Odmietnutá stojí 12 mincí.
+KEEPSAKE_LIST,Shopping list,Nákupný lístok
+KEEPSAKE_LIST_TEXT,"Toys cost 30 % less, upgrades 35 % more.","Hračky sú o 30 % lacnejšie, vylepšenia o 35 % drahšie."
+KEEPSAKE_BUCKET,Tin bucket,Plechové vedierko
+KEEPSAKE_BUCKET_TEXT,"One more brick after every wave, half the coins for clearing it.","O kocku viac po každej vlne, za vyčistenie polovica mincí."
+KEEPSAKE_PHOTO,Old photograph,Stará fotografia
+KEEPSAKE_PHOTO_TEXT,"Choose two stickers instead of one, but start with 6 lives.","Vyberieš si dve nálepky namiesto jednej, ale začínaš so 6 životmi."
+KEEPSAKE_MARBLE,Glass marble,Sklená guľôčka
+KEEPSAKE_MARBLE_TEXT,"Only two toys of a kind, but every toy hits 30 % harder.","Len dve hračky z druhu, ale každá zasiahne o 30 % silnejšie."
+RESULT_KEEPSAKE,Found: {thing},Nájdené: {thing}
+HUD_KIND_FULL,Two of a kind is all the marble allows.,Guľôčka dovolí len dve hračky z druhu.

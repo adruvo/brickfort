@@ -3,6 +3,9 @@ extends RefCounted
 ## Turns a RunRequest and a profile into the sim of a run. The rules of the profile decide:
 ## a request from an old menu cannot open a room, a step or a mode that is still closed.
 
+## Dares come to profiles that once cleared this many waves: a first evening is full without them.
+const DARES_FROM: int = 5
+
 var sim: TdSim
 ## Date of a daily run and ISO week of a weekly run, "" for every other run.
 var daily_key: String = ""
@@ -17,6 +20,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	var mode: RunRequest.Mode = RunRequest.mode
 	var room: int = RunRequest.room
 	var rung: int = RunRequest.rung
+	var keepsake: int = RunRequest.keepsake
 	var box: int = RunRequest.puzzle
 	var run_seed: int = RunRequest.forced_seed if RunRequest.forced_seed != 0 else entropy
 	RunRequest.reset()
@@ -37,12 +41,15 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	if not MetaCatalog.room_open(data, room, full_game):
 		room = RoomCatalog.Room.BEDROOM
 	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(data), full_game)
+	setup.dares = MetaProgress.best_wave(data) >= DARES_FROM
 	if mode == RunRequest.Mode.ENDLESS and MetaCatalog.endless_open(data, room, full_game):
 		var plan: WavePlan = WavePlan.create(room, 0)
 		plan.endless = true
 		start.sim = TdSim.new(run_seed, setup, 0, 0, plan)
 		MetaProgress.set_last_choice(data, room, MetaProgress.last_choice(data).y)
 		return start
+	if KeepsakeCatalog.is_open(data, keepsake):
+		setup.keepsake = keepsake
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))
 	MetaProgress.set_last_choice(data, room, rung)
 	var normal: WavePlan = WavePlan.create(room, rung)
@@ -91,7 +98,9 @@ func _daily(full_game: bool, unix_time: int) -> void:
 	var plan: WavePlan = WavePlan.create(daily_room(unix_time, full_game), 0)
 	plan.twists = rules.twists()
 	var run_seed: int = SimRng.seed_from_string("daily-%s" % daily_key)
-	sim = TdSim.new(run_seed, rules.setup(full_game), 0, 0, plan)
+	var fair: RunSetup = rules.setup(full_game)
+	fair.dares = true
+	sim = TdSim.new(run_seed, fair, 0, 0, plan)
 
 
 func _weekly(unix_time: int) -> void:
@@ -99,4 +108,6 @@ func _weekly(unix_time: int) -> void:
 	var plan: WavePlan = WavePlan.create(weekly_room(week), 0)
 	plan.twists = TwistCatalog.for_week(week)
 	var run_seed: int = SimRng.seed_from_string("weekly-%s" % week)
-	sim = TdSim.new(run_seed, RunSetup.everything(), 0, 0, plan)
+	var fair: RunSetup = RunSetup.everything()
+	fair.dares = true
+	sim = TdSim.new(run_seed, fair, 0, 0, plan)

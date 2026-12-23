@@ -18,6 +18,8 @@ var grid: TdGrid
 var events: TdEvents = TdEvents.new()
 ## The bugs of the wave under way that still have to come.
 var queue: SpawnQueue = SpawnQueue.new()
+## What the player may agree to before a wave.
+var dares: TdDares = TdDares.new()
 ## The finger of the player.
 var flicks: TdFlick = TdFlick.new()
 var rng: SimRng
@@ -47,6 +49,8 @@ var stickers: PackedInt32Array = PackedInt32Array()
 
 ## The price tag sticker was used in this build phase.
 var _tag_used: bool = false
+## The first of the two stickers the photograph gives was picked.
+var _picked_one: bool = false
 var _leaked: bool = false
 ## The blanket sticker saved the toy box once.
 var _blanket_used: bool = false
@@ -83,12 +87,13 @@ func _init(
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
 	_use_mods(mods)
-	lives = plan.start_lives()
+	lives = KeepsakeCatalog.lives(setup.keepsake, plan.start_lives())
 	coins = plan.start_coins()
 	brick_picks = plan.start_bricks()
 	_roll_bricks()
 	if plan.starts_with_sticker():
 		_roll_stickers()
+	dares.deal(self)
 
 
 ## Is this rule of the difficulty ladder on?
@@ -129,7 +134,10 @@ func choose_sticker(index: int) -> bool:
 	combat.refresh()
 	lives += mods.gift_lives
 	brick_picks += mods.gift_brick_picks
-	sticker_offer.clear()
+	sticker_offer.remove_at(index)
+	_picked_one = setup.keepsake == KeepsakeCatalog.Keepsake.PHOTO and not _picked_one
+	if not _picked_one:
+		sticker_offer.clear()
 	if brick_picks > 0 and brick_offer.is_empty():
 		_roll_bricks()
 	return true
@@ -206,8 +214,9 @@ func toy_price(toy: int) -> int:
 	return mods.price(roundi(base))
 
 
+## Can one more of this toy be had now? With the glass marble only two of a kind may stand.
 func can_afford(toy: int) -> bool:
-	return coins >= toy_price(toy)
+	return coins >= toy_price(toy) and not combat.kind_is_full(toy)
 
 
 ## The price tag sticker halves the first toy of every build phase.
@@ -220,6 +229,7 @@ func upgrade_price(tower: TdTower) -> int:
 	if plan.endless and tower.level >= ToyCatalog.MAX_LEVEL:
 		# A drum only sets the pace of others, there is nothing in it to wind.
 		base = 0.0 if ToyCatalog.is_support(tower.toy) else EndlessTable.turn_cost(tower.turns)
+	base *= mods.upgrade_mult
 	if mods.has(StickerCatalog.Sticker.COUPON):
 		base *= StickerCatalog.COUPON_MULT
 	return mods.price(roundi(base)) if base > 0.0 else 0
@@ -294,10 +304,12 @@ func start_wave() -> bool:
 	if phase != Phase.BUILD or needs_sticker():
 		return false
 	_leave_bricks()
+	coins = maxi(coins - dares.fee(self), 0)
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
 	if mods.has(StickerCatalog.Sticker.SCRAPED_KNEE):
-		var lost: float = float(maxi(plan.start_lives() - lives, 0)) * StickerCatalog.KNEE_STEP
+		var first: int = KeepsakeCatalog.lives(setup.keepsake, plan.start_lives())
+		var lost: float = float(maxi(first - lives, 0)) * StickerCatalog.KNEE_STEP
 		mods.courage = minf(lost, StickerCatalog.KNEE_MAX)
 	_wagon_ticks = 0
 	enemies.wagon_kicks = 0
@@ -354,6 +366,7 @@ func step() -> void:
 	if enemies.pending_lives > 0:
 		lives = maxi(lives - enemies.pending_lives, 0)
 		_leaked = true
+		dares.failed = true
 		enemies.pending_lives = 0
 		if lives <= 0 and not _blanket_used and mods.has(StickerCatalog.Sticker.BLANKET):
 			_blanket_used = true
@@ -391,6 +404,7 @@ func _use_mods(run_mods: RunMods) -> void:
 		mods.toy_mult = TwistCatalog.SALE_MULT
 	if plan.has(TwistCatalog.Twist.LONG_ARMS):
 		mods.extra_reach = TwistCatalog.LONG_ARMS_CELLS
+	mods.carry(setup.keepsake)
 	combat.adopt(mods, combat.stats)
 
 
@@ -469,6 +483,7 @@ func _roll_bricks() -> void:
 
 func _roll_stickers() -> void:
 	sticker_offer.clear()
+	_picked_one = false
 	var pool: Array[int] = []
 	for sticker: int in setup.stickers:
 		if not stickers.has(sticker):
@@ -506,16 +521,40 @@ func _clear_wave() -> void:
 	if plan.gives_sticker(wave):
 		_roll_stickers()
 	brick_picks = plan.bricks_after(wave) + enemies.loads.bricks
+	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
+		brick_picks += KeepsakeCatalog.BUCKET_BRICKS
 	enemies.loads.bricks = 0
+	_pay_dare()
 	wave += 1
 	_tag_used = false
 	_lay_floor()
+	dares.deal(self)
 	_roll_bricks()
+
+
+## The gift of a dare that was kept.
+func _pay_dare() -> void:
+	dares.settle(self)
+	var many: int = dares.paid.z
+	if many <= 0:
+		return
+	match dares.paid.y:
+		DareCatalog.Gift.COINS:
+			_earn(many)
+		DareCatalog.Gift.BRICK:
+			brick_picks += many
+		DareCatalog.Gift.LIVES:
+			lives += many
+		DareCatalog.Gift.STICKER:
+			if sticker_offer.is_empty():
+				_roll_stickers()
 
 
 ## Coins for a cleared wave, with the stickers that pay per wave.
 func _wave_bonus() -> int:
 	var bonus: float = plan.clear_bonus(wave)
+	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
+		bonus *= KeepsakeCatalog.BUCKET_BONUS
 	if mods.has(StickerCatalog.Sticker.PIGGY_BANK):
 		var interest: float = float(coins) * StickerCatalog.PIGGY_BANK_SHARE
 		bonus += minf(interest, float(StickerCatalog.PIGGY_BANK_MAX))

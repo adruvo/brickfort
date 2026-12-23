@@ -102,6 +102,10 @@ var style: Style = Style.MAZER
 ## has to hold for somebody who never touches a bug.
 var flicks: bool = false
 var bought: int = 0
+## Takes a dare when no bug got in the wave before, like a careful player, and counts them. Off by
+## default, as the balance has to hold without them.
+var dares: bool = false
+var dared: Array[Vector2i] = []
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
 var favorite: int = -1
@@ -138,6 +142,24 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 	return sim.is_over()
 
 
+## Counts the dare of the wave before and takes the next one, or not. dared: taken (x) and kept (y)
+## by dare.
+func _dare(sim: TdSim) -> void:
+	if dared.is_empty():
+		dared.resize(DareCatalog.COUNT)
+	var paid: Vector3i = sim.dares.paid
+	if paid.x != DareCatalog.NONE:
+		dared[paid.x] += Vector2i(1, mini(paid.z, 1))
+	if _was_calm():
+		sim.dares.take(sim, true)
+
+
+## Did nobody get into the toy box in the wave before?
+func _was_calm() -> bool:
+	var count: int = lives_after_wave.size()
+	return count < 2 or lives_after_wave[count - 1] >= lives_after_wave[count - 2]
+
+
 ## Flicks the first bug once it comes close, with a spare one earlier.
 func play_wave(sim: TdSim) -> void:
 	if sim.ticks % FLICK_EVERY != 0 or not sim.flicks.can_use(sim):
@@ -168,6 +190,8 @@ func play_build(sim: TdSim) -> void:
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
+	if dares:
+		_dare(sim)
 	match style:
 		Style.CARELESS:
 			_spend_carelessly(sim)

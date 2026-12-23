@@ -6,7 +6,8 @@ extends SceneTree
 ## step-N | ladder (every step),
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
-## flicks (the bot also flicks bugs back),
+## flicks (the bot also flicks bugs back), dares (it takes one after a wave without a leak),
+## with-KEEPSAKE,
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
@@ -163,6 +164,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 			]
 		)
 	)
+	if _options.has("dares"):
+		_print_dares()
 	if _options.has("stickers"):
 		_print_stickers(wins)
 	if _options.has("toys"):
@@ -183,6 +186,7 @@ func _run(index: int) -> void:
 	bot.favorite = _favorite
 	bot.random_stickers = _options.has("stickers")
 	bot.flicks = _options.has("flicks")
+	bot.dares = _options.has("dares")
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:
@@ -193,6 +197,7 @@ func _run(index: int) -> void:
 		"won": sim.phase == TdSim.Phase.WON,
 		"waves": sim.waves_cleared,
 		"lives": sim.lives,
+		"dares": bot.dared,
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
 		"stickers": bot.taken,
@@ -212,6 +217,19 @@ func _run(index: int) -> void:
 			]
 		),
 	}
+
+
+## How many of each dare were taken, and the share of them that was kept.
+func _print_dares() -> void:
+	var line: PackedStringArray = PackedStringArray()
+	for dare: int in DareCatalog.COUNT:
+		var sum: Vector2i = Vector2i.ZERO
+		for result: Dictionary in _results:
+			var dared: Array[Vector2i] = result["dares"]
+			sum += dared[dare] if dare < dared.size() else Vector2i.ZERO
+		var share: float = 100.0 * float(sum.y) / float(maxi(sum.x, 1))
+		line.append("%s %d%% of %d" % [DareCatalog.IDS[dare], roundi(share), sum.x])
+	print("    dares kept: %s" % ", ".join(line))
 
 
 ## Won share of the runs that took a sticker against the share of all runs.
@@ -293,4 +311,8 @@ func _setup() -> RunSetup:
 	for toy: int in ToyCatalog.COUNT:
 		if _options.has("without-%s" % ToyCatalog.IDS[toy]):
 			setup.toys[toy] = false
+	setup.dares = _options.has("dares") or _options.has("offered")
+	for keepsake: int in KeepsakeCatalog.COUNT:
+		if _options.has("with-%s" % KeepsakeCatalog.IDS[keepsake]):
+			setup.keepsake = keepsake
 	return setup

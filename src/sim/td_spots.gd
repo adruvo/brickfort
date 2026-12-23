@@ -15,7 +15,7 @@ static func refresh(combat: TdCombat, grid: TdGrid, enemies: TdEnemies, tower: T
 		tower.damage_mult *= wound
 	else:
 		tower.rate_mult = wound
-	tower.reach_bonus = mods.extra_reach
+	tower.reach_bonus = mods.extra_reach + mods.dared_reach
 	tower.hurry = 0.0
 	tower.drum_row = -1
 	if mods.has(StickerCatalog.Sticker.RUBBER_BAND):
@@ -57,7 +57,7 @@ static func refresh(combat: TdCombat, grid: TdGrid, enemies: TdEnemies, tower: T
 ## The stickers of sheet E.
 static func _late_stickers(combat: TdCombat, grid: TdGrid, tower: TdTower) -> void:
 	var mods: RunMods = combat.mods
-	tower.damage_mult *= 1.0 + mods.courage
+	tower.damage_mult *= 1.0 + mods.courage + mods.steady
 	var edge: Vector2i = Vector2i(TdGrid.WIDTH - 1, TdGrid.HEIGHT - 1) - tower.cell
 	if mini(mini(tower.cell.x, tower.cell.y), mini(edge.x, edge.y)) == 0:
 		if mods.has(StickerCatalog.Sticker.SKIRTING):

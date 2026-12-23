@@ -37,9 +37,9 @@ const OFFER_HIGH_WIDE: float = 122.0
 ## In portrait the bugs of the next wave stand beside the start button, big enough to know them.
 const START_HIGH_TALL: float = 158.0
 ## The portrait tray never gets higher: the rug and the room need the rest.
-const TRAY_HEIGHT: float = 796.0
+const TRAY_HEIGHT: float = 860.0
 ## With the names of all toys on a tall phone.
-const TRAY_HEIGHT_TALL: float = 930.0
+const TRAY_HEIGHT_TALL: float = 960.0
 const OFFER_HIGH: float = 150.0
 const PUZZLE_HIGH: float = 104.0
 const GAP: float = ToyShop.GAP
@@ -91,6 +91,7 @@ var strip: WaveStrip = WaveStrip.new()
 var board: TrayBoard = TrayBoard.new()
 var toy_card: ToyCard = ToyCard.new()
 var puzzle_note: PuzzleNote = PuzzleNote.new()
+var dare: DareCard = DareCard.new()
 
 var _portrait: bool = true
 ## What was held when a bug or sticker was asked about; empty while nothing is told.
@@ -157,6 +158,7 @@ func layout(portrait: bool) -> void:
 	column.move_child(shop, -1)
 	if portrait:
 		column.move_child(_puzzle_row, -1)
+	column.move_child(dare, -1)
 	column.move_child(_start_row, -1)
 	tower.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
 	_tray.grow_vertical = Control.GROW_DIRECTION_BEGIN if portrait else Control.GROW_DIRECTION_END
@@ -246,6 +248,7 @@ func refresh(sim: TdSim) -> void:
 	var boxed: bool = sim.plan.is_puzzle()
 	_puzzle_row.visible = boxed and building and not placing and selected == null
 	puzzle_note.show_box(-1 if _portrait or tower.visible else puzzle_number - 1)
+	dare.refresh(sim, not placing and selected == null)
 	shop.boxed = boxed
 	shop.refresh(sim, armed_toy)
 	undo_button.visible = not placing and sim.can_undo_brick()
@@ -261,6 +264,7 @@ func refresh(sim: TdSim) -> void:
 			HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH_WIDE + STRIP_ROOM + GAP * 4.0
 		)
 		taken += (OFFER_HIGH_WIDE + GAP) * float(full) + PuzzleNote.TAKEN * float(boxed)
+		taken += (DareCard.HIGH + GAP) * float(dare.visible)
 		shop.grow(_tray_height() - frame - taken)
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too, or the
 	# three rows of a phone, that never shrink under a finger.
@@ -305,6 +309,8 @@ func refresh(sim: TdSim) -> void:
 	board.follow(sim)
 	board.visible = not tower.visible or board.has_text()
 	var above: Control = strip.lowest() if strip.is_visible_in_tree() and not noted else null
+	if dare.is_visible_in_tree() and not dare.disabled:
+		above = dare
 	for button: Button in [start_button, undo_button]:
 		button.focus_neighbor_top = button.get_path_to(above) if above != null else NodePath("")
 	_squeeze_shop()
@@ -389,6 +395,7 @@ func _size_tray(sim: TdSim, boxed: bool) -> void:
 	var high: float = TrayBody.FRAME * 2.0 + HudTop.STATS_HIGH + TrayBoard.LOW + OFFER_HIGH
 	high += START_HIGH_TALL + GAP * 4.0 + STICKER_ROW * float(maxi(lines - 1, 0))
 	high += shop.least_height()
+	high += (DareCard.HIGH + GAP) * float(sim.setup.dares)
 	if boxed:
 		high += PUZZLE_HIGH + GAP
 	high = minf(high, TRAY_HEIGHT_TALL if shop.rows > 2 else TRAY_HEIGHT)
@@ -472,21 +479,6 @@ func _held() -> Array:
 	return [placing, armed_toy, selected]
 
 
-## A ribbon over the room for a big moment. In landscape it runs over the wall behind the rug, in
-## portrait over the half of the rug the moment is not in (low).
-func show_moment(
-	title: String, line: String, tone: Color, picture: Texture2D, seconds: float, low: bool
-) -> void:
-	# The lane told the same words when the wave began.
-	board.end_banner()
-	var full: Vector2 = get_viewport_rect().size
-	var place: Rect2 = Rect2(free_rect().position * full, free_rect().size * full)
-	place = place.grow_individual(-30.0, 0.0, -30.0, 0.0)
-	place.position.y += place.size.y - MomentCard.HIGH - 40.0 if _portrait and low else 130.0
-	place = place if _portrait else place.grow_individual(-120.0, 0.0, -120.0, 0.0)
-	MomentCard.create(place, title, line, tone, picture).play_on(self, seconds)
-
-
 func icons() -> ToyIcons:
 	return _icons
 
@@ -564,6 +556,7 @@ func _build_tray() -> void:
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	strip.asked.connect(tell)
 	column.add_child(strip)
+	column.add_child(dare)
 	column.add_child(_start_row)
 	undo_button.name = "Undo"
 	undo_button.text = "HUD_UNDO"

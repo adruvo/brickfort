@@ -8,6 +8,13 @@ var cost_mult: float = 1.0
 ## Price factor of new toys and more reach for all of them (weekly twists).
 var toy_mult: float = 1.0
 var extra_reach: float = 0.0
+## Reach a dare takes away for one wave.
+var dared_reach: float = 0.0
+## Price factor of upgrades, extra damage of all toys and how many of a kind may stand (0: any
+## number), from the keepsake of the run.
+var upgrade_mult: float = 1.0
+var steady: float = 0.0
+var kind_limit: int = 0
 ## One time gifts, handed out by the sim when the sticker is taken.
 var gift_lives: int = 0
 var gift_brick_picks: int = 0
@@ -35,6 +42,16 @@ func apply(sticker: int) -> void:
 		gift_lives = StickerCatalog.BAND_AID_LIVES
 	elif sticker == StickerCatalog.Sticker.SPARE_BRICKS:
 		gift_brick_picks = StickerCatalog.SPARE_BRICKS_PICKS
+
+
+## What the keepsake of the run changes for good.
+func carry(keepsake: int) -> void:
+	if keepsake == KeepsakeCatalog.Keepsake.LIST:
+		toy_mult *= KeepsakeCatalog.LIST_TOYS
+		upgrade_mult = KeepsakeCatalog.LIST_UPGRADES
+	elif keepsake == KeepsakeCatalog.Keepsake.MARBLE:
+		steady = KeepsakeCatalog.MARBLE_DAMAGE
+		kind_limit = KeepsakeCatalog.MARBLE_LIMIT
 
 
 static func from_stickers(stickers: PackedInt32Array) -> RunMods:

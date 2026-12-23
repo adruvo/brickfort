@@ -152,12 +152,14 @@ static func record_run(
 	elif rung == 0:
 		losses += 1
 	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
+	var before: Dictionary = _room(data, room)
 	rooms[RoomCatalog.IDS[room]] = {
 		"best_wave": maxi(room_best_wave(data, room), waves_cleared),
 		"wins": room_wins(data, room) + (1 if won else 0),
 		# A daily run has no step (-1): it opens nothing on the ladder.
 		"rung": maxi(room_rung(data, room), rung if won else -1),
 		"losses": losses,
+		"keepsakes": SimJson.array_of(before.get("keepsakes")),
 	}
 	data["rooms"] = rooms
 	SaveProfile.record_run(data, score, 0)
@@ -166,6 +168,27 @@ static func record_run(
 	if won:
 		_set_profile(data, "wins", wins(data) + 1)
 	return earned
+
+
+## Was the room won with this keepsake?
+static func keepsake_mark(data: Dictionary, room: int, keepsake: int) -> bool:
+	if not KeepsakeCatalog.is_valid(keepsake):
+		return false
+	var marks: Array = SimJson.array_of(_room(data, room).get("keepsakes"))
+	return marks.has(KeepsakeCatalog.IDS[keepsake])
+
+
+## Notes a room that was won with a keepsake.
+static func mark_keepsake(data: Dictionary, room: int, keepsake: int) -> void:
+	if not KeepsakeCatalog.is_valid(keepsake) or keepsake_mark(data, room, keepsake):
+		return
+	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
+	var fresh: Dictionary = _room(data, room).duplicate()
+	var marks: Array = SimJson.array_of(fresh.get("keepsakes")).duplicate()
+	marks.append(KeepsakeCatalog.IDS[keepsake])
+	fresh["keepsakes"] = marks
+	rooms[RoomCatalog.IDS[room]] = fresh
+	data["rooms"] = rooms
 
 
 static func has_saved_run(data: Dictionary) -> bool:

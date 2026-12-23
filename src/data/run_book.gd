@@ -68,6 +68,8 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.ending = not home_before
 	if MetaProgress.golden_rooms(data) > golden_before:
 		book.golden = sim.room
+	if book.won and not event:
+		MetaProgress.mark_keepsake(data, sim.room, sim.setup.keepsake)
 	MetaProgress.clear_run(data)
 	book._count(data, sim)
 	for opened: String in _open_things(data, full_game):
@@ -95,6 +97,7 @@ func _count(data: Dictionary, sim: TdSim) -> void:
 	var stats: RunStats = sim.combat.stats
 	MetaProgress.add_record(data, "jack_pops", stats.pops_of(ToyCatalog.Toy.JACK))
 	MetaProgress.add_record(data, "train_pops", stats.pops_of(ToyCatalog.Toy.TRAIN))
+	MetaProgress.add_record(data, "dares", sim.dares.kept)
 	MetaProgress.raise_record(data, "longest_walk", sim.grid.shortest_path())
 	if not won:
 		return
@@ -116,6 +119,8 @@ static func _open_things(data: Dictionary, full_game: bool) -> PackedStringArray
 				result.append("step:%s:%d" % [id, step])
 		if MetaCatalog.endless_open(data, room, full_game):
 			result.append("endless:%s" % id)
+		if KeepsakeCatalog.is_open(data, room):
+			result.append("keepsake:%s" % KeepsakeCatalog.IDS[room])
 	return result
 
 
@@ -125,4 +130,7 @@ static func _news(opened: String, sim: TdSim) -> Dictionary:
 		return {"key": "RESULT_ROOM", "values": {"room": RoomCatalog.name_key(room)}}
 	if opened.begins_with("endless:"):
 		return {"key": "RESULT_ENDLESS", "values": {}}
+	if opened.begins_with("keepsake:"):
+		var thing: int = KeepsakeCatalog.index_of(opened.trim_prefix("keepsake:"))
+		return {"key": "RESULT_KEEPSAKE", "values": {"thing": KeepsakeCatalog.name_key(thing)}}
 	return {"key": "RESULT_NEXT_STEP", "values": {"step": sim.rung + 1}}

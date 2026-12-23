@@ -33,6 +33,31 @@ func _init() -> void:
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
+## A ribbon over the room for a big moment. In landscape it runs over the wall behind the rug, in
+## portrait over the half of the rug the moment is not in (low).
+static func over(
+	hud: GameHud,
+	words: PackedStringArray,
+	tone: Color,
+	picture: Texture2D,
+	seconds: float,
+	low: bool
+) -> void:
+	# The lane told the same words when the wave began.
+	hud.end_banner()
+	var full: Vector2 = hud.get_viewport_rect().size
+	var free: Rect2 = hud.free_rect()
+	var place: Rect2 = Rect2(free.position * full, free.size * full)
+	place = place.grow_individual(-30.0, 0.0, -30.0, 0.0)
+	if hud.is_portrait() and low:
+		place.position.y += place.size.y - HIGH - 40.0
+	else:
+		place.position.y += 130.0
+	if not hud.is_portrait():
+		place = place.grow_individual(-120.0, 0.0, -120.0, 0.0)
+	create(place, words[0], words[1], tone, picture).play_on(hud, seconds)
+
+
 ## place: the part of the screen it runs across, in pixels. picture may be null.
 static func create(
 	place: Rect2, title: String, line: String, tone: Color, picture: Texture2D

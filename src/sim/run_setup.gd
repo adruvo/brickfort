@@ -8,6 +8,10 @@ var toys: Array[bool] = []
 var shapes: Array[int] = BrickCatalog.BASE_SHAPES.duplicate()
 var studs: Array[int] = [BrickCatalog.Stud.BOOST]
 var stickers: Array[int] = StickerCatalog.BASE.duplicate()
+## Is there a dare before every wave? Not for somebody who still learns the game.
+var dares: bool = false
+## KeepsakeCatalog.Keepsake taken along, NONE for none.
+var keepsake: int = KeepsakeCatalog.NONE
 
 
 func _init() -> void:
@@ -35,7 +39,14 @@ func allows_toy(toy: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"toys": toys.duplicate(), "shapes": shapes, "studs": studs, "stickers": stickers}
+	return {
+		"toys": toys.duplicate(),
+		"shapes": shapes,
+		"studs": studs,
+		"stickers": stickers,
+		"dares": dares,
+		"keepsake": KeepsakeCatalog.IDS[keepsake] if KeepsakeCatalog.is_valid(keepsake) else "",
+	}
 
 
 static func from_dict(data: Dictionary) -> RunSetup:
@@ -46,6 +57,8 @@ static func from_dict(data: Dictionary) -> RunSetup:
 	setup.shapes = SimJson.int_list(data.get("shapes"), 0, BrickCatalog.SHAPE_COUNT - 1)
 	setup.studs = SimJson.int_list(data.get("studs"), 1, 3)
 	setup.stickers = SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1)
+	setup.dares = is_same(data.get("dares"), true)
+	setup.keepsake = KeepsakeCatalog.index_of(str(data.get("keepsake", "")))
 	if setup.shapes.is_empty():
 		setup.shapes = BrickCatalog.BASE_SHAPES.duplicate()
 	return setup

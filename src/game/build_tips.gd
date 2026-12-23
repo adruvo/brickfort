@@ -19,12 +19,17 @@ const PAD_WORDED: Array[String] = [
 static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 	if sim.phase != TdSim.Phase.BUILD or sim.needs_sticker() or sim.plan.is_puzzle():
 		return ""
-	if not seen("brick"):
+	# An undone first brick asks for a brick again, a toy would have nothing to stand on.
+	var bare: bool = sim.can_place_bricks() and sim.grid.brick_count() == 0
+	if not seen("brick") or (bare and not seen("toy")):
 		return "TIP_PLACE" if holds_piece else "TIP_BRICK"
 	if not seen("toy"):
 		return "TIP_TOY_PLACE" if holds_toy else "TIP_TOY"
 	if not seen("start"):
-		return "TIP_START"
+		var rich: bool = sim.can_afford(ToyCatalog.Toy.SOLDIER)
+		return "TIP_START" if rich else "HUD_READY_POOR"
+	if not seen("dare") and sim.dares.offer != DareCatalog.NONE:
+		return "TIP_DARE"
 	if not seen("belt") and sim.grid.has_belts:
 		return "TIP_BELT"
 	if not seen("pipe") and sim.grid.has_pipe:
@@ -56,6 +61,13 @@ static func worded(key: String, pad: bool) -> String:
 	return _tr(key + "_PAD").format(buttons)
 
 
+## Why this toy cannot be put on a free brick.
+static func refusal(sim: TdSim, toy: int) -> String:
+	if sim.plan.is_puzzle():
+		return "HUD_NONE_LEFT"
+	return "HUD_KIND_FULL" if sim.combat.kind_is_full(toy) else "HUD_NO_COINS"
+
+
 ## The status line of the tray when nothing is held: what the armed toy does, or what to do now.
 static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) -> String:
 	if armed_toy >= 0:
@@ -73,7 +85,11 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 		if sim.brick_picks > 1:
 			return _tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
 		return _tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
-	return _tr("HUD_READY")
+	# Nobody is told to buy what the coins do not reach.
+	for toy: int in ToyCatalog.COUNT:
+		if sim.setup.allows_toy(toy) and sim.can_afford(toy):
+			return _tr("HUD_READY")
+	return _tr("HUD_READY_POOR")
 
 
 ## How the walk of the bugs changes with the piece in hand, and what its stud does.

@@ -16,6 +16,8 @@ const CARD_GAP: float = 14.0
 ## The ladder and the endless box take turns under the cards: the same height for both, so
 ## the cards keep their size when the tab changes.
 const TURN_HEIGHT: float = 176.0
+const TAB_HIGH: float = 88.0
+const TABS_WIDE: float = 720.0
 
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
@@ -38,8 +40,16 @@ var _endless_panel: PanelContainer = PanelContainer.new()
 var _endless_text: Label = Label.new()
 var _endless_list: Label = Label.new()
 var _parcel: Button = Button.new()
+var _keepsakes: KeepsakeRow = KeepsakeRow.new()
+## The ladder and the keepsakes: side by side in landscape, so the pictures of the rooms keep their
+## height, one over the other in portrait.
+var _pair: BoxContainer = BoxContainer.new()
 var _column: VBoxContainer = VBoxContainer.new()
+## In portrait under the cards. In landscape beside the title: a row of its own would leave the
+## pictures of the rooms a strip.
 var _tab_row: HBoxContainer = HBoxContainer.new()
+var _title: Label = Label.new()
+var _head: HBoxContainer = HBoxContainer.new()
 ## What only makes sense once a step of the ladder is open.
 var _ladder_parts: Array[Control] = []
 
@@ -66,12 +76,14 @@ func _ready() -> void:
 	var column: VBoxContainer = _column
 	column.add_theme_constant_override("separation", 16)
 	panel.add_child(column)
-	var title: Label = Label.new()
-	title.theme_type_variation = &"HeaderLabel"
-	title.text = "ROOMS_TITLE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	PageHead.dress(panel, title, PageHead.GREEN)
+	_title.theme_type_variation = &"HeaderLabel"
+	_title.text = "ROOMS_TITLE"
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.size_flags_vertical = Control.SIZE_FILL
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	column.add_child(_head)
+	_head.add_child(_title)
+	PageHead.dress(panel, _title, PageHead.GREEN)
 	_card_box.add_theme_constant_override("h_separation", 14)
 	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)
@@ -82,8 +94,15 @@ func _ready() -> void:
 		_cards.append(room_card)
 	column.add_child(_tabs())
 	_ladder_panel = _ladder()
-	column.add_child(_ladder_panel)
+	_pair.add_theme_constant_override("separation", 14)
+	column.add_child(_pair)
+	for half: Control in [_ladder_panel, _keepsakes]:
+		half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_pair.add_child(half)
+	# Its texts only know their lines, and the cards what is left for them, once it is laid out.
+	_pair.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
 	column.add_child(_endless_box())
+	_keepsakes.changed.connect(_refresh)
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	column.add_child(buttons)
@@ -143,6 +162,10 @@ func endless_button() -> Button:
 	return _endless_tab
 
 
+func keepsakes() -> KeepsakeRow:
+	return _keepsakes
+
+
 func content() -> Control:
 	return _content
 
@@ -159,7 +182,7 @@ func _tabs() -> Control:
 func _tab(row: Control, button: Button, node_name: String, text: String, is_endless: bool) -> void:
 	button.name = node_name
 	button.text = text
-	button.custom_minimum_size = Vector2(0.0, 88.0)
+	button.custom_minimum_size = Vector2(0.0, TAB_HIGH)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(_on_tab.bind(is_endless))
 	row.add_child(button)
@@ -244,6 +267,8 @@ func _layout() -> void:
 	var full: Vector2 = get_viewport_rect().size
 	var portrait: bool = full.y > full.x
 	# The flow breaks the row where the cards no longer fit.
+	_pair.vertical = portrait
+	_house_tabs(portrait)
 	var columns: float = 2.0 if portrait else float(_cards.size())
 	var gaps: float = CARD_GAP * (columns - 1.0)
 	var room_left: float = full.x - _side_insets() - PANEL_SIDES - gaps
@@ -261,6 +286,20 @@ func _layout() -> void:
 	for button: RoomCard in _cards:
 		button.custom_minimum_size = Vector2(wide, clampf(high, 250.0, 480.0))
 	_even_cards.call_deferred()
+
+
+## Rooms without a win have no tabs: the head keeps their height, so nothing jumps.
+func _house_tabs(portrait: bool) -> void:
+	var home: Control = _column if portrait else _head
+	if _tab_row.get_parent() != home:
+		_tab_row.reparent(home, false)
+		if portrait:
+			_column.move_child(_tab_row, _card_box.get_index() + 1)
+	_tab_row.custom_minimum_size.x = 0.0 if portrait else TABS_WIDE
+	_head.custom_minimum_size.y = 0.0 if portrait else TAB_HIGH
+	_title.horizontal_alignment = (
+		HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
+	)
 
 
 ## A longer text took height from its picture and lifted the name of the room above the
@@ -296,6 +335,8 @@ func _refresh() -> void:
 		_step_text.text += "\n" + tr(next)
 	_refresh_parcel()
 	_refresh_endless()
+	_keepsakes.refresh(Save.data, room, not endless)
+	_pair.visible = _ladder_panel.visible or _keepsakes.visible
 	_easier.disabled = rung <= 0
 	_harder.disabled = rung >= _open_rung()
 	_layout.call_deferred()

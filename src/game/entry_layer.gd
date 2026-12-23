@@ -18,8 +18,8 @@ var numbered: bool = true
 
 var _marks: Array[Node3D] = []
 var _next_wave: PackedInt32Array = PackedInt32Array()
-## The run and the wave _next_wave was counted for.
-var _counted: Vector2i = Vector2i(-1, -1)
+## The run, the wave and the dare _next_wave was counted for.
+var _counted: Vector3i = Vector3i(-1, -1, -1)
 ## Bugs of the running wave that were out when the doors were counted last.
 var _came: int = -1
 var _rings: Array[MeshInstance3D] = []
@@ -93,7 +93,7 @@ func count(sim: TdSim) -> void:
 	if sim.phase == TdSim.Phase.BUILD:
 		_came = -1
 		# The bugs of the next wave stay the same until it runs.
-		var next: Vector2i = Vector2i(sim.get_instance_id(), sim.wave)
+		var next: Vector3i = Vector3i(sim.get_instance_id(), sim.wave, sim.plan.dare)
 		if next != _counted:
 			_counted = next
 			_next_wave = SpawnQueue.doors_of(sim.plan.groups(sim.wave))
