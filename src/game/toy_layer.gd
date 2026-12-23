@@ -22,7 +22,10 @@ var upgraded: Array[Vector2i] = []
 ## Extra size on small screens (RoomView).
 var size: float = 1.0
 
-var _nodes: Dictionary[int, Node3D] = {}
+## The foot and the head of every toy by its cell.
+var _feet: Dictionary[int, ToyPose] = {}
+var _tops: Dictionary[int, ToyPose] = {}
+var _batches: ToyBatches = ToyBatches.new()
 var _levels: Dictionary[int, int] = {}
 var _recoil: Dictionary[int, float] = {}
 var _pop: Dictionary[int, float] = {}
@@ -46,6 +49,7 @@ var _cursor: MeshInstance3D = MeshInstance3D.new()
 
 
 func _ready() -> void:
+	add_child(_batches)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_ring.mesh = plane
@@ -78,7 +82,7 @@ static func head_mesh(toy: int, variant: int) -> ArrayMesh:
 	return _heads[key]
 
 
-## A toy as a small scene: the root, with children "Base" and "Head".
+## A toy as a small scene for pictures and ghosts: the root, with children "Base" and "Head".
 static func build(toy: int, variant: int, material: Material) -> Node3D:
 	var root: Node3D = Node3D.new()
 	var base: MeshInstance3D = MeshInstance3D.new()
@@ -94,7 +98,7 @@ static func build(toy: int, variant: int, material: Material) -> Node3D:
 	return root
 
 
-## Adds, removes and re-levels toy nodes to match the sim. Returns the cells that are
+## Adds, removes and re-levels toys to match the sim. Returns the cells that are
 ## new or were upgraded (for sounds and sparkles).
 func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 	var changed: Array[Vector2i] = []
@@ -103,15 +107,13 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
 		alive[key] = true
-		if _nodes.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
+		if _feet.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
 			continue
-		var better: bool = _nodes.has(key) and _levels[key] - _levels[key] % 10 == tower.toy * 10
-		if _nodes.has(key):
-			_nodes[key].queue_free()
-		var node: Node3D = build(tower.toy, tower.variant(), GameMaterials.toy())
-		node.position = RoomSpace.cell_center(tower.cell, TOP)
-		add_child(node)
-		_nodes[key] = node
+		var better: bool = _feet.has(key) and _levels[key] - _levels[key] % 10 == tower.toy * 10
+		var foot: ToyPose = ToyPose.new()
+		foot.position = RoomSpace.cell_center(tower.cell, TOP)
+		_feet[key] = foot
+		_tops[key] = ToyPose.new()
 		_levels[key] = tower.toy * 10 + tower.variant()
 		if not _yaw.has(key):
 			_yaw[key] = 0.0
@@ -127,10 +129,10 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			var next: Vector2i = tower.cell + way
 			close += int(TdGrid.in_bounds(next) and alive.has(TdGrid.index_of(next)))
 		_room[TdGrid.index_of(tower.cell)] = 1.0 - NEIGHBOUR * float(close)
-	for key: int in _nodes.keys():
+	for key: int in _feet.keys():
 		if not alive.has(key):
-			_nodes[key].queue_free()
-			_nodes.erase(key)
+			_feet.erase(key)
+			_tops.erase(key)
 			_levels.erase(key)
 			_yaw.erase(key)
 			_recoil.erase(key)
@@ -138,6 +140,9 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_twirl.erase(key)
 			_spin.erase(key)
 			_lying.erase(key)
+	_batches.lay_out(_levels, GameMaterials.toy())
+	for key: int in _feet:
+		_batches.put(key, _feet[key], _tops[key])
 	return changed
 
 
@@ -159,7 +164,7 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 	var still: bool = Juice.reduced_motion
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
-		if not _nodes.has(key):
+		if not _feet.has(key):
 			continue
 		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var step: float = delta
@@ -167,8 +172,8 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 			if (key + tower.cell.y) % 2 == _half and _lying.has(key):
 				continue
 			step = delta * 2.0
-		var node: Node3D = _nodes[key]
-		var head: Node3D = node.get_child(1)
+		var node: ToyPose = _feet[key]
+		var head: ToyPose = _tops[key]
 		var to_aim: Vector2 = tower.aim - tower.center()
 		var wanted: float = atan2(to_aim.x, to_aim.y)
 		var yaw: float = lerp_angle(_yaw[key], wanted, minf(step * TURN_SPEED, 1.0))
@@ -212,6 +217,7 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 		var wide: float = scale_now * (1.0 + squash * 0.6)
 		var high: float = scale_now * (1.0 - squash)
 		node.scale = Vector3(wide, high, wide)
+		_batches.put(key, node, head)
 
 
 func _falls(tower: TdTower, key: int) -> bool:
@@ -220,7 +226,7 @@ func _falls(tower: TdTower, key: int) -> bool:
 
 
 ## An upgraded toy hops up, turns once around and lands.
-func _turn_once(node: Node3D, key: int, delta: float) -> void:
+func _turn_once(node: ToyPose, key: int, delta: float) -> void:
 	if not _twirl.has(key):
 		return
 	var t: float = _twirl[key] + delta / TWIRL_SECONDS
@@ -236,7 +242,7 @@ func _turn_once(node: Node3D, key: int, delta: float) -> void:
 
 ## How the head moves: guns recoil, the top spins, the drum hops, the box springs open.
 func _pose_head(
-	tower: TdTower, head: Node3D, key: int, recoil: float, wobble: float, delta: float
+	tower: TdTower, head: ToyPose, key: int, recoil: float, wobble: float, delta: float
 ) -> void:
 	var yaw: float = _yaw[key]
 	var back: Vector3 = Vector3(sin(yaw), 0.0, cos(yaw))
@@ -332,7 +338,12 @@ func set_ghost(toy: int, cell: Vector2i, valid: bool) -> void:
 
 
 func toy_count() -> int:
-	return _nodes.size()
+	return _feet.size()
+
+
+## How the foot of the toy on a cell stands.
+func pose_of(cell: Vector2i) -> ToyPose:
+	return _feet[TdGrid.index_of(cell)]
 
 
 static func _cursor_material() -> ShaderMaterial:

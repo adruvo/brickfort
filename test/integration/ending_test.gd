@@ -111,5 +111,4 @@ func test_a_toy_in_front_of_a_bug_stands_still() -> void:
 
 
 func _height(layer: ToyLayer) -> float:
-	var toy: Node3D = layer.get_child(layer.get_child_count() - 1)
-	return toy.scale.y
+	return layer.pose_of(Vector2i(5, 7)).scale.y

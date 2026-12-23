@@ -1,13 +1,28 @@
 // Flat ring on the floor: range circles and splash rings. A range circle (outline > 0) gets a
 // dark rim outside the bright edge, so it reads on a light rug, and dashes.
 
+#ifdef MANY
+// One MultiMesh for all of them (FxCards): INSTANCE_CUSTOM: x = fade, w = alpha.
+varying flat vec4 look;
+const float fill = 0.07;
+const float outline = 0.0;
+
+void vertex() {
+	look = INSTANCE_CUSTOM;
+}
+#else
 uniform vec4 color : source_color = vec4(1.0);
 uniform float fill = 0.12;
-uniform float edge = 0.9;
 uniform float fade = 1.0;
 uniform float outline = 0.0;
+#endif
+uniform float edge = 0.9;
 
 void fragment() {
+#ifdef MANY
+	vec4 color = vec4(COLOR.rgb, look.w);
+	float fade = look.x;
+#endif
 	vec2 p = UV - 0.5;
 	float d = length(p) * 2.0;
 	float ring = smoothstep(0.9, 0.95, d) * (1.0 - smoothstep(0.97, 1.0, d));

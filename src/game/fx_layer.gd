@@ -27,31 +27,24 @@ const HIT_REST: float = 0.14
 const SMALL_HIT: float = 1.0
 ## Hits let the bug under them shine through.
 const HIT_ALPHA: float = 0.72
-const RING_FILL: float = 0.07
 
 ## Where the camera looks from, and whether the rug is shown on a phone (RoomView).
 var eye: Vector3 = Vector3.UP
 var portrait: bool = false
 
-var _streaks: Array[MeshInstance3D] = []
-var _streak_life: PackedFloat32Array = PackedFloat32Array()
-var _streak_total: PackedFloat32Array = PackedFloat32Array()
-var _streak_materials: Array[ShaderMaterial] = []
+var _streaks: FxCards
 var _next_streak: int = 0
-var _hits: Array[MeshInstance3D] = []
-var _hit_life: PackedFloat32Array = PackedFloat32Array()
-var _hit_total: PackedFloat32Array = PackedFloat32Array()
-var _hit_materials: Array[ShaderMaterial] = []
+var _hits: FxCards
 var _next_hit: int = 0
 ## Seconds since the start, and when each cell may show the next small hit.
 var _now: float = 0.0
 var _hit_free: PackedFloat32Array = PackedFloat32Array()
-var _rings: Array[MeshInstance3D] = []
-var _ring_life: PackedFloat32Array = PackedFloat32Array()
+var _rings: FxCards
 var _ring_size: PackedFloat32Array = PackedFloat32Array()
-var _ring_materials: Array[ShaderMaterial] = []
+var _ring_at: PackedVector3Array = PackedVector3Array()
 var _next_ring: int = 0
 var _bursts: Array[CPUParticles3D] = []
+var _bit: Mesh = _make_bit()
 var _next_burst: int = 0
 var _next_pop: int = 0
 var _confetti: Array[CPUParticles3D] = []
@@ -76,46 +69,17 @@ func _ready() -> void:
 	_hit_free.resize(TdGrid.SIZE)
 	var ribbon: PlaneMesh = PlaneMesh.new()
 	ribbon.size = Vector2(1.0, 1.0)
-	for index: int in STREAKS:
-		var streak: MeshInstance3D = MeshInstance3D.new()
-		var material: ShaderMaterial = GameMaterials.streak()
-		streak.mesh = ribbon
-		streak.material_override = material
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		streak.visible = false
-		add_child(streak)
-		_streaks.append(streak)
-		_streak_materials.append(material)
-		_streak_life.append(0.0)
-		_streak_total.append(1.0)
+	_streaks = FxCards.create(ribbon, STREAKS, GameMaterials.STREAK)
 	var card_mesh: QuadMesh = QuadMesh.new()
 	card_mesh.size = Vector2(2.0, 2.0)
-	for index: int in HITS + POPS:
-		var flash: MeshInstance3D = MeshInstance3D.new()
-		var material: ShaderMaterial = GameMaterials.flash()
-		flash.mesh = card_mesh
-		flash.material_override = material
-		flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		flash.visible = false
-		add_child(flash)
-		_hits.append(flash)
-		_hit_materials.append(material)
-		_hit_life.append(0.0)
-		_hit_total.append(1.0)
+	_hits = FxCards.create(card_mesh, HITS + POPS, GameMaterials.FLASH)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
-	for index: int in RINGS:
-		var ring: MeshInstance3D = MeshInstance3D.new()
-		var material: ShaderMaterial = GameMaterials.ring(Color.WHITE, RING_FILL)
-		ring.mesh = plane
-		ring.material_override = material
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ring.visible = false
-		add_child(ring)
-		_rings.append(ring)
-		_ring_materials.append(material)
-		_ring_life.append(0.0)
-		_ring_size.append(1.0)
+	_rings = FxCards.create(plane, RINGS, GameMaterials.RING_MANY)
+	for cards: FxCards in [_streaks, _hits, _rings]:
+		add_child(cards)
+	_ring_size.resize(RINGS)
+	_ring_at.resize(RINGS)
 	for index: int in BURSTS + POPS:
 		var burst: CPUParticles3D = _make_burst()
 		add_child(burst)
@@ -160,23 +124,14 @@ func streak(
 ) -> void:
 	var index: int = _next_streak
 	_next_streak = (_next_streak + 1) % STREAKS
-	var node: MeshInstance3D = _streaks[index]
 	var length: float = maxf(from.distance_to(to), 0.01)
-	node.visible = true
-	node.position = (from + to) * 0.5
 	var way: Vector3 = (to - from) / length
 	var side: Vector3 = way.cross(eye).normalized()
 	if portrait:
 		width *= 1.3
-	node.basis = Basis(side * width, side.cross(-way), -way * length)
-	var material: ShaderMaterial = _streak_materials[index]
-	material.set_shader_parameter("color", color)
-	material.set_shader_parameter("alpha", color.a)
-	material.set_shader_parameter("fade", 1.0)
-	material.set_shader_parameter("style", shape)
-	material.set_shader_parameter("span", length / width)
-	_streak_life[index] = seconds
-	_streak_total[index] = seconds
+	var basis: Basis = Basis(side * width, side.cross(-way), -way * length)
+	var place: Transform3D = Transform3D(basis, (from + to) * 0.5)
+	_streaks.show_card(index, place, color, shape, length / width, seconds)
 
 
 ## A ring on the floor that grows to radius and fades.
@@ -200,17 +155,9 @@ func hit(at: Vector3, radius: float, color: Color, kind: Hit, seconds: float = 0
 func _hit_in(
 	index: int, at: Vector3, radius: float, color: Color, kind: Hit, seconds: float
 ) -> void:
-	var node: MeshInstance3D = _hits[index]
-	node.visible = true
-	node.position = at
-	node.scale = Vector3.ONE * radius * (1.25 if portrait else 1.0)
-	var material: ShaderMaterial = _hit_materials[index]
-	material.set_shader_parameter("color", color)
-	material.set_shader_parameter("style", kind)
-	material.set_shader_parameter("turn", float(index) * 0.77)
-	material.set_shader_parameter("fade", 1.0)
-	_hit_life[index] = seconds
-	_hit_total[index] = seconds
+	var size: Vector3 = Vector3.ONE * radius * (1.25 if portrait else 1.0)
+	var place: Transform3D = Transform3D(Basis.from_scale(size), at)
+	_hits.show_card(index, place, color, kind, float(index) * 0.77, seconds)
 
 
 ## A bug that pops: bits of its color fly off and a cloud bursts where it stood. From pools of
@@ -222,14 +169,10 @@ func pop(at: Vector3, color: Color, bits: int, size: float, puff: float, puff_co
 
 
 func _ring_in(index: int, at: Vector3, radius: float, color: Color, seconds: float) -> void:
-	var node: MeshInstance3D = _rings[index]
-	node.visible = true
-	node.position = at
-	node.scale = Vector3.ONE * 0.1
-	_ring_materials[index].set_shader_parameter("color", color)
-	_ring_life[index] = seconds
 	_ring_size[index] = radius
-	node.set_meta(&"total", seconds)
+	_ring_at[index] = at
+	var place: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * 0.1), at)
+	_rings.show_card(index, place, color, 0, 0.0, seconds)
 
 
 ## A number that floats up and fades: coins from a bug, toys lost from the box.
@@ -308,34 +251,15 @@ func update(combat: TdCombat, alpha: float, delta: float) -> void:
 			_later_left.remove_at(index)
 			_later_calls.remove_at(index)
 			action.call()
-	for index: int in STREAKS:
-		if _streak_life[index] <= 0.0:
-			continue
-		_streak_life[index] -= delta
-		if _streak_life[index] <= 0.0:
-			_streaks[index].visible = false
-		else:
-			var fade: float = _streak_life[index] / _streak_total[index]
-			_streak_materials[index].set_shader_parameter("fade", fade)
-	for index: int in _hits.size():
-		if _hit_life[index] <= 0.0:
-			continue
-		_hit_life[index] -= delta
-		_hits[index].visible = _hit_life[index] > 0.0
-		_hit_materials[index].set_shader_parameter("fade", _hit_life[index] / _hit_total[index])
-	for index: int in _rings.size():
-		if _ring_life[index] <= 0.0:
-			continue
-		_ring_life[index] -= delta
-		var node: MeshInstance3D = _rings[index]
-		if _ring_life[index] <= 0.0:
-			node.visible = false
-			continue
-		var total: float = node.get_meta(&"total", 0.35)
-		var t: float = 1.0 - _ring_life[index] / total
-		var size: float = _ring_size[index] * (1.0 - (1.0 - t) * (1.0 - t))
-		node.scale = Vector3(size, 1.0, size)
-		_ring_materials[index].set_shader_parameter("fade", 1.0 - t)
+	for cards: FxCards in [_streaks, _hits, _rings]:
+		cards.update(delta)
+	for index: int in RINGS:
+		if _rings.life[index] > 0.0:
+			# Fast at first, slower at the end.
+			var left: float = _rings.share(index)
+			var size: float = _ring_size[index] * (1.0 - left * left)
+			var flat: Basis = Basis.from_scale(Vector3(size, 1.0, size))
+			_rings.move(index, Transform3D(flat, _ring_at[index]))
 	for index: int in NUMBERS:
 		if _number_life[index] <= 0.0:
 			continue
@@ -467,6 +391,14 @@ func _make_burst() -> CPUParticles3D:
 	curve.add_point(Vector2(0.0, 1.0))
 	curve.add_point(Vector2(1.0, 0.0))
 	burst_node.scale_amount_curve = curve
+	burst_node.mesh = _bit
+	burst_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return burst_node
+
+
+## A small ball. All bursts share it with its material: thirty of each were thirty changes of the
+## state of the renderer in a fight.
+static func _make_bit() -> Mesh:
 	var ball: SphereMesh = SphereMesh.new()
 	ball.radius = 0.06
 	ball.height = 0.12
@@ -476,9 +408,7 @@ func _make_burst() -> CPUParticles3D:
 	material.vertex_color_use_as_albedo = true
 	material.roughness = 0.9
 	ball.material = material
-	burst_node.mesh = ball
-	burst_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return burst_node
+	return ball
 
 
 func _make_confetti(card: Mesh) -> CPUParticles3D:

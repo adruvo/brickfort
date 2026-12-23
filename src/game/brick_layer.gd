@@ -12,7 +12,10 @@ var _known: PackedByteArray = PackedByteArray()
 var _slot_of_cell: PackedInt32Array = PackedInt32Array()
 var _drop: Dictionary[int, float] = {}
 var _colors: PackedByteArray = PackedByteArray()
-var _extras: Node3D = Node3D.new()
+## The markers of the special studs by their kind, and the tiles of the slow carpet: one draw call
+## for each, and none of them is built anew when a brick lands.
+var _studs: Dictionary[int, MultiMesh] = {}
+var _tiles: MultiMesh = MultiMesh.new()
 var _ghosts: Array[MeshInstance3D] = []
 var _ghost_material: ShaderMaterial = GameMaterials.ghost(Color.WHITE)
 var _ghost_stud: MeshInstance3D
@@ -35,7 +38,13 @@ func _ready() -> void:
 	instance.multimesh = _multi
 	instance.material_override = GameMaterials.brick()
 	add_child(instance)
-	add_child(_extras)
+	_tiles.transform_format = MultiMesh.TRANSFORM_3D
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(0.94, 0.94)
+	_tiles.mesh = plane
+	_tiles.instance_count = TdGrid.SIZE
+	_tiles.visible_instance_count = 0
+	_show_many(_tiles, _slow_material(), false)
 	for index: int in GHOST_CELLS:
 		var ghost: MeshInstance3D = MeshInstance3D.new()
 		ghost.mesh = _multi.mesh
@@ -89,8 +98,8 @@ static func stud_mesh(kind: int) -> ArrayMesh:
 func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 	var fresh: Array[Vector2i] = []
 	var slot: int = 0
-	for child: Node in _extras.get_children():
-		child.queue_free()
+	for kind: int in _studs:
+		_studs[kind].visible_instance_count = 0
 	for index: int in TdGrid.SIZE:
 		var value: int = grid.brick[index]
 		if value == 0:
@@ -112,9 +121,13 @@ func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 		if grid.stud[index] != BrickCatalog.Stud.NONE:
 			_add_stud(cell, grid.stud[index])
 	_multi.visible_instance_count = slot
+	var tiles: int = 0
 	for index: int in TdGrid.SIZE:
 		if grid.slow_zone[index] != 0:
-			_add_slow_tile(TdGrid.cell_of(index))
+			var at: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(index), 0.012)
+			_tiles.set_instance_transform(tiles, Transform3D(Basis.IDENTITY, at))
+			tiles += 1
+	_tiles.visible_instance_count = tiles
 	return fresh
 
 
@@ -181,22 +194,28 @@ func _transform_of(index: int) -> Transform3D:
 
 
 func _add_stud(cell: Vector2i, kind: int) -> void:
-	var marker: MeshInstance3D = MeshInstance3D.new()
-	marker.mesh = stud_mesh(kind)
-	marker.material_override = GameMaterials.stud()
-	marker.position = RoomSpace.cell_center(cell)
-	_extras.add_child(marker)
+	if not _studs.has(kind):
+		var multi: MultiMesh = MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = stud_mesh(kind)
+		multi.instance_count = TdGrid.SIZE
+		multi.visible_instance_count = 0
+		_show_many(multi, GameMaterials.stud(), true)
+		_studs[kind] = multi
+	var used: int = _studs[kind].visible_instance_count
+	var place: Transform3D = Transform3D(Basis.IDENTITY, RoomSpace.cell_center(cell))
+	_studs[kind].set_instance_transform(used, place)
+	_studs[kind].visible_instance_count = used + 1
 
 
-func _add_slow_tile(cell: Vector2i) -> void:
-	var tile: MeshInstance3D = MeshInstance3D.new()
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(0.94, 0.94)
-	tile.mesh = plane
-	tile.material_override = _slow_material()
-	tile.position = RoomSpace.cell_center(cell, 0.012)
-	tile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_extras.add_child(tile)
+func _show_many(multi: MultiMesh, material: Material, shadow: bool) -> void:
+	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	instance.multimesh = multi
+	instance.material_override = material
+	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
+	if not shadow:
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(instance)
 
 
 static func _slow_material() -> StandardMaterial3D:

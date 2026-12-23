@@ -10,6 +10,7 @@ const RUG: Shader = preload("res://src/game/shaders/rug.gdshader")
 const WOOD: Shader = preload("res://src/game/shaders/wood.gdshader")
 const PATH: Shader = preload("res://src/game/shaders/path.gdshader")
 const RING: Shader = preload("res://src/game/shaders/ring.gdshader")
+const RING_MANY: Shader = preload("res://src/game/shaders/ring_many.gdshader")
 const RING_FLOOR: Shader = preload("res://src/game/shaders/ring_floor.gdshader")
 const BAR: Shader = preload("res://src/game/shaders/bar.gdshader")
 const OUTLINE: Shader = preload("res://src/game/shaders/outline.gdshader")
@@ -223,20 +224,6 @@ static func special(shader: Shader, parameters: Dictionary) -> ShaderMaterial:
 	material.shader = shader
 	for name: String in parameters:
 		material.set_shader_parameter(name, parameters[name])
-	return material
-
-
-## The ribbon of a shot (FxLayer.Shape).
-static func streak() -> ShaderMaterial:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = STREAK
-	return material
-
-
-## The card of a hit (FxLayer.Hit).
-static func flash() -> ShaderMaterial:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = FLASH
 	return material
 
 

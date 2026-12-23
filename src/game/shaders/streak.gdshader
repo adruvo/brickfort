@@ -1,17 +1,23 @@
 // What a toy shoots, drawn on a flat ribbon that faces the camera. Every toy has a shape and
 // a color of its own, with a dark edge so it reads on a light rug:
 // 0 dart that flies, 1 laser, 2 water drops, 3 paint and clay in blobs, 4 lightning, 5 tongue.
-// UV.y runs along the way, 0 at the target. fade runs from 1 to 0.
+// UV.y runs along the way, 0 at the target. All shots are one MultiMesh (FxCards): the color of the
+// instance and INSTANCE_CUSTOM: x = fade, runs from 1 to 0, y = style, z = length in widths, w = alpha.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 
-uniform vec3 color : source_color = vec3(1.0);
-uniform float fade = 1.0;
-uniform int style = 0;
-uniform float span = 1.0;
-uniform float alpha = 1.0;
+varying flat vec4 look;
+
+void vertex() {
+	look = INSTANCE_CUSTOM;
+}
 
 void fragment() {
+	vec3 color = COLOR.rgb;
+	float fade = look.x;
+	int style = int(look.y + 0.5);
+	float span = look.z;
+	float alpha = look.w;
 	float side = abs(UV.x - 0.5) * 2.0;
 	float along = 1.0 - UV.y;
 	float t = 1.0 - fade;

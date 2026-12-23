@@ -1,15 +1,14 @@
 // Where a shot lands, on a small card that faces the camera. One shape per kind of hit:
 // 0 star, 1 splash with drops, 2 splat, 3 spark ring, 4 cloud of a pop.
-// fade runs from 1 to 0, turn differs from hit to hit.
+// All hits are one MultiMesh (FxCards): the color of the instance and INSTANCE_CUSTOM: x = fade, runs
+// from 1 to 0, y = style, z = turn, differs from hit to hit, w = alpha.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 
-uniform vec4 color : source_color = vec4(1.0);
-uniform float fade = 1.0;
-uniform float turn = 0.0;
-uniform int style = 0;
+varying flat vec4 look;
 
 void vertex() {
+	look = INSTANCE_CUSTOM;
 	vec3 middle = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float size = length(MODEL_MATRIX[0].xyz);
 	vec3 at = middle + (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y) * size;
@@ -19,6 +18,10 @@ void vertex() {
 }
 
 void fragment() {
+	vec4 color = vec4(COLOR.rgb, look.w);
+	float fade = look.x;
+	int style = int(look.y + 0.5);
+	float turn = look.z;
 	vec2 p = (UV - 0.5) * 2.0;
 	float t = 1.0 - fade;
 	float grow = 1.0 - (1.0 - t) * (1.0 - t);

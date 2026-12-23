@@ -20,6 +20,8 @@ var _marks: Array[Node3D] = []
 var _next_wave: PackedInt32Array = PackedInt32Array()
 ## The run and the wave _next_wave was counted for.
 var _counted: Vector2i = Vector2i(-1, -1)
+## Bugs of the running wave that were out when the doors were counted last.
+var _came: int = -1
 var _rings: Array[MeshInstance3D] = []
 var _arrows: Array[MeshInstance3D] = []
 var _counts: Array[Label3D] = []
@@ -89,14 +91,19 @@ func sync(grid: TdGrid, open: Array[int], animate: bool = true) -> void:
 func count(sim: TdSim) -> void:
 	var left: PackedInt32Array
 	if sim.phase == TdSim.Phase.BUILD:
+		_came = -1
 		# The bugs of the next wave stay the same until it runs.
 		var next: Vector2i = Vector2i(sim.get_instance_id(), sim.wave)
 		if next != _counted:
 			_counted = next
 			_next_wave = SpawnQueue.doors_of(sim.plan.groups(sim.wave))
 		left = _next_wave
+	elif sim.queue.next == _came:
+		# Nobody came in since the last frame.
+		return
 	else:
 		left = sim.queue.by_entry()
+		_came = sim.queue.next
 	for entry: int in _counts.size():
 		var label: Label3D = _counts[entry]
 		label.visible = numbered and left[entry] > 0
