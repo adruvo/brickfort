@@ -1,7 +1,7 @@
 class_name GameSfx
 extends RefCounted
-## Every sound of the game, made in code: brick clicks, toy shots, bug pops and a small
-## music box tune. Sounds that can fire many times per frame are rate limited.
+## Every sound of the game, made in code: brick clicks, toy shots and bug pops. The
+## music is in MusicBook. Sounds that can fire many times per frame are rate limited.
 
 const MIX_RATE: int = 22050
 const GAP_MSEC: Dictionary[StringName, int] = {
@@ -49,79 +49,6 @@ const HAPTICS: Dictionary[StringName, Haptics.Kind] = {
 	&"win": Haptics.Kind.HEAVY,
 	&"lose": Haptics.Kind.HEAVY,
 }
-## The tune: semitone offsets from C5 per eighth note, -99 is a rest.
-const TUNE: PackedInt32Array = [
-	0,
-	4,
-	7,
-	12,
-	7,
-	4,
-	9,
-	7,
-	5,
-	9,
-	12,
-	17,
-	12,
-	9,
-	7,
-	-99,
-	2,
-	5,
-	9,
-	14,
-	9,
-	5,
-	7,
-	4,
-	0,
-	4,
-	7,
-	12,
-	11,
-	7,
-	12,
-	-99,
-]
-const NOTE_SECONDS: float = 0.27
-## The kitchen hops along in a minor key, a little faster.
-const KITCHEN_TUNE: PackedInt32Array = [
-	-3,
-	-99,
-	4,
-	0,
-	9,
-	-99,
-	7,
-	4,
-	-5,
-	-99,
-	2,
-	-1,
-	7,
-	-99,
-	5,
-	2,
-	-7,
-	-99,
-	0,
-	-3,
-	5,
-	-99,
-	9,
-	5,
-	-8,
-	-1,
-	4,
-	8,
-	11,
-	8,
-	4,
-	-99,
-]
-const KITCHEN_NOTE_SECONDS: float = 0.23
-
 static var _registered: bool = false
 ## The sounds of a fight step back when many play at once: a late wave at double speed must
 ## not become a wall of noise.
@@ -129,7 +56,6 @@ static var _gate: SfxGate = SfxGate.new(GAP_MSEC)
 ## The thread that makes the voices, -1 when they are registered.
 static var _voices_task: int = -1
 static var _voices: Dictionary[StringName, AudioStreamWAV] = {}
-static var _music: Dictionary[int, AudioStreamWAV] = {}
 
 
 static func register() -> void:
@@ -221,12 +147,6 @@ static func _take_voices() -> void:
 	_voices.clear()
 
 
-static func start_music(room: int = RoomCatalog.Room.BEDROOM) -> void:
-	if not _music.has(room):
-		_music[room] = make_music(room)
-	Audio.play_music(_music[room])
-
-
 ## Sounds on top of each other.
 static func mix(parts: Array) -> AudioStreamWAV:
 	var longest: int = 0
@@ -297,40 +217,4 @@ static func _stream(bytes: PackedByteArray) -> AudioStreamWAV:
 	stream.mix_rate = MIX_RATE
 	stream.stereo = false
 	stream.data = bytes
-	return stream
-
-
-## A quiet music box loop: plucked sine notes with a soft octave.
-static func make_music(room: int = RoomCatalog.Room.BEDROOM) -> AudioStreamWAV:
-	var kitchen: bool = room == RoomCatalog.Room.KITCHEN
-	var tune: PackedInt32Array = KITCHEN_TUNE if kitchen else TUNE
-	var seconds: float = KITCHEN_NOTE_SECONDS if kitchen else NOTE_SECONDS
-	var note_frames: int = int(seconds * float(MIX_RATE))
-	var total: int = note_frames * tune.size()
-	var samples: PackedFloat32Array = PackedFloat32Array()
-	samples.resize(total)
-	var ring: int = note_frames * 4
-	for note: int in tune.size():
-		if tune[note] == -99:
-			continue
-		var freq: float = 523.25 * pow(2.0, float(tune[note]) / 12.0)
-		var bass: bool = note % 4 == 0
-		var start: int = note * note_frames
-		for frame: int in ring:
-			var time: float = float(frame) / float(MIX_RATE)
-			var envelope: float = exp(-time * 5.0) * minf(float(frame) / 40.0, 1.0)
-			var value: float = sin(TAU * freq * time) * 0.5 + sin(TAU * freq * 2.0 * time) * 0.14
-			if bass:
-				value += sin(TAU * freq * 0.25 * time) * 0.4
-			samples[(start + frame) % total] += value * envelope * 0.2
-	var bytes: PackedByteArray = PackedByteArray()
-	bytes.resize(total * 2)
-	for frame: int in total:
-		bytes.encode_s16(frame * 2, int(clampf(samples[frame], -1.0, 1.0) * 32767.0))
-	var stream: AudioStreamWAV = _stream(bytes)
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	# The last frame, not the frame count: Godot also reads the frame at loop_end, and one
-	# past the buffer crashes on Android.
-	stream.loop_end = total - 1
 	return stream

@@ -102,6 +102,7 @@ func _ready() -> void:
 	_show_line(0)
 	UiOverlay.focus(_go)
 	Juice.fade_in(self, 0.5)
+	RoomMusic.ending()
 
 
 func _process(delta: float) -> void:

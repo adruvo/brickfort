@@ -189,8 +189,6 @@ func test_audio_has_placeholder_sounds_and_plays() -> void:
 	Audio.play_ui(&"ui_hover")
 	Audio.register(&"custom", SfxSynth.click())
 	assert_bool(Audio.has_sound(&"custom")).is_true()
-	Audio.play_music(SfxSynth.confirm())
-	Audio.stop_music()
 
 
 func test_buttons_get_ui_sounds_automatically() -> void:

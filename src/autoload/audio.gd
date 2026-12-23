@@ -1,11 +1,22 @@
 extends Node
-## Plays sounds through pooled players on the SFX and UI buses and one music player.
+## Plays sounds through pooled players on the SFX and UI buses; music is a MusicPlayer.
 ## Buttons get hover and click sounds automatically. No game rules here.
 
 const SFX_PLAYERS: int = 14
 const UI_PLAYERS: int = 4
 const LIMIT_DB: float = -1.0
-const MUSIC_FADE_SECONDS: float = 0.6
+## Moments that push the music down: how far (0..1) and for how many seconds.
+const DUCKS: Dictionary[StringName, Vector2] = {
+	&"boss_arrive": Vector2(0.6, 1.4),
+	&"boss_clear": Vector2(0.55, 1.6),
+	&"leak": Vector2(0.35, 0.3),
+	&"stomp": Vector2(0.35, 0.3),
+	&"sticker": Vector2(0.3, 0.4),
+	&"star": Vector2(0.4, 0.4),
+	&"wagon": Vector2(0.4, 1.0),
+}
+
+var music: MusicPlayer = MusicPlayer.new()
 
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
@@ -14,7 +25,6 @@ var _next_sfx: int = 0
 ## Per SFX player: it holds a sound that the fight must not cut off.
 var _sfx_kept: Array[bool] = []
 var _next_ui: int = 0
-var _music: AudioStreamPlayer
 var _ui_quiet_until_msec: int = 0
 
 
@@ -29,7 +39,11 @@ func _ready() -> void:
 		_sfx_kept.append(false)
 	for index: int in UI_PLAYERS:
 		_ui_players.append(_make_player(&"UI"))
-	_music = _make_player(&"Music")
+	music.name = "Music"
+	add_child(music)
+	# Without a sound device (servers, CI) nobody hears it, so nothing is rendered.
+	if AudioServer.get_driver_name() != "Dummy":
+		music.setup(MusicBook.themes())
 	# Placeholder sounds generated in code. Register real streams over the same names.
 	register(&"ui_hover", SfxSynth.hover())
 	register(&"ui_click", SfxSynth.click())
@@ -62,6 +76,8 @@ func play_sfx(
 		return
 	if _streams.has(sound):
 		_sfx_kept[slot] = keep
+	if DUCKS.has(sound):
+		music.duck(DUCKS[sound].x, DUCKS[sound].y)
 	_next_sfx = _play(_sfx_players, slot, sound, pitch_variation, volume_db)
 
 
@@ -74,21 +90,6 @@ func play_ui(sound: StringName) -> void:
 ## Silences UI sounds briefly, used when a screen moves focus by itself.
 func quiet_ui(seconds: float = 0.15) -> void:
 	_ui_quiet_until_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
-
-
-func play_music(stream: AudioStream) -> void:
-	if _music.stream == stream and _music.playing:
-		return
-	_music.stream = stream
-	_music.volume_db = -40.0
-	_music.play()
-	create_tween().tween_property(_music, "volume_db", 0.0, MUSIC_FADE_SECONDS)
-
-
-func stop_music() -> void:
-	var tween: Tween = create_tween()
-	tween.tween_property(_music, "volume_db", -40.0, MUSIC_FADE_SECONDS)
-	tween.tween_callback(_music.stop)
 
 
 func _play(

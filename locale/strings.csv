@@ -43,8 +43,8 @@ CREDITS_OPEN,Show,Zobraziť
 CREDITS_TITLE,Credits,Autori
 CREDITS_MADE_BY,Made by,Vytvorili
 CREDITS_MADE_TEXT,Adruvo,Adruvo
-CREDITS_ART,Art and sound,Grafika a zvuk
-CREDITS_ART_TEXT,"Every model, shader and sound is made in code for this game. No stock art, no samples.","Každý model, shader aj zvuk je pre túto hru vytvorený v kóde. Žiadne kúpené obrázky ani nahrávky."
+CREDITS_ART,"Art, sound and music","Grafika, zvuk a hudba"
+CREDITS_ART_TEXT,"Every model, shader, sound and tune is made in code for this game. No stock art, no samples.","Každý model, shader, zvuk aj melódia je pre túto hru vytvorená v kóde. Žiadne kúpené obrázky ani nahrávky."
 CREDITS_BUILT_WITH,Built with,Postavené na
 CREDITS_THANKS,Thank you for playing.,Ďakujeme za hru.
 CREDITS_LICENSES,Licenses,Licencie

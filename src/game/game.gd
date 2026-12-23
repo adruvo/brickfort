@@ -31,6 +31,7 @@ var time_boost: int = 1
 var bot: TdBot
 
 var _ticker: FixedTick = FixedTick.new(TdSim.TICKS_PER_SECOND, 40)
+var _music: RoomMusic = RoomMusic.new()
 var _lens: RoomLens = RoomLens.create(Vector2(0.03, 0.9))
 var _pause_menu: PauseMenu
 var _picker: StickerPicker
@@ -49,7 +50,8 @@ func _ready() -> void:
 	var now: int = int(Time.get_unix_time_from_system())
 	start = RunStart.create(Save.data, full_game, now, Time.get_ticks_usec() ^ (now * 1000))
 	sim = start.sim
-	GameSfx.start_music(sim.room)
+	Audio.music.prepare(MusicBook.VICTORY)
+	Audio.music.prepare(MusicBook.DEFEAT)
 	room.room = sim.room
 	add_child(room)
 	add_child(_lens)
@@ -95,6 +97,7 @@ func _process(delta: float) -> void:
 				break
 	elif bot != null and sim.phase == TdSim.Phase.BUILD and _picker == null:
 		_bot_build()
+	_music.listen(delta, sim)
 	room.hush(delta, sim.phase == TdSim.Phase.WAVE)
 	var alpha: float = _ticker.alpha() if sim.phase == TdSim.Phase.WAVE else 1.0
 	room.frame(alpha, delta)
@@ -438,6 +441,7 @@ func _finish() -> void:
 	Platform.backend.store_stats()
 	Save.save_game()
 	GameSfx.play(&"win" if book.won else &"lose", 0.0)
+	_music.end(book.won)
 	_after_outro = _show_end.bind(book)
 	var seconds: float = OUTRO_WON if book.won else OUTRO_LOST
 	room.moments.run_over(room.toy_box(), book.won)

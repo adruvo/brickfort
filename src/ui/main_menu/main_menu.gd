@@ -22,11 +22,11 @@ var _demo_badge: PanelContainer = PanelContainer.new()
 var _version: Label = Label.new()
 var _hints: HintBar = HintBar.new()
 var _hint_panel: PanelContainer = PanelContainer.new()
+var _music: RoomMusic = RoomMusic.new()
 
 
 func _ready() -> void:
 	GameSfx.register()
-	GameSfx.start_music()
 	# An old profile gets the achievements it already earned.
 	if not AchievementBook.collect(Save.data).is_empty():
 		Save.save_game()
@@ -56,6 +56,10 @@ func _ready() -> void:
 	_layout()
 	UiOverlay.focus(_next)
 	Juice.fade_in(_content, 0.35)
+
+
+func _process(delta: float) -> void:
+	_music.idle(delta)
 
 
 func _notification(what: int) -> void:
