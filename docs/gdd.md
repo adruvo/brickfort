@@ -105,7 +105,7 @@ About a third of the offered pieces carry one special stud:
 | | Bedroom | Kitchen |
 | --- | --- | --- |
 | Opens | from the start | full game, after 10 cleared waves in the bedroom |
-| Floor | a rug, warm wood, the bed | a picnic cloth on tiles, cupboards, breakfast leftovers |
+| Floor | a worn rug on boards, the bed | a checked cloth on stone tiles, cupboards, the stove |
 | Mazing rule | none: build the longest maze | conveyor belts. No brick fits on a belt. A bug walking with it is 1.8 times as fast, against it half as fast. The belts turn around after waves 4, 8, 12 and 16 |
 | Own bugs | spider, dust bunny, wasp | roach, fruit fly, snail |
 | Boss | the ant queen: lays ants | the roach king: his stomp knocks toys over for 3 seconds |
@@ -118,7 +118,7 @@ to build for both directions.
 | | Bathroom | Attic |
 | --- | --- | --- |
 | Opens | full game, after 10 cleared waves in the kitchen | full game, after 10 cleared waves in the bathroom |
-| Floor | a tufted bath mat on pink tiles, the tub, ducks, a toothbrush glass | a patchwork quilt on dark boards, boxes, a trunk, an open hatch, evening light |
+| Floor | a bath mat on worn tiles, the tub, a razor and a brush | a patched quilt on dark boards, trunks, covered furniture, an open hatch |
 | Mazing rule | a pipe with two ends. A bug that steps on one end comes out at the other, so the pipe is a shortcut right through the maze. No brick fits on an end. One of three floors per run | the toy box stands in the middle. The second hole is at the bottom, so bugs come from both sides and the way has to wind around the box like a snail shell |
 | Own bugs | silverfish, woodlouse | firefly, long-legs |
 | Boss | the centipede: six tail pieces follow it, and while one is left the head feels only 30% of the damage | the stag beetle: lowers its horns and charges; whoever holds it ends the charge |
@@ -165,6 +165,7 @@ the next one closer. Nothing of this is hidden:
   health (40% of it in wave 1, all of it from wave 10 on), on the steps above 65%. In return the
   first waves (`FirstWaves`: seven in the bedroom, five in the other rooms) have more bugs that
   come faster: a crowd to shoot at from the first toy on, not six ants in a row.
+  Wave 17 of the kitchen is eased there as well: 26 fruit flies in two groups instead of 36 in one.
 - **Something to decide in every wave.** Three things a new player can do before there are
   coins for many toys:
   - *Luggage* (`LuggageCatalog`, waves 1 to 10, steps 0 to 2). A few bugs carry something, and it
@@ -181,7 +182,7 @@ the next one closer. Nothing of this is hidden:
 - **Why it was lost.** The results of a lost run name the bugs that got through and the one
   thing worth trying next: shooters for flyers, robots for armor, a longer way, spare coins,
   upgrades (`RunReview`).
-- **Teddy's parcel.** Every lost run puts one gift into the parcel for the next run in that
+- **The parcel.** Every lost run puts one gift into the parcel for the next run in that
   room: 2 bricks, 60 coins, a sticker, 5 lives. The results and the room select screen list
   them, a button leaves the parcel closed, the first win ends it (`HelpParcel`). Step 0 only.
 - **What is next.** The results show how many stars are missing to the next unlock.
@@ -224,7 +225,10 @@ Opens per room with its first win. It does not repeat the twenty known waves: th
 with 420 coins, 6 bricks and a sticker, every wave climbs like 1.6 normal ones, a sticker
 comes after every second wave, the boss in wave 10 and then every 5 waves, with a second one
 from wave 20. From wave 10 on the late waves return in a new order with 9% more bugs and 2% more
-pace per wave. Health follows the curve of the normal run without an end, and after wave 10 the bugs
+pace per wave. No wave gets more than 1.7 times the bugs it is made of: from wave 18 on the rest comes
+as health, so a late wave is hard and not only a heap. A toy with all its upgrades can be wound tighter:
+10% stronger per turn, ten turns, 150 coins for the first and 75 more for each one after it, so
+late coins have a use. A drum has nothing to wind. Health follows the curve of the normal run without an end, and after wave 10 the bugs
 get used to being slowed, held, pushed and punched (4% per wave), so no trick holds forever.
 The careful bots clear 10 to 15 waves on average, in 10 to 20 minutes; the best run got to wave 26.
 
@@ -244,7 +248,7 @@ hint pays two. Hints come in steps: first the idea, then one spot after the othe
 
 The page is a path, not a wall of locks. The box that is next lies open on the left (`PuzzleCard`):
 its floor, what it is about, which bugs come, what is in it and what it pays, and one button plays it.
-The boxes stand in rows by room. One that is still wrapped can be looked at as well: its card says
+The boxes stand in rows by room. One that is still locked can be looked at as well: its card says
 which boxes to solve first.
 
 | # | Box | Idea |
@@ -326,7 +330,7 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | Marble cannon | 90 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, flyers at 75% strength, goes through armor; bugs in its whirl wobble at 75% speed | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
 | Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
-| Surprise box | 100 | boing! The lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
+| Surprise box | 100 | the lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
 | Modelling clay | 70 | lays up to 3 sticky lumps on the way in reach; whoever steps into one is held for a moment. Ground only | Sticky clay: 4, later 5 lumps that hold longer | Cracker clay: the lumps go off and hurt the group |
 | Magnifier | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
 | Toy train | 130 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
@@ -454,15 +458,24 @@ a placement is refused.
 
 ## Look and sound
 
-- Low-poly 3D, a fixed tilted camera, all meshes generated in code. Glossy plastic bricks
-  with studs. Bedroom: a woven rug with a window light patch, wooden boards, the bed, the
-  red toy box. Kitchen: a picnic cloth on blue tiles, cupboards, a picnic basket, fruit,
-  cereal and a spoon.
-  Garden: a sandpit with a wooden frame on a sunny lawn. Bathroom: a bath mat on pink and white tiles, the tub, rubber ducks,
-  a brass pipe. Attic: a patchwork quilt in low evening light, boxes, a trunk, an open hatch.
+- **Night in the room.** A real room after dark, seen like a photo of a miniature: one warm lamp and
+  moonlight, nothing flickers. The rug is the brightest and clearest place, the room around it is dim
+  but has depth and things to find. For grown-up players: no smiles, no candy colors, no blood.
+- 3D with a fixed tilted camera, all meshes and shaders generated in code. The bricks are old: dull
+  colors, scratches, chipped edges, dust. Six colors that also differ in brightness, and each has its own stud
+  (plain, ring, slot, cross, hole, triangle), so they can be told apart without color.
+- The toys were played with by three generations: chipped tin, brass, turned wood, cracked clay. Every
+  one stands on a round foot, gold or silver by its branch.
+- The bugs are real insects: jointed legs, feelers, wing cases, a dark edge so they stand out from
+  bricks and toys at once.
+- Bedroom: a worn oriental rug, dark panelling, the lamp over the rug, the moon in the window. Kitchen:
+  a checked cloth on stone tiles, old cupboards, a stove, a cellar lamp. Bathroom: a bath mat on
+  worn tiles, the tub on its feet, a cold lamp over the mirror, a frosted window. Attic: a patched quilt on raw boards,
+  trunks and covered furniture under the rafters. Garden: a blanket on the grass, a lantern on the
+  fence, the hedge and one lit window of the house.
 - **Bugs first while a wave runs.** Bricks, toys and the floor lose color and light for the
   time of the wave and get them back after it (the global shader value `calm`). Bugs keep their
-  colors and are cut out like stickers: a dark line and a cream rim, champions with a golden
+  colors and are drawn with a dark edge, champions with a golden
   line, bosses with a red rim and their health in the tray.
   A bug in a crowd has no health bar (champions and bosses always have theirs), and effects get
   smaller and fainter the more bugs are on the rug.
@@ -472,8 +485,8 @@ a placement is refused.
 - **No bug walks unseen.** A bug behind a toy or a brick shines through it as a flat sticker with a
   dark edge (`xray.gdshader`). Over every door stands how many bugs still come through it, before a
   wave all of the next one; the door fades when nobody comes any more.
-- Palette: cream paper UI, ink plum text, brick red for the main action, toy primaries on
-  the rug. Font: Fredoka.
+- Interface: thin and sober. Slate panels, bone text, lamp gold for the main action and the focus, brick
+  red for warnings. Font: Overpass.
 - A brick drops, squashes, puffs dust and clicks. Toys turn, recoil and wobble. Bugs move
   their legs and wings, get a little lighter when hit and pop into bits.
 - The picture never shakes. While a wave runs the camera stands still: a hit is shown by the thing
@@ -486,7 +499,7 @@ a placement is refused.
 - The big moments are marked: an upgraded toy hops and turns once around under a beam of
   gold and three rising glass notes; a boss arrives with two deep drum hits, a red ring and
   dust at its door; a felled boss stops time for a fifth of
-  a second (`HitStop`) and throws confetti; a cleared wave throws confetti over the toy box
+  a second (`HitStop`) and throws scraps of paper; a cleared wave throws them over the toy box
   (more and with a chord after a boss wave). In the closing scene every window rings its own
   note as it lights, golden ones sparkle, fireflies drift over the lawn and the camera comes
   slowly closer.

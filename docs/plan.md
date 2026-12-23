@@ -34,6 +34,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5n. Look 0.13.0 | toys with names and a card before a coin is spent, bugs told apart on a phone, a lost room that shows what went wrong, a wave note that helps | done |
 | 5o. Calm and names 0.14.0 | the side tray names every toy and says what helps against a bug, no bug walks unseen, nothing large moves without a reason | done |
 | 5p. The first ten minutes 0.15.0 | full first waves with luggage, flicks of the player, heaps as numbers, a puzzle page that says what is next, one speed control, faster sim and drawing | done |
+| 5q. Night in the room 0.16.0 | one look for the whole game: rooms after dark, old toys, real insects, a sober interface; endless with room to breathe | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -268,6 +269,37 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.16.0
+
+The seventh round: one look for the whole game, "Night in the room". A real room after dark with one warm
+lamp and the moon, worn bricks, old toys, insects like insects, a thin sober interface. The bright look is
+gone from the code. Rules, saves, stars and names count as before.
+
+Played at 1920x1080 in one sitting on one save (`tools\autoplay.cmd 1920x1080 story`): from the first
+launch through all five rooms to the ending, then endless to wave 28. The ten worst things were:
+
+1. The ending had black blocks behind the trees, flat yellow windows and grass in straight rows. **Fixed**.
+2. The hedge of the garden was a wall of black balls. **Fixed**: leaves.
+3. A bug that was cold turned bright blue, a new animal in every late wave. **Fixed**: hoarfrost.
+4. A beaten boss hung on the summary crossed out in red ink. **Fixed**: it is pinned like in a collection.
+5. A beaten boss threw paper over half the rug in the middle of a fight. **Fixed**: half of it, darker.
+6. The moon of the kitchen stood behind the letters of the title. Fixed on the way.
+7. The cards of the bosses said the name twice. Fixed on the way.
+8. In late endless waves the best corner is so full of toys that single toys are hard to tell apart.
+9. In a room without many toys a third of the side tray is empty.
+10. The rooms in the menu and on the cards of the rooms are fixed scenes, they do not show the player's maze.
+
+- Rooms: each has its own lamp, moon and furniture (`RoomLight`, `RoomAir`), the rug is the brightest place.
+- Bricks: colours far apart in brightness, and a sign on the studs of each colour for colour-blind players.
+- Interface: Overpass with all Slovak letters (OFL, in the credits), `PageHead`, thin frames, no presents.
+- First use of an effect held the picture for up to 28 ms while its shader was compiled. `FirstDraw`
+  draws every hidden material once as a speck while the room opens.
+- Kitchen wave 17 is easier on steps 0 to 2, where it stopped players with few toys.
+- Endless: at most 1.7 times the bugs, the rest of the growth is health; a finished toy can be wound up
+  tighter for coins, up to ten times.
+- Sounds of the fight are left out instead of cut off when every player is busy (the crackle of late fights).
+- The hands of the flicks have a word under them.
 
 ## Done in 0.15.0
 

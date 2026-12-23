@@ -144,7 +144,8 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 - The smallest font in the theme is 24 px, which is 16 px on a 1280x800 screen. A test
   enforces it.
 - `ThemeBuilder` builds the theme in code from `Palette`; `tools/build_theme.cmd` saves it
-  to `src/ui/theme/main_theme.tres`, the project default theme. Font: Fredoka (OFL).
+  to `src/ui/theme/main_theme.tres`, the project default theme. Font: Overpass
+  (OFL), one variable file for every weight; `ThemeBuilder.slim()` is the narrow cut for tight places.
 - Every screen works with keyboard, gamepad, mouse and touch: a first focus is set on
   open, focus states are visible, `UiOverlay` locks the screen below a modal and gives the
   focus back on close. In a run `Game.keep_focus()` hands the focus to the first control on
@@ -165,7 +166,7 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 `DevTools` reads arguments after `--` and attaches a tool node from `tools/`:
 `--autoplay=smoke|play|demo|looks|moments|gallery|padwin|endgame` (scripted playtest with screenshots; `endgame` walks the pages of a long-played save, the garden boss, a weekly run, endless wave 31 and the end of the demo; `moments` runs with
 `--fixed-fps 60` and saves every second frame of the entry marker while building and as a wave
-starts, an upgrade, a boss arriving and falling and the confetti, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
+starts, an upgrade, a boss arriving and falling and the paper scraps, with a contact sheet per moment in `out/autoplay/moments`) , `--bench=N` (performance
 bench with N bugs) and `--sfx-probe` (every sound by numbers and an offline mix of many pops,
 `tools/sfx_probe.gd`). The `moments` run also records pops in a crowd.
 The `tools/`, `test/`, `docs/`, `ci/` folders and gdUnit4 are excluded from exports.
@@ -244,18 +245,21 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                share of the free screen above the rug, and all that is left over
                                goes there too
     RoomMoments                the big moments: dims or lifts the light, comes closer once the run is over, rings and
-                               confetti; with reduced motion only light, rings and confetti;
+                               paper scraps; with reduced motion only light, rings and scraps;
                                `night_share()` is the dark after a loss, drawn by `RoomLens`
-    RoomLight, RoomAir         the sun and the time of day of each room, dust in the light, shafts of
-                               sun (high quality only)
-    RoomBackdrop, WallKit      the walls as big as a house and what hangs on them: windows with a sky,
-                               curtains, shelves; in the garden hedges, trees and the family house.
+    FirstDraw                  draws every hidden material and the digits once as specks while the room
+                               opens, then frees itself: a shader compiled in the middle of a wave
+                               held the picture for up to 28 ms
+    RoomLight, RoomAir         the one lamp of each room and the moonlight, dust in the light, shafts
+                               of moonlight (high quality only)
+    WallKit                    the walls as big as a house and what hangs on them: windows with the
+                               night outside, curtains, shelves; in the garden the hedge and the house.
                                `sink()` lowers the walls behind the rug in a landscape run, so that
                                the window is on the screen; the menu puts them back
-    RoomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
+    RoomDecor, BedroomDecor, KitchenDecor, BathroomDecor, AtticDecor, GardenDecor   what stands around it
                                (the bedroom door stays shut until bugs come through it)
-    RoomDressing, DecorProps   the second layer of things off the rug that gives each room its story;
-                               a smaller set for portrait in the two strips beside the rug (`orient`)
+    FloorFinds, RoomProps      what lies on the floor off the rug and gives each room its story; a
+                               smaller set for portrait in the two strips beside the rug
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
@@ -265,7 +269,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                is up, range ring, cursor. The foot of a toy stands still in a wave. No node
                                per toy: `ToyBatches` draws all feet and heads of a model at once
     ToyShots                   the shape and color of the shot of every toy
-    EnemyLayer                 one MultiMesh per bug model with an outline pass and one more that draws a
+    EnemyLayer                 one MultiMesh per bug model with an ink pass and one more that draws a
                                bug through what hides it (`xray.gdshader`: bugs write 1 into the
                                stencil, toys and bricks 0, the pass draws where something nearer
                                lies). Health bars per bug, none in a crowd. In a crowd bugs are drawn smaller, in two files, light and dark in
@@ -277,10 +281,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                in the sim are the same
     BugGangs, GangBadges       a heap of one kind as one bigger bug with a number
     LuggageLayer, LoadShots    what bugs carry, and what happens when they lose it
-    FlickHand, FlickAim        the glove that points at the bug a flick would hit, and which one that is
+    FlickHand, FlickAim        the jointed wooden hand that points at the bug a flick would hit, and which one that is
     ToyTags                    how many bugs every toy popped, for a few seconds after a wave
     GoneBugs                   the last moment of a bug that popped
-    FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
+    FxLayer                    pooled tracers, beams, rings, bursts, paper scraps, projectiles,
                                effects on a beat (`later`); shots, hits and rings are three pools of
                                `FxCards`, one draw call each; small hits come at most every `HIT_REST` in one cell;
                                pops have pools of their own and a floor
@@ -306,7 +310,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
                                when room is short. Tall phones show the names, and so do the narrow
-                               niches beside the rug: on a paper label of two lines, with letters of
+                               niches beside the rug: on a dark label of two lines, with letters of
                                one size for all (`ToyButton.letters_for`). The toys of a puzzle
                                box stand in one row there (`boxed`). `peeked` says which
                                toy is under the pointer, the finger or the focus
@@ -314,7 +318,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                coin is spent
     TowerPanel                 the toy the player tapped
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
-                               way, stickers of the run, on a paper note; in portrait the cards grow to
+                               way, stickers of the run, on a dark note; in portrait the cards grow to
                                the height the tray leaves free, and in the build phase the note
                                stands beside the start button (`low`); the stickers wrap into rows,
                                so the tray never grows over the rug. `BugFacts` says for each bug its
@@ -347,18 +351,20 @@ MainMenu                       NextCard (the next goal), four MenuTile, three ic
                                pictures and names line up), the picture of one unlock
   PuzzleCard, PuzzleTile       the box the player looks at, big, and one box on the shelf
   MenuPage                     base of PuzzleScreen, ChallengesScreen and AchievementsScreen
-  BrickHeader                  the head of every panel as a toy brick in the color of the page (`dress`)
+  PageHead                     the head of every panel: the title over a thin line in the color of the page (`dress`)
                                and the headings inside a page (`section`)
 ```
 
-All meshes are generated by `MeshKit` (vertex colors, no textures); shaders are in
-`src/game/shaders/` (glossy opaque plastic with a fresnel rim, its see-through twin for ghosts, woven rug, bath mat, quilt, wood boards, animated
-bug legs and wings driven by per instance data, range circles with a dark rim and turning
-dashes, path chevrons with a dark edge, soft shadows under shots in flight, a vignette that
-darkens the corners of the room view). `MeshKit.finish()` says what a part is made of (plastic, tin,
-wood, cloth, lamp): it is stored in the alpha of the vertex color and read by `plastic.gdshader`.
-`room.gdshaderinc` holds what all surfaces of a room share: the patch of sunlight on the floor, the
-tint of sun and shade, and a map of the bricks and toys for contact shadows (`GameMaterials.show_map`).
+All meshes are generated by `MeshKit` (vertex colors); shaders are in
+`src/game/shaders/`. `surface.gdshader` is the one opaque material of bricks, toys and furniture:
+`MeshKit.finish()` says what a part is made of (old plastic, brass, tin, steel, wood, cloth, stone, wax, lamp), it is
+stored in the alpha of the vertex color. Wear, scratches, dust and rust come from one small texture with four kinds of noise,
+`assets/textures/grain.png`, made by `tools\build_grain.cmd`. `bug.gdshader` moves legs and wings by per instance
+data, `ink.gdshader` is the dark edge of bugs and toys, `rug.gdshader`, `ground.gdshader` and `wall.gdshader` draw
+the rugs, floors and walls with a style per room.
+`night.gdshaderinc` holds the light all surfaces share: how the lamp falls off, the moon and its patch from the window,
+two small lights per room and a map of the bricks and toys for contact shadows (`GameMaterials.show_map`).
+The global value `lit` turns lamp and moon down after a loss. Nothing in the light flickers.
 Room materials are made per room: call `GameMaterials.use(room)` first. Shots are ribbons
 (`streak.gdshader`) and hits are flat pictures (`flash.gdshader`), each with a style per toy. `calm.gdshaderinc` holds the global value
 `calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds and the music box loop are
@@ -366,8 +372,9 @@ synthesized: `SfxVoice` builds one sound from layers with a fixed peak, `ToyRoom
 voices of toys, bugs and bosses and the big moments (an upgrade, a boss at the door, a
 cleared wave, the windows of the house), `GameSfx` registers and plays them. `SfxGate` keeps
 the gap of each sound, gives the fight five starts per 100 ms (three of them at most for shots
-and hits, so pops find room) and turns the crowd down; `Audio` gives a new sound a free player
-first and never cuts a moment (a sound without a gap) for one of the fight. The master bus has a limiter.
+and hits, so pops find room) and turns the crowd down; `Audio` gives a new sound a free player.
+When all 14 are busy a sound of the fight is left out: one cut off in its middle clicks, and many of
+them crackled in late waves. A moment (a sound without a gap) always finds a player. The master bus has a limiter.
 
 ### Orientation
 

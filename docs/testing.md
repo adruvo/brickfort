@@ -129,7 +129,7 @@ tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offer
 
 Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
 around a few upgraded toys, `novice` looks one step ahead, saves badly and takes the first
-sticker, `careless` drops bricks anywhere. Runs use 12 threads; every run has its own seed.
+sticker, `careless` drops bricks anywhere. Runs use at most 4 threads; every run has its own seed.
 
 Won runs of 64 per cell on 2026-12-14, everything unlocked, seeds 1000 to 1063, in percent,
 `mazer / focus`:
@@ -163,6 +163,12 @@ Endless, 48 runs of `mazer` / `focus` per room, cleared waves on average: bedroo
 kitchen 11 / 14, bathroom 12 / 13, attic 11 / 12, garden 15 / 10. The best run reached wave 26.
 With the new toys one run had come to wave 29, so health after wave 10 now grows by 8% per
 wave on top of the curve instead of 5%.
+
+0.16.0, kitchen with the toys of the start (`48 kitchen mazer free`, the same for `focus`, `novice`), same
+seeds as 0.15.0: lost in wave 17 went from 13 to 2 runs, 8 to 5 and 4 to 2, won from 20 to 27, 31 to 37
+and 10 to 10 of 48. Step 4 is the same run for run. Endless with the cap of 1.7 times the bugs and the
+turns (`8 endless rooms`, cleared waves, 0.15.0 / 0.16.0): `mazer` 13.8 / 13.6, `focus` 13.9 / 12.5. `focus`
+puts coins into turns that it used to save for a new toy.
 
 `tools\balance.cmd` gains little from its threads. Many runs are several times faster as several
 processes with `threads-1` and different seeds (`seed-N`).
@@ -364,6 +370,9 @@ is wider than its box, so cut text is found by numbers as well as by eye.
   and a sticker on the way and expects a win.
 - `touch` sends a mouse motion between finger down and finger up. Windows does that for a resting
   pointer, and a tap on a button was lost now and then because of it.
+- Every walk lets the real mouse through its window (`WINDOW_FLAG_MOUSE_PASSTHROUGH`). The pointer of
+  the person at the PC could move over the window between the press and the release of a click of the
+  walk, and that click was lost.
 
 The bot only decides what to build in the long run; the first bricks, toys, menus and
 dialogs are driven by input events like a player's.
@@ -380,12 +389,17 @@ godot --headless --path . -- --sfx-probe
 
 `tools/sfx_probe.gd` prints peak, clipped samples, length and the last sample of every sound,
 then mixes three busy moments offline the way the game plays them (the gate of `SfxGate`, eight
-players that take a free one first and never cut a moment): 50 pops in one tick after a
+players that take a free one first and never cut a moment; since 0.16.0 fourteen): 50 pops in one tick after a
 firecracker, 50 pops over a second at 3x with eight toys firing, a boss popping among 20 bugs
 before the wave is cleared. It prints starts, refused sounds, the most starts in 100 ms, the peak
 of the mix and the sounds cut off early. On 2026-12-19 (0.9.4): loudest sound 0.74, mix peaks
 0.50 / 0.56 / 0.58, nothing over the -1 dB limiter, at most 5 starts per 100 ms, nothing cut off
 (before the gate: 14 starts per 100 ms and 55 sounds cut off, the boss pop among them).
+
+What crackled in late fights was not in these numbers: a sound of the fight that took the player of
+another one cut it off in the middle of its wave, which is a click. Since 0.16.0 `SfxGate.pick` gives
+sounds of the fight only a free player and leaves them out when there is none, the crowd plays 11 dB
+lower and the output buffer is 40 ms, so that a busy PC does not run it dry.
 
 ## Pace of the first run
 
@@ -523,6 +537,22 @@ frame is no better. In the worst frames of separate runs the sim took at most 2.
 the rest is outside our scripts, most likely waiting for a core. The goal of 5 ms on the phone profile was
 not met in this hour by either version. Headless, 300 bugs: a step of the sim 1.10 ms before and 0.86 now,
 the bug layer 1.19 and 1.10 at 60 fps.
+
+On 2026-12-23 for 0.16.0 (night look, `FirstDraw`), 0.15.0 / 0.16.0 in turns, three rounds, uncapped, PC
+load 11 to 44%, 14 to 16 Godot processes. All of them were held to 8 of 16 threads at a low priority, so
+compare the rows of one profile and not these numbers with others:
+
+| Profile | Average ms, median of 3 | p95 ms | Worst frame ms, median and most | Draw calls |
+|---|---|---|---|---|
+| desktop 0.15.0 | 4.73 | 6.84 | 31.6, 34.1 | 293 to 308 |
+| desktop 0.16.0 | 4.15 | 6.40 | 8.0, 9.2 | 276 to 283 |
+| phone 0.15.0 | 6.46 | 8.40 | 31.5, 31.6 | 292 |
+| phone 0.16.0 | 6.33 | 8.22 | 9.9, 10.2 | 279 |
+
+The bench now takes its four worst frames apart (sim, view, draw, gpu, everything else). The frames of 14
+to 34 ms were all "else" and always the same ones: the first alarm ring, marble, paper scrap and digit,
+whose shaders the driver compiled right then. `FirstDraw` draws them once while the room opens. The goal
+of 5 ms on the phone profile is still not met: sim and view scripts alone take 3.4 ms of it.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
