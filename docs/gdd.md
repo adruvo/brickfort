@@ -12,7 +12,8 @@ box, and the toys you stand on the bricks shoot.
 2. **Clear at a glance.** One screen, one rug, bright toys on bright bricks, dark bugs.
    A wave is readable on a phone held in one hand.
 3. **A toy room, not a war.** Tin soldiers, a water pistol, paper planes. Bugs pop, nobody
-   dies. Sounds are clicks, plinks and a music box.
+   dies. Sounds are clicks, plinks and old toys, the music is a worn
+   music box in a room after dark (`docs/music.md`).
 4. **Fair money.** Free to try on phones, one purchase unlocks the rest. No ads, no timers,
    nothing random for money.
 
@@ -82,6 +83,8 @@ build phase                               wave
 - News, tips, refusals and the health of a boss share one lane on top of the tray, so nothing
   ever covers the rug (`TrayBoard`). The length of the bugs' way stands on the tray next
   to three arrows, and shows the change while a brick is held: it is what a maze is about.
+- The tray is read in one look: the next wave, the toys as pictures with their price, the button. While a
+  wave runs only the bugs that are left are shown. The words are on the card of a toy or a bug.
 - The shop shows only toys the player has. Few toys get big tiles, up to 14 still fit. A toy
   the coins do not reach has a pale tile and a red price, its picture stays readable.
 - Bricks are placed only between waves, so the path never shifts under walking bugs.
@@ -299,6 +302,48 @@ and an empty floor loses too. `tools\puzzle_lab.gd` found the solutions and the 
 bugs: at most 3 of 100 random layouts win (8 in the first three boxes), and at most a third of
 the layouts that only look for the longest way (40% in the first box, which teaches it).
 
+## Dares
+
+Before a wave (from wave 3 on, in an endless run from wave 2, never before a boss) one dare lies over the start
+button: the wave gets harder in one way, and a gift is there if no bug gets in (`DareCatalog`, `TdDares`).
+Leaving it costs nothing. It can be taken and put back until the wave starts.
+
+| Dare | The wave |
+| --- | --- |
+| hurry | bugs 45% faster |
+| crowd | twice as many bugs |
+| shells | bugs with 70% more health |
+| short arms | every toy reaches one cell less far |
+| champions | every third bug is a champion |
+| hands off | no flicks |
+
+Gifts: 16 coins and 2.4 more per wave (60% of it for hands off), one more brick, two lives, or now and then a
+sticker. Which dare and gift come follows from the seed of the run and the wave alone, in a random stream of
+its own, so a daily run has the same dares for everybody and a run that leaves them is not changed at all.
+Profiles that never cleared five waves see none: a first evening is full without them.
+
+A bot that takes every dare after a wave without a leak keeps 70 to 100 percent of them and wins a little less
+often than one that takes none (84 against 90 percent of the runs on step 0): they are a bet, not a gift.
+
+What it asks: is this maze good enough today, and against these bugs? Fast ants before a long maze are free money,
+a crowd of flyers is not.
+
+## Keepsakes
+
+The first win in a room gives an old thing out of it. One may be taken along into a normal run; each gives
+something and takes something, so a room that is known asks for another way to play (`KeepsakeCatalog`). A win with
+a keepsake puts a star on it for that room: twenty-five in all.
+
+| Keepsake | From | Gives | Takes |
+| --- | --- | --- | --- |
+| skeleton key | bedroom | a kept dare pays double | 12 coins for every dare that is left |
+| shopping list | kitchen | toys cost 30% less | upgrades cost 35% more |
+| tin bucket | bathroom | one more brick after every wave | half of the coins for a cleared wave |
+| old photograph | attic | two stickers of an offer instead of one | the run starts with 6 lives |
+| glass marble | garden | every toy hits 30% harder | only two toys of a kind |
+
+Daily, weekly and endless runs go without, so their scores stay comparable.
+
 ## Weekly run
 
 Beside the daily run: one seed, one room and 2 or 3 rule twists per ISO week, the same for
@@ -425,6 +470,9 @@ fancy bricks 12, drum 12, surprise box 14, modelling clay 14, sticker sheet B 15
 run usually pays for the first unlock, so the first reward comes within minutes; inside a
 run the first sticker comes after wave 2, about two minutes in.
 
+The shelf is a piece of furniture with every toy, brick and sheet standing on it. What is not owned yet stands in
+the dark with its price; the chosen thing turns slowly.
+
 ## After a run
 
 The results name what is new (the kitchen, the next difficulty step) and open the
@@ -512,7 +560,7 @@ a placement is refused.
   whistle, a croak. Bugs pop by family (pip, tick, puff, crack, buzz, squish, zip), every boss
   has a call when its wave starts (`ToyRoomSounds`). Every sound has a fixed peak, the same sound
   cannot repeat faster than its gap, and the more plays at once the quieter each one gets, so
-  a late wave at 2x speed does not become noise. The music is still the music box loop. Reduced motion turns off hit-stop, drops and wobble.
+  a late wave at 2x speed does not become noise. The music is composed for the game (`docs/music.md`). Reduced motion turns off hit-stop, drops and wobble.
 
 ## Next
 

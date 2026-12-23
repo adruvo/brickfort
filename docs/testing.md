@@ -124,6 +124,8 @@ tools\balance.cmd 96 novice free rooms   a new player with the starting toys
 tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
 tools\balance.cmd 64 without-jack        is a toy worth its place?
 tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots (bought every second time)
+tools\balance.cmd 48 dares rooms           the bots take a dare after a wave without a leak; how many are kept
+tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
 ```
 
@@ -311,6 +313,7 @@ tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
 tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, offers, a fight, its loss; a boss and a win
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
+tools\autoplay.cmd 390x844 dares           the keepsakes, a dare before, taken, in the wave and after it (also dares-sk)
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
@@ -552,7 +555,20 @@ compare the rows of one profile and not these numbers with others:
 The bench now takes its four worst frames apart (sim, view, draw, gpu, everything else). The frames of 14
 to 34 ms were all "else" and always the same ones: the first alarm ring, marble, paper scrap and digit,
 whose shaders the driver compiled right then. `FirstDraw` draws them once while the room opens. The goal
-of 5 ms on the phone profile is still not met: sim and view scripts alone take 3.4 ms of it.
+of 5 ms on the phone profile was not met in that hour: sim and view scripts alone took 3.4 ms of it.
+
+On the evening of 2026-12-23 for 0.17.0, 0.16.0 / 0.17.0 in turns, three rounds, uncapped, PC load 7 to 50%,
+4 Godot processes, both held to 8 of 16 threads at a low priority. The PC was much less busy than before, so
+0.16.0 itself is faster here than in the table above:
+
+| Profile | Average ms, median of 3 | p95 ms | Worst frame ms, median and most |
+|---|---|---|---|
+| desktop 0.16.0 | 3.78 | 5.37 | 6.4, 7.4 |
+| desktop 0.17.0 | 3.70 | 5.15 | 6.5, 7.1 |
+| phone 0.16.0 | 3.49 | 4.95 | 7.0, 7.1 |
+| phone 0.17.0 | 3.35 | 4.54 | 6.3, 8.4 |
+
+On this PC the phone profile is under 5 ms and no frame is near 25 ms. A real phone was not measured.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms

@@ -71,6 +71,14 @@ func _gallery(only_rooms: bool = false) -> void:
 		SceneRouter.go_to_menu()
 		await _wait(3.0)
 		await _shot("menu_%s" % RoomCatalog.IDS[room])
+	# Half of the shelf is owned, some stars are left.
+	Save.data["unlocked"] = Array(MetaCatalog.ids()).slice(0, 9)
+	Save.data["profile"]["stars"] = 15
+	SceneRouter.go_to_menu()
+	await _wait(1.5)
+	await _press("Shelf")
+	await _wait(1.0)
+	await _shot("shelf_half")
 
 
 ## A heavy wave frame by frame: only what is hit may move, never the whole picture. Run it with
@@ -228,6 +236,54 @@ func _gallery_win() -> void:
 	await _shot("win_moment")
 	await _wait(6.0)
 	await _shot("win_results")
+
+
+## The dare before a wave, taken, held and lost, and the keepsakes on the room select screen.
+func _gallery_dares() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	for id: String in RoomCatalog.IDS:
+		Save.data["rooms"][id] = {"best_wave": 20, "wins": 1, "rung": 0}
+	Save.data["profile"]["best_wave"] = 20
+	MetaProgress.mark_keepsake(Save.data, 0, KeepsakeCatalog.Keepsake.LIST)
+	SceneRouter.go_to_menu()
+	await _wait(2.5)
+	await _press("Rooms")
+	await _wait(1.0)
+	await _shot("keepsakes")
+	await _press("Keepsake2")
+	await _wait(0.4)
+	await _shot("keepsake_list")
+	RunRequest.reset()
+	RunRequest.room = RoomCatalog.Room.BATHROOM
+	RunRequest.keepsake = KeepsakeCatalog.Keepsake.KEY
+	RunRequest.forced_seed = ROOM_SEED
+	SceneRouter.go_to_game()
+	await _wait(2.0)
+	var game: Game = _game()
+	if game == null:
+		return
+	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+	for wave: int in [4, 8]:
+		_quiet_waves(game, bot, wave)
+		bot.play_build(game.sim)
+		game.build.reset()
+		game.build.changed.emit()
+		await _wait(0.8)
+		_expect(game.hud.dare.visible, "a dare lies over the start button")
+		await _shot("dare_%d" % wave)
+		await _click(_center(game.hud.dare))
+		await _wait(0.4)
+		_expect(game.sim.dares.taken, "a click takes the dare")
+		await _shot("dare_%d_taken" % wave)
+		game.start_wave()
+		await _wait(2.0)
+		await _shot("dare_%d_wave" % wave)
+		while game.sim.phase == TdSim.Phase.WAVE and not _failed:
+			game.fast_forward(60)
+			await _wait(0.05)
+		await _wait(0.4)
+		await _shot("dare_%d_done" % wave)
 
 
 ## The card of a toy with all fourteen on sale: by finger, mouse and pad, with bricks on offer,

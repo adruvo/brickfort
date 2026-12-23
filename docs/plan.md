@@ -35,6 +35,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5o. Calm and names 0.14.0 | the side tray names every toy and says what helps against a bug, no bug walks unseen, nothing large moves without a reason | done |
 | 5p. The first ten minutes 0.15.0 | full first waves with luggage, flicks of the player, heaps as numbers, a puzzle page that says what is next, one speed control, faster sim and drawing | done |
 | 5q. Night in the room 0.16.0 | one look for the whole game: rooms after dark, old toys, real insects, a sober interface; endless with room to breathe | done |
+| 5r. Music and bets 0.17.0 | own music in layers for every room, dares and keepsakes, a calm tray, a real toy shelf, woven rugs, toys with outlines of their own | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -269,6 +270,59 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.17.0
+
+### What is new in hour two and hour five
+
+Before 0.17.0 the answer was: another room, another toy, a higher step. New things to have, but the same decision
+every wave: where does this brick go, which toy next. What the neighbours do:
+
+- **Emberward** also builds the maze from given pieces. What keeps a run fresh there are finds that change its
+  rules and choices between the fights, not only during them.
+- **Thronefall** lets the player choose a weapon and perks before a level, and rules that make it harder for a
+  better score. The same map is played again as another problem.
+- **Bad North** makes every step a bet: this island pays more and may cost a squad.
+
+| Candidate | For | Against | |
+| --- | --- | --- | --- |
+| Dares: a harder wave for a gift, one per wave | a real choice every wave that depends on the maze that stands; can be left; cheap to read | one more row in the tray | **built** |
+| Keepsakes: one thing with a gift and a price per run | another way to play a known room, a goal for hour five (25 stars) | has to be balanced five times | **built** |
+| Neighbour effects between toys | much to discover while building | every old result, puzzle and balance number changes; hard to show on a phone; the stickers already do a part of it | no |
+| A long night: all five rooms in one run | a great goal | two hours without a break, a phone does not do that | no |
+| More toys | easy to sell | fourteen are already hard to tell apart in the tray | no |
+
+Rules and numbers: `docs/gdd.md`, "Dares" and "Keepsakes".
+
+### The rest of 0.17.0
+
+- **Music of our own** for the menu, five rooms, victory, defeat and the ending, in layers that grow with the
+  wave (`docs/music.md`). Nobody has listened to it yet, it was measured.
+- **A calm tray**: toys are a picture and a price, names stand on the card of a toy (few toys keep them); a wave
+  shows only who is left.
+- **The toy shelf is a shelf**, with every toy, brick and sheet on it in 3D. The credits roll over the house.
+- **Rugs with a pattern, wear, cup rings and a worn way**; the pattern steps back while a wave runs.
+- **Toys with silhouettes of their own**: every toy has its own board (round, square, six or eight sides) and
+  its own height and width.
+- The room select screen keeps the pictures of the rooms above the ladder and the keepsakes.
+
+### Ten worst things after playing from the first launch to the ending
+
+Played with mouse, keyboard, gamepad and touch by the walks `first`, `touch`, `pad`, `padwin`, `release`, `modes`,
+`endgame` and `story`; the pictures were judged one by one.
+
+| | Seen | |
+| --- | --- | --- |
+| 1 | The rooms were a strip of 88 pixels on a 16:9 screen as soon as a step of the ladder was open | fixed: the kind of run stands beside the title |
+| 2 | On a phone the texts about the bugs stayed on screen, half dimmed, while a wave ran | fixed: who is left, nothing else |
+| 3 | "Add toys or start the wave" with no coins for a toy | fixed |
+| 4 | After the first brick was undone the first tip still asked for a soldier, who had nothing to stand on | fixed |
+| 5 | The answer of the store lay over the title of the page about the full game | fixed: it stands over the button |
+| 6 | Late endless runs fill one corner with toys, there they are hard to tell apart | open |
+| 7 | Fourteen toys on a phone are small pictures, the name needs a tap | open |
+| 8 | Nobody has listened to the music, it was only measured | open |
+| 9 | The hedge behind the garden is a flat dark band on a wide screen | open |
+| 10 | A dare was explained by its row only | fixed: the first one gets a word |
 
 ## Done in 0.16.0
 
@@ -516,7 +570,7 @@ the results was white on cream.
    and toys with real input events and then lets the bot build. The feel of dragging on a
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
-2. Nobody has judged the sounds by ear on a phone speaker. Tests check peak, silence at the end
+2. Nobody has judged the sounds by ear on a phone speaker, and nobody has listened to the music at all. Tests check peak, silence at the end
    and that all of them differ; `--sfx-probe` measures the mix of a busy fight.
 3. The garden asks for planning that the bots do only roughly: a person may find it much easier
    or much harder than the numbers say.
@@ -532,7 +586,6 @@ the results was white on cream.
 
 ## Also open
 
-- Music beyond the music box loop waits for the owner.
 - Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
 - The 40 achievements and the five endless boards have to be created in Steamworks once the
   app exists (`docs/release.md`); run `tools\steam_check.cmd` then.

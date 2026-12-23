@@ -48,7 +48,7 @@ Order in `project.godot` matters (later ones use earlier ones).
 | `Settings` | `src/autoload/settings.gd` | Loads `user://settings.cfg` into `SettingsData`, applies it at boot and on change. |
 | `Platform` | `src/autoload/platform.gd` | Owns `backend`, `iap`, `entitlements`. Pumps SDK callbacks. |
 | `Save` | `src/autoload/save.gd` | Holds the loaded save dictionary; files are handled by `SaveStore`. |
-| `Audio` | `src/autoload/audio.gd` | Pooled SFX and UI players, music player, automatic button sounds. |
+| `Audio` | `src/autoload/audio.gd` | Pooled SFX and UI players, the music (`MusicPlayer`, `docs/music.md`), automatic button sounds. |
 | `InputHints` | `src/autoload/input_hints.gd` | Tracks the last used device for glyph hints. |
 | `Mobile` | `src/autoload/mobile.gd` | Android back button, safe area changes, phone UI switch. See `docs/mobile.md`. |
 | `SceneRouter` | `src/autoload/scene_router.gd` | Scene changes with a fade, global toast, dev tools hook. |
@@ -156,7 +156,8 @@ are stored as `InputEvent` objects in the config file, only for actions the play
 - Gamepad prompts follow the pad that was used last (`InputGlyphs.pad_for`): Xbox labels,
   PlayStation (Cross, Circle, L1), Nintendo (the bottom button is B) and Steam Deck (View,
   Menu, L1). Steam sets `SteamDeck=1` on the Deck, which wins over the name of the pad.
-- Credits (`CreditsScreen`) open from the settings and at the end of the story. They show the
+- Credits (`CreditsScreen`) open from the settings and at the end of the story, over the house at night, and roll
+  by themselves until the player scrolls (not with reduced motion). They show the
   licenses the engine, the font and GodotSteam ask for, with `Engine.get_license_text()`.
 - Texts are translation keys from `locale/strings.csv` (en, sk). No literal UI text in code.
 - Motion goes through `Juice` presets and respects the reduced motion setting.
@@ -189,6 +190,8 @@ each other (`game_flow_test.gd` checks it).
 | `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train, paint, dolls, frog) |
 | `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot, and the damage of a beam or a bullet along a line |
 | `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
+| `TdDares`, `DareCatalog` | The dare before a wave: which one, taken or not, broken, paid. Its random stream is its own, so a run that takes none is the same run as without them |
+| `KeepsakeCatalog` | The one thing taken along into a run; its effects are fields of `RunMods` (`carry()`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
 | `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
@@ -309,9 +312,9 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
-                               when room is short. Tall phones show the names, and so do the narrow
-                               niches beside the rug: on a dark label of two lines, with letters of
-                               one size for all (`ToyButton.letters_for`). The toys of a puzzle
+                               when room is short. Up to six toys beside the rug and up to eight in portrait
+                               show their names; more toys are picture and price only, the name is on
+                               the card of the toy (`ToyCard`). The toys of a puzzle
                                box stand in one row there (`boxed`). `peeked` says which
                                toy is under the pointer, the finger or the focus
     ToyCard                    name, price, effect, numbers and the next step of that toy, before a
@@ -326,6 +329,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                read from the catalogs): as a card in portrait, as a line of a list
                                beside the rug (`_add_lines`). A lone bug gets a `BugPortrait` there
     OfferRow                   the bricks on offer and Skip
+    DareCard                   the dare over the start button, one row to tick
     PaceButton                 the speed, in the place of the start button while a wave runs beside
                                the rug
     PuzzleNote                 the picture, the lesson and the stars of the puzzle box
@@ -347,8 +351,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
 
 MainMenu                       NextCard (the next goal), four MenuTile, three icon buttons
   RoomSelectScreen / ShelfScreen / UpsellScreen
-  RoomCard, ShelfPicture       one room (every card keeps room for the longest rule, so the
-                               pictures and names line up), the picture of one unlock
+  RoomCard, KeepsakeRow        one room (every card keeps room for the longest rule, so the
+                               pictures and names line up), what is taken along
+  ShelfView, ShelfPlace        the toy shelf as a real one in 3D with the models of the game, and the
+                               place of one unlock on it: frame of the focus, its price in stars
   PuzzleCard, PuzzleTile       the box the player looks at, big, and one box on the shelf
   MenuPage                     base of PuzzleScreen, ChallengesScreen and AchievementsScreen
   PageHead                     the head of every panel: the title over a thin line in the color of the page (`dress`)
@@ -367,7 +373,7 @@ two small lights per room and a map of the bricks and toys for contact shadows (
 The global value `lit` turns lamp and moon down after a loss. Nothing in the light flickers.
 Room materials are made per room: call `GameMaterials.use(room)` first. Shots are ribbons
 (`streak.gdshader`) and hits are flat pictures (`flash.gdshader`), each with a style per toy. `calm.gdshaderinc` holds the global value
-`calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds and the music box loop are
+`calm`: `RoomView.hush()` raises it while a wave runs, bricks, toys and floors step back by it. Sounds are
 synthesized: `SfxVoice` builds one sound from layers with a fixed peak, `ToyRoomSounds` holds the
 voices of toys, bugs and bosses and the big moments (an upgrade, a boss at the door, a
 cleared wave, the windows of the house), `GameSfx` registers and plays them. `SfxGate` keeps
