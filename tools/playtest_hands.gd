@@ -115,7 +115,11 @@ func _touch_walk() -> void:
 	_expect(game.sim.phase == TdSim.Phase.WAVE, "the wave starts by touch")
 	await _wait(3.0)
 	await _shot("touch_wave")
-	await _tap(_center(game.hud.speed_button))
+	await _tap_a_bug(game)
+	await _shot("touch_flick")
+	var beside: bool = game.hud.pace_button.is_visible_in_tree()
+	await _tap(_center(game.hud.pace_button if beside else game.hud.speed_button))
+	_expect(Game.chosen_speed == 2, "a tap makes the game faster")
 	await _tap(_center(game.hud.pause_button))
 	await _wait(0.5)
 	_expect_node("PauseMenu")
@@ -130,6 +134,21 @@ func _touch_walk() -> void:
 	game.time_boost = 1
 	await _wait(0.6)
 	await _shot("touch_wave_cleared")
+
+
+## A finger on a bug flicks it back.
+func _tap_a_bug(game: Game) -> void:
+	for attempt: int in 40:
+		for slot: int in game.sim.enemies.count:
+			if not game.sim.enemies.is_alive(slot):
+				continue
+			var body: Vector3 = Vector3(0.0, FlickAim.BODY, 0.0)
+			var at: Vector2 = game.room.screen_fraction(game.room.enemies.spot(slot) + body)
+			await _tap(at * get_viewport().get_visible_rect().size)
+			if game.sim.flicks.charges < TdFlick.MOST:
+				return
+		await _wait(0.25)
+	_expect(false, "a tap on a bug flicks it")
 
 
 ## What Windows sends for a pointer that nobody moves when some window opens or closes. It used

@@ -1,4 +1,4 @@
-extends PlaytestPadWin
+extends PlaytestStory
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -17,6 +17,8 @@ extends PlaytestPadWin
 ## modes: the second half of play: the daily, an endless and a weekly run, the puzzle boxes.
 ## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
 ##        the end of the demo (PlaytestEndgame).
+## story: the whole game in one sitting on one save, from the first launch to the ending, then
+##        endless past wave 25 (PlaytestStory), about half an hour.
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
 ##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
@@ -87,6 +89,8 @@ func _ready() -> void:
 		await _touch_walk()
 	elif argument == "padwin":
 		await _pad_win()
+	elif argument == "story":
+		await _story()
 	elif argument == "pad":
 		await _pad_walk()
 	else:
@@ -189,7 +193,11 @@ func _smoke() -> void:
 	_expect(game.sim.phase == TdSim.Phase.WAVE, "wave started")
 	await _wait(5.0)
 	await _shot("wave_one")
-	await _click(_center(game.hud.speed_button))
+	# A bug under the mouse gets the finger, then the speed bar of the tray.
+	await _flick_first(game)
+	await _shot("flick")
+	await _click(_center(game.hud.pace_button))
+	_expect(Game.chosen_speed == 2, "the speed bar makes the game faster")
 	game.time_boost = 3
 	await _until(func() -> bool: return game.sim.phase != TdSim.Phase.WAVE, 60.0)
 	game.time_boost = 1
@@ -467,6 +475,23 @@ func _modes() -> void:
 	await _wait(0.5)
 	_expect_node("ConfirmDialog")
 	await _shot("quit_confirm")
+
+
+## Points at the first bug on the rug and clicks: it flies back.
+func _flick_first(game: Game) -> void:
+	for attempt: int in 40:
+		for slot: int in game.sim.enemies.count:
+			if not game.sim.enemies.is_alive(slot):
+				continue
+			var at: Vector2 = game.room.screen_fraction(
+				game.room.enemies.spot(slot) + Vector3(0.0, FlickAim.BODY, 0.0)
+			)
+			await _mouse_move(at * get_viewport().get_visible_rect().size)
+			await _click(at * get_viewport().get_visible_rect().size)
+			if game.sim.flicks.charges < TdFlick.MOST:
+				return
+		await _wait(0.25)
+	_fail("no bug could be flicked")
 
 
 ## The first box by hand (a failed try, hints, solved), then a look at all the others.
