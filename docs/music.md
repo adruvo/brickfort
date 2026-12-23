@@ -73,25 +73,29 @@ tools\music_export.cmd [theme]     out\music: one WAV and one spectrogram per th
 
 ## Measured
 
-Version 0.17.0, a room played the way a run plays it (build, waves, boss), 168 seconds each:
+Version 0.18.0, a room played the way a run plays it (build, waves, boss), 168 seconds each:
 
 | Theme | RMS | Peak | Largest step | Above 900 Hz |
 | --- | --- | --- | --- | --- |
 | menu | -26.7 dB | -6.9 dB | 0.04 | 1% |
-| bedroom | -26.1 dB | -4.2 dB | 0.14 | 4% |
-| kitchen | -27.0 dB | -6.5 dB | 0.16 | 11% |
+| bedroom | -25.6 dB | -6.2 dB | 0.04 | 0% |
+| kitchen | -26.7 dB | -6.6 dB | 0.11 | 3% |
 | bathroom | -24.4 dB | -6.2 dB | 0.05 | 1% |
-| attic | -26.8 dB | -6.9 dB | 0.15 | 8% |
-| garden | -25.0 dB | -4.9 dB | 0.17 | 5% |
+| attic | -25.4 dB | -6.0 dB | 0.05 | 1% |
+| garden | -24.5 dB | -3.8 dB | 0.05 | 1% |
 | ending | -23.8 dB | -7.2 dB | 0.06 | 1% |
-| victory | -23.1 dB | -5.6 dB | 0.14 | 5% |
+| victory | -23.1 dB | -5.6 dB | 0.13 | 5% |
 | defeat | -24.9 dB | -7.2 dB | 0.04 | 0% |
 
 - **Clicks**: the roughest frame of any layer stands 8.0 times over its surroundings, a click starts at 9. No
-  clipped frame. The largest steps are plucked strings, not cuts.
+  clipped frame.
+- **No noise in the strings**: a plucked string starts from its own overtones, not from a burst of noise. With the
+  noise the wave stepped by up to 0.17 between two samples in the garden, kitchen, bedroom and attic; now by 0.05,
+  and what is left in the kitchen (0.11) is a wood block and in the victory (0.13) a music box, both smooth waves.
+  `music_book_test.gd` holds the steps of every layer, `music_engine_test.gd` the start of every voice.
 - **Seams**: the step from the last to the first frame of a loop is never larger than 0.82 of the largest step
   inside that loop.
-- **Room for the game**: the sounds of a fight live above 900 Hz and reach -5 dB, the music keeps 89 to 99
+- **Room for the game**: the sounds of a fight live above 900 Hz and reach -5 dB, the music keeps 95 to 99
   percent of its energy below. The boss layer and the march lie under 350 Hz.
 - **An hour in one room**: building, the bed is heard in 77 percent of the time, the tune in 31, the far
   answers in 38, and 15 percent are silent. The same bars of all layers meet at most twice an hour.
