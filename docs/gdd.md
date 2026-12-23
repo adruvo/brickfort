@@ -55,8 +55,9 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
 ## The run
 
-One room is one run: 20 waves, 14 to 20 minutes at 1x speed. A button (key F, gamepad Y)
-switches between 1x, 2x and 3x.
+One room is one run: 20 waves, 14 to 20 minutes at 1x speed. The speed (1x, 2x, 3x) is one wide
+button where the start button was before the wave, on an upright phone a small one over the room,
+also key F and gamepad Y. There is never more than one.
 
 ```
 build phase                               wave
@@ -64,6 +65,7 @@ build phase                               wave
   place it: ghost, path preview, confirm    toys shoot, bugs drop coins
   buy, upgrade, sell toys                   a bug in the toy box costs lives
   after waves 2, 5, 8, 11, 14, 17:          toys can still be bought and upgraded
+                                            a flick throws one bug back
     pick 1 of 3 stickers                  wave cleared: bonus coins, next build phase
   press Start wave
 ```
@@ -159,8 +161,23 @@ only the rooms and the button: the ladder and the endless run appear when they o
 The first runs have to teach, be lost late or won narrowly, and every lost one has to bring
 the next one closer. Nothing of this is hidden:
 
-- **A gentle start.** On the steps 0 to 2 the bugs of the first nine waves have less health
-  (55% of it in wave 1, all of it from wave 10 on), on the steps above 65%.
+- **A gentle and a full start.** On the steps 0 to 2 the bugs of the first nine waves have less
+  health (40% of it in wave 1, all of it from wave 10 on), on the steps above 65%. In return the
+  first waves (`FirstWaves`: seven in the bedroom, five in the other rooms) have more bugs that
+  come faster: a crowd to shoot at from the first toy on, not six ants in a row.
+- **Something to decide in every wave.** Three things a new player can do before there are
+  coins for many toys:
+  - *Luggage* (`LuggageCatalog`, waves 1 to 10, steps 0 to 2). A few bugs carry something, and it
+    does something where they pop: a biscuit pays 6 coins, a firecracker hurts everybody around it,
+    a jam jar leaves a sticky puddle, a music box makes all bugs dance on the spot for 2.4 s, a
+    spare brick is one more to place, and a balloon carries its bug over the maze until the first hit
+    bursts it. The wave note shows the luggage before the wave starts, always the same in a room, so
+    the question is where to catch the carriers.
+  - *Flicks* (`TdFlick`). Three times in a wave the player throws one bug 2.6 cells back along its
+    way with a click, a tap or the rug cursor, and one comes back every 7 seconds. It bruises: an ant
+    of the first waves pops, a balloon always bursts. Which bug is worth one?
+  - *Tags* (`ToyTags`). After a wave every toy shows for a few seconds how many bugs it popped, the
+    best one in gold: the next coin has an address.
 - **Why it was lost.** The results of a lost run name the bugs that got through and the one
   thing worth trying next: shooters for flyers, robots for armor, a longer way, spare coins,
   upgrades (`RunReview`).
@@ -169,9 +186,9 @@ the next one closer. Nothing of this is hidden:
   them, a button leaves the parcel closed, the first win ends it (`HelpParcel`). Step 0 only.
 - **What is next.** The results show how many stars are missing to the next unlock.
 
-Over 64 simulated careers of a new player (starting toys, stars spent between runs) the first
-run clears 14 to 15 waves on average and the median first win comes in run 2; seven of ten
-have won by run 3. `tools\career.cmd` measures it.
+Over 48 simulated careers of a new player (starting toys, stars spent between runs) 42% win their
+first run (23% in 0.14.0), the median first win comes in run 2 and eight of ten have won by run 4.
+`tools\career.cmd` measures it.
 
 ## Difficulty ladder
 
@@ -224,6 +241,11 @@ wave. Everything has to be placed well, nothing can be bought, one bug in the to
 A failed try puts everything back as it was built, at once. Boxes open in order, two at a
 time, so one hard box never blocks the way. A solved box pays a star, one solved without a
 hint pays two. Hints come in steps: first the idea, then one spot after the other.
+
+The page is a path, not a wall of locks. The box that is next lies open on the left (`PuzzleCard`):
+its floor, what it is about, which bugs come, what is in it and what it pays, and one button plays it.
+The boxes stand in rows by room. One that is still wrapped can be looked at as well: its card says
+which boxes to solve first.
 
 | # | Box | Idea |
 | --- | --- | --- |
@@ -444,6 +466,9 @@ a placement is refused.
   line, bosses with a red rim and their health in the tray.
   A bug in a crowd has no health bar (champions and bosses always have theirs), and effects get
   smaller and fainter the more bugs are on the rug.
+- **A heap is a number.** Where five or more bugs of a kind walk in one cell they are drawn as one
+  bigger bug with a badge that counts them (`BugGangs`), three of nine legs are not to be told apart.
+  When the leader pops the next one leads. Only the picture: the sim knows every bug by itself.
 - **No bug walks unseen.** A bug behind a toy or a brick shines through it as a flat sticker with a
   dark edge (`xray.gdshader`). Over every door stands how many bugs still come through it, before a
   wave all of the next one; the door fades when nobody comes any more.

@@ -197,7 +197,9 @@ each other (`game_flow_test.gd` checks it).
 | `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; which stickers are owned. A sticker rule lives where it acts and asks `mods.has()` |
 | `SpawnQueue` | The bugs of the wave under way that are still behind the doors: when and where each one comes, and how many are left per door |
 | `WavePlan` | Who comes in which wave and what it pays: normal, with ladder rules, endless, with weekly twists or one puzzle wave. `TdSim.plan` is the only place that knows the mode |
-| `TdQueue` | Keeps wide bugs of one lane apart |
+| `TdQueue` | Keeps wide bugs of one lane apart. Asks only the bugs of the same cell and lane, and nobody at all behind one that stands: a jam of 300 was the slowest thing in the sim |
+| `TdFlick` | The three flicks of the player in a wave: how many are left, when the next one comes back, what one does |
+| `TdLuggage` | Who carries what in this wave, and what the thing does when its bug pops |
 | `TdPuzzleSim` | A puzzle box: glued bricks, a fixed stock of pieces and toys, `retry()` and `clear_all()`, `apply_layout()` for solutions |
 | `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest |
 
@@ -213,7 +215,8 @@ view shows why.
 ### Data (`src/data/`)
 
 `ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves per room, sticker waves, hp scaling,
-the ladder rules that change who comes),
+the ladder rules that change who comes), `FirstWaves` (the full first waves of the steps 0 to 2; the
+endless run and the steps above ask `WaveTable.plain`), `LuggageCatalog` (who carries what, by room and wave),
 `StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
 belts, pipes, stops of the wagon), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
 unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
@@ -256,9 +259,11 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
     GroundLayer                lumps of clay, trains under way, rays and fire
-    BrickLayer                 one MultiMesh of bricks, studs, ghost piece, drop and squash
-    ToyLayer                   toy nodes: turning heads, recoil, breathing and looking around while no bug
-                               is up, range ring, cursor. The foot of a toy stands still in a wave
+    BrickLayer                 one MultiMesh of bricks and one per kind of stud, ghost piece, drop and
+                               squash
+    ToyLayer                   how every toy stands (`ToyPose`): turning heads, recoil, breathing and looking around while no bug
+                               is up, range ring, cursor. The foot of a toy stands still in a wave. No node
+                               per toy: `ToyBatches` draws all feet and heads of a model at once
     ToyShots                   the shape and color of the shot of every toy
     EnemyLayer                 one MultiMesh per bug model with an outline pass and one more that draws a
                                bug through what hides it (`xray.gdshader`: bugs write 1 into the
@@ -266,11 +271,18 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                lies). Health bars per bug, none in a crowd. In a crowd bugs are drawn smaller, in two files, light and dark in
                                turns like a chess board; bugs that come in rows (`SWARM`) are one
                                solid shape and keep their files always; the first bug keeps its size and is drawn in front.
-                               Bugs that would stand in each other are pushed apart (`_push_apart`), and
-                               every second bug is posed anew in a frame. Only the picture: the places
+                               Bugs that would stand in each other are pushed apart (`BugCrowd`), and
+                               every bug is posed anew about 30 times a second, a part of them in each
+                               frame; between two poses it only walks on. Only the picture: the places
                                in the sim are the same
+    BugGangs, GangBadges       a heap of one kind as one bigger bug with a number
+    LuggageLayer, LoadShots    what bugs carry, and what happens when they lose it
+    FlickHand, FlickAim        the glove that points at the bug a flick would hit, and which one that is
+    ToyTags                    how many bugs every toy popped, for a few seconds after a wave
+    GoneBugs                   the last moment of a bug that popped
     FxLayer                    pooled tracers, beams, rings, bursts, paper confetti, projectiles,
-                               effects on a beat (`later`); small hits come at most every `HIT_REST` in one cell;
+                               effects on a beat (`later`); shots, hits and rings are three pools of
+                               `FxCards`, one draw call each; small hits come at most every `HIT_REST` in one cell;
                                pops have pools of their own and a floor
                                on their size, so a crowd and its hits do not swallow them
     PathLayer x2               chevrons: current path and the preview. They drift while building and
@@ -281,15 +293,15 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
   RoomLens (ColorRect)         darker corners, and with high quality a blur at the near and far edge; `dim()` lets
                                the moonlight fall but for a pool of light around the toy box
   MomentCard                   the ribbon with the name of a boss, a boss that fell, the end of a run
-  GameHud (Control)            the tray (numbers of the run, offers, toys, undo, start), two small
-                               buttons (`HudTop`), hints; the tray fades
+  GameHud (Control)            the tray (numbers of the run, offers, toys, undo, start or speed),
+                               pause (`HudTop`), hints; the tray fades
                                away when the run is over, so it never shows through the results
     TrayBody, TrayLook         the tray as a piece of furniture of the room (`tray.gdshader`: frame,
                                boards, screws) and its colors by room. It stands at the edge of the
                                screen. In portrait it is as high as the run needs (`_size_tray`), and
                                `tray_changed` frames the room again
-    HudTop                     lives, coins, wave and way on the upper board of the tray, speed and
-                               pause over the room
+    HudTop                     lives, coins, wave and way on the upper board of the tray, the
+                               flicks (`FlickBadge`) and pause over the room
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
@@ -333,6 +345,7 @@ MainMenu                       NextCard (the next goal), four MenuTile, three ic
   RoomSelectScreen / ShelfScreen / UpsellScreen
   RoomCard, ShelfPicture       one room (every card keeps room for the longest rule, so the
                                pictures and names line up), the picture of one unlock
+  PuzzleCard, PuzzleTile       the box the player looks at, big, and one box on the shelf
   MenuPage                     base of PuzzleScreen, ChallengesScreen and AchievementsScreen
   BrickHeader                  the head of every panel as a toy brick in the color of the page (`dress`)
                                and the headings inside a page (`section`)
@@ -373,7 +386,9 @@ run under a virtual display, and the look needs nothing Compatibility lacks: one
 directional light with a shadow, unshaded and simple lit shaders. Glow, ambient occlusion and the
 lens blur are extras of the quality setting; nothing depends on them. MSAA is
 4x on desktop and 2x on mobile. Cost is kept flat by drawing bricks and bugs as MultiMeshes
-(about 160 draw calls with 300 bugs, shadows included). Measured numbers are in `docs/testing.md`.
+(about 310 draw calls with 300 bugs and 21 toys of all kinds, shadows included).
+A material or a mesh of its own per copy is a draw call of its own, and hiding a layer saves
+little: most of a frame is script, so count what runs per bug first. Measured numbers are in `docs/testing.md`.
 
 ### Save
 

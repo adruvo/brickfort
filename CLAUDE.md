@@ -35,7 +35,7 @@ tools\lint.cmd --fix                 reformat first
 tools\run_tests.cmd --headless       all tests, exit 0 = green (this is what CI runs)
 tools\run_tests.cmd --headless res://test/unit/save_store_test.gd
 tools\coverage_report.cmd            every non-view class must be named in a test
-tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|gallery|film|filmlong|touch|pad|padwin]  scripted playtest, out\autoplay
+tools\autoplay.cmd [WxH] [smoke|play|demo|looks|moments|gallery|film|filmlong|story|touch|pad|padwin]  scripted playtest, out\autoplay
                                      add -sk for Slovak, -still for reduced motion
 tools\screenshots.cmd                the whole playtest at 1920x1080, 1280x800 and 540x960
 tools\bench.cmd [bugs]               performance bench, 300 bugs by default
@@ -68,7 +68,7 @@ tools\steam_check.cmd                check the Steam adapter against the running
 - Bricks are placed only in the build phase. The sim is saved only in the build phase
   (`TdSim.to_dict`); a wave in progress resumes from the build phase before it.
 - Numbers live in the catalogs in `src/data/` (`ToyCatalog`, `EnemyCatalog`, `WaveTable`,
-  `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`,
+  `FirstWaves`, `LuggageCatalog`, `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`,
   `EndlessTable`, `TwistCatalog`, `PuzzleCatalog`, `AchievementCatalog`). After
   changing one, run
   `tools\balance.cmd 48` (two bots) and keep `test/unit/balance_test.gd` green. A change of
@@ -88,7 +88,10 @@ tools\steam_check.cmd                check the Steam adapter against the running
 - `plastic.gdshader` stays opaque. Writing `ALPHA` there puts bricks and toys in the
   transparent pass and toys vanish behind the bricks; see-through things use `ghost.gdshader`.
 - `SteamBackend` writes nothing while the app id is 480 (`can_write()`). Keep that guard.
-- Bugs are drawn by `EnemyLayer` with one MultiMesh per model. Never a node per bug.
+- Bugs are drawn by `EnemyLayer` with one MultiMesh per model, toys by `ToyBatches`, shots by
+  `FxCards`. Never a node per bug, toy or shot.
+- Luggage and the full first waves count only on the steps 0 to 2: the upper ladder and the
+  endless run must give the bots the same results after a change of either.
 - Packed arrays are passed by reference. A flat buffer (`TdCombat.shot_data`) is fine;
   packed arrays stored inside an `Array` are not relied on.
 - A `-s` tool script with a compile error hangs. Run `tools\lint.cmd` first and wrap long

@@ -148,6 +148,17 @@ a step that looks easier than the one before it is mostly noise. What holds: the
 kitchen is never easier than the bedroom (it used to be). The attic and the garden are the
 hardest rooms on the normal step.
 
+With the fuller first waves of 0.15.0 (`FirstWaves`, only up to step 2), won of 64 on step 0 in
+percent, the same seeds in both versions, on 2026-12-23:
+
+| `mazer / focus`, then `novice` | Bedroom | Kitchen | Bathroom | Attic | Garden |
+| --- | --- | --- | --- | --- | --- |
+| 0.14.0 | 97 / 81, 34 | 92 / 84, 11 | 98 / 95, 9 | 94 / 83, 33 | 89 / 75, 22 |
+| 0.15.0 | 95 / 92, 50 | 98 / 86, 22 | 97 / 89, 20 | 98 / 78, 44 | 95 / 78, 34 |
+
+The bots never flick. Steps 3, 6 and 10 of the bedroom and step 6 of the attic gave the same numbers in
+both versions (59 / 59, 41 / 41, 6 / 3 and 41 / 22 of 32 runs).
+
 Endless, 48 runs of `mazer` / `focus` per room, cleared waves on average: bedroom 13 / 12,
 kitchen 11 / 14, bathroom 12 / 13, attic 11 / 12, garden 15 / 10. The best run reached wave 26.
 With the new toys one run had come to wave 29, so health after wave 10 now grows by 8% per
@@ -192,6 +203,9 @@ room, every career starts in that room with nothing unlocked:
 | Bathroom | 25% | 83% | run 2 | run 3 |
 | Attic | 45% | 77% | run 2 | run 4 |
 | Garden | 30% | 81% | run 2 | run 3 |
+
+With 0.15.0, 48 careers in the bedroom: 42% won the first run (23% with 0.14.0 on the same seeds), the
+median is run 2 (was run 3), 80% have won by run 4 in both, after 32 minutes of waves (was 35).
 
 The kitchen is the steepest one for a new player: snails and fruit flies ask for the right
 toys early.
@@ -339,6 +353,9 @@ is wider than its box, so cut text is found by numbers as well as by eye.
 - `looks`: every room, all 70 toy variants side by side and every bug (normal, champion,
   hurt). For a quick look while working on the art.
 
+- `story`: one save from the first launch through all rooms, each until it is won, to the ending and
+  then an endless run past wave 28. The bots play it at triple speed. The lives of the
+  endless run are held up until wave 28, because no bot gets that far alone. About an hour.
 - `gallery`: the menu, its pages, the first build phase and every room built and at its busiest
   (`tools/playtest_gallery.gd`). Fixed seeds and a fixed frame time, so that pictures of two
   versions show the same moment.
@@ -378,7 +395,8 @@ godot --headless --path . -s res://tools/pace.gd -- 16 bedroom
 
 Novice runs on a fresh profile, seconds at 1x per wave: length, time to the first pop and the
 longest stretch without a pop. Bedroom, 2026-12-19: waves 1 to 4 last 12 to 15 s with the first
-pop after 5 to 8 s; waves 9 and 10 last 41 and 55 s.
+pop after 5 to 8 s; waves 9 and 10 last 41 and 55 s. With 0.15.0 wave 1 still lasts 12.5 s with more
+than half as many ants again, the first pop comes after 5.7 s and wave 10 lasts 45 s.
 
 ## Performance bench
 
@@ -488,6 +506,23 @@ Only one of the ten phone rounds is under the goal of 5 ms: the goal is not met 
 0.13.0 did not meet it in any round of the same hours. The new version is not slower than the old one.
 `EnemyLayer.update` is the largest part of the view with 1.1 ms for 332 bugs. Fifteen seeded runs (five
 rooms, three bots, 20 waves) gave the same places, health, coins and events in both versions.
+
+On 2026-12-23 for 0.15.0 (first waves, gangs, batches), 0.14.0 / 0.15.0 in turns, eight rounds, uncapped,
+on a PC with nothing to spare (100% CPU load in nearly every round, up to 44 Godot processes of other agents):
+
+| Profile | Average ms, median of 8 | p95 ms | Scripts ms per frame | Worst frame ms, median and most | Draw calls |
+|---|---|---|---|---|---|
+| desktop 0.14.0 | 5.96 | 8.42 | 2.54 | 32.4, 35.9 | 321 to 337 |
+| desktop 0.15.0 | 5.69 | 8.13 | 1.90 | 31.9, 47.5 | 296 to 308 |
+| phone 0.14.0 | 7.60 | 9.61 | 4.07 | 32.1, 41.0 | 338 to 339 |
+| phone 0.15.0 | 7.39 | 9.41 | 3.65 | 34.3, 62.4 | 291 to 292 |
+
+Compare the rows of one profile, not these numbers with those of a quieter day above. The scripts take
+less and there are fewer draw calls, the whole frame gains little while the CPU is full, and the worst
+frame is no better. In the worst frames of separate runs the sim took at most 2.9 ms and the view 1.1:
+the rest is outside our scripts, most likely waiting for a core. The goal of 5 ms on the phone profile was
+not met in this hour by either version. Headless, 300 bugs: a step of the sim 1.10 ms before and 0.86 now,
+the bug layer 1.19 and 1.10 at 60 fps.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms

@@ -33,6 +33,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5m. Calm 0.12.1 | no screen shake, the camera stands still while a wave runs | done |
 | 5n. Look 0.13.0 | toys with names and a card before a coin is spent, bugs told apart on a phone, a lost room that shows what went wrong, a wave note that helps | done |
 | 5o. Calm and names 0.14.0 | the side tray names every toy and says what helps against a bug, no bug walks unseen, nothing large moves without a reason | done |
+| 5p. The first ten minutes 0.15.0 | full first waves with luggage, flicks of the player, heaps as numbers, a puzzle page that says what is next, one speed control, faster sim and drawing | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -267,6 +268,41 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.15.0
+
+The sixth round, for the first ten minutes. The look is under review and was left alone: this round
+changed what happens, what the pages say and how fast it runs. Old saves, stars and unlocks count as before.
+
+Played at 1920x1080 in one sitting on one save (`tools\autoplay.cmd 1920x1080 story`): from the first
+launch through all five rooms to the ending, then endless to wave 28. The ten worst things were:
+
+1. The first waves were six ants on an empty rug and nothing to do. **Fixed**: full first waves,
+   luggage, flicks.
+2. A late heap was forty legs in one cell and no number. **Fixed**: a heap is one bug with its number.
+3. The puzzle page was a wall of locks. **Fixed**: the next box lies open, a wrapped one says why.
+4. With seven to twelve toys the niches shrank to slivers when bricks were on offer and stayed so for
+   the whole wave, and with luggage and a sticker the start button hung over the edge. **Fixed**: the note
+   of the wave asks for what its list needs, the niches keep the rest.
+5. On a phone on its side the toys had no names, and from ten toys on the start button was off the
+   screen. **Fixed**: names, and never more than three rows.
+6. Two buttons for one speed. Fixed on the way.
+7. The tip about the flick came back in every wave until it was used. Fixed on the way: three waves.
+8. The kitchen is a wall for a player with few toys: the careful bot lost four runs in a row there, all
+   to the fruit flies of wave 17, and won with the full parcel. Not changed.
+9. From wave 20 on the coins of an endless run pile up (1800 of them) and there is nothing to buy.
+10. The late fight still sounds like one long crackle.
+
+- Bots, won of 64, `mazer / focus`: bedroom 97 / 81 before and 95 / 92 now, kitchen 92 / 84 and
+  98 / 86, bathroom 98 / 95 and 97 / 89, attic 94 / 83 and 98 / 78, garden 89 / 75 and 95 / 78. A
+  beginner with the starting toys: 34 to 50% in the bedroom, 11 to 22% in the kitchen. The ladder from
+  step 3 on and the endless run give the same numbers as before.
+- Speed: see `docs/testing.md`.
+
+Against Emberward, Kingdom Rush and Bad North: Kingdom Rush lets the player act in every fight (rain of
+fire, reinforcements), Brickfort had nothing like it until the flick. Bad North shows a squad as one
+readable block, the numbered heap does the same job here. Emberward still has the better answer to
+piles of coins: something to spend them on in every wave.
 
 ## Done in 0.14.0
 
