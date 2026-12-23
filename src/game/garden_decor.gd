@@ -87,14 +87,14 @@ static func _hedge(wall: WallKit) -> void:
 	for bush: int in 18:
 		var x: float = -25.5 + 3.0 * float(bush)
 		var high: float = 4.4 + 1.1 * sin(float(bush) * 1.9)
-		wall.box(Vector3(x, high * 0.45, -0.7), Vector3(3.2, high * 0.9, 1.2), Color("2a3a2c"))
+		wall.box(Vector3(x, high * 0.45, -0.7), Vector3(3.2, high * 0.9, 1.2), Color("465a42"))
 		for leaf: int in 110:
 			var up: float = rng.randf_range(0.02, 1.04)
 			var root: Vector3 = Vector3(x + rng.randf_range(-1.7, 1.7), high * up, -0.15)
 			var way: Vector3 = Vector3(
 				rng.randf_range(-0.4, 0.4), rng.randf_range(-0.42, 0.2), rng.randf_range(0.1, 0.4)
 			)
-			var tone: Color = Color("6f8a60").lerp(Color("b4c488"), up * rng.randf_range(0.3, 1.0))
+			var tone: Color = Color("5d7552").lerp(Color("8c9c6c"), up * rng.randf_range(0.3, 1.0))
 			wall.kit.rod(
 				wall.to_room(root),
 				wall.to_room(root + way),
@@ -116,7 +116,7 @@ static func _hedge(wall: WallKit) -> void:
 
 
 static func _house(wall: WallKit) -> void:
-	var at: Vector3 = Vector3(-11.0, 0.0, -0.5)
+	var at: Vector3 = Vector3(-3.4, 0.0, -0.5)
 	wall.kit.finish(MeshKit.Finish.STONE)
 	wall.box(at + Vector3(0.0, 4.0, 0.0), Vector3(9.0, 8.0, 0.6), Color("4d4742"))
 	wall.kit.finish(MeshKit.Finish.WOOD)
@@ -125,10 +125,10 @@ static func _house(wall: WallKit) -> void:
 			at + Vector3(side * 2.6, 9.4, 0.1), Vector3(6.6, 0.5, 1.2), Color("3a2f2c"), -side * 0.7
 		)
 	wall.kit.finish(MeshKit.Finish.LAMP)
-	wall.box(at + Vector3(1.6, 5.2, 0.32), Vector3(1.5, 1.9, 0.05), Color("ffbe6e"))
+	wall.box(at + Vector3(2.7, 5.2, 0.32), Vector3(1.5, 1.9, 0.05), Color("ffbe6e"))
 	wall.kit.finish(MeshKit.Finish.WOOD)
-	wall.box(at + Vector3(1.6, 5.2, 0.38), Vector3(0.12, 1.9, 0.06), Color("332a25"))
-	wall.box(at + Vector3(1.6, 5.4, 0.38), Vector3(1.5, 0.12, 0.06), Color("332a25"))
+	wall.box(at + Vector3(2.7, 5.2, 0.38), Vector3(0.12, 1.9, 0.06), Color("332a25"))
+	wall.box(at + Vector3(2.7, 5.4, 0.38), Vector3(1.5, 0.12, 0.06), Color("332a25"))
 	wall.box(at + Vector3(-1.9, 5.2, 0.32), Vector3(1.5, 1.9, 0.05), Color("141a22"))
 
 
@@ -269,8 +269,15 @@ static func _things(room: Node3D) -> void:
 	kit.finish(MeshKit.Finish.TIN)
 	kit.cylinder(can + Vector3(0.0, 0.6, 0.0), 0.7, 1.2, TIN, 22, 0.62)
 	kit.rod(can + Vector3(0.0, 0.3, 0.6), can + Vector3(0.0, 1.35, 1.6), 0.15, 0.1, TIN, 10)
-	kit.finish(MeshKit.Finish.BRASS)
-	kit.rod(can + Vector3(0.0, 1.33, 1.58), can + Vector3(0.0, 1.5, 1.76), 0.12, 0.3, BRASS, 14)
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.rod(
+		can + Vector3(0.0, 1.33, 1.58),
+		can + Vector3(0.0, 1.5, 1.76),
+		0.12,
+		0.3,
+		TIN.darkened(0.6),
+		14
+	)
 	kit.finish(MeshKit.Finish.TIN)
 	for piece: int in 9:
 		var a: float = PI * float(piece) / 9.0

@@ -11,6 +11,7 @@ const ROOM_PICTURE: Vector2 = Vector2(196.0, 122.0)
 var _buy: Button = Button.new()
 var _later: Button = Button.new()
 var _restore: Button = Button.new()
+var _note: Label = Label.new()
 
 
 func _ready() -> void:
@@ -54,12 +55,11 @@ func _ready() -> void:
 		point.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		point.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(point)
-	var note: Label = Label.new()
-	note.theme_type_variation = &"DimLabel"
-	note.text = "UPSELL_NOTE"
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(note)
+	_note.theme_type_variation = &"DimLabel"
+	_note.text = "UPSELL_NOTE"
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_note)
 	_buy.name = "Buy"
 	_buy.theme_type_variation = &"PrimaryButton"
 	_buy.custom_minimum_size = Vector2(0.0, 110.0)
@@ -137,6 +137,11 @@ func buy_button() -> Button:
 	return _buy
 
 
+## The line over the buttons: the terms, or what the store answered.
+func note_text() -> String:
+	return _note.text
+
+
 func restore_button() -> Button:
 	return _restore
 
@@ -153,7 +158,7 @@ func _on_buy() -> void:
 		_set_busy(true)
 		Platform.entitlements.purchase_full_game()
 	elif not StoreLink.open(Platform.backend):
-		Events.toast_requested.emit("UPSELL_WISHLIST_TOAST")
+		_say("UPSELL_WISHLIST_TOAST")
 
 
 func _on_restore() -> void:
@@ -172,18 +177,24 @@ func _on_products(products: Array[StoreProduct]) -> void:
 func _on_purchase_finished(_product_id: String, success: bool) -> void:
 	_set_busy(false)
 	if not success:
-		Events.toast_requested.emit("UPSELL_FAILED")
+		_say("UPSELL_FAILED")
 
 
 func _on_purchase_pending(_product_id: String) -> void:
 	_set_busy(false)
-	Events.toast_requested.emit("UPSELL_PENDING")
+	_say("UPSELL_PENDING")
 
 
 func _on_restore_finished(reached: bool) -> void:
 	_set_busy(false)
 	if not Platform.entitlements.is_full_game():
-		Events.toast_requested.emit("UPSELL_NOTHING" if reached else "UPSELL_NO_STORE")
+		_say("UPSELL_NOTHING" if reached else "UPSELL_NO_STORE")
+
+
+## The answer of the store stands over the button that asked, not over the title of the page.
+func _say(key: String) -> void:
+	_note.text = key
+	_note.add_theme_color_override("font_color", Palette.ACCENT)
 
 
 ## While the store works the buttons cannot start a second order.
