@@ -270,8 +270,8 @@ func refresh(sim: TdSim) -> void:
 	# portrait the bugs left get its room. Beside the rug it is the speed then, and a puzzle box
 	# keeps it: there it is the retry button.
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
-	pace_button.visible = fighting and not boxed and not _portrait
-	start_button.visible = not placing and not pace_button.visible
+	pace_button.visible = fighting and not _portrait
+	start_button.visible = not placing and (boxed or not pace_button.visible)
 	_start_row.visible = (
 		pace_button.visible or (not (fighting and not boxed) and not (_portrait and tower.visible))
 	)
@@ -416,20 +416,20 @@ func _strip_room() -> Vector2:
 	var column: Control = strip.get_parent_control()
 	if column == null or not is_inside_tree():
 		return Vector2(-1.0, -1.0)
-	# From the fixed height of the tray, never from the column: cards that once overflowed
-	# would grow the column and so keep themselves big, pushing the start button off screen.
+	# From the fixed height of the tray: cards that overflowed would grow the column and stay big.
 	var frame: Vector2 = _tray.get_theme_stylebox(&"panel").get_minimum_size()
-	var room: float = _tray_high - frame.y
-	if not _portrait:
-		room = _tray_height() - frame.y
+	var room: float = (_tray_high if _portrait else _tray_height()) - frame.y
 	var wide: float = (size.x if _portrait else tray_wide()) - frame.x
 	var gap: float = float(column.get_theme_constant(&"separation"))
 	for child: Node in column.get_children():
-		if child == strip or not child is Control:
-			continue
-		var part: Control = child
-		if part.visible:
+		var part: Control = child as Control
+		if part == shop and not _portrait:
+			room -= shop.wanted_height() + gap
+		elif part != null and part != strip and part.visible:
 			room -= part.get_combined_minimum_size().y + gap
+	if not _portrait:
+		# The niches give up height only for what the list of the bugs cannot do without.
+		room = maxf(room, minf(strip.comfort(_sim, wide), room + shop.slack()))
 	return Vector2(maxf(wide, 0.0), maxf(room, 0.0))
 
 

@@ -3,9 +3,8 @@ extends Button
 ## One toy in the shop: a niche in the furniture with the toy in it and a price tag on the edge of
 ## the board below. Light falls into the niches the coins reach, the others lie in the dark. With
 ## many toys on sale the niches are narrow: beside the rug the name stands on a paper label under
-## the toy then, on two lines, and the price in the corner (labelled). On a small phone there is no
-## room for letters and the ToyCard says the name. Toys that are not unlocked yet are not in the
-## shop at all.
+## the toy then, on two lines, and the price in the corner (labelled). Toys that are not unlocked
+## yet are not in the shop at all.
 
 ## The board the toy stands on; the name or the price is pinned to it.
 const BOARD: float = 36.0

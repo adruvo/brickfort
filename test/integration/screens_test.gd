@@ -173,6 +173,47 @@ func test_endless_results_show_the_own_best_list() -> void:
 	assert_object(results.find_child("Try", true, false)).is_not_null()
 
 
+func test_the_puzzle_page_shows_the_next_box_and_why_others_are_wrapped() -> void:
+	MetaProgress.record_puzzle(Save.data, PuzzleCatalog.ids()[0], false)
+	var page: PuzzleScreen = PuzzleScreen.new()
+	_open(page)
+	await await_idle_frame()
+	assert_int(page.card.index).is_equal(1)
+	assert_str(_texts(page.card)).contains(tr("PUZZLE_NOW"))
+	assert_str(_texts(page.card)).contains(tr(PuzzleCatalog.puzzle(1).text_key()))
+	var chosen: Array[int] = []
+	page.chosen.connect(func(index: int) -> void: chosen.append(index))
+	page.card.play_button.pressed.emit()
+	assert_array(chosen).is_equal([1])
+	# A wrapped box names the two that open it and cannot be played.
+	page.tile(8).focus_entered.emit()
+	assert_int(page.card.index).is_equal(8)
+	for before: int in [6, 7]:
+		assert_str(_texts(page.card)).contains(tr(PuzzleCatalog.puzzle(before).name_key()))
+	assert_bool(page.card.play_button.visible).is_false()
+	page.close()
+
+
+## The card of the box pushed the page and its back button over the edge of a 16:9 screen.
+func test_the_puzzle_page_fits_every_box() -> void:
+	var before: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1280, 720)
+	for language: String in ["en", "sk"]:
+		Settings.set_language(language)
+		var page: PuzzleScreen = PuzzleScreen.new()
+		_open(page)
+		for index: int in PuzzleCatalog.count():
+			page.tile(index).open = true
+			page.tile(index).focus_entered.emit()
+			await await_idle_frame()
+			await await_idle_frame()
+			var end: float = page.back_button.get_global_rect().end.y
+			assert_float(end).is_less_equal(page.get_viewport_rect().size.y)
+		page.close()
+		await await_idle_frame()
+	get_tree().root.size = before
+
+
 func test_puzzle_screen_opens_boxes_in_order() -> void:
 	var page: PuzzleScreen = PuzzleScreen.new()
 	_open(page)

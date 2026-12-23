@@ -6,6 +6,8 @@ extends Button
 
 const ARROW: Vector2 = Vector2(30.0, 38.0)
 const STEP: float = 34.0
+## Narrower than this it shows one row of arrows and the number.
+const WIDE: float = 440.0
 const DEAF_SECONDS: float = 0.5
 const DIM: Color = Color("d9c39a")
 
@@ -20,12 +22,18 @@ func _init() -> void:
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
 	visibility_changed.connect(_on_shown)
+	resized.connect(_write)
 
 
 func show_pace(now: int) -> void:
 	pace = now
-	# The gaps keep the arrows clear of the words.
-	text = "%s %dx" % [tr("HINT_SPEED"), now]
+	_write()
+
+
+## Beside the retry of a puzzle box there is no room for the word and the second row of arrows.
+func _write() -> void:
+	var narrow: bool = size.x < WIDE
+	text = "%dx" % pace if narrow else "%s %dx" % [tr("HINT_SPEED"), pace]
 	queue_redraw()
 
 
@@ -45,7 +53,10 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var middle: float = size.y * 0.5 - 3.0
-	for side: float in [44.0, size.x - 44.0 - STEP * 2.0 - ARROW.x]:
+	var sides: Array[float] = [44.0, size.x - 44.0 - STEP * 2.0 - ARROW.x]
+	if size.x < WIDE:
+		sides = [24.0]
+	for side: float in sides:
 		for index: int in Game.SPEEDS.size():
 			var left: float = side + STEP * float(index)
 			var color: Color = Palette.ACCENT if index < pace else DIM

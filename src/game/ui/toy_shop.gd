@@ -11,17 +11,18 @@ const GAP: float = 10.0
 ## Tile heights by the number of rows, never under the 44 pixels of a finger on a phone. On a tall
 ## phone every niche carries its name, also with all toys. On a short one more than FEW toys stand
 ## in two rows of narrow niches without names. Beside the rug of a computer the narrow niches from
-## MANY toys on have a label with the name; beside that of a phone the letters would be too small
-## to read and the ToyCard tells the name before anything is bought.
+## MANY toys on have a label with the name, and so have those beside that of a phone.
 const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
 const TALL_ASPECT: float = 1.95
 const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 112.0, 92.0]
 const NARROW_LANDSCAPE: float = 118.0
 const FEW: int = 8
 const MANY: int = 13
+## Beside the rug of a phone a fourth row would push the start button off the screen.
+const MANY_WIDE: int = 10
 ## How much a tile beside the rug may grow into free room, by the number of rows.
 const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 46.0, 40.0]
-const TILE_LEAST: float = 72.0
+const TILE_LEAST: float = 80.0
 ## Room for the toy over a name on two lines.
 const TILE_LABELLED: float = 104.0
 ## The tray beside the rug of a phone is wider (GameHud.tray_wide), its tiles as high as a finger.
@@ -120,12 +121,12 @@ func fit(count: int) -> void:
 		columns = clampi(count, 3, 5)
 		if count > 5:
 			columns = 4 if count <= FEW else (5 if _is_tall() else ceili(float(count) / 2.0))
-	elif count >= MANY:
+	elif count >= (MANY_WIDE if _is_wide() else MANY):
 		columns = 5
 	elif boxed:
 		# The task of the box, the hint and the bricks need the room of a second row.
 		columns = clampi(count, 3, 5)
-	_labelled = columns > 3 and not _portrait and not Mobile.is_phone()
+	_labelled = columns > 3 and not _portrait
 	rows = maxi(ceili(float(count) / float(columns)), 1)
 	if _portrait:
 		_high = TILE_PORTRAIT[mini(rows, TILE_PORTRAIT.size() - 1)]
@@ -139,6 +140,11 @@ func fit(count: int) -> void:
 	_write_labels()
 
 
+## The tray is as wide as that of a phone on its side (GameHud.tray_wide).
+func _is_wide() -> bool:
+	return get_viewport_rect().size.x - GameHud.ROOM_LEAST > GameHud.TRAY_WIDTH
+
+
 func _is_tall() -> bool:
 	var full: Vector2 = get_viewport_rect().size
 	return full.y >= full.x * TALL_ASPECT
@@ -147,6 +153,21 @@ func _is_tall() -> bool:
 ## The height all rows take without growing.
 func least_height() -> float:
 	return _high * float(rows) + GAP * float(rows - 1)
+
+
+## The height all rows would like to have, and how much of it they can give up (squeeze()).
+func wanted_height() -> float:
+	return _wanted * float(rows) + GAP * float(rows - 1)
+
+
+func slack() -> float:
+	return maxf(_wanted - _least(), 0.0) * float(rows) if rows > 2 and not _portrait else 0.0
+
+
+func _least() -> float:
+	if _is_wide():
+		return TILE_LEAST_WIDE
+	return TILE_LABELLED if _labelled else TILE_LEAST
 
 
 ## The tiles take of the free height what they can use: beside the rug the tray is as high as the
@@ -169,9 +190,7 @@ func squeeze(over: float) -> void:
 	# What the tiles want without a squeeze.
 	over += (_wanted - now) * float(rows)
 	var less: float = maxf(ceilf(over / float(rows)), 0.0)
-	var wide: bool = size.x > GameHud.TRAY_WIDTH
-	var least: float = TILE_LABELLED if _labelled else TILE_LEAST
-	var high: float = maxf(_wanted - less, TILE_LEAST_WIDE if wide else least)
+	var high: float = maxf(_wanted - less, _least())
 	if not is_equal_approx(high, now):
 		_set_high(high)
 

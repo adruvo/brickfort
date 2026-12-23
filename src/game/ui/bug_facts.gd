@@ -14,10 +14,10 @@ const TOYS_FROM: Vector2 = Vector2(420.0, 84.0)
 const TOY_MOST: float = 76.0
 const PICTURE_MOST: float = 220.0
 
-## A line of the list: under this height the trick stands beside the name and not under it, from the
-## second on there is room for the whole sentence.
+## A line of the list: under this height the trick stands beside the name and not under it. It is
+## always the short one: whole sentences under each other are a page to read. A tap on the bug says
+## the rest in the lane.
 const LINE_LEAST: float = 54.0
-const LINE_FULL: float = 170.0
 const LINE_TOY_MOST: float = 66.0
 const LINE_GAP: float = 8.0
 
@@ -69,17 +69,17 @@ func _fill_line(
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(words)
 	words.add_child(_head(id, number, 34 if place.y >= 100.0 else (28 if tall else 26)))
-	words.add_child(_trick(kind, id, place.y))
+	words.add_child(_trick(kind, place.y))
 	var row: HBoxContainer = _toy_row(icons, answers, line_toy(place.y, toys_wide, answers.size()))
 	row.custom_minimum_size.x = toys_wide
 	add_child(row)
 
 
-func _trick(kind: int, id: String, high: float) -> Label:
+func _trick(kind: int, high: float) -> Label:
 	var text: Label = Label.new()
 	text.theme_type_variation = &"DimLabel"
-	text.text = "BUG_%s_TEXT" % id if high >= LINE_FULL else BugCounsel.trait_key(kind)
-	text.add_theme_font_size_override("font_size", 26 if high >= 100.0 else 24)
+	text.text = BugCounsel.trait_key(kind)
+	text.add_theme_font_size_override("font_size", 28 if high >= 100.0 else 24)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if high >= 100.0:
 		text.add_theme_constant_override("line_spacing", -4)
