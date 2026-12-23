@@ -6,7 +6,7 @@ extends SceneTree
 ## Teddy's parcel), flicks (the bot flicks bugs back),
 ## free (the free version), max-N (runs per career, default 12), each.
 
-const THREADS: int = 12
+const THREADS: int = 4
 const DAY: int = 86400
 
 var _careers: int = 64

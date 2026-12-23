@@ -12,7 +12,7 @@ extends SceneTree
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
 ## share of won runs for every sticker that was taken).
 
-const THREADS: int = 12
+const THREADS: int = 4
 const BOTS: Dictionary[String, int] = {
 	"mazer": TdBot.Style.MAZER,
 	"focus": TdBot.Style.FOCUS,

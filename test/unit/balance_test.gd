@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const RUNS: int = 8
 ## Wins of few runs jump around; the ladder gets more of them, on several threads.
 const LADDER_RUNS: int = 16
+const THREADS: int = 4
 
 var _sums: Array[Vector3i] = []
 
@@ -13,7 +14,7 @@ var _sums: Array[Vector3i] = []
 func _play(room: int, rung: int) -> Vector3i:
 	_sums.clear()
 	_sums.resize(LADDER_RUNS)
-	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), LADDER_RUNS)
+	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), LADDER_RUNS, THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	var sum: Vector3i = Vector3i.ZERO
 	for one: Vector3i in _sums:

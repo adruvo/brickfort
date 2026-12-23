@@ -10,6 +10,8 @@ extends Node
 ## once: with the cap of a phone every frame lasts 16.7 ms and p95 says nothing. It also prints
 ## how much of each 60 fps frame is busy, which is what costs battery.
 
+## So many of the slowest frames are taken apart in the report.
+const WORST: int = 4
 const WARMUP_FRAMES: int = 90
 const MEASURED_FRAMES: int = 600
 const KINDS: Array[int] = [
@@ -47,6 +49,9 @@ var _sim_ticks: int = 0
 var _last_usec: int = 0
 var _phone: bool = false
 var _busy_usec: float = 0.0
+## Per measured frame: milliseconds in the sim, in the view, in the draw calls and on the GPU. The
+## renderer reports the frame before.
+var _parts: Array[Vector4] = []
 
 
 func _ready() -> void:
@@ -101,6 +106,7 @@ func _process(real_delta: float) -> void:
 		for index: int in _sim.events.count():
 			_room.play_event(_sim.events, index)
 		_sim.events.clear()
+	var stepped: int = Time.get_ticks_usec()
 	_room.frame(_ticker.alpha(), delta)
 	var now: int = Time.get_ticks_usec()
 	_frame += 1
@@ -109,11 +115,12 @@ func _process(real_delta: float) -> void:
 		_sim_usec += now - started
 		_sim_ticks += ticks
 		var rid: RID = get_viewport().get_viewport_rid()
-		var render_ms: float = maxf(
-			RenderingServer.viewport_get_measured_render_time_cpu(rid),
-			RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		_parts.append(
+			Vector4(float(stepped - started) / 1000.0, float(now - stepped) / 1000.0, cpu, gpu)
 		)
-		_busy_usec += float(now - started) + render_ms * 1000.0
+		_busy_usec += float(now - started) + maxf(cpu, gpu) * 1000.0
 	_last_usec = now
 	if _frame >= WARMUP_FRAMES + MEASURED_FRAMES:
 		_report()
@@ -152,6 +159,7 @@ func _report() -> void:
 			% [float(_sim_usec) / float(_frame_usec.size()) / 1000.0, _sim_ticks]
 		)
 	)
+	_report_worst()
 	var frames: float = float(_frame_usec.size())
 	var window: float = 1000000.0 / float(FramePacing.PHONE_FPS) * frames
 	print(
@@ -174,3 +182,22 @@ func _report() -> void:
 			]
 		)
 	)
+
+
+## What the slowest frames were made of. What is left over is outside of the game: the driver
+## waiting for the GPU, or another program that had the core.
+func _report_worst() -> void:
+	var order: Array = range(_frame_usec.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return _frame_usec[a] > _frame_usec[b])
+	for rank: int in mini(WORST, order.size()):
+		var index: int = order[rank]
+		var part: Vector4 = _parts[index]
+		var whole: float = float(_frame_usec[index]) / 1000.0
+		var left: float = whole - part.x - part.y - part.z
+		var line: Array = [index, whole, part.x, part.y, part.z, part.w, left]
+		print(
+			(
+				"BENCH worst: frame %d %.1f ms = sim %.1f, view %.1f, draw %.1f, gpu %.1f, else %.1f"
+				% line
+			)
+		)

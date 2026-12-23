@@ -7,7 +7,7 @@ extends SceneTree
 ## Every second layout is a clever one: each brick and toy is the best of several tries.
 ## find: search the health and a solution. check: how many of both kinds win as stored.
 
-const THREADS: int = 12
+const THREADS: int = 4
 const GROWTH: float = 1.15
 ## The search ends when this many steps of health took no layout away.
 const FLAT_STEPS: int = 5

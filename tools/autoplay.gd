@@ -22,7 +22,7 @@ extends PlaytestStory
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
 ##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
-## moments: frame sequences of an upgrade, a boss arriving and falling and the confetti
+## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
 ## Exit code 0 means every step saw what it expected.
 
@@ -53,6 +53,9 @@ func _ready() -> void:
 	argument = argument.trim_suffix("-sk")
 	Settings.set_language(_language)
 	Save.use_path(SAVE_PATH)
+	# The mouse of whoever works on this PC must not reach the window: a motion between press and
+	# release takes the pointer off the button, and the click is lost.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
 	if argument == "looks":
