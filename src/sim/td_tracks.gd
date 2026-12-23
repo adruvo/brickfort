@@ -184,12 +184,17 @@ func _drive(slot: int) -> bool:
 func _ram(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 	var reach: float = ToyCatalog.TRAIN_WIDTH * ToyCatalog.TRAIN_WIDTH
 	enemies.stats.source = row[slot]
+	var alive: PackedByteArray = enemies.alive
+	var at_x: PackedFloat32Array = enemies.x
+	var at_y: PackedFloat32Array = enemies.y
+	var here_x: float = x[slot]
+	var here_y: float = y[slot]
 	var limit: int = enemies.count
 	for bug: int in limit:
-		if enemies.alive[bug] == 0 or enemies.air[bug] != 0:
+		if alive[bug] == 0 or enemies.air[bug] != 0:
 			continue
-		var dx: float = enemies.x[bug] - x[slot]
-		var dy: float = enemies.y[bug] - y[slot]
+		var dx: float = at_x[bug] - here_x
+		var dy: float = at_y[bug] - here_y
 		if dx * dx + dy * dy > reach:
 			continue
 		var key: int = _number[slot] * 4096 + bug

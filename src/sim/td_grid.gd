@@ -41,6 +41,9 @@ var ahead_dist: PackedInt32Array = PackedInt32Array()
 var ahead_flow: PackedInt32Array = PackedInt32Array()
 ## 1 on floor cells next to a slow carpet stud.
 var slow_zone: PackedByteArray = PackedByteArray()
+## The middle of every cell, looked up instead of worked out for every bug in every tick.
+var middle_x: PackedFloat32Array = PackedFloat32Array()
+var middle_y: PackedFloat32Array = PackedFloat32Array()
 ## RoomCatalog.Belt of the floor cells with a conveyor belt. No brick can stand there.
 var belt: PackedByteArray = PackedByteArray()
 var has_belts: bool = false
@@ -59,6 +62,10 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	brick.resize(SIZE)
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
+	for index: int in SIZE:
+		var cell: Vector2i = cell_of(index)
+		middle_x.append(float(cell.x) + 0.5)
+		middle_y.append(float(cell.y) + 0.5)
 	flow.resize(SIZE)
 	ahead_flow.resize(SIZE)
 	pipe.resize(SIZE)

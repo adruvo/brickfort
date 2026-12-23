@@ -50,16 +50,21 @@ func lay(cell: int, tower: TdTower, amount: float, splash: float) -> void:
 func step(enemies: TdEnemies, events: TdEvents) -> void:
 	if cells.is_empty():
 		return
+	var alive: PackedByteArray = enemies.alive
+	var air: PackedByteArray = enemies.air
+	var at_x: PackedFloat32Array = enemies.x
+	var at_y: PackedFloat32Array = enemies.y
+	var lumps: PackedInt32Array = row
 	var limit: int = enemies.count
 	for slot: int in limit:
-		if enemies.alive[slot] == 0 or enemies.air[slot] != 0:
+		if alive[slot] == 0 or air[slot] != 0:
 			continue
-		var x: float = enemies.x[slot]
-		var y: float = enemies.y[slot]
+		var x: float = at_x[slot]
+		var y: float = at_y[slot]
 		if x < 0.0 or y < 0.0 or x >= float(TdGrid.WIDTH) or y >= float(TdGrid.HEIGHT):
 			continue
 		var cell: int = int(y) * TdGrid.WIDTH + int(x)
-		if row[cell] < 0:
+		if lumps[cell] < 0:
 			continue
 		var gap: float = absf(x - floorf(x) - 0.5) + absf(y - floorf(y) - 0.5)
 		if gap <= ToyCatalog.LUMP_STEP:
