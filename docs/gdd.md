@@ -322,8 +322,9 @@ sticker. Which dare and gift come follows from the seed of the run and the wave 
 its own, so a daily run has the same dares for everybody and a run that leaves them is not changed at all.
 Profiles that never cleared five waves see none: a first evening is full without them.
 
-A bot that takes every dare after a wave without a leak keeps 70 to 100 percent of them and wins a little less
-often than one that takes none (84 against 90 percent of the runs on step 0): they are a bet, not a gift.
+A bot that takes every dare after a wave without a leak keeps 69 to 100 percent of them, most often about 90, and
+wins less often than one that takes none (86 against 91 percent of 480 runs on step 0): they are a bet, not a
+gift. Hands off is the easiest one for a bot, because it hardly ever flicks.
 
 What it asks: is this maze good enough today, and against these bugs? Fast ants before a long maze are free money,
 a crowd of flyers is not.
