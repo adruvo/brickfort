@@ -8,8 +8,6 @@ var cost_mult: float = 1.0
 ## Price factor of new toys and more reach for all of them (weekly twists).
 var toy_mult: float = 1.0
 var extra_reach: float = 0.0
-## Reach a dare takes away for one wave.
-var dared_reach: float = 0.0
 ## Price factor of upgrades, extra damage of all toys and how many of a kind may stand (0: any
 ## number), from the keepsake of the run.
 var upgrade_mult: float = 1.0

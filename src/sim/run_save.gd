@@ -18,7 +18,7 @@ static func to_dict(sim: TdSim) -> Dictionary:
 		"tag_used": sim._tag_used,
 		"blanket_used": sim._blanket_used,
 		"picked_one": sim._picked_one,
-		"dares": sim.dares.to_dict(),
+		"cards": sim.cards.to_dict(sim),
 		"stats": sim.combat.stats.to_dict(),
 		"rng": str(sim.rng.get_state()),
 		"wave": sim.wave,
@@ -95,5 +95,5 @@ static func load(data: Dictionary) -> TdSim:
 		tower.boosted = sim.grid.stud[at] == BrickCatalog.Stud.BOOST
 		sim.combat.add(tower)
 	sim.suitcase.load_list(SimJson.array_of(data.get("suitcase")))
-	sim.dares.load_dict(sim, SimJson.dict_of(data.get("dares")))
+	sim.cards.load_dict(sim, SimJson.dict_of(data.get("cards")))
 	return sim

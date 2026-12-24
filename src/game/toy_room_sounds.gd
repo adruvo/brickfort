@@ -38,6 +38,14 @@ const _FAMILY: Dictionary[int, int] = {
 	EnemyCatalog.Kind.CATERPILLAR: _SQUISH,
 	EnemyCatalog.Kind.SILVERFISH: _ZIP,
 	EnemyCatalog.Kind.CENTI_PART: _ZIP,
+	EnemyCatalog.Kind.DRUMMER: _CRACK,
+	EnemyCatalog.Kind.THIEF: _CRACK,
+	EnemyCatalog.Kind.MOTH: _PUFF,
+	EnemyCatalog.Kind.MOLE: _SQUISH,
+	EnemyCatalog.Kind.LOCKSMITH: _CRACK,
+	EnemyCatalog.Kind.WEAVER: _TICK,
+	EnemyCatalog.Kind.TWIN: _CRACK,
+	EnemyCatalog.Kind.LAMP_MOTH: _PUFF,
 }
 
 
@@ -66,6 +74,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_room_things(result)
 	_moments(result)
 	_luggage(result)
+	CardSounds.add(result)
 	return result
 
 

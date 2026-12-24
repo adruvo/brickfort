@@ -7,10 +7,7 @@ extends Node3D
 const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
 const BAR_CAPACITY: int = 190
-## Model used by each enemy kind (dustlings are small dust bunnies).
-const MESH_OF_KIND: PackedInt32Array = [
-	0, 1, 2, 3, 4, 5, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
-]
+## The kinds with a model of their own (dustlings are small dust bunnies).
 const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.ANT,
 	EnemyCatalog.Kind.SPIDER,
@@ -33,10 +30,18 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.CATERPILLAR,
 	EnemyCatalog.Kind.BUTTERFLY,
 	EnemyCatalog.Kind.DUNG_BEETLE,
+	EnemyCatalog.Kind.DRUMMER,
+	EnemyCatalog.Kind.THIEF,
+	EnemyCatalog.Kind.MOTH,
+	EnemyCatalog.Kind.MOLE,
+	EnemyCatalog.Kind.LOCKSMITH,
+	EnemyCatalog.Kind.WEAVER,
+	EnemyCatalog.Kind.TWIN,
+	EnemyCatalog.Kind.LAMP_MOTH,
 ]
 ## The models after the last of MESH_KINDS: a snail whose shell broke, a rolled woodlouse.
-const BARE_SNAIL: int = 21
-const ROLLED: int = 22
+const BARE_SNAIL: int = 29
+const ROLLED: int = 30
 const ROLL_SPEED: float = 0.35
 const POSED: int = -1
 const HIDDEN: int = -2
@@ -95,6 +100,7 @@ const DANCE_TURN: float = 0.7
 const DANCE_HOP: float = 0.16
 
 ## The same by kind: read for every bug in every frame.
+static var _mesh_of_kind: PackedInt32Array = PackedInt32Array()
 static var _loose_of_kind: PackedFloat32Array = PackedFloat32Array()
 static var _small_of_kind: PackedFloat32Array = PackedFloat32Array()
 static var _boss_of_kind: PackedByteArray = PackedByteArray()
@@ -111,6 +117,8 @@ var gangs: BugGangs = BugGangs.new()
 var badges: GangBadges = GangBadges.new()
 ## Bugs that popped a moment ago.
 var last_moments: GoneBugs = GoneBugs.new()
+## Slots of the bugs that walk on the thread of the weaver, high over the bricks (CardLayer).
+var on_thread: Dictionary[int, bool] = {}
 
 var _multis: Array[MultiMesh] = []
 var _bars: MultiMesh = MultiMesh.new()
@@ -153,12 +161,16 @@ var _seen_at: PackedVector3Array = PackedVector3Array()
 func _ready() -> void:
 	if _loose_of_kind.is_empty():
 		for kind: int in EnemyCatalog.COUNT:
+			var dust: bool = kind == EnemyCatalog.Kind.DUSTLING
+			_mesh_of_kind.append(MESH_KINDS.find(EnemyCatalog.Kind.BUNNY if dust else kind))
 			_loose_of_kind.append(FILE_SWARM if SWARM.has(kind) else FILE_LOOSE)
-			_small_of_kind.append(CROWD_SMALL if THICK.has(kind) else CROWD_SIZE)
+			var small: float = CROWD_SMALL if THICK.has(kind) else CROWD_SIZE
+			_small_of_kind.append(1.0 if EnemyCatalog.is_single(kind) else small)
 			_boss_of_kind.append(int(EnemyCatalog.is_boss(kind)))
 	for kind: int in MESH_KINDS:
 		var boss: bool = EnemyCatalog.is_boss(kind)
-		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if boss else CAPACITY)
+		var few: bool = boss or EnemyCatalog.is_single(kind)
+		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if few else CAPACITY)
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
 	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
 	_used.resize(_multis.size())
@@ -268,7 +280,7 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 				_seen_at[slot] = _seen_at[leader]
 				_model[slot] = HIDDEN
 				continue
-		var mesh_slot: int = MESH_OF_KIND[kind]
+		var mesh_slot: int = _mesh_of_kind[kind]
 		if kind == EnemyCatalog.Kind.SNAIL and enemies.shell[slot] <= 0:
 			mesh_slot = BARE_SNAIL
 		var rolled: bool = kind == EnemyCatalog.Kind.WOODLOUSE and enemies.guard[slot] < 1.0
@@ -307,8 +319,9 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var champion: bool = elite[slot] != 0
 		var narrow: float = 0.0
 		if not boss and kind != EnemyCatalog.Kind.CENTI_PART:
-			# How full its cell is, 0 with room around it and 1 in a crowd. It follows slowly, so nobody
-			# jumps in size at the edge of a cell. The first bug always keeps its full size.
+			# How full its cell is, 0 with room around it and 1 in a crowd. It follows slowly, so
+			# nobody jumps in size at the edge of a cell. The first bug always keeps its full
+			# size.
 			var wanted: float = 0.0
 			if x >= 0.0 and y >= 0.0 and x < float(TdGrid.WIDTH) and y < float(TdGrid.HEIGHT):
 				var cell: int = int(y) * TdGrid.WIDTH + int(x)
@@ -331,9 +344,11 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		if height > 0.0:
 			height += sin(float(tick + slot * 7) * 0.2) * 0.08
 		var left: float = pushed[slot]
-		var carries: bool = carry[slot] != 0
+		var hangs: bool = on_thread.has(slot)
+		var carries: bool = carry[slot] != 0 or hangs
 		if carries or _lift[slot] > 0.0:
-			height += _hang(slot, carry[slot], tick, 0.0 if fresh else delta)
+			var item: int = LuggageCatalog.Item.BALLOON if hangs else int(carry[slot])
+			height += _hang(slot, item, tick, 0.0 if fresh else delta)
 		if left > 0.0:
 			# Thrown back: in a bow through the air, the farther the higher.
 			_flight[slot] = maxf(_flight[slot], left)
@@ -508,7 +523,7 @@ func gone(kind: int, at: Vector3) -> void:
 
 ## Draws one more bug of a kind in this frame.
 func put(kind: int, place: Transform3D, white: float) -> void:
-	var mesh_slot: int = MESH_OF_KIND[kind]
+	var mesh_slot: int = _mesh_of_kind[kind]
 	var used: int = _used[mesh_slot]
 	if used >= _multis[mesh_slot].instance_count:
 		return

@@ -15,7 +15,7 @@ static func refresh(combat: TdCombat, grid: TdGrid, enemies: TdEnemies, tower: T
 		tower.damage_mult *= wound
 	else:
 		tower.rate_mult = wound
-	tower.reach_bonus = mods.extra_reach + mods.dared_reach
+	tower.reach_bonus = mods.extra_reach
 	tower.reach_bonus += EndlessTable.JOIN_REACH * float(tower.joined)
 	tower.hurry = 0.0
 	tower.drum_row = -1

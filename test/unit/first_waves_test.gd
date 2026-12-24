@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The first waves of the normal game (FirstWaves) are fuller than those of the table, and
+## The first waves of the normal game (WaveTable.row) are fuller than those of the table, and
 ## everything a player already reached is measured by the table alone.
 
 
@@ -20,13 +20,12 @@ func test_later_waves_the_upper_ladder_and_the_endless_run_keep_the_table() -> v
 		for wave: int in range(8, WaveTable.COUNT + 1):
 			if room == RoomCatalog.Room.KITCHEN and wave == 17:
 				continue
-			assert_array(FirstWaves.groups(wave, room)).is_empty()
 			assert_array(WaveTable.groups(wave, room)).is_equal(WaveTable.plain(wave, room))
 		assert_array(WaveTable.groups(1, room, LadderCatalog.Step.OPEN_DOORS)).is_equal(
 			WaveTable.plain(1, room)
 		)
 		assert_array(EndlessTable.groups(1, room)).is_equal(WaveTable.plain(3, room))
-	assert_array(FirstWaves.groups(0, 0)).is_empty()
+	assert_array(WaveTable.row(0)).is_empty()
 	assert_array(WaveTable.plain(0)).is_empty()
 
 

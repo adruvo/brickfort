@@ -106,7 +106,7 @@ func _count(data: Dictionary, sim: TdSim) -> void:
 	var stats: RunStats = sim.combat.stats
 	MetaProgress.add_record(data, "jack_pops", stats.pops_of(ToyCatalog.Toy.JACK))
 	MetaProgress.add_record(data, "train_pops", stats.pops_of(ToyCatalog.Toy.TRAIN))
-	MetaProgress.add_record(data, "dares", sim.dares.kept)
+	MetaProgress.add_record(data, "dares", sim.cards.kept)
 	MetaProgress.raise_record(data, "longest_walk", sim.grid.shortest_path())
 	if not won or night > 0:
 		return

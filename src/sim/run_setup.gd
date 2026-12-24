@@ -8,8 +8,10 @@ var toys: Array[bool] = []
 var shapes: Array[int] = BrickCatalog.BASE_SHAPES.duplicate()
 var studs: Array[int] = [BrickCatalog.Stud.BOOST]
 var stickers: Array[int] = StickerCatalog.BASE.duplicate()
-## Is there a dare before every wave? Not for somebody who still learns the game.
-var dares: bool = false
+## Is the evening dealt from cards (Evening)? Not in runs saved before there were any.
+var cards: bool = false
+## The room was won once, so its first waves need not be the lessons any more.
+var knows_room: bool = false
 ## KeepsakeCatalog.Keepsake taken along, NONE for none.
 var keepsake: int = KeepsakeCatalog.NONE
 
@@ -44,7 +46,8 @@ func to_dict() -> Dictionary:
 		"shapes": shapes,
 		"studs": studs,
 		"stickers": stickers,
-		"dares": dares,
+		"cards": cards,
+		"knows_room": knows_room,
 		"keepsake": KeepsakeCatalog.IDS[keepsake] if KeepsakeCatalog.is_valid(keepsake) else "",
 	}
 
@@ -57,7 +60,8 @@ static func from_dict(data: Dictionary) -> RunSetup:
 	setup.shapes = SimJson.int_list(data.get("shapes"), 0, BrickCatalog.SHAPE_COUNT - 1)
 	setup.studs = SimJson.int_list(data.get("studs"), 1, 3)
 	setup.stickers = SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1)
-	setup.dares = is_same(data.get("dares"), true)
+	setup.cards = is_same(data.get("cards"), true)
+	setup.knows_room = is_same(data.get("knows_room"), true)
 	setup.keepsake = KeepsakeCatalog.index_of(str(data.get("keepsake", "")))
 	if setup.shapes.is_empty():
 		setup.shapes = BrickCatalog.BASE_SHAPES.duplicate()

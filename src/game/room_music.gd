@@ -63,9 +63,11 @@ func _after(delta: float) -> void:
 		rest(1, 6.0)
 
 
+## A boss or a guest: both have the last layer of the room.
 static func _boss_walks(bugs: TdEnemies) -> bool:
 	for index: int in bugs.count:
-		if bugs.alive[index] == 1 and EnemyCatalog.is_boss(bugs.kind[index]):
+		var kind: int = bugs.kind[index]
+		if bugs.alive[index] == 1 and (EnemyCatalog.is_boss(kind) or EnemyCatalog.is_guest(kind)):
 			return true
 	return false
 

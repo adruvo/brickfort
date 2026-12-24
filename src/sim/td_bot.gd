@@ -28,6 +28,7 @@ const BOX_GUARD: int = 4
 const FLICK_EVERY: int = 15
 const FLICK_CLOSE: float = 5.0
 const FLICK_SPARE: float = 9.0
+const FLICK_FIRST: Array[int] = [EnemyCatalog.Kind.MOTH]
 const NO_CELLS: Array[Vector2i] = []
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
@@ -102,13 +103,8 @@ var style: Style = Style.MAZER
 ## has to hold for somebody who never touches a bug.
 var flicks: bool = false
 var bought: int = 0
-## Takes a dare when no bug got in the wave before, like a careful player, and counts them. Off by
-## default, as the balance has to hold without them.
-var dares: bool = false
-## Takes a dare only when its maze will keep it, which it finds out by playing the wave on a copy of
-## the run. Nobody judges that well: what this bot wins is what the dares are worth at most.
-var judges: bool = false
-var dared: Array[Vector2i] = []
+## Picks between the two cards on the table and counts what came of it.
+var cards: TdBotCards
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
 var favorite: int = -1
@@ -127,6 +123,17 @@ var _rng: SimRng
 func _init(seed_value: int = 1, play_style: Style = Style.MAZER) -> void:
 	_rng = SimRng.new(seed_value)
 	style = play_style
+	cards = TdBotCards.new(seed_value)
+
+
+## A bot that will do the same from here on, for a look at what would be.
+func twin() -> TdBot:
+	var other: TdBot = TdBot.new(1, style)
+	other._rng.set_state(_rng.get_state())
+	other.flicks = flicks
+	other.bought = bought
+	other.favorite = favorite
+	return other
 
 
 ## Plays until the run ends or the tick budget is used. Returns true when it ended.
@@ -145,35 +152,6 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 	return sim.is_over()
 
 
-## Counts the dare of the wave before and takes the next one, or not. dared: taken (x) and kept (y)
-## by dare.
-func _dare(sim: TdSim) -> void:
-	if dared.is_empty():
-		dared.resize(DareCatalog.COUNT)
-	var paid: Vector3i = sim.dares.paid
-	if paid.x != DareCatalog.NONE:
-		dared[paid.x] += Vector2i(1, mini(paid.z, 1))
-	if _was_calm() and (not judges or _would_keep(sim)):
-		sim.dares.take(sim, true)
-
-
-func _would_keep(sim: TdSim) -> bool:
-	var copy: TdSim = TdSim.from_dict(sim.to_dict())
-	if copy == null or not copy.dares.take(copy, true):
-		return false
-	copy.start_wave()
-	while copy.phase == TdSim.Phase.WAVE:
-		copy.step()
-		copy.events.clear()
-	return copy.dares.paid.z > 0
-
-
-## Did nobody get into the toy box in the wave before?
-func _was_calm() -> bool:
-	var count: int = lives_after_wave.size()
-	return count < 2 or lives_after_wave[count - 1] >= lives_after_wave[count - 2]
-
-
 ## Flicks the first bug once it comes close, with a spare one earlier.
 func play_wave(sim: TdSim) -> void:
 	if sim.ticks % FLICK_EVERY != 0 or not sim.flicks.can_use(sim):
@@ -183,6 +161,10 @@ func play_wave(sim: TdSim) -> void:
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0 or enemies.push_left[slot] > 0.0:
 			continue
+		if FLICK_FIRST.has(enemies.kind[slot]) and enemies.pace[slot] == 0.0:
+			# A moth on a toy: nothing else can wake it.
+			sim.flicks.use(sim, slot)
+			return
 		if first < 0 or enemies.progress[slot] < enemies.progress[first]:
 			first = slot
 	var near: float = FLICK_SPARE if sim.flicks.charges == TdFlick.MOST else FLICK_CLOSE
@@ -201,6 +183,7 @@ func play_build(sim: TdSim) -> void:
 			for other: int in offer:
 				if other != sticker:
 					passed.append(other)
+	cards.pick(self, sim)
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
@@ -216,8 +199,6 @@ func play_build(sim: TdSim) -> void:
 			_spend_on_few(sim)
 		Style.NOVICE:
 			_spend_like_a_novice(sim)
-	if dares:
-		_dare(sim)
 
 
 func _pick_sticker(sim: TdSim) -> int:
@@ -502,8 +483,12 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 	# catches every one of them.
 	var box_lanes: Array[Vector2] = _box_lanes(sim)
 	var guards_box: bool = toy == ToyCatalog.Toy.TOP and not box_lanes.is_empty()
+	var dark: PackedByteArray = sim.combat.dark
 	for cell: Vector2i in _free_bricks(sim):
-		var seen: int = _coverage(cell, path, reach) * 2
+		var here: float = reach
+		if not dark.is_empty() and dark[TdGrid.index_of(cell)] != 0:
+			here = minf(reach, TdCombat.DARK_REACH)
+		var seen: int = _coverage(cell, path, here) * 2
 		if sim.grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST:
 			seen += 5
 		if support:

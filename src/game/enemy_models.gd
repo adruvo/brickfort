@@ -27,7 +27,15 @@ const FLASH_OF_KIND: PackedFloat32Array = [
 	0.8,
 	0.4,
 	0.8,
-	0.2
+	0.2,
+	0.6,
+	0.8,
+	0.8,
+	0.4,
+	0.35,
+	0.35,
+	0.4,
+	0.35
 ]
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
@@ -53,7 +61,15 @@ const DRAW_SCALE: PackedFloat32Array = [
 	1.2,
 	1.35,
 	1.5,
-	1.45
+	1.45,
+	1.6,
+	1.45,
+	1.5,
+	1.5,
+	1.5,
+	1.35,
+	1.55,
+	1.5
 ]
 ## Height the kind is drawn at above the floor.
 const DRAW_HEIGHT: PackedFloat32Array = [
@@ -78,7 +94,15 @@ const DRAW_HEIGHT: PackedFloat32Array = [
 	0.0,
 	0.0,
 	1.15,
-	0.0
+	0.0,
+	0.0,
+	0.0,
+	1.5,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	1.75
 ]
 ## Height of the health bar above the floor.
 const BAR_HEIGHT: PackedFloat32Array = [
@@ -103,7 +127,15 @@ const BAR_HEIGHT: PackedFloat32Array = [
 	0.65,
 	0.85,
 	1.8,
-	2.1
+	2.1,
+	1.05,
+	0.65,
+	2.0,
+	0.85,
+	1.15,
+	1.25,
+	0.75,
+	2.4
 ]
 
 
@@ -150,6 +182,22 @@ static func mesh(kind: int) -> ArrayMesh:
 			FlyerModels.moth(kit)
 		EnemyCatalog.Kind.DUNG_BEETLE:
 			LateCrawlerModels.dung_beetle(kit)
+		EnemyCatalog.Kind.DRUMMER:
+			GuestModels.drummer(kit)
+		EnemyCatalog.Kind.THIEF:
+			GuestModels.thief(kit)
+		EnemyCatalog.Kind.MOTH:
+			GuestModels.moth(kit)
+		EnemyCatalog.Kind.MOLE:
+			GuestModels.mole(kit)
+		EnemyCatalog.Kind.LOCKSMITH:
+			GuestModels.locksmith(kit)
+		EnemyCatalog.Kind.WEAVER:
+			GuestModels.weaver(kit)
+		EnemyCatalog.Kind.TWIN:
+			GuestModels.twin(kit)
+		EnemyCatalog.Kind.LAMP_MOTH:
+			GuestModels.lamp_moth(kit)
 		_:
 			CrawlerModels.lint(kit)
 	return kit.commit()

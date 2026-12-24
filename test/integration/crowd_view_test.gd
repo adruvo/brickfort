@@ -164,7 +164,7 @@ func test_the_tray_of_a_phone_on_its_side_keeps_the_start_button() -> void:
 	var hud: GameHud = game.hud
 	for wave: int in [1, 5, 8]:
 		game.sim.wave = wave
-		game.sim.dares.deal(game.sim)
+		game.sim.cards.pick(game.sim, 0)
 		game.sim.stickers.append(wave)
 		hud.refresh(game.sim)
 		await runner.simulate_frames(3)

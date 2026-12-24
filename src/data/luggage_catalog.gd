@@ -5,11 +5,13 @@ extends RefCounted
 ## the wave note shows the luggage before the wave starts. The same in every run of a room, no
 ## dice: old seeds and saved runs stay what they were.
 
-enum Item { NONE, BISCUIT, BALLOON, FIRECRACKER, JAM, BRICK, MUSIC_BOX }
+## The last two belong to cards: a brick that is only won inside a chalk ring (MovingDayAct) and the
+## stud of a thief (ThiefAct).
+enum Item { NONE, BISCUIT, BALLOON, FIRECRACKER, JAM, BRICK, MUSIC_BOX, MOVED_BRICK, STUD }
 
-const COUNT: int = 7
+const COUNT: int = 9
 const IDS: PackedStringArray = [
-	"none", "biscuit", "balloon", "firecracker", "jam", "brick", "music_box"
+	"none", "biscuit", "balloon", "firecracker", "jam", "brick", "music_box", "moved_brick", "stud"
 ]
 ## Waves with luggage. The later ones have crowds and stickers to think about.
 const LAST_WAVE: int = 10
@@ -72,7 +74,7 @@ static func of_plan(plan: WavePlan, wave: int) -> Array[Vector2i]:
 ## Can this kind of bug carry the thing? Bosses carry nothing, and only a bug that walks the maze
 ## gets something from a balloon.
 static func fits(item: int, kind: int) -> bool:
-	if EnemyCatalog.is_boss(kind) or kind == EnemyCatalog.Kind.CENTI_PART:
+	if EnemyCatalog.is_single(kind) or kind == EnemyCatalog.Kind.CENTI_PART:
 		return false
 	if item != Item.BALLOON:
 		return true

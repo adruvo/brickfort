@@ -13,6 +13,8 @@ const TICKS_PER_CELL: float = 5.0
 const NAP_TICKS: int = 12
 ## How often a toy that never fires is looked at again.
 const TICKS_IDLE: int = 30
+## Cells a toy sees in the dark.
+const DARK_REACH: float = 2.0
 const STRIDE: int = 13
 const F_X: int = 0
 const F_Y: int = 1
@@ -35,6 +37,8 @@ var puddles: TdPuddles = TdPuddles.new()
 var lumps: TdLumps = TdLumps.new()
 var tracks: TdTracks = TdTracks.new()
 var fire: TdFire = TdFire.new()
+## 1 for every cell without light, empty while the whole rug is lit (LightsOutAct, LampMothAct).
+var dark: PackedByteArray = PackedByteArray()
 ## Ticks since the wave began (the wind-up key looks at it).
 var wave_ticks: int = 0
 
@@ -142,25 +146,12 @@ func refresh() -> void:
 			_enemies.pops.coin_spots.append(float(pay))
 
 
-## So many toys with the most pops of the run take the next wave off, none with 0.
-func rest(count: int) -> void:
-	var order: Array[TdTower] = towers.duplicate()
-	order.sort_custom(
-		func(a: TdTower, b: TdTower) -> bool:
-			var more: int = stats.pops[a.row] - stats.pops[b.row]
-			return more > 0 or (more == 0 and a.row < b.row)
-	)
-	var changed: bool = false
-	for index: int in order.size():
-		var tired: bool = index < count
-		changed = changed or order[index].resting != tired
-		order[index].resting = tired
-	if changed:
-		refresh()
-
-
+## How far a toy sees. In the dark no farther than DARK_REACH.
 func reach_of(tower: TdTower) -> float:
-	return ToyCatalog.reach(tower.toy, tower.variant()) + tower.reach_bonus
+	var reach: float = ToyCatalog.reach(tower.toy, tower.variant()) + tower.reach_bonus
+	if not dark.is_empty() and dark[TdGrid.index_of(tower.cell)] != 0:
+		return minf(reach, DARK_REACH)
+	return reach
 
 
 func damage_of(tower: TdTower) -> float:

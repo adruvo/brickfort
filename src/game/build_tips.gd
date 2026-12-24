@@ -19,6 +19,8 @@ const PAD_WORDED: Array[String] = [
 static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 	if sim.phase != TdSim.Phase.BUILD or sim.needs_sticker() or sim.plan.is_puzzle():
 		return ""
+	if sim.cards.is_open(sim):
+		return "CARDS_HINT"
 	# An undone first brick asks for a brick again, a toy would have nothing to stand on.
 	var bare: bool = sim.can_place_bricks() and sim.grid.brick_count() == 0
 	if not seen("brick") or (bare and not seen("toy")):
@@ -28,8 +30,6 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 	if not seen("start"):
 		var rich: bool = sim.can_afford(ToyCatalog.Toy.SOLDIER)
 		return "TIP_START" if rich else "HUD_READY_POOR"
-	if not seen("dare") and sim.dares.offer != DareCatalog.NONE:
-		return "TIP_DARE"
 	if not seen("belt") and sim.grid.has_belts:
 		return "TIP_BELT"
 	if not seen("pipe") and sim.grid.has_pipe:
@@ -46,7 +46,15 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_UPGRADE"
 	if not seen("door") and sim.entry_active(1):
 		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
-	return ""
+	return _card_rule(sim)
+
+
+## The rule of the card that is played next, for as long as the player builds for it.
+static func _card_rule(sim: TdSim) -> String:
+	var played: WaveCard = sim.plan.evening.card(sim.wave)
+	if played == null or played.card == CardCatalog.Card.CROWD:
+		return ""
+	return CardCatalog.text_key(played.card)
 
 
 ## The tip as the player should read it: the key itself, or for a pad the version with its
@@ -75,7 +83,7 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 	if armed_toy >= 0:
 		var text: String = _tr("TOY_%s_TEXT" % ToyCatalog.IDS[armed_toy].to_upper())
 		return text + "\n" + hud.toy_stats(sim, armed_toy)
-	if selected != null or sim.is_over() or sim.needs_sticker():
+	if selected != null or sim.is_over() or sim.cards.is_choosing(sim):
 		return ""
 	if sim.phase == TdSim.Phase.WAVE:
 		if sim.plan.is_puzzle():
@@ -194,8 +202,6 @@ static func mark_wave(sim: TdSim) -> void:
 	mark("start")
 	if sim.wave >= 2:
 		mark("maze")
-	if sim.dares.offer != DareCatalog.NONE:
-		mark("dare")
 	for kind: Vector2i in sim.plan.summary(sim.wave):
 		if EnemyCatalog.FLYING[kind.x]:
 			mark("flyers")

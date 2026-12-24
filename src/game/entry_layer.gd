@@ -18,7 +18,7 @@ var numbered: bool = true
 
 var _marks: Array[Node3D] = []
 var _next_wave: PackedInt32Array = PackedInt32Array()
-## The run, the wave and the dare _next_wave was counted for.
+## The run, the wave and its card _next_wave was counted for.
 var _counted: Vector3i = Vector3i(-1, -1, -1)
 ## Bugs of the running wave that were out when the doors were counted last.
 var _came: int = -1
@@ -93,10 +93,14 @@ func count(sim: TdSim) -> void:
 	if sim.phase == TdSim.Phase.BUILD:
 		_came = -1
 		# The bugs of the next wave stay the same until it runs.
-		var next: Vector3i = Vector3i(sim.get_instance_id(), sim.wave, sim.plan.dare)
+		var next: Vector3i = Vector3i(
+			sim.get_instance_id(), sim.wave, sim.plan.evening.mark(sim.wave)
+		)
 		if next != _counted:
 			_counted = next
-			_next_wave = SpawnQueue.doors_of(sim.plan.groups(sim.wave))
+			# Nobody knows who comes while two cards wait.
+			var coming: Array = [] if sim.cards.is_open(sim) else sim.plan.groups(sim.wave)
+			_next_wave = SpawnQueue.doors_of(coming)
 		left = _next_wave
 	elif sim.queue.next == _came:
 		# Nobody came in since the last frame.

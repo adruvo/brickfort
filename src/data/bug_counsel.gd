@@ -50,6 +50,22 @@ const _ANSWERS: Dictionary[int, Array] = {
 	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.FROG, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.WATER],
 	EnemyCatalog.Kind.DUNG_BEETLE:
 	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.PLANE, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.DRUMMER:
+	[ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.FROG, ToyCatalog.Toy.CLAY, ToyCatalog.Toy.PLANE],
+	EnemyCatalog.Kind.THIEF:
+	[ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.WATER, ToyCatalog.Toy.CLAY, ToyCatalog.Toy.ROBOT],
+	EnemyCatalog.Kind.MOTH:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.FROG, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.WATER],
+	EnemyCatalog.Kind.MOLE:
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.CLAY, ToyCatalog.Toy.LENS, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.LOCKSMITH:
+	[ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.PLANE, ToyCatalog.Toy.LENS, ToyCatalog.Toy.ROBOT],
+	EnemyCatalog.Kind.WEAVER:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.LENS, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.SOLDIER],
+	EnemyCatalog.Kind.TWIN:
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.TRAIN, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.LAMP_MOTH:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.FROG, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS],
 }
 
 

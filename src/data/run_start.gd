@@ -3,9 +3,6 @@ extends RefCounted
 ## Turns a RunRequest and a profile into the sim of a run. The rules of the profile decide:
 ## a request from an old menu cannot open a room, a step or a mode that is still closed.
 
-## Dares come to profiles that once cleared this many waves: a first evening is full without them.
-const DARES_FROM: int = 5
-
 var sim: TdSim
 ## Date of a daily run and ISO week of a weekly run, "" for every other run.
 var daily_key: String = ""
@@ -41,7 +38,8 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	if not MetaCatalog.room_open(data, room, full_game):
 		room = RoomCatalog.Room.BEDROOM
 	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(data), full_game)
-	setup.dares = MetaProgress.best_wave(data) >= DARES_FROM
+	setup.cards = true
+	setup.knows_room = MetaProgress.room_wins(data, room) > 0
 	if mode == RunRequest.Mode.ENDLESS and MetaCatalog.endless_open(data, room, full_game):
 		var plan: WavePlan = WavePlan.create(room, 0)
 		plan.endless = true
@@ -102,7 +100,8 @@ func _daily(full_game: bool, unix_time: int) -> void:
 	plan.twists = rules.twists()
 	var run_seed: int = SimRng.seed_from_string("daily-%s" % daily_key)
 	var fair: RunSetup = rules.setup(full_game)
-	fair.dares = true
+	fair.cards = true
+	fair.knows_room = true
 	sim = TdSim.new(run_seed, fair, 0, 0, plan)
 
 
@@ -112,5 +111,6 @@ func _weekly(unix_time: int) -> void:
 	plan.twists = TwistCatalog.for_week(week)
 	var run_seed: int = SimRng.seed_from_string("weekly-%s" % week)
 	var fair: RunSetup = RunSetup.everything()
-	fair.dares = true
+	fair.cards = true
+	fair.knows_room = true
 	sim = TdSim.new(run_seed, fair, 0, 0, plan)

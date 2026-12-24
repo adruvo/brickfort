@@ -6,7 +6,7 @@
 
 // Wear: R blotches, G fine grain, B scratches, A fibres along v (tools/build_grain.gd).
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
-// One pixel per cell. R: a brick stands here, G: a toy stands here.
+// One pixel per cell. R: a brick stands here, G: a toy stands here, B: it lies in the dark.
 uniform sampler2D brick_map : filter_linear, repeat_disable, hint_default_black;
 // Middle of the pool of the lamp on the floor, and one over its reach squared.
 uniform vec3 pool = vec3(0.0, 0.0, 0.0);
@@ -31,6 +31,9 @@ uniform vec3 glow_b_tint = vec3(0.0);
 // 1 while everything is lit as always; the end of a run turns it down (RoomView.frame).
 global uniform float lit;
 
+// Over 0 while a part of the rug is dark (CardLayer); as much as it says, the room around it is too.
+global uniform float gloom;
+
 varying vec3 world_pos;
 
 // From the paint of a model to light.
@@ -41,7 +44,13 @@ vec3 lin(vec3 c) {
 float lamp_share(vec3 at) {
 	vec2 off = at.xz - pool.xy;
 	float near = 1.0 / (1.0 + dot(off, off) * pool.z);
-	return pool_floor + (1.0 - pool_floor) * near * near;
+	float share = pool_floor + (1.0 - pool_floor) * near * near;
+	if (gloom > 0.0) {
+		vec2 uv = (at.xz + vec2(5.5, 7.5)) / vec2(11.0, 15.0);
+		vec2 inside = step(abs(uv - 0.5), vec2(0.5));
+		share *= 1.0 - mix(gloom * 0.7, 0.88 * texture(brick_map, uv).b, inside.x * inside.y);
+	}
+	return share;
 }
 
 // Thin curved things would sparkle: where the normal turns fast, the surface gets rougher.

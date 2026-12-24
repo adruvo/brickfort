@@ -18,8 +18,8 @@ var grid: TdGrid
 var events: TdEvents = TdEvents.new()
 ## The bugs of the wave under way that still have to come.
 var queue: SpawnQueue = SpawnQueue.new()
-## What the player may agree to before a wave.
-var dares: TdDares = TdDares.new()
+## The cards of the evening: two on the table, one that is played.
+var cards: TdCards = TdCards.new()
 ## The finger of the player.
 var flicks: TdFlick = TdFlick.new()
 var rng: SimRng
@@ -86,6 +86,8 @@ func _init(
 	setup = run_setup if run_setup != null else RunSetup.new()
 	if plan.has(TwistCatalog.Twist.DRY):
 		setup.toys[ToyCatalog.Toy.WATER] = false
+	if setup.cards:
+		plan.evening = Evening.deal(plan, run_seed, setup.knows_room)
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
 	_use_mods(mods)
@@ -95,7 +97,7 @@ func _init(
 	_roll_bricks()
 	if plan.starts_with_sticker():
 		_roll_stickers()
-	dares.deal(self)
+	cards.lay(self)
 
 
 ## Is this rule of the difficulty ladder on?
@@ -125,7 +127,7 @@ func needs_sticker() -> bool:
 
 
 func can_place_bricks() -> bool:
-	return phase == Phase.BUILD and sticker_offer.is_empty() and brick_picks > 0
+	return phase == Phase.BUILD and not cards.is_choosing(self) and brick_picks > 0
 
 
 func choose_sticker(index: int) -> bool:
@@ -174,12 +176,13 @@ func place_brick(offer: int, rotation: int, origin: Vector2i) -> bool:
 	_undo_rng = rng.get_state()
 	grid.place(cells, piece.color, piece.stud_cell, piece.stud)
 	_use_pick()
+	cards.act.lay(self)
 	return true
 
 
 ## The last brick of this build phase can be taken back while no toy stands on it.
 func can_undo_brick() -> bool:
-	if phase != Phase.BUILD or needs_sticker() or _undo_cells.is_empty():
+	if phase != Phase.BUILD or cards.is_choosing(self) or _undo_cells.is_empty():
 		return false
 	for cell: Vector2i in _undo_cells:
 		if combat.tower_at(cell) != null:
@@ -197,6 +200,7 @@ func undo_brick() -> bool:
 	brick_picks += 1
 	rng.set_state(_undo_rng)
 	_undo_cells.clear()
+	cards.act.lay(self)
 	return true
 
 
@@ -308,15 +312,25 @@ func sell_toy(cell: Vector2i) -> bool:
 
 ## Is the entry used by the wave that comes next (or is being fought)?
 func entry_active(entry: int) -> bool:
-	return plan.uses_entry(wave, entry)
+	return cards.act.opened_hole() == entry or plan.uses_entry(wave, entry)
+
+
+## The floor is not what it was a moment ago, or a hole opened: trains, toys and bugs whose next
+## cell is a brick now have to know. Call it after every change of the grid in a wave.
+func floor_changed() -> void:
+	for slot: int in enemies.count:
+		var target: int = enemies.target_cell[slot]
+		if enemies.alive[slot] != 0 and target >= 0 and grid.dist[target] < 0:
+			enemies.target_cell[slot] = grid.floor_near(enemies.x[slot], enemies.y[slot])
+	combat.tracks.reroute(grid, _holes(), plan.somebody_walks_ahead(wave))
+	combat.refresh()
 
 
 func start_wave() -> bool:
-	if phase != Phase.BUILD or needs_sticker():
+	if phase != Phase.BUILD or cards.is_choosing(self):
 		return false
 	_leave_bricks()
-	coins = maxi(coins - dares.fee(self), 0)
-	dares.begin(self)
+	coins = maxi(coins - TdCards.fee(self), 0)
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
 	if mods.has(StickerCatalog.Sticker.SCRAPED_KNEE):
@@ -330,7 +344,7 @@ func start_wave() -> bool:
 	enemies.loads.pack(LuggageCatalog.of_plan(plan, wave), queue.waiting())
 	flicks.start_wave()
 	_wave_ticks = 0
-	enemies.hp_mult = plan.hp_scale(wave)
+	enemies.hp_mult = plan.hp_scale(wave) * plan.evening.health(wave)
 	enemies.speed_mult = plan.speed_scale(wave)
 	enemies.grip = plan.grip(wave)
 	enemies.bounty_mult = plan.bounty_mult()
@@ -338,6 +352,8 @@ func start_wave() -> bool:
 	enemies.guard_left = 1 if mods.has(StickerCatalog.Sticker.GUARD_DOG) else 0
 	_leaked = false
 	_bosses = 0
+	cards.failed = false
+	cards.act.start(self)
 	phase = Phase.WAVE
 	events.push(TdEvents.Kind.WAVE_STARTED, float(wave))
 	return true
@@ -346,15 +362,6 @@ func start_wave() -> bool:
 ## Enemies of the current wave that have not entered the rug yet.
 func enemies_waiting() -> int:
 	return queue.waiting()
-
-
-## Bugs of the current wave per EnemyCatalog.Kind that are walking or still to come.
-func remaining_by_kind() -> PackedInt32Array:
-	var left: PackedInt32Array = queue.by_kind()
-	for slot: int in enemies.count:
-		if enemies.alive[slot] != 0:
-			left[enemies.kind[slot]] += 1
-	return left
 
 
 func step() -> void:
@@ -370,6 +377,7 @@ func step() -> void:
 	flicks.step()
 	combat.step()
 	enemies.step()
+	cards.act.step(self)
 	if enemies.wagon_kicks > 0:
 		_roll_wagon()
 	if enemies.pending_bounty > 0:
@@ -378,7 +386,7 @@ func step() -> void:
 	if enemies.pending_lives > 0:
 		lives = maxi(lives - enemies.pending_lives, 0)
 		_leaked = true
-		dares.failed = true
+		cards.failed = true
 		enemies.pending_lives = 0
 		if lives <= 0 and not _blanket_used and mods.has(StickerCatalog.Sticker.BLANKET):
 			_blanket_used = true
@@ -441,8 +449,7 @@ func _roll_wagon() -> void:
 	_wagon_ticks = 0
 	enemies.wagon_kicks -= 1
 	grid.set_stops(grid.stops, grid.stop + 1)
-	combat.tracks.reroute(grid, _holes(), plan.somebody_walks_ahead(wave))
-	combat.refresh()
+	floor_changed()
 	var at: Vector2 = Vector2(grid.goal) + Vector2(0.5, 0.5)
 	TdAreas.make_room(enemies, at, EnemyCatalog.WAGON_RADIUS, EnemyCatalog.WAGON_PUSH)
 	events.push(TdEvents.Kind.ROLLED, 0.0, at.x, at.y)
@@ -452,6 +459,7 @@ func _roll_wagon() -> void:
 func _spawn(kind: int, entry: int, order: int) -> void:
 	var slot: int = enemies.spawn_at_entry(kind, entry)
 	enemies.loads.give(enemies, grid, slot, order)
+	cards.spawned(self, slot)
 	var every: int = plan.champion_every()
 	if EnemyCatalog.is_boss(kind):
 		if plan.boss_is_guest(wave):
@@ -462,7 +470,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 		_bosses += 1
 		var door: Vector2i = grid.entries[entry]
 		events.push(TdEvents.Kind.BOSS_IN, float(kind), float(door.x) + 0.5, float(door.y) + 0.5)
-	elif every > 0 and order % every == every - 1:
+	elif every > 0 and order % every == every - 1 and not EnemyCatalog.is_single(kind):
 		TdHabits.make_champion(enemies, slot)
 
 
@@ -507,9 +515,10 @@ func _roll_stickers() -> void:
 
 func _clear_wave() -> void:
 	waves_cleared = wave
+	cards.act.finish(self)
 	combat.clear_shots()
 	combat.grow_up()
-	var bonus: int = 0 if dares.costs_the_wave() else _wave_bonus()
+	var bonus: int = _wave_bonus()
 	_earn(bonus)
 	if not _leaked and mods.has(StickerCatalog.Sticker.BAND_AID):
 		lives += 1
@@ -536,11 +545,11 @@ func _clear_wave() -> void:
 	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
 		brick_picks += KeepsakeCatalog.BUCKET_BRICKS
 	enemies.loads.bricks = 0
-	dares.pay(self)
+	cards.pay(self)
 	wave += 1
 	_tag_used = false
 	_lay_floor()
-	dares.deal(self)
+	cards.lay(self)
 	_roll_bricks()
 
 

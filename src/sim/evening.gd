@@ -1,0 +1,263 @@
+class_name Evening
+extends RefCounted
+## The cards of one run (docs/cards.md): which wave of the table is replaced by what, the tables
+## with two cards, and what the player picked. Everything but the picks follows from the seed, the
+## room and the step, with a random stream of its own: everybody who plays the same run has the
+## same cards, and a run without an evening is not changed by them.
+
+enum Mode { RUN, NIGHT, ENDLESS }
+
+const FIRST_WAVE: int = 7
+const LAST_WAVE: int = 19
+## Before these waves two cards lie on the table.
+const CHOICES: PackedInt32Array = [8, 11, 14, 17]
+const GUEST_WAVES: PackedInt32Array = [10, 13]
+## Rows of the room next door among the crowds of a run.
+const FROM_NEXT_DOOR: int = 4
+## A crowd is played at most this many waves before or after its own place: early rows have one or
+## two kinds of bugs, late ones four.
+const FAR: int = 7
+## In a long night there is one choice in every room, before this wave.
+const NIGHT_CHOICE: int = 5
+## In an endless run there is one before every so many waves, but never before a boss.
+const ENDLESS_EVERY: int = 4
+## Early waves of a room that was won come from next door this often.
+const CHANGED_LESSON: float = 0.5
+
+var mode: Mode = Mode.RUN
+## Wave to the side (0 or 1) the player took.
+var picks: Dictionary[int, int] = {}
+
+var _seed: int = 0
+var _leg: int = 0
+var _dealt: Dictionary[int, WaveCard] = {}
+var _tables: Dictionary[int, Array] = {}
+
+
+## knows_room: the lessons of the room were learned, so the first waves may change too.
+static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
+	var evening: Evening = Evening.new()
+	if plan.is_puzzle():
+		return evening
+	evening._seed = run_seed
+	var night: NightPlan = plan as NightPlan
+	if night != null:
+		evening.mode = Mode.NIGHT
+		evening._seed = night.night_seed
+		evening._leg = night.leg
+	elif plan.endless:
+		evening.mode = Mode.ENDLESS
+	else:
+		evening._deal_run(plan.room, plan.rung, knows_room)
+	return evening
+
+
+## The two cards before this wave, empty when there is no choice.
+func table(wave: int) -> Array[WaveCard]:
+	if not _tables.has(wave):
+		var cards: Array[WaveCard] = []
+		if mode == Mode.NIGHT and wave == NIGHT_CHOICE:
+			cards = _night_table()
+		elif mode == Mode.ENDLESS and _is_endless_choice(wave):
+			cards = _endless_table(wave)
+		_tables[wave] = cards
+	var found: Array[WaveCard] = []
+	found.assign(_tables[wave])
+	return found
+
+
+## Does the player still have to pick a card for this wave?
+func is_open(wave: int) -> bool:
+	return not picks.has(wave) and not table(wave).is_empty()
+
+
+## What comes in this wave, null for the row of the table: always so while the choice is open.
+func card(wave: int) -> WaveCard:
+	if picks.has(wave):
+		return table(wave)[picks[wave]]
+	return _dealt.get(wave)
+
+
+## More or less health of the bugs of a wave because of its card.
+func health(wave: int) -> float:
+	var played: WaveCard = card(wave)
+	return played.health() if played != null else 1.0
+
+
+## A number that changes when another card is played in this wave, 0 without one: for views that
+## keep what they showed.
+func mark(wave: int) -> int:
+	var played: WaveCard = card(wave)
+	return played.card * 1000 + played.room * 100 + played.row + 1 if played != null else 0
+
+
+func pick(wave: int, side: int) -> bool:
+	if not is_open(wave) or side < 0 or side > 1:
+		return false
+	picks[wave] = side
+	return true
+
+
+## The guest of the run and its wave, (-1, 0) without one.
+func guest() -> Vector2i:
+	for wave: int in _dealt:
+		if CardCatalog.is_guest(_dealt[wave].card):
+			return Vector2i(_dealt[wave].card, wave)
+	return Vector2i(-1, 0)
+
+
+func _deal_run(room: int, rung: int, knows_room: bool) -> void:
+	var text: String = "evening-%d-%s-%d" % [_seed, RoomCatalog.IDS[room], rung]
+	var rng: SimRng = SimRng.new(SimRng.seed_from_string(text))
+	var guest_card: int = CardCatalog.GUESTS[rng.pick_index(CardCatalog.GUESTS.size())]
+	var guest_wave: int = GUEST_WAVES[rng.pick_index(GUEST_WAVES.size())]
+	if rung >= LadderCatalog.Step.EARLY_BOSS:
+		guest_wave = GUEST_WAVES[-1]
+	var crowds: Array[WaveCard] = _crowds(room, rng)
+	var specials: Array[int] = CardCatalog.SPECIALS.duplicate()
+	if guest_card == CardCatalog.Card.LAMP_MOTH:
+		specials.erase(CardCatalog.Card.LIGHTS_OUT)
+	rng.shuffle(specials)
+	# Two tables with two special cards, two where one of them is only a crowd.
+	var plain: Array[int] = [0, 0, 1, 1]
+	rng.shuffle(plain)
+	for index: int in CHOICES.size():
+		var wave: int = CHOICES[index]
+		_tables[wave] = _lay(specials, plain[index] != 0, crowds, wave, room, rng)
+	for wave: int in range(FIRST_WAVE, LAST_WAVE + 1):
+		if CHOICES.has(wave):
+			continue
+		var crowd: WaveCard = _take(crowds, wave, room)
+		if wave == guest_wave:
+			crowd = WaveCard.special(guest_card, crowd, rng.range_int(0, 1))
+		_dealt[wave] = crowd
+	if not knows_room:
+		return
+	for wave: int in range(2, FIRST_WAVE):
+		if rng.chance(CHANGED_LESSON):
+			_dealt[wave] = WaveCard.crowd(next_door(room), wave)
+
+
+## Two cards with different gifts for a wave, one of them the hard one.
+func _lay(
+	specials: Array[int],
+	with_crowd: bool,
+	crowds: Array[WaveCard],
+	wave: int,
+	room: int,
+	rng: SimRng
+) -> Array[WaveCard]:
+	var first: int = specials.pop_front()
+	var cards: Array[WaveCard] = [
+		WaveCard.special(first, _take(crowds, wave, room), rng.range_int(0, 1))
+	]
+	var second: int = CardCatalog.Card.CROWD
+	if not with_crowd:
+		for special: int in specials:
+			if CardCatalog.GIFTS[special] != CardCatalog.GIFTS[first]:
+				second = special
+				break
+		specials.erase(second)
+	cards.append(WaveCard.special(second, _take(crowds, wave, room), rng.range_int(0, 1)))
+	_give_gifts(cards, wave, rng.range_int(0, 1), rng)
+	if rng.chance(0.5):
+		cards.reverse()
+	return cards
+
+
+func _give_gifts(cards: Array[WaveCard], wave: int, hard: int, rng: SimRng) -> void:
+	for index: int in cards.size():
+		var dealt: WaveCard = cards[index]
+		dealt.hard = index == hard
+		dealt.gift = CardCatalog.GIFTS[dealt.card]
+		if dealt.gift == CardCatalog.Gift.NONE:
+			var others: Array[int] = [
+				CardCatalog.Gift.COINS, CardCatalog.Gift.BRICKS, CardCatalog.Gift.LIVES
+			]
+			others.erase(CardCatalog.GIFTS[cards[1 - index].card])
+			dealt.gift = others[rng.pick_index(others.size())]
+		dealt.many = CardCatalog.amount(dealt.gift, wave, dealt.hard)
+
+
+## The crowds of a run in the order they are looked at: the rows of the room and some of the room
+## next door.
+func _crowds(room: int, rng: SimRng) -> Array[WaveCard]:
+	var result: Array[WaveCard] = []
+	var visitors: Array[int] = []
+	visitors.assign(range(FIRST_WAVE, LAST_WAVE + 1))
+	rng.shuffle(visitors)
+	for wave: int in range(FIRST_WAVE, LAST_WAVE + 1):
+		result.append(WaveCard.crowd(room, wave))
+	for index: int in FROM_NEXT_DOOR:
+		result.append(WaveCard.crowd(next_door(room), visitors[index]))
+	rng.shuffle(result)
+	return result
+
+
+## The next crowd that fits this wave and is not the one the table has there.
+func _take(crowds: Array[WaveCard], wave: int, room: int) -> WaveCard:
+	for crowd: WaveCard in crowds:
+		if absi(crowd.row - wave) <= FAR and not (crowd.room == room and crowd.row == wave):
+			crowds.erase(crowd)
+			return crowd
+	return crowds.pop_front()
+
+
+func _night_table() -> Array[WaveCard]:
+	var rng: SimRng = SimRng.new(SimRng.seed_from_string("night-cards-%d" % _seed))
+	var specials: Array[int] = CardCatalog.SPECIALS.duplicate()
+	rng.shuffle(specials)
+	var as_it_is: WaveCard = WaveCard.new()
+	var first: int = specials[_leg]
+	var cards: Array[WaveCard] = [WaveCard.special(first, as_it_is, rng.range_int(0, 1))]
+	var second: int = CardCatalog.Card.CROWD
+	for special: int in specials.slice(NightCatalog.ROOMS):
+		if CardCatalog.GIFTS[special] != CardCatalog.GIFTS[first]:
+			second = special
+	cards.append(WaveCard.special(second, as_it_is, rng.range_int(0, 1)))
+	_give_gifts(cards, NightCatalog.FROM_WAVE[_leg] + NIGHT_CHOICE - 1, _leg % 2, rng)
+	return cards
+
+
+static func _is_endless_choice(wave: int) -> bool:
+	if wave < ENDLESS_EVERY or wave % ENDLESS_EVERY != 0:
+		return false
+	return wave < EndlessTable.FIRST_BOSS or wave % EndlessTable.BOSS_EVERY != 0
+
+
+## The wave as it is without a gift, and a special card.
+func _endless_table(wave: int) -> Array[WaveCard]:
+	var rng: SimRng = SimRng.new(SimRng.seed_from_string("endless-cards-%d" % _seed))
+	var specials: Array[int] = CardCatalog.SPECIALS.duplicate()
+	@warning_ignore("integer_division")
+	var turn: int = wave / ENDLESS_EVERY - 1
+	@warning_ignore("integer_division")
+	for round_of_all: int in turn / specials.size() + 1:
+		rng.shuffle(specials)
+	var as_it_is: WaveCard = WaveCard.new()
+	var dared: WaveCard = WaveCard.special(
+		specials[turn % specials.size()], as_it_is, rng.range_int(0, 1)
+	)
+	dared.gift = CardCatalog.GIFTS[dared.card]
+	dared.many = CardCatalog.amount(dared.gift, wave, true)
+	return [as_it_is, dared]
+
+
+## The room whose bugs come over: the one before this, and the kitchen for the bedroom.
+static func next_door(room: int) -> int:
+	return room - 1 if room > 0 else RoomCatalog.Room.KITCHEN
+
+
+## The picks as a list of [wave, side], for the save file.
+func to_list() -> Array:
+	var result: Array = []
+	for wave: int in picks:
+		result.append([wave, picks[wave]])
+	return result
+
+
+func load_list(data: Array) -> void:
+	for raw: Variant in data:
+		var pair: PackedInt32Array = SimJson.packed_ints(raw)
+		if pair.size() == 2:
+			pick(pair[0], pair[1])

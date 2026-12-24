@@ -14,6 +14,7 @@ const NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)
 ]
 const SLOW_ZONE_FACTOR: float = 0.7
+const NO_TUNNEL: Vector2i = Vector2i(-1, -1)
 
 ## Where the toy box stands and where the bugs come in (see RoomCatalog).
 var goal: Vector2i = RoomCatalog.goal(RoomCatalog.Room.BEDROOM)
@@ -51,6 +52,8 @@ var has_belts: bool = false
 ## through a pipe is as long as a step to the next cell.
 var pipe: PackedInt32Array = PackedInt32Array()
 var has_pipe: bool = false
+## The two ends of the tunnel (cell indices), NO_TUNNEL without one.
+var tunnel: Vector2i = NO_TUNNEL
 
 var _queue: PackedInt32Array = PackedInt32Array()
 
@@ -148,6 +151,56 @@ func set_pipe(ends: Array[Vector2i]) -> void:
 		pipe[index_of(ends[0])] = index_of(ends[1])
 		pipe[index_of(ends[1])] = index_of(ends[0])
 	rebuild()
+
+
+## Opens a second short cut beside the pipe between two floor cells, for bugs only: it is there for
+## a part of a wave (TunnelAct).
+func tunnel_open(from: Vector2i, to: Vector2i) -> bool:
+	if from == to or not is_floor(from) or not is_floor(to) or tunnel.x >= 0:
+		return false
+	tunnel = Vector2i(index_of(from), index_of(to))
+	if pipe[tunnel.x] >= 0 or pipe[tunnel.y] >= 0:
+		tunnel = NO_TUNNEL
+		return false
+	pipe[tunnel.x] = tunnel.y
+	pipe[tunnel.y] = tunnel.x
+	has_pipe = true
+	rebuild()
+	return true
+
+
+func tunnel_shut() -> void:
+	if tunnel.x < 0:
+		return
+	pipe[tunnel.x] = -1
+	pipe[tunnel.y] = -1
+	tunnel = NO_TUNNEL
+	has_pipe = pipe.count(-1) < SIZE
+	rebuild()
+
+
+## Can a bug stand here?
+func is_floor(cell: Vector2i) -> bool:
+	return in_bounds(cell) and brick[index_of(cell)] == 0
+
+
+## Steps from every cell to this one, for a bug that does not walk to the toy box.
+func field_to(cell: Vector2i) -> PackedInt32Array:
+	return _flood(brick, cell)
+
+
+## The floor cell with a way to the toy box that is closest to a point.
+func floor_near(x: float, y: float) -> int:
+	var best: int = index_of(goal)
+	var least: float = INF
+	for index: int in SIZE:
+		if dist[index] < 0 or brick[index] != 0:
+			continue
+		var away: float = Vector2(middle_x[index] - x, middle_y[index] - y).length_squared()
+		if away < least:
+			least = away
+			best = index
+	return best
 
 
 ## How much faster or slower a walker gets on this cell when it moves by (dx, dy).

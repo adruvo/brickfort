@@ -58,6 +58,14 @@ const BUGS: Dictionary[int, Color] = {
 	EnemyCatalog.Kind.CATERPILLAR: Color("66704a"),
 	EnemyCatalog.Kind.BUTTERFLY: Color("8a7355"),
 	EnemyCatalog.Kind.DUNG_BEETLE: Color("2f4468"),
+	EnemyCatalog.Kind.DRUMMER: Color("7a2620"),
+	EnemyCatalog.Kind.THIEF: Color("b2541c"),
+	EnemyCatalog.Kind.MOTH: Color("b7a57c"),
+	EnemyCatalog.Kind.MOLE: Color("5a4230"),
+	EnemyCatalog.Kind.LOCKSMITH: Color("39434c"),
+	EnemyCatalog.Kind.WEAVER: Color("6e4a2c"),
+	EnemyCatalog.Kind.TWIN: Color("9c2a1c"),
+	EnemyCatalog.Kind.LAMP_MOTH: Color("a87a32"),
 }
 
 

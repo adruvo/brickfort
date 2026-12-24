@@ -47,6 +47,12 @@ func take() -> Vector2i:
 	return Vector2i(_kind[place], _entry[place])
 
 
+## Every second bug that still waits comes through this door from now on.
+func share(entry: int) -> void:
+	for index: int in range(next, _keys.size(), 2):
+		_entry[_keys[index] & 4095] = entry
+
+
 ## The waiting bugs per EnemyCatalog.Kind.
 func by_kind() -> PackedInt32Array:
 	return _count(_kind, EnemyCatalog.COUNT)
@@ -74,3 +80,12 @@ func _count(what: PackedInt32Array, size: int) -> PackedInt32Array:
 	for index: int in range(next, _keys.size()):
 		result[what[_keys[index] & 4095]] += 1
 	return result
+
+
+## Bugs of the wave per EnemyCatalog.Kind that are walking or still to come.
+func left_by_kind(enemies: TdEnemies) -> PackedInt32Array:
+	var left: PackedInt32Array = by_kind()
+	for slot: int in enemies.count:
+		if enemies.alive[slot] != 0:
+			left[enemies.kind[slot]] += 1
+	return left

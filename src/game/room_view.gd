@@ -45,6 +45,8 @@ var alarm: BoxAlarm = BoxAlarm.new()
 var enemies: EnemyLayer = EnemyLayer.new()
 var fx: FxLayer = FxLayer.new()
 var luggage: LuggageLayer = LuggageLayer.new()
+## What the card of the wave puts on the rug.
+var cards: CardLayer = CardLayer.new()
 ## The hand of the player, and what the toys did after a wave.
 var hand: FlickHand = FlickHand.new()
 var tags: ToyTags = ToyTags.new()
@@ -103,6 +105,7 @@ func _ready() -> void:
 		toys,
 		enemies,
 		luggage,
+		cards,
 		hand,
 		tags,
 		fx,
@@ -173,6 +176,7 @@ func _draw_map() -> void:
 			_map.set_pixelv(TdGrid.cell_of(index), Color(1.0, 0.0, 0.0, 1.0))
 	for tower: TdTower in _sim.combat.towers:
 		_map.set_pixelv(tower.cell, Color(1.0, 1.0, 0.0, 1.0))
+	cards.paint(_map)
 	GameMaterials.show_map(room, _map)
 
 
@@ -185,6 +189,7 @@ func bind(sim: TdSim) -> void:
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
 	wagon.sync(sim.grid, sim.plan.box_stays(sim.wave) == 1, false)
+	cards.sync(sim)
 	show_current_path()
 	if not _bound:
 		add_child(FirstDraw.of(self))
@@ -208,6 +213,7 @@ func refresh() -> Vector2i:
 	for cell: Vector2i in toys.upgraded:
 		moments.upgraded(cell)
 	wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
+	cards.sync(_sim)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
 
@@ -379,6 +385,9 @@ func frame(alpha: float, delta: float) -> void:
 	if not Juice.reduced_motion:
 		trophy.rotation.y += delta * 1.2
 	enemies.update(_sim.enemies, alpha, delta)
+	cards.update(_sim, enemies, delta)
+	if cards.shade(_sim, _map, delta):
+		GameMaterials.show_map(room, _map)
 	luggage.update(_sim.enemies, enemies, delta)
 	hand.update(_sim.enemies, enemies, delta)
 	tags.update(delta)

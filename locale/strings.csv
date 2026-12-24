@@ -151,7 +151,6 @@ TIP_BRICK_PAD,Pick a brick with {accept} and move it onto the rug. Bugs must wal
 TIP_PLACE_PAD,"Put it in their way. {turn} turns it, {accept} places it.","Polož ju chrobákom do cesty. {turn} ju otočí, {accept} ju položí."
 TIP_TOY_PLACE_PAD,"Move to a brick near the path of the bugs, best at a bend, and press {accept}.","Prejdi na kocku blízko cesty chrobákov, najlepšie pri zákrute, a stlač {accept}."
 TIP_UPGRADE_PAD,{turn} turns on the rug cursor. Move to a toy and press {accept} to upgrade it. You pick one of two ways and it stays.,"{turn} zapne kurzor na koberci. Prejdi na hračku, stlač {accept} a vylepši ju. Vyber jednu z dvoch ciest, druhá sa zavrie."
-TIP_DARE,A dare makes this wave harder. If no bug gets in you win its gift. You can leave it.,"Stávka vlnu sťaží. Keď nikto neprejde, vyhráš, čo sľubuje. Môžeš ju nechať tak."
 TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už lezú aj popod dvere.
 TOAST_WAVE_CLEARED,Wave {wave} cleared. +{coins} coins,Vlna {wave} odrazená. +{coins} mincí
 STICKER_TITLE,Pick a sticker,Vyber si nálepku
@@ -880,24 +879,10 @@ PUZZLE_FULL_GAME,The full game,Plná hra
 PUZZLE_OPENS,"This box opens when you solve one of these two: {one} or {two}.","Táto škatuľa sa otvorí, keď vyriešiš jednu z týchto dvoch: {one} alebo {two}."
 PUZZLE_SHELF,Shelf {number},Polica {number}
 PUZZLE_RULE,"Two stars without a hint, one with.","Bez nápovedy dve hviezdy, s nápovedou jedna."
-DARE_HURRY_TEXT,Dare: {more} % faster bugs,Stávka: o {more} % rýchlejšie
-DARE_CROWD_TEXT,"Dare: twice the bugs, {more} % tougher","Stávka: dvojnásobok, o {more} % odolnejší"
-DARE_SHELLS_TEXT,Dare: {more} % more health,Stávka: vydržia o {more} % viac
-DARE_SHORT_ARMS_TEXT,Dare: toys reach 1.5 cells less,"Stávka: dosah hračiek o 1,5 menej"
-DARE_CHAMPIONS_TEXT,Dare: every bug is a champion,Stávka: každý je šampión
-DARE_HANDS_OFF_TEXT,"Dare: no flicks, best toys rest: {more}","Stávka: necvrnkáš, najlepšie spia: {more}"
-DARE_FOR,"Win: {gift}. Lose: wave coins","Výhra: {gift}. Prehra: mince vlny"
-DARE_FEE,(leave it: -{coins}),(inak -{coins})
-DARE_LOST,Somebody got in - no coins for this wave,Niekto prešiel - vlna je bez mincí
-DARE_KEPT,Dare kept: {gift},Stávka vyšla: {gift}
-DARE_GIFT_COINS,{count} coins,{count} mincí
-DARE_GIFT_BRICK,bricks +{count},kocky +{count}
-DARE_GIFT_LIVES,lives +{count},životy +{count}
-DARE_GIFT_STICKER,a sticker,nálepka
 KEEPSAKE_NONE,Nothing taken along,Bez spomienky
 KEEPSAKE_NONE_TEXT,"The room as it is. A keepsake gives something, takes something and earns its own star.","Izba taká, aká je. Spomienka niečo dá, niečo vezme a má vlastnú hviezdu."
 KEEPSAKE_KEY,Skeleton key,Starý kľúč
-KEEPSAKE_KEY_TEXT,A kept dare pays double. Leaving one costs 12 coins.,Dodržaná stávka platí dvojnásobne. Odmietnutá stojí 12 mincí.
+KEEPSAKE_KEY_TEXT,Gifts of cards count twice. Every wave without one costs 12 coins.,Darčeky z kariet platia dvojnásobne. Každá vlna bez darčeka stojí 12 mincí.
 KEEPSAKE_LIST,Shopping list,Nákupný lístok
 KEEPSAKE_LIST_TEXT,"Toys cost 30 % less, upgrades 35 % more.","Hračky sú o 30 % lacnejšie, vylepšenia o 35 % drahšie."
 KEEPSAKE_BUCKET,Tin bucket,Plechové vedierko
@@ -933,3 +918,77 @@ ACH_NIGHT_7_NAME,A week without sleep,Týždeň bez spánku
 ACH_NIGHT_7_TEXT,Hold all rooms of night 7.,Ubráň všetky miestnosti siedmej noci.
 HUD_SUITCASE,Toys in the suitcase: {count}. They cost nothing.,Hračky v kufri: {count}. Nestoja nič.
 RESULT_NIGHT_OPEN,The long night is open. You find it under Challenges.,Dlhá noc je otvorená. Nájdeš ju vo Výzvach.
+CARDS_TITLE,Two cards for wave {wave},Dve karty na vlnu {wave}
+CARDS_HINT,Pick who comes. No bug gets in and the gift is yours.,"Vyber, kto príde. Keď nikto neprejde, darček je tvoj."
+CARDS_LOOK,Look at the room,Pozrieť izbu
+CARDS_BACK,Back to the cards,Späť ku kartám
+CARDS_HARD,"Twice as tough, twice the gift","Dvakrát odolnejší, dvojitý darček"
+CARDS_NO_GIFT,No gift,Bez darčeka
+CARD_KEPT,Nobody got in: {gift},Nikto neprešiel: {gift}
+CARD_LOST,"Somebody got in, the gift is gone.","Niekto prešiel, darček je preč."
+CARD_GIFT_COINS,{count} coins,{count} mincí
+CARD_GIFT_BRICKS,bricks +{count},kocky +{count}
+CARD_GIFT_LIVES,hearts +{count},srdcia +{count}
+CARD_CROWD,The crowd,Zástup
+CARD_CROWD_TEXT,"Bugs as you know them, with no trick.","Chrobáky, aké poznáš, bez triku."
+CARD_PARADE,The parade,Pochod
+CARD_PARADE_TEXT,"While the drummer drums, ants take half the damage. Flick him and he stops.","Kým bubeník bubnuje, mravce znesú dvojnásobok. Cvrnkni doň a stíchne."
+CARD_THIEF,The thieves,Zlodeji
+CARD_THIEF_TEXT,Three thieves steal studs out of your bricks. Pop them before they are out again.,"Traja zlodeji kradnú výstupky z kociek. Poraz ich skôr, než ujdú."
+CARD_MOVING_DAY,Moving day,Sťahovanie
+CARD_MOVING_DAY_TEXT,Beetles carry bricks. Pop one inside a chalk ring and its brick is yours.,Chrobáky nesú kocky. Poraz ich v kriedovom kruhu a kocka je tvoja.
+CARD_MOTHS,Night moths,Nočné mole
+CARD_MOTHS_TEXT,Moths sit on your best toys and put them to sleep. A shot or a flick wakes them.,Mole si sadnú na najlepšie hračky a uspia ich. Zobudí ich zásah alebo cvrnknutie.
+CARD_QUEUE,The queue,Rad
+CARD_QUEUE_TEXT,"Snails in front, roaches behind. When the last snail falls, the rest runs.","Vpredu slimáky, za nimi šváby. Keď padne posledný slimák, ostatní sa rozbehnú."
+CARD_TWO_DOORS,Two doors,Dvoje dvere
+CARD_TWO_DOORS_TEXT,"The wave comes out of both holes at once, half and half.","Vlna vyjde naraz z oboch dier, z každej polovica."
+CARD_TUNNEL,The tunnel,Tunel
+CARD_TUNNEL_TEXT,A mole cricket digs a short cut between two marks. Pop it and the tunnel falls in.,Krtonôžka vyhrabe skratku medzi dvoma značkami. Poraz ju a tunel sa zasype.
+CARD_LIGHTS_OUT,Lights out,Zhasnuté
+CARD_LIGHTS_OUT_TEXT,In the dark toys see 2 cells far. By the three torches they see as always.,V tme vidia hračky len na 2 políčka. Pri troch baterkách vidia ako vždy.
+CARD_LOCKSMITH,The locksmith,Zámočník
+CARD_LOCKSMITH_TEXT,He walks around the rug to unlock the second hole. Stop him or half of them come from there.,"Obíde koberec a odomkne druhú dieru. Zastav ho, inak polovica príde odtiaľ."
+CARD_WEAVER,The weaver,Tkáčka
+CARD_WEAVER_TEXT,"She leads the others over the walls on her thread. When she falls, all are back in the maze.","Vedie ostatných po vlákne ponad steny. Keď padne, všetci sú späť v bludisku."
+CARD_TWINS,The twins,Dvojčatá
+CARD_TWINS_TEXT,"When one falls, the other brings it back in 5 seconds. Beat them together.","Keď jedno padne, druhé ho o 5 sekúnd vráti. Poraz ich naraz."
+CARD_LAMP_MOTH,The lamp moth,Lišaj
+CARD_LAMP_MOTH_TEXT,"It darkens one half of the room, then the other. Toys there see 2 cells far.","Zatemní jednu polovicu izby, potom druhú. Hračky tam vidia na 2 políčka."
+TOAST_GUEST,A guest comes in wave {wave}: {name},Vo vlne {wave} príde hosť: {name}
+TOAST_STUD_TAKEN,A thief has a stud. Stop him on his way out.,Zlodej má výstupok. Zastav ho cestou von.
+TOAST_LOCK_OPEN,The second hole is open.,Druhá diera je otvorená.
+TOAST_THREAD,The thread is torn.,Vlákno sa pretrhlo.
+TOAST_TUNNEL,The tunnel is open.,Tunel je otvorený.
+TOAST_TUNNEL_SHUT,The tunnel fell in.,Tunel sa zasypal.
+TOAST_TWIN,A twin is back.,Dvojča je späť.
+BUG_DRUMMER,Drummer,Bubeník
+BUG_DRUMMER_TEXT,"While he drums, ants take half the damage. A flick or a stop silences him.","Kým bubnuje, mravce znesú dvojnásobok. Cvrnknutie alebo zdržanie ho umlčí."
+BUG_DRUMMER_SHORT,Protects ants. Flick him.,Chráni mravce. Cvrnkni.
+BUG_THIEF,Thief,Zlodej
+BUG_THIEF_TEXT,He pulls a stud out of a brick and carries it back to his hole. Pop him and it is back.,Vytiahne výstupok z kocky a nesie ho do diery. Poraz ho a výstupok sa vráti.
+BUG_THIEF_SHORT,Steals a stud and leaves.,Ukradne výstupok a ujde.
+BUG_MOTH,Clothes moth,Moľa
+BUG_MOTH_TEXT,"It sits down on your best toy, and the toy sleeps until the moth is gone.","Sadne si na najlepšiu hračku a tá spí, kým moľa nezmizne."
+BUG_MOTH_SHORT,Puts a toy to sleep.,Uspí hračku.
+BUG_MOLE,Mole cricket,Krtonôžka
+BUG_MOLE_TEXT,It digs a short cut. The tunnel holds as long as the cricket lives.,"Vyhrabe skratku. Tunel drží, kým krtonôžka žije."
+BUG_MOLE_SHORT,Digs a short cut.,Vyhrabe skratku.
+BUG_LOCKSMITH,Locksmith,Zámočník
+BUG_LOCKSMITH_TEXT,He walks around the rug and unlocks the second hole.,Obíde koberec a odomkne druhú dieru.
+BUG_LOCKSMITH_SHORT,Guest. Opens the lock.,Hosť. Odomkne dieru.
+BUG_WEAVER,Weaver,Tkáčka
+BUG_WEAVER_TEXT,She steps over the bricks and the others follow her thread.,Prejde ponad kocky a ostatní idú po jej vlákne.
+BUG_WEAVER_SHORT,Guest. Leads over walls.,Hosť. Vedie ponad steny.
+BUG_TWIN,Twin,Dvojča
+BUG_TWIN_TEXT,"A twin brings the other one back after 5 seconds, with half its health.","Dvojča po 5 sekundách vráti to druhé, s polovicou zdravia."
+BUG_TWIN_SHORT,Guest. Beat both at once.,Hosť. Poraz obe naraz.
+BUG_LAMP_MOTH,Lamp moth,Lišaj
+BUG_LAMP_MOTH_TEXT,It hangs over one half of the room and keeps the light away.,Visí nad polovicou izby a berie jej svetlo.
+BUG_LAMP_MOTH_SHORT,Guest. Darkens a half.,Hosť. Zatemní polovicu.
+LOAD_MOVED_BRICK,Brick on the move,Sťahovaná kocka
+LOAD_MOVED_BRICK_TEXT,Pop it inside a chalk ring and the brick is yours after the wave.,Poraz ho v kriedovom kruhu a po vlne máš o kocku viac.
+LOAD_MOVED_BRICK_SHOUT,+1 brick,+1 kocka
+LOAD_STUD,Stolen stud,Ukradnutý výstupok
+LOAD_STUD_TEXT,Pop the thief and the stud is back in its brick.,Poraz zlodeja a výstupok je späť v kocke.
+LOAD_STUD_SHOUT,Stud back,Výstupok späť

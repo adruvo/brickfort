@@ -32,6 +32,17 @@ enum Kind {
 	BOSS_IN,  ## a = enemy kind, b c = the first cell of the rug it walks onto
 	UNPACKED,  ## a = LuggageCatalog.Item, b c = position of the bug that lost it, d = coins
 	FLICKED,  ## a = enemy kind, b c = position, d = 1 when the bug popped
+	DRUM,  ## a = 1 when the drummer beats, 0 when he stops, b c = position
+	STUD_TAKEN,  ## a = BrickCatalog.Stud, b c = the thief
+	STUD_BACK,  ## a = BrickCatalog.Stud, b c = middle of the brick that has it again
+	STUD_GONE,  ## b c = where the thief left the room with it
+	TOY_SLEEPS,  ## a = 1 when a night moth sat down, 0 when the toy wakes up, b c = the toy
+	TUNNEL,  ## a = 1 open, 0 fallen in, b c = the far end
+	LOCK_OPEN,  ## a = entry, b c = the hole
+	THREAD_TORN,
+	TWIN_BACK,  ## b c = position
+	GUEST_IN,  ## a = CardCatalog.Card, b c = where the guest steps in
+	LAMP,  ## a = the half that is dark, 0 or 1, -1 when the light is back, b c = the moth
 }
 
 const STRIDE: int = 5

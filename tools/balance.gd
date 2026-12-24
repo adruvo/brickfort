@@ -6,8 +6,10 @@ extends SceneTree
 ## step-N | ladder (every step),
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
-## flicks (the bot also flicks bugs back), dares (it takes one after a wave without a leak),
-## judges (only the dares that its maze will keep: what dares are worth at most),
+## flicks (the bot also flicks bugs back),
+## table (no cards: the waves as they stand in the table), learning (the room was never won),
+## judge | greedy | timid (how the bot picks a card, a coin by default),
+## cards (what became of every card, over all cells of the call),
 ## with-KEEPSAKE,
 ## night-N (the whole long night N, five rooms with a suitcase between them),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
@@ -36,6 +38,7 @@ var _sticker_wins: Dictionary[int, Vector2i] = {}
 ## and to (waves when taken, waves when passed).
 var _sticker_total: Dictionary[int, Vector4i] = {}
 var _sticker_waves: Dictionary[int, Vector2i] = {}
+var _cards: CardCount = CardCount.new()
 ## One slot per run, filled by the worker threads.
 var _results: Array[Dictionary] = []
 
@@ -97,6 +100,8 @@ func _init() -> void:
 				_play(room, step, bot)
 	if _options.has("stickers"):
 		_print_sticker_total()
+	if _options.has("cards"):
+		_cards.print_all()
 	quit(0)
 
 
@@ -171,8 +176,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 			]
 		)
 	)
-	if _options.has("dares"):
-		_print_dares()
+	if _options.has("cards"):
+		_cards.count(_results)
 	if _options.has("stickers"):
 		_print_stickers(wins)
 	if _options.has("toys"):
@@ -220,7 +225,7 @@ func _run_night(index: int) -> void:
 	var night: int = _number("night-", 1)
 	var sim: TdSim = NightRun.start(_number("seed-", 1000) + index, night, _setup())
 	var bot: TdBot = TdBot.new(77 + index, _style)
-	bot.dares = _options.has("dares")
+	bot.cards.taste = _taste()
 	var line: PackedStringArray = PackedStringArray()
 	while true:
 		bot.run(sim, sim.ticks + 200000)
@@ -245,8 +250,7 @@ func _run(index: int) -> void:
 	bot.favorite = _favorite
 	bot.random_stickers = _options.has("stickers")
 	bot.flicks = _options.has("flicks")
-	bot.dares = _options.has("dares")
-	bot.judges = _options.has("judges")
+	bot.cards.taste = _taste()
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:
@@ -257,7 +261,8 @@ func _run(index: int) -> void:
 		"won": sim.phase == TdSim.Phase.WON,
 		"waves": sim.waves_cleared,
 		"lives": sim.lives,
-		"dares": bot.dared,
+		"cards": bot.cards,
+		"after": bot.lives_after_wave,
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
 		"stickers": bot.taken,
@@ -279,17 +284,12 @@ func _run(index: int) -> void:
 	}
 
 
-## How many of each dare were taken, and the share of them that was kept.
-func _print_dares() -> void:
-	var line: PackedStringArray = PackedStringArray()
-	for dare: int in DareCatalog.COUNT:
-		var sum: Vector2i = Vector2i.ZERO
-		for result: Dictionary in _results:
-			var dared: Array[Vector2i] = result["dares"]
-			sum += dared[dare] if dare < dared.size() else Vector2i.ZERO
-		var share: float = 100.0 * float(sum.y) / float(maxi(sum.x, 1))
-		line.append("%s %d%% of %d" % [DareCatalog.IDS[dare], roundi(share), sum.x])
-	print("    dares kept: %s" % ", ".join(line))
+func _taste() -> TdBotCards.Taste:
+	if _options.has("judge"):
+		return TdBotCards.Taste.JUDGE
+	if _options.has("greedy"):
+		return TdBotCards.Taste.GREEDY
+	return TdBotCards.Taste.TIMID if _options.has("timid") else TdBotCards.Taste.BLIND
 
 
 ## Won share of the runs that took a sticker against the share of all runs.
@@ -371,7 +371,8 @@ func _setup() -> RunSetup:
 	for toy: int in ToyCatalog.COUNT:
 		if _options.has("without-%s" % ToyCatalog.IDS[toy]):
 			setup.toys[toy] = false
-	setup.dares = _options.has("dares") or _options.has("offered")
+	setup.cards = not _options.has("table")
+	setup.knows_room = not _options.has("learning")
 	for keepsake: int in KeepsakeCatalog.COUNT:
 		if _options.has("with-%s" % KeepsakeCatalog.IDS[keepsake]):
 			setup.keepsake = keepsake

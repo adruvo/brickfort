@@ -7,6 +7,9 @@ extends RefCounted
 var carry: PackedByteArray = PackedByteArray()
 ## Bricks the bugs dropped in this wave.
 var bricks: int = 0
+## Moving day: where a brick counts (middles of the rings) and how many may still be won.
+var rings: PackedVector2Array = PackedVector2Array()
+var ring_bricks: int = 0
 ## Until this tick the bugs on the rug dance to a music box.
 var dance_until: int = 0
 
@@ -111,6 +114,14 @@ func drop(enemies: TdEnemies, events: TdEvents, slot: int) -> int:
 			)
 		LuggageCatalog.Item.BRICK:
 			bricks += 1
+		LuggageCatalog.Item.MOVED_BRICK:
+			if not _in_ring(x, y) or ring_bricks <= 0:
+				return 0
+			ring_bricks -= 1
+			bricks += 1
+			item = LuggageCatalog.Item.BRICK
+		LuggageCatalog.Item.STUD:
+			return 0
 		LuggageCatalog.Item.MUSIC_BOX:
 			enemies.stats.source = -1
 			dance_until = (
@@ -121,3 +132,10 @@ func drop(enemies: TdEnemies, events: TdEvents, slot: int) -> int:
 					enemies.stun(other, LuggageCatalog.DANCE_SECONDS)
 	events.push(TdEvents.Kind.UNPACKED, float(item), x, y, float(coins))
 	return coins
+
+
+func _in_ring(x: float, y: float) -> bool:
+	for ring: Vector2 in rings:
+		if ring.distance_to(Vector2(x, y)) <= MovingDayAct.RADIUS:
+			return true
+	return false

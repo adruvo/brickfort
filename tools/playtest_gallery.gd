@@ -9,6 +9,8 @@ extends PlaytestHands
 ##   tools\autoplay.cmd 1920x1080 gallerylife     every room from the empty first wave to its loss
 ##   tools\autoplay.cmd 390x844 gallerycrowd     every bug in its thickest wave
 ##   tools\autoplay.cmd 1920x1080 filmlong      heavy waves at 1x and 3x: start, middle and end
+##   tools\autoplay.cmd 390x844 evening         the two cards before a wave
+##   tools\autoplay.cmd 1920x1080 acts          every special card and guest in its wave
 ##   tools\autoplay.cmd 390x844 cards           what a toy is, before it costs: touch, mouse, pad
 
 const GALLERY_WAVE: int = 18
@@ -238,8 +240,9 @@ func _gallery_win() -> void:
 	await _shot("win_results")
 
 
-## The dare before a wave, taken, held and lost, and the keepsakes on the room select screen.
-func _gallery_dares() -> void:
+## The two cards before a wave, looked at, pushed aside and picked, and the keepsakes on the room
+## select screen.
+func _gallery_evening() -> void:
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	_know_everything()
 	for id: String in RoomCatalog.IDS:
@@ -251,39 +254,117 @@ func _gallery_dares() -> void:
 	await _press("Rooms")
 	await _wait(1.0)
 	await _shot("keepsakes")
-	await _press("Keepsake2")
-	await _wait(0.4)
-	await _shot("keepsake_list")
+	var game: Game = await _evening_game(RoomCatalog.Room.BATHROOM, 8)
+	if game == null:
+		return
+	for wave: int in Evening.CHOICES:
+		_quiet_waves(game, TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER), wave)
+		_take_sticker(game)
+		game.evening.offer()
+		await _wait(0.12)
+		if wave == Evening.CHOICES[0]:
+			await _shot("choice_dealt")
+		await _wait(0.8)
+		var page: CardsPage = game.evening.page
+		_expect(page != null, "two cards lie on the table before wave %d" % wave)
+		if page == null:
+			return
+		await _shot("choice_%d" % wave)
+		await _press("Look")
+		await _wait(0.4)
+		_expect(page.is_aside(), "the cards can be pushed aside")
+		if wave == Evening.CHOICES[0]:
+			await _shot("choice_aside")
+		await _press("Look")
+		await _wait(0.4)
+		await _click(_center(page.card(1)))
+		await _wait(0.6)
+		_expect(not game.sim.cards.is_open(game.sim), "a click takes a card")
+		_expect(game.sim.plan.evening.picks[wave] == 1, "it is the card that was clicked")
+		await _shot("choice_%d_picked" % wave)
+
+
+## Every special card and guest: how its wave looks while it is built for, and three moments of it.
+func _gallery_acts() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	for card: int in CardCatalog.COUNT:
+		if card == CardCatalog.Card.CROWD:
+			continue
+		var game: Game = await _evening_game(card % RoomCatalog.COUNT, 9)
+		if game == null:
+			return
+		var id: String = CardCatalog.IDS[card]
+		_lay_act(game, card)
+		await _wait(1.0)
+		await _shot("act_%s_build" % id)
+		game.start_wave()
+		game.sim.enemies.hp_mult *= GALLERY_TOUGH
+		game.sim.lives = 999
+		for part: int in 3:
+			game.fast_forward(150)
+			await _wait(1.6)
+			await _shot("act_%s_%d" % [id, part + 1])
+
+
+## A short film for Godot's own movie writer (--write-movie): a choice, then the acts that move
+## most.
+func _film_evening() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	var acts: Array[int] = [
+		CardCatalog.Card.MOVING_DAY,
+		CardCatalog.Card.MOTHS,
+		CardCatalog.Card.TUNNEL,
+		CardCatalog.Card.LIGHTS_OUT,
+		CardCatalog.Card.WEAVER,
+	]
+	var game: Game = await _evening_game(RoomCatalog.Room.KITCHEN, 8)
+	if game == null:
+		return
+	game.evening.offer()
+	await _wait(3.0)
+	await _mouse_move(_center(game.evening.page.card(1)))
+	await _wait(1.0)
+	await _click(_center(game.evening.page.card(1)))
+	await _wait(1.5)
+	for act: int in acts:
+		game = await _evening_game(act % RoomCatalog.COUNT, 9)
+		_lay_act(game, act)
+		await _wait(1.5)
+		game.start_wave()
+		game.sim.enemies.hp_mult *= 2.0
+		game.sim.lives = 999
+		await _wait(11.0)
+
+
+## Plays the wave that comes with this card, and builds for it.
+func _lay_act(game: Game, card: int) -> void:
+	var played: WaveCard = WaveCard.special(card, WaveCard.new(), 1)
+	game.sim.plan.evening._dealt[game.sim.wave] = played
+	game.sim.cards.lay(game.sim)
+	TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER).play_build(game.sim)
+	game.room.refresh()
+	game.build.reset()
+	game.build.changed.emit()
+
+
+func _evening_game(room: int, wave: int) -> Game:
 	RunRequest.reset()
-	RunRequest.room = RoomCatalog.Room.BATHROOM
-	RunRequest.keepsake = KeepsakeCatalog.Keepsake.KEY
+	RunRequest.room = room
 	RunRequest.forced_seed = ROOM_SEED
 	SceneRouter.go_to_game()
 	await _wait(2.0)
 	var game: Game = _game()
-	if game == null:
-		return
-	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
-	for wave: int in [4, 8]:
-		_quiet_waves(game, bot, wave)
-		bot.play_build(game.sim)
-		game.build.reset()
-		game.build.changed.emit()
-		await _wait(0.8)
-		_expect(game.hud.dare.visible, "a dare lies over the start button")
-		await _shot("dare_%d" % wave)
-		await _click(_center(game.hud.dare))
-		await _wait(0.4)
-		_expect(game.sim.dares.taken, "a click takes the dare")
-		await _shot("dare_%d_taken" % wave)
-		game.start_wave()
-		await _wait(2.0)
-		await _shot("dare_%d_wave" % wave)
-		while game.sim.phase == TdSim.Phase.WAVE and not _failed:
-			game.fast_forward(60)
-			await _wait(0.05)
-		await _wait(0.4)
-		await _shot("dare_%d_done" % wave)
+	if game != null:
+		_quiet_waves(game, TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER), wave)
+		_take_sticker(game)
+	return game
+
+
+func _take_sticker(game: Game) -> void:
+	if game.sim.needs_sticker():
+		game.sim.choose_sticker(0)
 
 
 ## The card of a toy with all fourteen on sale: by finger, mouse and pad, with bricks on offer,

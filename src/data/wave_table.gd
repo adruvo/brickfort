@@ -1,6 +1,7 @@
 class_name WaveTable
 extends RefCounted
-## The twenty waves of every room. A group is
+## The twenty waves of every room, the one place where they are written down: the table as it stands
+## and the crowds the cards of an evening are made of (Evening). A group is
 ## [kind, count, seconds between spawns, start delay in seconds, entry index].
 ## Entry 0 is the hole at the top edge, entry 1 the second one of the room.
 
@@ -155,6 +156,54 @@ const _GARDEN: Array[Array] = [
 	[[D, 1, 1.0, 2.0, 0], [A, 20, 0.8, 0.0, 1], [E, 12, 1.6, 8.0, 1], [P, 6, 2.4, 12.0, 0]],
 ]
 const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN]
+## The first waves of the normal game and of the first two steps of the ladder: more bugs that come
+## faster, so the first minutes have a crowd to shoot at and not six ants in a row. From the third
+## step on and in the endless run the rows above alone count.
+const _FIRST_BEDROOM: Array[Array] = [
+	[[A, 10, 0.75, 0.0, 0]],
+	[[A, 14, 0.6, 0.0, 0]],
+	[[A, 14, 0.55, 0.0, 0], [S, 3, 1.4, 5.0, 0]],
+	[[A, 17, 0.45, 0.0, 0], [S, 5, 1.1, 4.0, 0]],
+	[[B, 3, 2.6, 0.0, 0], [A, 17, 0.5, 1.5, 0]],
+	[[S, 14, 0.5, 0.0, 0], [B, 4, 2.3, 2.5, 0]],
+	[[T, 4, 2.3, 0.0, 0], [A, 22, 0.4, 1.5, 0]],
+]
+const _FIRST_KITCHEN: Array[Array] = [
+	[[R, 3, 2.0, 0.0, 0], [A, 5, 0.8, 1.5, 0]],
+	[[R, 5, 1.5, 0.0, 0], [A, 9, 0.6, 2.0, 0]],
+	[[F, 9, 0.42, 0.0, 0], [R, 4, 1.6, 2.5, 0]],
+	[[R, 8, 1.0, 0.0, 0], [A, 15, 0.42, 2.5, 0]],
+	[[N, 2, 3.5, 0.0, 0], [F, 12, 0.36, 3.0, 0]],
+]
+const _FIRST_BATHROOM: Array[Array] = [
+	[[V, 7, 1.1, 0.0, 0]],
+	[[V, 5, 1.4, 0.0, 0], [A, 7, 0.7, 2.5, 0]],
+	[[O, 2, 3.5, 0.0, 0], [V, 5, 1.2, 2.5, 0]],
+	[[V, 8, 0.95, 0.0, 0], [A, 11, 0.55, 3.0, 0]],
+	[[O, 3, 3.0, 0.0, 0], [F, 10, 0.42, 4.0, 0]],
+]
+const _FIRST_ATTIC: Array[Array] = [
+	[[S, 7, 1.0, 0.0, 0]],
+	[[S, 8, 0.9, 0.0, 0], [L, 1, 1.0, 4.0, 0]],
+	[[L, 2, 2.6, 0.0, 0], [A, 10, 0.7, 1.5, 0]],
+	[[A, 13, 0.6, 0.0, 0], [G, 1, 3.0, 3.0, 0]],
+	[[B, 3, 2.8, 0.0, 0], [G, 2, 3.0, 2.5, 0], [S, 7, 0.95, 4.0, 0]],
+]
+const _FIRST_GARDEN: Array[Array] = [
+	[[A, 10, 0.75, 0.0, 0]],
+	[[A, 10, 0.7, 0.0, 0], [P, 1, 1.0, 3.5, 0]],
+	[[P, 3, 2.8, 0.0, 0], [A, 9, 0.65, 2.0, 0]],
+	[[A, 13, 0.55, 0.0, 0], [E, 2, 2.2, 3.5, 0]],
+	[[E, 6, 1.35, 0.0, 0], [P, 2, 2.8, 3.5, 0]],
+]
+const _FIRST: Array[Array] = [
+	_FIRST_BEDROOM, _FIRST_KITCHEN, _FIRST_BATHROOM, _FIRST_ATTIC, _FIRST_GARDEN
+]
+## The seventeenth wave of the kitchen for the same steps: with few toys its fruit flies were a
+## wall.
+const _EASY_KITCHEN_17: Array = [
+	[A, 50, 0.26, 0.0, 1], [T, 10, 1.6, 4.0, 0], [F, 12, 0.34, 9.0, 1], [F, 14, 0.34, 18.0, 1]
+]
 
 
 ## The groups of a wave as the table has them, for the endless run.
@@ -162,15 +211,27 @@ static func plain(wave: int, room: int = BEDROOM) -> Array:
 	return _TABLES[room][wave - 1] if wave >= 1 and wave <= COUNT else []
 
 
+## The row of a wave for this step of the ladder, without the rules of the step.
+static func row(wave: int, room: int = BEDROOM, rung: int = 0) -> Array:
+	if rung <= WARM_UP_MAX_RUNG:
+		var first: Array = _FIRST[room]
+		if wave >= 1 and wave <= first.size():
+			return first[wave - 1]
+		if room == RoomCatalog.Room.KITCHEN and wave == 17:
+			return _EASY_KITCHEN_17
+	return plain(wave, room)
+
+
 ## The groups of a wave, with the ladder rules that change who comes and from where.
 static func groups(wave: int, room: int = BEDROOM, rung: int = 0) -> Array:
-	if wave < 1 or wave > COUNT:
-		return []
-	if rung <= WARM_UP_MAX_RUNG:
-		var first: Array = FirstWaves.groups(wave, room)
-		return plain(wave, room) if first.is_empty() else first
-	var base: Array = plain(wave, room)
-	var result: Array = _through_both_doors(base) if wave >= LadderCatalog.OPEN_DOORS_FROM else base
+	return with_steps(row(wave, room, rung), wave, room, rung)
+
+
+## The rules of the ladder on top of who comes, from the table or from a card.
+static func with_steps(base: Array, wave: int, room: int, rung: int) -> Array:
+	if rung <= WARM_UP_MAX_RUNG or base.is_empty():
+		return base
+	var result: Array = through_both_doors(base) if wave >= LadderCatalog.OPEN_DOORS_FROM else base
 	if rung >= LadderCatalog.Step.EARLY_BOSS and wave == LadderCatalog.EARLY_BOSS_WAVE:
 		result = result + [[boss_of(room), 1, 1.0, 5.0, 0]]
 	if rung >= LadderCatalog.Step.TWO_BOSSES and wave == COUNT:
@@ -179,7 +240,7 @@ static func groups(wave: int, room: int = BEDROOM, rung: int = 0) -> Array:
 
 
 ## Splits the groups of a wave that only uses one hole between both of them.
-static func _through_both_doors(base: Array) -> Array:
+static func through_both_doors(base: Array) -> Array:
 	var result: Array = []
 	for group: Array in base:
 		var entry: int = group[4]
@@ -238,13 +299,24 @@ static func summary_of(wave_groups: Array) -> Array[Vector2i]:
 	return result
 
 
-## The groups with share times as many bugs in the same time. Bosses are not multiplied.
+## How heavy the bugs of a wave are together: the budget a card may spend instead of it.
+static func weight(wave_groups: Array) -> float:
+	var total: float = 0.0
+	for group: Array in wave_groups:
+		var kind: int = group[0]
+		var count: int = group[1]
+		total += EnemyCatalog.threat(kind) * float(count)
+	return total
+
+
+## The groups with share times as many bugs in the same time. Bosses are not multiplied, nor are
+## the bugs a card is about.
 static func scaled(wave_groups: Array, share: float) -> Array:
 	var result: Array = []
 	for group: Array in wave_groups:
 		var kind: int = group[0]
 		var count: int = group[1]
-		if EnemyCatalog.is_boss(kind) or is_equal_approx(share, 1.0):
+		if EnemyCatalog.is_single(kind) or is_equal_approx(share, 1.0):
 			result.append(group)
 			continue
 		var more: int = maxi(roundi(float(count) * share), 1)

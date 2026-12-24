@@ -139,7 +139,7 @@ func refresh(
 	var shape: int = int(large) + 2 * int(stacked) + 4 * int(big) + 8 * int(low)
 	var fit: Vector2i = Vector2i(room / STEP) if big and known else Vector2i(-1, -1)
 	var key: String = "%d %d %s %d %s" % [sim.wave, shape, fighting, sim.stickers.size(), str(fit)]
-	key += " %d" % sim.plan.dare
+	key += " %d" % sim.plan.evening.mark(sim.wave)
 	if key != _shown_key:
 		_shown_key = key
 		var space: Vector2 = Vector2(fit) * STEP
@@ -152,7 +152,7 @@ func refresh(
 	if _skipped < COUNT_EVERY:
 		return
 	_skipped = 0
-	var left: PackedInt32Array = sim.remaining_by_kind()
+	var left: PackedInt32Array = sim.queue.left_by_kind(sim.enemies)
 	for kind: int in _labels:
 		_labels[kind].text = "x%d" % left[kind]
 		_cards[kind].modulate.a = 1.0 if left[kind] > 0 else 0.3

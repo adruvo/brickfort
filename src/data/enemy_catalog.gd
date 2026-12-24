@@ -26,9 +26,17 @@ enum Kind {
 	CATERPILLAR,
 	BUTTERFLY,
 	DUNG_BEETLE,
+	DRUMMER,
+	THIEF,
+	MOTH,
+	MOLE,
+	LOCKSMITH,
+	WEAVER,
+	TWIN,
+	LAMP_MOTH,
 }
 
-const COUNT: int = 22
+const COUNT: int = 30
 const IDS: PackedStringArray = [
 	"ant",
 	"spider",
@@ -52,6 +60,14 @@ const IDS: PackedStringArray = [
 	"caterpillar",
 	"butterfly",
 	"dung_beetle",
+	"drummer",
+	"thief",
+	"moth",
+	"mole",
+	"locksmith",
+	"weaver",
+	"twin",
+	"lamp_moth",
 ]
 const HP: PackedFloat32Array = [
 	18.0,
@@ -75,7 +91,15 @@ const HP: PackedFloat32Array = [
 	46.0,
 	105.0,
 	30.0,
-	1800.0
+	1800.0,
+	60.0,
+	55.0,
+	30.0,
+	230.0,
+	400.0,
+	420.0,
+	210.0,
+	300.0
 ]
 const SPEED: PackedFloat32Array = [
 	1.1,
@@ -99,10 +123,47 @@ const SPEED: PackedFloat32Array = [
 	1.05,
 	0.6,
 	0.9,
-	0.45
+	0.45,
+	1.1,
+	1.15,
+	1.5,
+	0.8,
+	1.0,
+	0.4,
+	0.7,
+	1.4
 ]
 const BOUNTY: PackedInt32Array = [
-	2, 3, 6, 7, 6, 150, 1, 5, 1, 8, 150, 3, 7, 120, 5, 7, 6, 150, 5, 6, 3, 150
+	2,
+	3,
+	6,
+	7,
+	6,
+	150,
+	1,
+	5,
+	1,
+	8,
+	150,
+	3,
+	7,
+	120,
+	5,
+	7,
+	6,
+	150,
+	5,
+	6,
+	3,
+	150,
+	10,
+	8,
+	6,
+	20,
+	60,
+	60,
+	30,
+	60
 ]
 const ARMOR: PackedFloat32Array = [
 	0.0,
@@ -126,10 +187,20 @@ const ARMOR: PackedFloat32Array = [
 	1.0,
 	0.0,
 	0.0,
-	4.0
+	4.0,
+	0.0,
+	0.0,
+	0.0,
+	2.0,
+	3.0,
+	0.0,
+	1.0,
+	0.0
 ]
 ## Toys stolen from the toy box when this enemy reaches it.
-const LIVES: PackedInt32Array = [1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8]
+const LIVES: PackedInt32Array = [
+	1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8, 1, 1, 1, 2, 4, 4, 2, 4
+]
 const FLYING: Array[bool] = [
 	false,
 	false,
@@ -152,11 +223,19 @@ const FLYING: Array[bool] = [
 	false,
 	false,
 	true,
-	false
+	false,
+	false,
+	false,
+	true,
+	false,
+	false,
+	false,
+	false,
+	true
 ]
-## The daddy long-legs steps over every brick and walks straight to the toy box. It is on
-## the ground for the toys.
-const STRAIGHT: Array[int] = [Kind.LONGLEGS]
+## The daddy long-legs and the weaver step over every brick and walk straight to the toy box. They
+## are on the ground for the toys.
+const STRAIGHT: Array[int] = [Kind.LONGLEGS, Kind.WEAVER]
 ## Nothing sticks to these: no slow, no hold, no push.
 const SLIPPERY: Array[int] = [Kind.SILVERFISH]
 ## The earwig knows where the wagon goes next: it walks there and lies in wait for the box.
@@ -184,12 +263,22 @@ const WIDE: Array[bool] = [
 	false,
 	true,
 	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
 	false
 ]
 ## Cells a wide bug keeps behind the one in front of it.
 const WIDE_GAP: float = 0.5
 ## Hits the shell swallows before the snail can be hurt, however strong they are.
-const SHELL: PackedInt32Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+const SHELL: PackedInt32Array = [
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+]
 ## Dust bunnies fall apart into this many dustlings.
 const SPLIT_COUNT: int = 2
 ## The queen lays ants: seconds between broods and ants per brood.
@@ -238,6 +327,25 @@ const WAGON_PUSH: float = 3.0
 const _BOSSES: Array[int] = [
 	Kind.QUEEN, Kind.ROACH_KING, Kind.CENTIPEDE, Kind.STAG, Kind.DUNG_BEETLE
 ]
+const _GUESTS: Array[int] = [Kind.LOCKSMITH, Kind.WEAVER, Kind.TWIN, Kind.LAMP_MOTH]
+## The other bugs a card is about.
+const _ACTORS: Array[int] = [Kind.DRUMMER, Kind.THIEF, Kind.MOTH, Kind.MOLE]
+# How much armor, a hit on the shell and pace count in threat().
+const ARMOR_WEIGHT: float = 0.08
+const SHELL_WEIGHT: float = 9.0
+const PACE_WEIGHT: float = 0.6
+## What a habit adds: who flies misses the maze, who falls apart comes twice, fireflies heal.
+const _HARDER: Dictionary[int, float] = {
+	Kind.BUNNY: 1.5,
+	Kind.WASP: 1.5,
+	Kind.ROACH: 1.2,
+	Kind.FRUIT_FLY: 1.6,
+	Kind.SILVERFISH: 1.15,
+	Kind.WOODLOUSE: 1.2,
+	Kind.FIREFLY: 2.0,
+	Kind.LONGLEGS: 1.8,
+	Kind.CATERPILLAR: 1.4,
+}
 
 
 static func is_valid(kind: int) -> bool:
@@ -246,3 +354,23 @@ static func is_valid(kind: int) -> bool:
 
 static func is_boss(kind: int) -> bool:
 	return _BOSSES.has(kind)
+
+
+## The small boss in the middle of an evening (CardCatalog).
+static func is_guest(kind: int) -> bool:
+	return _GUESTS.has(kind)
+
+
+## Bugs that come one by one, whatever multiplies the others.
+static func is_single(kind: int) -> bool:
+	return _BOSSES.has(kind) or _GUESTS.has(kind) or _ACTORS.has(kind)
+
+
+## How much one bug of a kind counts in the budget of a wave: its health and what makes it harder
+## to stop than its health says.
+static func threat(kind: int) -> float:
+	var weight: float = HP[kind] * (1.0 + ARMOR[kind] * ARMOR_WEIGHT)
+	weight += float(SHELL[kind]) * SHELL_WEIGHT
+	weight *= pow(SPEED[kind], PACE_WEIGHT)
+	var more: float = _HARDER.get(kind, 1.0)
+	return weight * more

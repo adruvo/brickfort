@@ -84,8 +84,12 @@ func _ready() -> void:
 		await _film_long()
 	elif argument == "cards":
 		await _gallery_cards()
-	elif argument == "dares":
-		await _gallery_dares()
+	elif argument == "evening":
+		await _gallery_evening()
+	elif argument == "filmcards":
+		await _film_evening()
+	elif argument == "acts":
+		await _gallery_acts()
 	elif argument == "gallerycrowd":
 		await _gallery_crowd()
 	elif argument == "galleryrooms":

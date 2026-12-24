@@ -69,12 +69,17 @@ static func _say(translate: Callable, key: String) -> String:
 	return text
 
 
-## How the dare of the last wave ended, on a line of its own. "" when none was taken.
-static func dare(sim: TdSim, translate: Callable) -> String:
-	var paid: Vector3i = sim.dares.paid
-	if paid.x == DareCatalog.NONE:
+## How the card of the last wave ended, on a line of its own. "" when it had no gift.
+static func card(sim: TdSim, translate: Callable) -> String:
+	var paid: Vector3i = sim.cards.paid
+	if paid.y == CardCatalog.Gift.NONE:
 		return ""
 	if paid.z <= 0:
-		return "\n" + str(translate.call("DARE_LOST"))
-	var gift: String = DareCard.gift_words(paid.y, paid.z, translate)
-	return "\n" + str(translate.call("DARE_KEPT")).format({"gift": gift})
+		return "\n" + _say(translate, "CARD_LOST")
+	var words: String = gift(paid.y, paid.z, translate)
+	return "\n" + _say(translate, "CARD_KEPT").format({"gift": words})
+
+
+## "+140 coins"
+static func gift(kind: int, many: int, translate: Callable) -> String:
+	return _say(translate, CardCatalog.gift_key(kind)).format({"count": many})

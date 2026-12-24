@@ -27,8 +27,10 @@ static func mesh(item: int) -> ArrayMesh:
 			_firecracker(kit)
 		LuggageCatalog.Item.JAM:
 			_jam(kit)
-		LuggageCatalog.Item.BRICK:
+		LuggageCatalog.Item.BRICK, LuggageCatalog.Item.MOVED_BRICK:
 			_brick(kit)
+		LuggageCatalog.Item.STUD:
+			_stud(kit)
 		_:
 			_music_box(kit)
 	_meshes[item] = kit.commit()
@@ -101,6 +103,13 @@ static func _brick(kit: MeshKit) -> void:
 	kit.bevel_box(Vector3(0.0, 0.13, 0.0), Vector3(0.56, 0.24, 0.34), 0.02, color)
 	for x: float in [-0.14, 0.14]:
 		kit.cylinder(Vector3(x, 0.28, 0.0), 0.085, 0.07, color, 12)
+
+
+## The stud a thief pulled out of a brick: a brass cap on its peg.
+static func _stud(kit: MeshKit) -> void:
+	kit.finish(MeshKit.Finish.BRASS)
+	kit.cylinder(Vector3(0.0, 0.16, 0.0), 0.15, 0.12, Color("c9a24a"), 16, 0.13)
+	kit.cylinder(Vector3(0.0, 0.06, 0.0), 0.07, 0.12, Color("8a6a30"), 12)
 
 
 ## An open musical movement on a wooden box: a barrel with pins, a steel comb and a crank.

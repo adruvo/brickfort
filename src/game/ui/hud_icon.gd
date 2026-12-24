@@ -2,7 +2,7 @@ class_name HudIcon
 extends Control
 ## Small icons drawn in code: heart, coin, star, flag, lock, path, ladder, a pointing hand.
 
-enum Kind { HEART, COIN, STAR, FLAG, LOCK, PATH, PAUSE, LADDER, HAND }
+enum Kind { HEART, COIN, STAR, FLAG, LOCK, PATH, PAUSE, LADDER, HAND, BRICK }
 
 var kind: Kind = Kind.HEART
 var tint: Color = Color.WHITE
@@ -50,6 +50,14 @@ static func paint(
 					center + Vector2(0.0, 0.9) * unit
 				],
 				red
+			)
+		Kind.BRICK:
+			var clay: Color = Color("a5483c") * modulate_color
+			for stud: float in [-0.42, 0.42]:
+				var top: Vector2 = center + Vector2(stud - 0.24, -0.62) * unit
+				canvas.draw_rect(Rect2(top, Vector2(0.48, 0.4) * unit), clay.lightened(0.18))
+			canvas.draw_rect(
+				Rect2(center + Vector2(-0.92, -0.32) * unit, Vector2(1.84, 1.0) * unit), clay
 			)
 		Kind.COIN:
 			canvas.draw_circle(

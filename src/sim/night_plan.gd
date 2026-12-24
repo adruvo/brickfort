@@ -76,7 +76,7 @@ func to_dict() -> Dictionary:
 	return data
 
 
-func _groups(wave: int) -> Array:
+func _row(wave: int) -> Array:
 	return super(_source(wave))
 
 

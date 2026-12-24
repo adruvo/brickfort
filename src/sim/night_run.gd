@@ -58,5 +58,5 @@ static func _hand_on(sim: TdSim, after: TdSim) -> void:
 	after.enemies.boss_kills = sim.enemies.boss_kills
 	after.coins_earned = sim.coins_earned
 	after.ticks = sim.ticks
-	after.dares.kept = sim.dares.kept
+	after.cards.kept = sim.cards.kept
 	after._roll_stickers()

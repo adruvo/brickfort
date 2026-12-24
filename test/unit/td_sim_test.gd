@@ -376,8 +376,8 @@ func test_remaining_by_kind_counts_waiting_and_walking_bugs() -> void:
 	var sim: TdSim = TdSim.new(5)
 	sim.start_wave()
 	var ants: int = sim.plan.enemy_count(1)
-	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(ants)
+	assert_int(sim.queue.left_by_kind(sim.enemies)[EnemyCatalog.Kind.ANT]).is_equal(ants)
 	for tick: int in 40:
 		sim.step()
 	assert_int(sim.enemies.alive_count).is_greater(0)
-	assert_int(sim.remaining_by_kind()[EnemyCatalog.Kind.ANT]).is_equal(ants)
+	assert_int(sim.queue.left_by_kind(sim.enemies)[EnemyCatalog.Kind.ANT]).is_equal(ants)

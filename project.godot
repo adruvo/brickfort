@@ -160,6 +160,10 @@ color_safe={
 "type": "float",
 "value": 0.0
 }
+gloom={
+"type": "float",
+"value": 0.0
+}
 lit={
 "type": "float",
 "value": 1.0

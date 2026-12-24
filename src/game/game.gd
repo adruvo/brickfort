@@ -27,6 +27,7 @@ var start: RunStart
 var puzzle: PuzzlePlay
 ## Extra speed for the scripted playtest and the tests.
 var time_boost: int = 1
+var evening: EveningPlay = EveningPlay.new()
 ## Set by the scripted playtest: plays the build phases.
 var bot: TdBot
 
@@ -57,6 +58,8 @@ func _ready() -> void:
 	add_child(_lens)
 	add_child(hud)
 	add_child(build)
+	add_child(evening)
+	evening.bind(self)
 	hud.furnish(sim.room)
 	hud.tray_changed.connect(_reframe)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
@@ -66,7 +69,6 @@ func _ready() -> void:
 	hud.start_pressed.connect(_on_start)
 	hud.speed_pressed.connect(_on_speed)
 	hud.pause_pressed.connect(open_pause)
-	hud.dare.pressed.connect(DareCard.flip.bind(self))
 	hud.speed = chosen_speed
 	if sim is TdPuzzleSim:
 		var box: TdPuzzleSim = sim
@@ -96,7 +98,7 @@ func _process(delta: float) -> void:
 			_play_events()
 			if sim.phase != TdSim.Phase.WAVE:
 				break
-	elif bot != null and sim.phase == TdSim.Phase.BUILD and _picker == null:
+	elif bot != null and sim.phase == TdSim.Phase.BUILD and not is_choosing():
 		_bot_build()
 	_music.listen(delta, sim)
 	room.hush(delta, sim.phase == TdSim.Phase.WAVE)
@@ -125,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		open_pause()
 		return
-	if event.is_action_pressed(&"game_speed") and _pause_menu == null and _picker == null:
+	if event.is_action_pressed(&"game_speed") and _pause_menu == null and not is_choosing():
 		get_viewport().set_input_as_handled()
 		_on_speed()
 		return
@@ -146,6 +148,11 @@ func is_pause_open() -> bool:
 
 func sticker_picker() -> StickerPicker:
 	return _picker
+
+
+## Is a page open on which the player picks a sticker or a card?
+func is_choosing() -> bool:
+	return _picker != null or evening.page != null
 
 
 func results() -> ResultsScreen:
@@ -235,6 +242,7 @@ func _play_events() -> void:
 	var events: TdEvents = sim.events
 	for index: int in events.count():
 		room.play_event(events, index)
+		evening.play_event(events, index)
 		match events.kind_at(index):
 			TdEvents.Kind.FIRE:
 				var tower_index: int = int(events.value(index, 0))
@@ -312,13 +320,13 @@ func _on_wave_cleared(wave: int, bonus: int) -> void:
 		return
 	var line: String = tr("TOAST_WAVE_CLEARED").format({"wave": wave, "coins": bonus})
 	var best: Vector2i = room.tags.show_wave(sim.combat)
-	var dared: String = RunWords.dare(sim, tr)
-	if best.x >= 0 and dared.is_empty():
+	var gift: String = RunWords.card(sim, tr)
+	if best.x >= 0 and gift.is_empty():
 		line += (
 			"\n"
 			+ tr("TOAST_BEST_TOY").format({"toy": tr(ToyCatalog.name_key(best.x)), "count": best.y})
 		)
-	hud.banner(line + dared, 3.4)
+	hud.banner(line + gift, 3.4)
 	_after_wave.call_deferred()
 
 
@@ -363,7 +371,8 @@ func _after_wave() -> void:
 	if sim.plan.box_just_moved(sim.wave):
 		hud.banner(tr("TOAST_WAGON"), 4.5)
 		GameSfx.play(&"wagon", 0.0)
-	if sim.needs_sticker() and not Juice.reduced_motion:
+	evening.announce()
+	if sim.cards.is_choosing(sim) and not Juice.reduced_motion:
 		# The paper scraps first, then the choice.
 		build.blocked = true
 		create_tween().tween_callback(_offer_sticker).set_delay(STICKER_WAIT)
@@ -373,7 +382,7 @@ func _after_wave() -> void:
 
 func _offer_sticker() -> void:
 	_check_sticker()
-	if _picker == null:
+	if not is_choosing():
 		UiOverlay.focus(hud.first_focus())
 
 
@@ -385,8 +394,11 @@ func _on_build_changed() -> void:
 
 
 func _check_sticker() -> void:
-	# The bot of the scripted playtest picks its own stickers.
-	if not sim.needs_sticker() or _picker != null or _results != null or bot != null:
+	# The bot of the scripted playtest picks for itself.
+	if is_choosing() or _results != null or bot != null:
+		return
+	if not sim.needs_sticker():
+		evening.offer()
 		return
 	build.blocked = true
 	_picker = StickerPicker.create(sim.sticker_offer)
@@ -402,6 +414,7 @@ func _on_sticker_picked(index: int) -> void:
 	build.update_view()
 	_save_run()
 	UiOverlay.focus(hud.first_focus())
+	evening.offer()
 
 
 ## Keeps the run for "Continue". Only build phases are saved: a wave in progress resumes
@@ -527,7 +540,7 @@ func _on_speed() -> void:
 
 func _on_resumed() -> void:
 	_pause_menu = null
-	build.blocked = _picker != null
+	build.blocked = is_choosing()
 	get_tree().paused = false
 	Events.pause_changed.emit(false)
 	# The button that had the focus may have gone while the pause was open.
@@ -539,7 +552,7 @@ func _on_resumed() -> void:
 func keep_focus() -> void:
 	if build.blocked or build.mode != BuildInput.Mode.IDLE or not hud.is_tray_open():
 		return
-	if _pause_menu != null or _picker != null or results() != null:
+	if _pause_menu != null or is_choosing() or results() != null:
 		return
 	if InputHints.device == InputGlyphs.Device.TOUCH:
 		return
