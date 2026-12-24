@@ -188,8 +188,8 @@ func test_a_pot_never_closes_the_last_way_and_bursts_under_a_bug() -> void:
 	var full: float = _enemies.hp[bug]
 	_pairs.pots.step(_enemies, _events)
 	assert_int(_pairs.pots.cells.size()).is_equal(0)
-	# Two and a half times the 20 of the lump, half of it stopped by the armor.
-	assert_float(_enemies.hp[bug]).is_equal_approx(full - 25.0, 0.1)
+	# Two and a half times the 20 of the lump, 5 of it stopped by the armor.
+	assert_float(_enemies.hp[bug]).is_equal_approx(full - 45.0, 0.1)
 
 
 func test_a_pot_breaks_when_the_other_way_is_gone() -> void:

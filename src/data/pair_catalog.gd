@@ -22,15 +22,15 @@ const SPARK_JUMPS: int = 6
 const SPARK_KEEP: float = 0.75
 ## Track: how long the rails behind a painted train stay wet.
 const TRACK_SECONDS: float = 4.0
-## Pot: seconds of light until it is fired, seconds it closes the way, the rest before the next one
-## may close it, and its shards.
+## Pot: seconds of light until it is fired, seconds it closes the way, the rest before the next
+## one may close it, and its shards.
 const FIRE_SECONDS: float = 1.5
 const POT_SECONDS: float = 5.0
 const POT_REST: float = 8.0
 const SHARDS_FAR: float = 1.2
 const SHARDS_MULT: float = 2.5
 const POT_STEP: float = 0.5
-## Whip: cells a marble rolls on, how fast, how wide, its share of the damage and the rest of the top.
+## Whip: cells a marble rolls on, how fast, how wide, its share of the damage, rest of the top.
 const WHIP_CELLS: int = 7
 const WHIP_SPEED: float = 8.0
 const WHIP_WIDTH: float = 0.5

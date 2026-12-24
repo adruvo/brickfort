@@ -181,18 +181,6 @@ func tunnel_shut() -> void:
 	rebuild()
 
 
-## A pot closes a floor cell. Whoever calls this asked before if a way is left.
-func close_cell(index: int) -> void:
-	shut = index
-	rebuild()
-
-
-func open_cell() -> void:
-	if shut >= 0:
-		shut = -1
-		rebuild()
-
-
 ## Can a bug stand here?
 func is_floor(cell: Vector2i) -> bool:
 	return in_bounds(cell) and brick[index_of(cell)] == 0 and index_of(cell) != shut

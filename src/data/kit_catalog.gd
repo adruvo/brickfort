@@ -30,9 +30,9 @@ const KITS: Array[Array] = [
 		ToyCatalog.Toy.SOLDIER,
 		ToyCatalog.Toy.CLAY,
 		ToyCatalog.Toy.LENS,
+		ToyCatalog.Toy.PLANE,
 		ToyCatalog.Toy.TRAIN,
 		ToyCatalog.Toy.PAINT,
-		ToyCatalog.Toy.DOLL,
 	],
 	[
 		ToyCatalog.Toy.SOLDIER,

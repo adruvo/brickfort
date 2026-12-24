@@ -100,7 +100,7 @@ A pair that is not found yet is never hinted at by name, only by the number of e
 |---|---|---|---|
 | The long way | as long as it gets | water, robot, magnifier, soldier, doll, planes | the spark |
 | The killing corner | wound around the middle | top, marble cannon, water, drum, soldier, paint | the whip |
-| The wall | one long straight lane before the box | clay, magnifier, train, paint, soldier, doll | the track, the pot |
+| The wall | one long straight lane before the box | clay, magnifier, train, paint, soldier, planes | the track, the pot |
 | The hunters | short, open, toys at the flight lanes | frog, surprise box, planes, soldier, robot, drum | the catch |
 
 ## With the maze that moves

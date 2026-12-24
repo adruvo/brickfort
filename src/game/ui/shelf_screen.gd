@@ -117,12 +117,9 @@ func _build_head() -> void:
 	_together.theme_type_variation = &"SmallButton"
 	_together.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_together.text = (
-		"%s %d/%d"
-		% [tr("SHELF_PAIRS"), PairBook.found(Save.data).size(), PairCatalog.COUNT]
+		"%s %d/%d" % [tr("SHELF_PAIRS"), PairBook.found(Save.data).size(), PairCatalog.COUNT]
 	)
-	_together.pressed.connect(
-		func() -> void: UiOverlay.open(_content, PairsPage.new(), self)
-	)
+	_together.pressed.connect(func() -> void: UiOverlay.open(_content, PairsPage.new(), self))
 	_head.add_child(_together)
 	_head.add_child(HudIcon.create(HudIcon.Kind.STAR, 54.0))
 	_stars.theme_type_variation = &"StatLabel"

@@ -1,7 +1,7 @@
 class_name TdPots
 extends RefCounted
-## Lumps of clay a magnifier fired. One of them may close a cell for some seconds, when the bugs have
-## another way. All others stand on the last way and burst when somebody bumps into them.
+## Lumps of clay a magnifier fired. One of them may close a cell for some seconds, when the bugs
+## have another way. All others stand on the last way and burst when somebody bumps into them.
 
 const DT: float = 1.0 / 30.0
 
@@ -34,7 +34,7 @@ func clear() -> void:
 	heat.clear()
 	rest = 0
 	floor_moved = false
-	_grid.open_cell()
+	_shut(-1)
 
 
 func count_of(toy_row: int) -> int:
@@ -57,7 +57,7 @@ func shine(enemies: TdEnemies, lumps: TdLumps, cell: int, seconds: float) -> int
 	ticks.append(int(PairCatalog.POT_SECONDS / DT) if closes else 0)
 	if closes:
 		rest = int((PairCatalog.POT_SECONDS + PairCatalog.POT_REST) / DT)
-		_grid.close_cell(cell)
+		_shut(cell)
 		floor_moved = true
 	return cell
 
@@ -67,13 +67,19 @@ func closed() -> bool:
 	return _grid.shut >= 0
 
 
+func _shut(cell: int) -> void:
+	if _grid.shut != cell:
+		_grid.shut = cell
+		_grid.rebuild()
+
+
 ## A brick fell or the room moved: a pot on what is now the last way must not stand.
 func ask_again(enemies: TdEnemies) -> void:
 	if closed() and not _leaves_a_way(enemies, _grid.dist):
 		var at: int = cells.find(_grid.shut)
 		if at >= 0:
 			ticks[at] = 1
-		_grid.open_cell()
+		_shut(-1)
 
 
 func step(enemies: TdEnemies, events: TdEvents) -> void:
@@ -115,7 +121,7 @@ func _burst(enemies: TdEnemies, events: TdEvents, index: int) -> void:
 	hold.remove_at(index)
 	ticks.remove_at(index)
 	if _grid.shut == cell:
-		_grid.open_cell()
+		_shut(-1)
 		floor_moved = true
 	enemies.damage_area(at.x, at.y, PairCatalog.SHARDS_FAR, amount, true, false)
 	if seconds > 0.0:

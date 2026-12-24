@@ -44,11 +44,36 @@ func next_toy(sim: TdSim, bought: int) -> int:
 		return -1
 	if bought < 2 and packed.has(ToyCatalog.Toy.SOLDIER):
 		return ToyCatalog.Toy.SOLDIER
+	if _needs_guns(sim):
+		for toy: int in [ToyCatalog.Toy.PLANE, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.SOLDIER]:
+			if packed.has(toy) and _count(sim, toy) <= _count(sim, ToyCatalog.Toy.SOLDIER):
+				return toy
 	for offset: int in packed.size():
 		var toy: int = packed[(bought - 1 + offset) % packed.size()]
 		if not ToyCatalog.is_support(toy) or sim.combat.towers.size() >= DRUM_FROM:
 			return toy
 	return -1
+
+
+## Flyers come soon and fewer than a third of the toys reach them.
+static func _needs_guns(sim: TdSim) -> bool:
+	var up: int = 0
+	for tower: TdTower in sim.combat.towers:
+		up += int(KitCatalog.REACH_UP.has(tower.toy))
+	if up * 3 >= sim.combat.towers.size():
+		return false
+	for wave: int in range(sim.wave, sim.wave + 3):
+		for entry: Vector2i in sim.plan.summary(wave):
+			if EnemyCatalog.FLYING[entry.x]:
+				return true
+	return false
+
+
+static func _count(sim: TdSim, toy: int) -> int:
+	var many: int = 0
+	for tower: TdTower in sim.combat.towers:
+		many += int(tower.toy == toy)
+	return many
 
 
 ## What this place is worth for the toy because of its partner.

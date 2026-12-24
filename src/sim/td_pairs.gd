@@ -155,9 +155,7 @@ func spark(enemies: TdEnemies, first: int, at: Vector2, amount: float) -> void:
 func ram(enemies: TdEnemies, train: int, bug: int) -> void:
 	if _dye.has(train):
 		var dye: Vector4 = _dye[train]
-		enemies.paint.cover(
-			enemies, bug, dye.x, ToyCatalog.PAINT_SECONDS, dye.y > 0.5, int(dye.z)
-		)
+		enemies.paint.cover(enemies, bug, dye.x, ToyCatalog.PAINT_SECONDS, dye.y > 0.5, int(dye.z))
 		return
 	if not enemies.paint.is_wet(enemies, bug):
 		return
@@ -294,11 +292,11 @@ func _snap(combat: TdCombat, enemies: TdEnemies, slot: int, throw_number: int) -
 			continue
 		_caught[key] = eaten + 1
 		frog.aim = at
+		# Its mouth is full again, however long it had been chewing.
+		frog.cooldown = combat.cooldown_ticks(frog)
 		enemies.stats.source = frog.row
 		_events.push(TdEvents.Kind.FIRE, float(index), at.x, at.y)
-		_events.push(
-			TdEvents.Kind.GULP, float(index), at.x, at.y, float(enemies.kind[slot])
-		)
+		_events.push(TdEvents.Kind.GULP, float(index), at.x, at.y, float(enemies.kind[slot]))
 		enemies.swallow(slot)
 		_happens(PairCatalog.Pair.CATCH, at.x, at.y)
 		return true

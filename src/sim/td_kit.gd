@@ -19,7 +19,7 @@ static func is_open(sim: TdSim) -> bool:
 	return owned(sim).size() > KitCatalog.SIZE
 
 
-## Leaves everything but these toys on the shelf. Returns false when something is missing in the kit.
+## Leaves everything but these toys on the shelf. Returns false when the kit is not whole.
 static func choose(sim: TdSim, kit: Array[int]) -> bool:
 	if not is_open(sim) or KitCatalog.flaw(kit, owned(sim)) != KitCatalog.Flaw.NONE:
 		return false

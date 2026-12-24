@@ -17,6 +17,7 @@ extends SceneTree
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
 ## kit (the bot chooses six toys), build-ID (always this build: build-wall), builds (a line for
 ## every build), alone (it never puts a pair together), pairs (how often each pair happened),
+## leaks (who got in),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
 ## share of won runs for every sticker that was taken).
 
@@ -194,6 +195,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 	)
 	if _options.has("pairs"):
 		_print_pairs()
+	if _options.has("leaks"):
+		_print_leaks()
 	if _options.has("cards"):
 		_cards.count(_results)
 	if _options.has("stickers"):
@@ -222,6 +225,22 @@ func _print_pairs() -> void:
 					% [PairCatalog.IDS[pair], runs, _runs, float(times) / float(runs)]
 				)
 			)
+
+
+## The bugs that cost the most lives, as lives in a run.
+func _print_leaks() -> void:
+	var lost: Array[Vector2] = []
+	for kind: int in EnemyCatalog.COUNT:
+		var many: int = 0
+		for result: Dictionary in _results:
+			var leaked: PackedInt32Array = result["leaked"]
+			many += leaked[kind] * EnemyCatalog.LIVES[kind]
+		lost.append(Vector2(float(many) / float(_runs), kind))
+	lost.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
+	var words: PackedStringArray = PackedStringArray()
+	for one: Vector2 in lost.slice(0, 6):
+		words.append("%s %.1f" % [EnemyCatalog.IDS[int(one.y)], one.x])
+	print("    leaks: %s" % ", ".join(words))
 
 
 func _play_nights(bot: String) -> void:
@@ -305,6 +324,7 @@ func _run(index: int) -> void:
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
 		"pairs": sim.combat.pairs.counts,
+		"leaked": sim.enemies.leaked,
 		"stickers": bot.taken,
 		"passed": bot.passed,
 		"line":
