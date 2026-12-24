@@ -7,8 +7,8 @@ render_mode unshaded, depth_draw_never, depth_test_inverted, shadows_disabled;
 stencil_mode read, write, compare_not_equal, 1;
 
 uniform float head_from = 0.12;
-uniform float strength : hint_range(0.0, 1.0) = 0.5;
-uniform vec3 paper : source_color = vec3(0.85, 0.68, 0.42);
+uniform float strength : hint_range(0.0, 1.0) = 0.62;
+uniform vec3 paper : source_color = vec3(0.93, 0.8, 0.58);
 uniform vec3 ink : source_color = vec3(0.03, 0.025, 0.03);
 
 varying vec3 spot;
@@ -30,7 +30,7 @@ void vertex() {
 void fragment() {
 	float head = smoothstep(head_from, head_from + 0.1, spot.z);
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	vec3 base = mix(COLOR.rgb * tone, paper, 0.2 + 0.3 * head);
+	vec3 base = mix(COLOR.rgb * tone, paper, 0.46 + 0.3 * head);
 	float rim = smoothstep(0.5, 0.66, edge);
 	ALBEDO = mix(base, ink, rim);
 	ALPHA = mix(strength, 0.85, rim);

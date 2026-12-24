@@ -86,18 +86,18 @@ static func toy() -> ShaderMaterial:
 		"reach": 1.5,
 		"wrap": 0.35,
 		"polish": 0.8,
-		"lift": 0.12,
+		"lift": 0.34,
 	}
 	var material: ShaderMaterial = shared("toy", SURFACE, look)
 	if material.next_pass == null:
-		var rim: Dictionary = {"width": 0.008, "limb": 1.0, "nearer": TOY_LEAD}
+		var rim: Dictionary = {"width": 0.013, "limb": 1.0, "nearer": TOY_LEAD}
 		material.next_pass = shared("toy_ink", INK, rim)
 	return material
 
 
 ## Toys as pictures, outside of any room.
 static func icon() -> ShaderMaterial:
-	return shared("icon", SURFACE, {"ground": 0.0, "lift": 0.4})
+	return shared("icon", SURFACE, {"ground": 0.0, "lift": 0.75, "dusty": 0.1})
 
 
 ## The bugs with a thin dark line around them. Bosses are built big, so their line is thinner.
@@ -105,6 +105,7 @@ static func bug(boss: bool = false) -> ShaderMaterial:
 	var look: Dictionary = {
 		"wrap": 0.3,
 		"lift": 0.1,
+		"edge_light": 0.62,
 		"pair": 0.0 if boss else 0.14,
 		"reach": 3.0 if boss else 0.95,
 	}

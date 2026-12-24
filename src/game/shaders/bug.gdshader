@@ -16,6 +16,9 @@ uniform vec3 sheen = vec3(0.03, 0.2, 0.2);
 uniform float lift = 0.0;
 // 1 for a picture: nothing moves.
 uniform float still = 0.0;
+// The edge of light: strong enough that every bug of a crowd is a shape of its own.
+uniform vec3 edge_tint = vec3(0.62, 0.68, 0.74);
+uniform float edge_light = 0.0;
 // How far the thing goes from its middle.
 uniform float reach = 0.85;
 
@@ -26,6 +29,7 @@ varying float painted;
 varying flat float core;
 varying vec3 spot;
 varying float tone;
+varying float limb;
 
 void vertex() {
 	core = MODELVIEW_MATRIX[3].z;
@@ -41,6 +45,7 @@ void vertex() {
 	tone = fract(phase) > 0.5 ? 1.0 + pair : 1.0 - pair;
 	float t = (TIME * pace * 9.0 + phase) * alive;
 	float weight = UV.x;
+	limb = step(0.4, abs(weight));
 	if (abs(weight) > 1.5) {
 		VERTEX.y += sin(TIME * 70.0 + phase) * 0.07 * abs(VERTEX.x) * 4.0 * alive;
 	} else if (abs(weight) > 0.4) {
@@ -108,6 +113,7 @@ void fragment() {
 	EMISSION = mirrored(ray, rough) * gloss * (0.1 + 0.75 * fresnel) * (0.4 + 0.6 * big);
 	EMISSION += sheen * gloss * e * e * 0.5 * step(9.5, COLOR.a * 10.0);
 	EMISSION += rim_tint * (fresnel * 0.55 + fuzz * e * e * 0.12) * (0.45 + 0.55 * max(way.y, 0.0));
+	EMISSION += edge_tint * edge_light * smoothstep(0.42, 0.78, e) * (1.0 - 0.6 * limb) * (0.35 + 0.65 * max(way.y, 0.0)) * lit;
 	EMISSION += base * (lift + (kind == 9 ? 2.2 : 0.0)) + ALBEDO * flash * 0.15;
 	EMISSION += base * night_light(world_pos, way);
 }

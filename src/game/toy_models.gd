@@ -16,6 +16,10 @@ const BRANCH_B: Color = Color("9fb0bd")
 ## Edges of the board a toy stands on: from the usual height nobody sees more than an outline, so
 ## round, square and six-sided boards already tell half of the toys apart.
 const EDGES: PackedInt32Array = [24, 4, 6, 4, 4, 24, 8, 4, 6, 24, 4, 24, 24, 6]
+## The tile under a toy.
+const TILE: float = 0.93
+const TILE_FACE: Color = Color("1d1b20")
+const TILE_EDGE: Color = Color("a8977a")
 ## How much bigger than its drawing a toy stands on the board, across, up and along: a soldier is
 ## tall and thin, a drum wide and low, an engine long.
 const SIZES: Array[Vector3] = [
@@ -34,6 +38,16 @@ const SIZES: Array[Vector3] = [
 	Vector3(1.24, 1.32, 1.24),
 	Vector3(1.32, 1.12, 1.32),
 ]
+
+
+## A smooth dark tile with a pale edge covers the studs under a toy: the calm place that says from
+## far away that one stands here.
+static func tile() -> ArrayMesh:
+	var kit: MeshKit = MeshKit.new()
+	kit.finish(MeshKit.Finish.CLOTH)
+	kit.box(Vector3(0.0, -0.035, 0.0), Vector3(TILE, 0.05, TILE), TILE_EDGE)
+	kit.box(Vector3(0.0, -0.02, 0.0), Vector3(TILE - 0.07, 0.05, TILE - 0.07), TILE_FACE)
+	return kit.commit()
 
 
 ## A thin board with a plate in the color of the toy and one ring for every upgrade. It is small:

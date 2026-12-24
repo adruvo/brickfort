@@ -16,6 +16,10 @@ const AIR: Array[Color] = [
 	Color("8b93ad"), Color("8f98ac"), Color("8fa3b3"), Color("9a8f94"), Color("8597b8")
 ]
 const AIR_ENERGY: PackedFloat32Array = [0.42, 0.4, 0.42, 0.42, 0.46]
+## How dark the shadows are while building and in a wave: those of forty toys would be mistaken for
+## bugs (RoomView.hush).
+const SHADE: float = 0.86
+const SHADE_CALM: float = 0.5
 ## The dark behind everything.
 const DEPTH: Array[Color] = [
 	Color("0b0d14"), Color("0c0f13"), Color("0b1116"), Color("100c0b"), Color("0a0f18")
@@ -119,7 +123,7 @@ static func shine(lamp: DirectionalLight3D, environment: Environment, room: int)
 	lamp.basis = Basis.looking_at(-LAMP_WAY)
 	lamp.light_color = LAMP[room]
 	lamp.shadow_enabled = true
-	lamp.shadow_opacity = 0.86
+	lamp.shadow_opacity = SHADE
 	lamp.shadow_blur = 1.7
 	lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	environment.background_mode = Environment.BG_COLOR

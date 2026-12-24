@@ -70,8 +70,13 @@ float pressed(vec2 p, int number) {
 void fragment() {
 	vec3 base = lin(COLOR.rgb);
 	float light = dot(base, vec3(0.3, 0.55, 0.15));
-	// While a wave runs the pieces step back a little: darker, never grey.
-	base = mix(base, mix(base, vec3(light), 0.12) * 0.8, calm);
+	// While a wave runs the pieces step back: darker, less apart in brightness, never grey. What is
+	// brighter than all of them is a toy.
+	vec3 back = mix(base, vec3(light), 0.2);
+	back *= 0.74 * pow(0.13 / max(light, 0.02), 0.32);
+	base = mix(base, back, calm);
+	light = mix(light, dot(back, vec3(0.3, 0.55, 0.15)), calm);
+	float loud = 1.0 - 0.6 * calm;
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
 	float top = step(0.9, up);
 	float edge_at = to_edge(spot.xz);
@@ -84,9 +89,9 @@ void fragment() {
 	float rim = max(top * smoothstep(0.075, 0.0, edge_at), (1.0 - top) * smoothstep(height - 0.1, height, spot.y) * step(spot.y, height + 0.01));
 	base = mix(base, vec3(light), 0.26 + 0.2 * big);
 	base *= 0.72 + 0.42 * big + 0.14 * fine;
-	base = mix(base, base * 1.7 + 0.05, 0.9 * worn.b);
-	base = mix(base, base * 1.5 + 0.04, 0.7 * texture(grain, at.yx * 0.21 + 0.4).b);
-	base = mix(base, base * 1.5 + 0.07, 0.85 * rim * smoothstep(0.3, 0.58, fine));
+	base = mix(base, base * 1.7 + 0.05, 0.9 * worn.b * loud);
+	base = mix(base, base * 1.5 + 0.04, 0.7 * loud * texture(grain, at.yx * 0.21 + 0.4).b);
+	base = mix(base, base * 1.5 + 0.07, 0.85 * loud * rim * smoothstep(0.3, 0.58, fine));
 	float rough = 0.36 + 0.36 * big;
 	float gloss = 0.3 * (1.0 - big);
 	vec2 stud = abs(spot.xz) - 0.24;

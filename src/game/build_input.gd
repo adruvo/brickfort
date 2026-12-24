@@ -485,7 +485,7 @@ func _draw_toy_previews() -> void:
 		else:
 			room.toys.hide_range()
 	elif selected != null:
-		room.toys.show_range(selected.center(), sim.combat.reach_of(selected), Color("ffe14d"))
+		room.toys.show_range(selected.center(), sim.combat.reach_of(selected), Color("ffd37a"))
 	else:
 		room.toys.hide_range()
 	if mode != Mode.TOY:

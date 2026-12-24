@@ -53,7 +53,6 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	_ring.mesh = plane
-	_ring_material.set_shader_parameter("outline", 1.0)
 	_ring_material.set_shader_parameter("fill", 0.16)
 	_ring.material_override = _ring_material
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -222,7 +221,7 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 
 func _falls(tower: TdTower, key: int) -> bool:
 	var lost: bool = _ending < 0 and _ending_time > 0.15 + 0.13 * float(key % 9)
-	return tower.stunned > 0 or lost
+	return tower.stunned > 0 or tower.resting or lost
 
 
 ## An upgraded toy hops up, turns once around and lands.
@@ -301,6 +300,7 @@ func show_range(center: Vector2, reach: float, color: Color) -> void:
 	_ring.visible = true
 	_ring.position = RoomSpace.world(center.x, center.y, RoomSpace.BRICK_HEIGHT + 0.14)
 	_ring.scale = Vector3(reach, 1.0, reach)
+	_ring_material.set_shader_parameter("outline", 1.0 / maxf(reach, 0.1))
 	_ring_material.set_shader_parameter("color", color)
 
 

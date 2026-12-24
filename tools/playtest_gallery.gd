@@ -468,3 +468,8 @@ func _gallery_room(room: int) -> void:
 	game.hud.end_banner()
 	await _wait(0.6)
 	await _shot("%s_busy" % id)
+	# The reach of a toy in the thick of it.
+	game.build.selected = game.sim.combat.towers[0]
+	game.build.update_view()
+	await _wait(0.4)
+	await _shot("%s_reach" % id)

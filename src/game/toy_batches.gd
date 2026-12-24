@@ -1,11 +1,14 @@
 class_name ToyBatches
 extends Node3D
 ## Draws all toys of a room: one MultiMesh for the feet and one for the heads of every model, so
-## forty toys of eight kinds cost as many draw calls as eight. ToyLayer says who stands where.
+## forty toys of eight kinds cost as many draw calls as eight, and one for the tiles they stand on.
+## ToyLayer says who stands where.
 
 ## Room for so many toys of a model, more when they are needed.
 const STEP: int = 8
 
+## The tile under every toy, whatever the toy does on it.
+var _tiles: MultiMesh
 ## By the key of the model (toy * 10 + variant): feet and heads.
 var _feet: Dictionary[int, MultiMesh] = {}
 var _heads: Dictionary[int, MultiMesh] = {}
@@ -18,6 +21,15 @@ var _place: Dictionary[int, int] = {}
 func lay_out(models: Dictionary[int, int], material: Material) -> void:
 	_model = models.duplicate()
 	_place.clear()
+	if _tiles == null:
+		_tiles = _add(ToyModels.tile(), material)
+		_tiles.instance_count = TdGrid.SIZE
+	var slot: int = 0
+	for cell: int in models:
+		var at: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cell), ToyLayer.TOP)
+		_tiles.set_instance_transform(slot, Transform3D(Basis.IDENTITY, at))
+		slot += 1
+	_tiles.visible_instance_count = slot
 	var many: Dictionary[int, int] = {}
 	for cell: int in models:
 		var model: int = models[cell]

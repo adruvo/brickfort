@@ -22,6 +22,10 @@ const PORTRAIT_TOYS: float = 1.04
 ## The whole picture gets quieter with a wave and louder after it: slowly, or it would blink twice
 ## a wave.
 const HUSH_SPEED: float = 0.7
+## How far the bricks step back for a few toys, and the number of toys that asks for all of it: a
+## young run keeps its colors, a full rug gets out of the way of its toys.
+const HUSH_LEAST: float = 0.45
+const HUSH_TOYS: float = 14.0
 ## Bugs worth less pop without a number, a line of ants would drown the rug in them.
 const NUMBER_FROM_COINS: float = 10.0
 ## Share of the effects in landscape without a crowd (calm()).
@@ -68,6 +72,8 @@ var _home: Vector3 = Vector3.ZERO
 var _aspect: float = 1.0
 ## 0 while building, 1 while a wave runs.
 var _calm: float = 0.0
+## Share of the step back that the toys on the rug ask for.
+var _crowd: float = HUSH_LEAST
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 var _environment: Environment = Environment.new()
 var _watch_turn: int = 0
@@ -389,10 +395,15 @@ func toy_box() -> Vector3:
 	return wagon.middle() if wagon.visible else RoomSpace.cell_center(_sim.grid.goal)
 
 
-## Bricks, toys and the floor step back while a wave runs, and come back after it.
+## Bricks, shadows and the floor step back while a wave runs, and come back after it.
 func hush(delta: float, fighting: bool) -> void:
 	_calm = move_toward(_calm, 1.0 if fighting else 0.0, delta * HUSH_SPEED)
-	RenderingServer.global_shader_parameter_set(&"calm", _calm)
+	# The first call comes before there is a run.
+	var toys_out: int = _sim.combat.towers.size() if _sim != null else 0
+	var share: float = clampf(float(toys_out) / HUSH_TOYS, 0.0, 1.0)
+	_crowd = move_toward(_crowd, lerpf(HUSH_LEAST, 1.0, share), delta * HUSH_SPEED * 0.3)
+	RenderingServer.global_shader_parameter_set(&"calm", _calm * _crowd)
+	_sun.shadow_opacity = lerpf(RoomLight.SHADE, RoomLight.SHADE_CALM, _calm * _crowd)
 	doors.update(delta, fighting)
 
 

@@ -1,5 +1,6 @@
-// Flat ring on the floor: range circles and splash rings. A range circle (outline > 0) gets a
-// dark rim outside the bright edge, so it reads on a light rug, and dashes.
+// Flat ring on the floor: range circles and splash rings. A range circle (outline > 0, one divided
+// by its radius in cells) is a thin line between two dark ones, as wide for a long reach as for a
+// short one, so it reads on a light rug and on dark bricks and covers no toy.
 
 #ifdef MANY
 // One MultiMesh for all of them (FxCards): INSTANCE_CUSTOM: x = fade, w = alpha.
@@ -30,14 +31,14 @@ void fragment() {
 	vec3 albedo = color.rgb;
 	float alpha = ring * edge + disc * fill;
 	if (outline > 0.0) {
+		// Cells from the outer edge.
+		float in_from = (1.0 - d) / outline;
+		float dark = smoothstep(0.0, 0.03, in_from) * (1.0 - smoothstep(0.2, 0.26, in_from));
+		float lit = smoothstep(0.05, 0.08, in_from) * (1.0 - smoothstep(0.15, 0.18, in_from));
 		// The fill grows toward the edge, so the middle of the circle stays clear.
-		float inner = disc * fill * (0.45 + 0.9 * smoothstep(0.35, 0.95, d));
-		float dashes = step(0.5, fract(atan(p.y, p.x) * 7.6394));
-		float band = smoothstep(0.87, 0.9, d) * (1.0 - smoothstep(0.96, 0.975, d));
-		float rim = smoothstep(0.955, 0.975, d) * (1.0 - smoothstep(0.995, 1.0, d));
-		float lit = band * mix(0.55, 1.0, dashes);
-		albedo = mix(color.rgb, vec3(0.05, 0.045, 0.045), rim * (1.0 - lit));
-		alpha = max(max(inner, lit * edge), rim * 0.7 * outline);
+		float inner = disc * fill * smoothstep(0.3, 1.0, d);
+		albedo = mix(color.rgb, vec3(0.05, 0.045, 0.045), dark * (1.0 - lit));
+		alpha = max(max(inner, lit), dark * 0.65);
 	}
 	ALBEDO = albedo;
 	ALPHA = alpha * fade * color.a;
