@@ -31,7 +31,7 @@ still special in minute 200?
 ### Water pistol and robot: the spark
 
 Who was hit by water stays wet for 3 seconds. A beam that meets a wet bug **jumps on to the next wet bug** within 1.6
-cells, up to 6 times, and loses a quarter of its strength each time.
+cells, up to 8 times, and loses 15% of its strength each time.
 
 - *Where:* the beam goes straight, the spark goes around corners. So the water stands up the way, and the wet queue is
   as long as the lane between the two. A robot that sees one cell of the lane reaches all of it.
@@ -74,7 +74,7 @@ and hits everybody on the floor once for 80% of its damage. A top can do it once
 ### Surprise box and frog: the catch
 
 A bug that a surprise box throws past a frog is **caught in flight**, whatever health it has left. One for each tongue
-in every throw, also while the frog chews. No bosses, no closed shells.
+in every throw, also while the frog chews; then it starts to chew anew. No bosses, no closed shells.
 
 - *Where:* not beside each other. A box throws 5 cells back up the way, so the frog waits where the flight goes by, and a
   longer throw needs another place.
