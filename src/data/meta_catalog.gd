@@ -155,8 +155,9 @@ static func can_continue(data: Dictionary, full_game: bool) -> bool:
 	if full_game:
 		return true
 	var plan: WavePlan = WavePlan.new()
-	plan.load_dict(SimJson.dict_of(sim_data.get("plan")))
-	if plan.endless or not plan.twists.is_empty():
+	var plan_data: Dictionary = SimJson.dict_of(sim_data.get("plan"))
+	plan.load_dict(plan_data)
+	if plan.endless or not plan.twists.is_empty() or plan_data.has("night"):
 		return false
 	return not RoomCatalog.needs_full_game(room) and rung <= LadderCatalog.FREE_MAX
 

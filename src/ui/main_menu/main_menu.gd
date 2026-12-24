@@ -262,9 +262,14 @@ func _refresh() -> void:
 	_puzzles.show_detail("%d/%d" % [solved, PuzzleCatalog.count()], started and solved == 0)
 	var now: int = int(Time.get_unix_time_from_system())
 	var best: int = MetaProgress.daily_best(data, RunStart.date_key(now))
+	var untried: bool = (
+		NightCatalog.is_open(data, full_game)
+		and MetaProgress.record(data, NightCatalog.RECORD) == 0
+	)
+	var daily: String = tr("MENU_DAY_DONE").format({"score": best})
+	daily = tr("MENU_DAY_OPEN") if best == 0 else daily
 	_challenges.show_detail(
-		tr("MENU_DAY_OPEN") if best == 0 else tr("MENU_DAY_DONE").format({"score": best}),
-		started and best == 0
+		tr("NIGHT_TITLE") if untried else daily, (started and best == 0) or untried
 	)
 	var buys: int = NextStep.affordable(data, full_game).size()
 	var owned: String = "%d/%d" % [MetaProgress.unlocked(data).size(), MetaCatalog.ids().size()]
@@ -290,11 +295,15 @@ func _saved_run_text() -> String:
 	var room: int = maxi(RoomCatalog.room_of(str(sim_data.get("room", ""))), 0)
 	var plan: Dictionary = SimJson.dict_of(sim_data.get("plan"))
 	var endless: bool = is_same(plan.get("endless"), true)
+	var night: String = RunWords.night_line(plan, tr)
+	var last: int = WaveTable.COUNT if night.is_empty() else NightCatalog.WAVES
 	var wave: String = tr("HUD_WAVE_ENDLESS" if endless else "HUD_WAVE").format(
-		{"wave": SimJson.int_of(sim_data.get("wave")), "count": WaveTable.COUNT}
+		{"wave": SimJson.int_of(sim_data.get("wave")), "count": last}
 	)
 	var parts: PackedStringArray = [tr(RoomCatalog.name_key(room)), wave]
-	if endless:
+	if not night.is_empty():
+		parts.insert(0, night)
+	elif endless:
 		parts.insert(0, tr("ROOMS_ENDLESS"))
 	elif not str(saved.get("daily", "")).is_empty():
 		parts.insert(0, tr("CHALLENGE_DAILY"))

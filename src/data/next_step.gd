@@ -15,6 +15,8 @@ enum Kind {
 	PUZZLE,
 	BEAT_ENDLESS,
 	FULL_GAME,
+	TRY_NIGHT,
+	BEAT_NIGHT,
 }
 
 ## Climb this far before the menu points at the endless run.
@@ -52,6 +54,9 @@ static func of(data: Dictionary, full_game: bool, won: bool = false) -> NextStep
 		return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
 	if next_room != null:
 		return next_room
+	var nights: bool = NightCatalog.is_open(data, full_game)
+	if nights and MetaProgress.record(data, NightCatalog.RECORD) == 0:
+		return _make(Kind.TRY_NIGHT)
 	var climb: NextStep = _climb(data, full_game)
 	var tried: bool = MetaProgress.endless_best_wave(data) > 0
 	if full_game and not tried and (climb == null or climb.rung > ENDLESS_AFTER_RUNG):
@@ -62,6 +67,9 @@ static func of(data: Dictionary, full_game: bool, won: bool = false) -> NextStep
 		return _with_puzzle(_make(Kind.PUZZLE), open_puzzle)
 	if not full_game:
 		return _make(Kind.FULL_GAME)
+	# At the end the two goals without an end take turns.
+	if nights and MetaProgress.record(data, "runs") % 2 == 0:
+		return _make(Kind.BEAT_NIGHT, 0, 0, NightCatalog.held(data), NightCatalog.next(data))
 	var goal: int = MetaProgress.endless_best_wave(data) + 1
 	return _make(Kind.BEAT_ENDLESS, MetaProgress.last_choice(data).x, 0, 0, goal)
 
@@ -92,6 +100,8 @@ func button_key() -> String:
 			return "MENU_PUZZLE"
 		Kind.TRY_ENDLESS, Kind.BEAT_ENDLESS:
 			return "ROOMS_ENDLESS"
+		Kind.TRY_NIGHT, Kind.BEAT_NIGHT:
+			return "NIGHT_TITLE"
 	return "MENU_PLAY"
 
 
@@ -113,6 +123,8 @@ func request() -> bool:
 	RunRequest.rung = rung
 	if kind == Kind.TRY_ENDLESS or kind == Kind.BEAT_ENDLESS:
 		RunRequest.mode = RunRequest.Mode.ENDLESS
+	elif kind == Kind.TRY_NIGHT or kind == Kind.BEAT_NIGHT:
+		RunRequest.mode = RunRequest.Mode.NIGHT
 	elif puzzle >= 0:
 		RunRequest.mode = RunRequest.Mode.PUZZLE
 		RunRequest.puzzle = puzzle

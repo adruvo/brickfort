@@ -1,12 +1,13 @@
 class_name ChallengesScreen
 extends MenuPage
-## The two runs everybody plays with the same bricks: the one of the day and the one of the
-## week with its changed rules.
+## The two runs everybody plays with the same bricks, the one of the day and the one of the week
+## with its changed rules, and the long night for whoever won all rooms.
 
 signal chosen(mode: RunRequest.Mode)
 
 var daily_button: Button = Button.new()
 var weekly_button: Button = Button.new()
+var night_button: Button = Button.new()
 
 var _cards: BoxContainer = BoxContainer.new()
 var _panels: Array[Control] = []
@@ -25,6 +26,7 @@ func _ready() -> void:
 	var now: int = int(Time.get_unix_time_from_system())
 	_add_daily(now)
 	_add_weekly(now)
+	_add_night()
 	relayout()
 	UiOverlay.focus(daily_button)
 
@@ -32,7 +34,7 @@ func _ready() -> void:
 func layout(portrait: bool, full: Vector2) -> void:
 	_cards.vertical = portrait
 	for panel: Control in _panels:
-		panel.custom_minimum_size.x = full.x - 130.0 if portrait else 680.0
+		panel.custom_minimum_size.x = full.x - 130.0 if portrait else (full.x - 170.0) / 3.0
 
 
 func _add_daily(now: int) -> void:
@@ -56,7 +58,9 @@ func _add_daily(now: int) -> void:
 			names.append(tr(ToyCatalog.name_key(toy)))
 		var toys: String = tr("CHALLENGE_DAILY_TOYS").format({"toys": ", ".join(names)})
 		details.add_child(label(toys, &"SmallBoldLabel", false))
-	_finish_card(column, daily_button, "Daily", MetaProgress.daily_best(Save.data, key))
+	_finish_card(
+		column, daily_button, "Daily", _score_line(MetaProgress.daily_best(Save.data, key))
+	)
 	daily_button.pressed.connect(chosen.emit.bind(RunRequest.Mode.DAILY))
 
 
@@ -72,7 +76,9 @@ func _add_weekly(now: int) -> void:
 	column.add_child(rules)
 	for twist: int in TwistCatalog.for_week(week):
 		rules.add_child(_twist_row(twist))
-	_finish_card(column, weekly_button, "Weekly", MetaProgress.weekly_best(Save.data, week))
+	_finish_card(
+		column, weekly_button, "Weekly", _score_line(MetaProgress.weekly_best(Save.data, week))
+	)
 	if Platform.entitlements.is_full_game():
 		weekly_button.pressed.connect(chosen.emit.bind(RunRequest.Mode.WEEKLY))
 	else:
@@ -80,9 +86,45 @@ func _add_weekly(now: int) -> void:
 		weekly_button.pressed.connect(_on_upsell)
 
 
+## Shown to everybody: who still fights for the first rooms sees what waits behind them.
+func _add_night() -> void:
+	var data: Dictionary = Save.data
+	var full_game: bool = Platform.entitlements.is_full_game()
+	var line: String = tr("NIGHT_LINE").format(
+		{"rooms": NightCatalog.ROOMS, "waves": NightCatalog.WAVES}
+	)
+	var column: VBoxContainer = _panel_of(MenuIcon.Kind.NIGHT, "NIGHT_TITLE", line, PageHead.BLUE)
+	var rules: VBoxContainer = VBoxContainer.new()
+	rules.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rules.add_theme_constant_override("separation", 8)
+	column.add_child(rules)
+	var values: Dictionary[String, int] = {
+		"most": NightCatalog.PACK,
+		"night": NightCatalog.next(data),
+		"rooms": NightCatalog.rooms_in_next(data),
+		"all": NightCatalog.ROOMS,
+	}
+	rules.add_child(label(tr("NIGHT_TEXT").format(values), &"DimLabel", false))
+	var open: bool = NightCatalog.is_open(data, full_game)
+	var tried: bool = MetaProgress.record(data, NightCatalog.RECORD) > 0
+	_finish_card(column, night_button, "Night", tr("NIGHT_BEST").format(values) if tried else "")
+	night_button.pressed.connect(
+		chosen.emit.bind(RunRequest.Mode.NIGHT) if full_game else _on_upsell
+	)
+	if not full_game:
+		night_button.text = "SHELF_FULL_GAME"
+	elif not open:
+		night_button.text = "NIGHT_LOCKED"
+		night_button.disabled = true
+
+
 func _card(
 	icon: MenuIcon.Kind, title: String, when: String, room: int, color: Color
 ) -> VBoxContainer:
+	return _panel_of(icon, title, "%s - %s" % [when, tr(RoomCatalog.name_key(room))], color)
+
+
+func _panel_of(icon: MenuIcon.Kind, title: String, line: String, color: Color) -> VBoxContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = &"RowPanel"
 	_cards.add_child(panel)
@@ -106,17 +148,18 @@ func _card(
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override("separation", -2)
 	head.add_child(texts)
-	var line: String = "%s - %s" % [when, tr(RoomCatalog.name_key(room))]
 	for words: Label in [label(title, &"StatLabel"), label(line, &"DimLabel", false)]:
 		words.add_theme_color_override("font_color", TrayLook.CREAM)
 		texts.add_child(words)
 	return column
 
 
-func _finish_card(column: VBoxContainer, button: Button, node_name: String, best: int) -> void:
-	var line: String = tr("CHALLENGE_NEW")
-	if best > 0:
-		line = tr("CHALLENGE_BEST").format({"score": best})
+func _score_line(best: int) -> String:
+	return tr("CHALLENGE_BEST").format({"score": best}) if best > 0 else ""
+
+
+func _finish_card(column: VBoxContainer, button: Button, node_name: String, best: String) -> void:
+	var line: String = tr("CHALLENGE_NEW") if best.is_empty() else best
 	column.add_child(label(line, &"SmallBoldLabel", false))
 	button.name = node_name
 	button.text = "ROOMS_START"

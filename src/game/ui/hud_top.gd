@@ -100,7 +100,9 @@ func refresh(sim: TdSim, placing: bool, walk_after: int, title: String) -> void:
 		_coins.text = str(sim.coins)
 	_wave.text = title
 	if title.is_empty():
-		_wave.text = (str(sim.wave) if sim.plan.endless else "%d/%d" % [sim.wave, WaveTable.COUNT])
+		_wave.text = (
+			str(sim.wave) if sim.plan.endless else "%d/%d" % [sim.wave, sim.plan.last_wave()]
+		)
 	_refresh_walk(sim, placing, walk_after)
 	_step.visible = sim.rung > 0 and not placing
 	_step_icon.visible = _step.visible

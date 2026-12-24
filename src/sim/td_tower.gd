@@ -13,6 +13,8 @@ var cooldown: int = 0
 var spent: int = 0
 ## Bought in the current build phase: selling gives everything back (an undo).
 var fresh: bool = true
+## The level it had in the suitcase of a long night (TdSuitcase), -1 for a toy that was bought.
+var packed: int = -1
 ## Stands on a boost stud.
 var boosted: bool = false
 ## Where it last shot at, for the view to turn the toy.
@@ -62,6 +64,7 @@ func to_dict() -> Dictionary:
 		"y": cell.y,
 		"spent": spent,
 		"fresh": fresh,
+		"packed": packed,
 		"row": row,
 		"age": age,
 		"turns": turns,
@@ -82,5 +85,6 @@ static func from_dict(data: Dictionary) -> TdTower:
 	tower.age = maxi(SimJson.int_of(data.get("age")), 0)
 	tower.spent = maxi(SimJson.int_of(data.get("spent")), 0)
 	tower.fresh = is_same(data.get("fresh"), true)
+	tower.packed = clampi(SimJson.int_of(data.get("packed", -1)), -1, ToyCatalog.MAX_LEVEL)
 	tower.aim = tower.center() + Vector2(0.0, -1.0)
 	return tower

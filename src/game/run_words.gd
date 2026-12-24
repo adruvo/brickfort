@@ -10,6 +10,8 @@ static func where(sim: TdSim, start: RunStart, translate: Callable) -> String:
 		parts.append(_say(translate, "CHALLENGE_DAILY"))
 	elif not start.week.is_empty():
 		parts.append(_say(translate, "CHALLENGE_WEEKLY"))
+	elif NightRun.plan_of(sim) != null:
+		parts.insert(0, night_line(sim.plan.to_dict(), translate))
 	elif sim.plan.endless:
 		parts.append(_say(translate, "ROOMS_ENDLESS"))
 	elif sim.rung > 0:
@@ -18,19 +20,40 @@ static func where(sim: TdSim, start: RunStart, translate: Callable) -> String:
 		parts.append(_say(translate, KeepsakeCatalog.name_key(sim.setup.keepsake)))
 	if sim.plan.is_puzzle():
 		return "  -  ".join(parts)
-	var values: Dictionary[String, int] = {"wave": sim.wave, "count": WaveTable.COUNT}
+	var values: Dictionary[String, int] = {"wave": sim.wave, "count": sim.plan.last_wave()}
 	var key: String = "HUD_WAVE_ENDLESS" if sim.plan.endless else "HUD_WAVE"
 	parts.append(_say(translate, key).format(values))
 	return "  -  ".join(parts)
 
 
-## The rules of this week, one per line.
+## "Long night 2, room 3/5" out of the plan of a run or of a save, "" for every other run.
+static func night_line(plan: Dictionary, translate: Callable) -> String:
+	var night: Dictionary = SimJson.dict_of(plan.get("night"))
+	if night.is_empty():
+		return ""
+	var values: Dictionary[String, int] = {
+		"night": SimJson.int_of(night.get("number")),
+		"room": SimJson.int_of(night.get("leg")) + 1,
+		"rooms": NightCatalog.ROOMS,
+	}
+	return _say(translate, "NIGHT_WHERE").format(values)
+
+
+## What bends this run, one rule per line, with the place in a long night above.
 static func twists(sim: TdSim, translate: Callable) -> String:
 	var lines: PackedStringArray = PackedStringArray()
-	for twist: int in sim.plan.twists:
+	if NightRun.plan_of(sim) != null:
+		lines.append(night_line(sim.plan.to_dict(), translate))
+	lines.append_array(rules(sim.plan.twists, translate))
+	return "\n".join(lines)
+
+
+static func rules(bent: Array[int], translate: Callable) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
+	for twist: int in bent:
 		var title: String = _say(translate, TwistCatalog.name_key(twist))
 		lines.append("%s: %s" % [title, _say(translate, TwistCatalog.text_key(twist))])
-	return "\n".join(lines)
+	return lines
 
 
 ## Number and name of the puzzle box, "" in any other run.

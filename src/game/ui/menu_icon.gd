@@ -3,7 +3,7 @@ extends Control
 ## The larger pictures of the menu, drawn in code: one per place a player can go to. Nothing
 ## here is drawn antialiased: the soft edge would be one unit wide, half the icon.
 
-enum Kind { ROOMS, PUZZLE, CALENDAR, SHELF, TROPHY, GEAR, EXIT, ENDLESS, BULB, WEEK }
+enum Kind { ROOMS, PUZZLE, CALENDAR, SHELF, TROPHY, GEAR, EXIT, ENDLESS, BULB, WEEK, NIGHT }
 
 const RED: Color = Color("a8523f")
 const BLUE: Color = Color("6b8299")
@@ -47,6 +47,8 @@ func _draw() -> void:
 			_endless()
 		Kind.BULB:
 			_bulb()
+		Kind.NIGHT:
+			_night()
 
 
 ## A little brick wall with a flag.
@@ -135,6 +137,17 @@ func _exit() -> void:
 func _endless() -> void:
 	for side: float in [-0.46, 0.46]:
 		draw_arc(Vector2(side, 0.0), 0.36, 0.0, TAU, 28, RED if side < 0.0 else BLUE, 0.24)
+
+
+## A suitcase under the moon.
+func _night() -> void:
+	_dot(0.42, -0.52, 0.4, PAPER)
+	_dot(0.6, -0.6, 0.32, Palette.SURFACE_RAISED)
+	_box(-0.9, -0.05, 1.8, 0.95, WOOD)
+	_box(-0.9, 0.12, 1.8, 0.1, WOOD.darkened(0.35))
+	draw_arc(Vector2(0.0, -0.05), 0.26, PI, TAU, 14, GOLD, 0.12)
+	for side: float in [-0.62, 0.46]:
+		_box(side, -0.05, 0.16, 0.95, GOLD.darkened(0.2))
 
 
 func _bulb() -> void:

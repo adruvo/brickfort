@@ -114,6 +114,7 @@ func test_a_finished_profile_has_all_achievements() -> void:
 		MetaProgress.add_record(data, id, 10000)
 	MetaProgress.add_record(data, "few_toys_wins", 1)
 	MetaProgress.raise_record(data, "longest_walk", 70)
+	MetaProgress.raise_record(data, NightCatalog.RECORD, 7 * NightCatalog.ROOMS)
 	assert_int(AchievementBook.collect(data).size()).is_equal(AchievementCatalog.ITEMS.size())
 	assert_int(AchievementBook.count(data)).is_equal(AchievementCatalog.ITEMS.size())
 	# They are new only once.
@@ -155,6 +156,13 @@ func test_next_step_leads_from_the_first_start_to_the_end() -> void:
 		data["rooms"][room] = {"best_wave": 20, "wins": 1, "rung": 0}
 	data["profile"]["stars"] = 0
 	step = NextStep.of(data, true)
+	assert_int(step.kind).is_equal(NextStep.Kind.TRY_NIGHT)
+	assert_bool(step.request()).is_true()
+	assert_int(RunRequest.mode).is_equal(RunRequest.Mode.NIGHT)
+	RunRequest.reset()
+	MetaProgress.record_night(data, 1, 2, 0)
+	data["profile"]["stars"] = 0
+	step = NextStep.of(data, true)
 	assert_int(step.kind).is_equal(NextStep.Kind.CLIMB)
 	assert_int(step.rung).is_equal(1)
 	for room: String in RoomCatalog.IDS:
@@ -169,10 +177,15 @@ func test_next_step_at_the_end_of_everything() -> void:
 	data["unlocked"] = Array(MetaCatalog.ids())
 	MetaProgress.record_puzzle(data, "long_way", false)
 	MetaProgress.record_endless(data, BEDROOM, 11, 1200, "x")
+	MetaProgress.record_night(data, 1, NightCatalog.ROOMS, 0)
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.PUZZLE)
 	for id: String in PuzzleCatalog.ids():
 		MetaProgress.record_puzzle(data, id, false)
 	var step: NextStep = NextStep.of(data, true)
+	assert_int(step.kind).is_equal(NextStep.Kind.BEAT_NIGHT)
+	assert_int(step.need).is_equal(2)
+	MetaProgress.add_record(data, "runs", 1)
+	step = NextStep.of(data, true)
 	assert_int(step.kind).is_equal(NextStep.Kind.BEAT_ENDLESS)
 	assert_int(step.need).is_equal(12)
 

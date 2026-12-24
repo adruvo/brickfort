@@ -48,6 +48,9 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		start.sim = TdSim.new(run_seed, setup, 0, 0, plan)
 		MetaProgress.set_last_choice(data, room, MetaProgress.last_choice(data).y)
 		return start
+	if mode == RunRequest.Mode.NIGHT and NightCatalog.is_open(data, full_game):
+		start.sim = NightRun.start(run_seed, NightCatalog.next(data), setup)
+		return start
 	if KeepsakeCatalog.is_open(data, keepsake):
 		setup.keepsake = keepsake
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))

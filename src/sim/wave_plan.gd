@@ -27,6 +27,19 @@ static func create(plan_room: int, plan_rung: int) -> WavePlan:
 	return plan
 
 
+## The plan of a saved run.
+static func restore(plan_room: int, plan_rung: int, data: Dictionary) -> WavePlan:
+	var plan: WavePlan = WavePlan.create(plan_room, plan_rung)
+	var night: Dictionary = SimJson.dict_of(data.get("night"))
+	if not night.is_empty():
+		var number: int = SimJson.int_of(night.get("number"))
+		plan = NightPlan.of(
+			SimJson.int_of(night.get("seed")), number, SimJson.int_of(night.get("leg"))
+		)
+	plan.load_dict(data)
+	return plan
+
+
 func has(twist: TwistCatalog.Twist) -> bool:
 	return twists.has(twist)
 
@@ -147,6 +160,11 @@ func bounty_mult() -> int:
 func boss_bounty(wave: int) -> int:
 	var full: int = EnemyCatalog.BOUNTY[WaveTable.boss_of(room)]
 	return full if endless or wave >= WaveTable.COUNT else GUEST_BOUNTY
+
+
+## A boss that visits before the last wave is weaker.
+func boss_is_guest(wave: int) -> bool:
+	return not endless and wave < WaveTable.COUNT
 
 
 func gives_sticker(wave: int) -> bool:

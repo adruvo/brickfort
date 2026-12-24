@@ -290,6 +290,11 @@ static func name_key(toy: int) -> String:
 	return "TOY_%s" % IDS[toy].to_upper() if is_valid(toy) else ""
 
 
+## A name that fits into a narrow niche of the shop: a word out of the long one.
+static func short_key(toy: int) -> String:
+	return name_key(toy) + "_SHORT" if is_valid(toy) else ""
+
+
 static func branch_name_key(toy: int, branch: int) -> String:
 	return "BRANCH_%s_%s" % [IDS[toy].to_upper(), "B" if branch == Branch.B else "A"]
 

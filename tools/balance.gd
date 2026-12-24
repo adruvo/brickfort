@@ -9,6 +9,7 @@ extends SceneTree
 ## flicks (the bot also flicks bugs back), dares (it takes one after a wave without a leak),
 ## judges (only the dares that its maze will keep: what dares are worth at most),
 ## with-KEEPSAKE,
+## night-N (the whole long night N, five rooms with a suitcase between them),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
@@ -68,6 +69,11 @@ func _init() -> void:
 	for toy: int in ToyCatalog.COUNT:
 		if _options.has("favor-%s" % ToyCatalog.IDS[toy]):
 			_favorite = toy
+	if _number("night-", 0) > 0:
+		for bot: String in styles:
+			_play_nights(bot)
+		quit(0)
+		return
 	if _options.has("favors"):
 		for toy: int in ToyCatalog.COUNT:
 			_favorite = toy
@@ -175,6 +181,58 @@ func _play(room: int, rung: int, bot: String) -> void:
 		for key: String in keys:
 			var sum: Vector2 = variants[key]
 			print("    %-10s n=%3d  damage each=%7.0f" % [key, int(sum.x), sum.y / sum.x])
+
+
+func _play_nights(bot: String) -> void:
+	_style = BOTS[bot]
+	_results.clear()
+	for index: int in _runs:
+		_results.append({})
+	var group: int = WorkerThreadPool.add_group_task(
+		_run_night, _runs, _number("threads-", THREADS)
+	)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	var fell: PackedInt32Array = PackedInt32Array()
+	fell.resize(NightCatalog.ROOMS + 1)
+	var minutes: float = 0.0
+	for result: Dictionary in _results:
+		var held: int = result["rooms"]
+		var took: float = result["minutes"]
+		fell[held] += 1
+		minutes += took
+		if _options.has("each"):
+			print("  %s" % str(result["line"]))
+	print(
+		(
+			"night %d  %-8s  held %3d%%  nights by rooms held: %s  minutes %.1f"
+			% [
+				_number("night-", 1),
+				bot,
+				roundi(100.0 * float(fell[NightCatalog.ROOMS]) / float(_runs)),
+				str(Array(fell)),
+				minutes / float(_runs),
+			]
+		)
+	)
+
+
+func _run_night(index: int) -> void:
+	var night: int = _number("night-", 1)
+	var sim: TdSim = NightRun.start(_number("seed-", 1000) + index, night, _setup())
+	var bot: TdBot = TdBot.new(77 + index, _style)
+	bot.dares = _options.has("dares")
+	var line: PackedStringArray = PackedStringArray()
+	while true:
+		bot.run(sim, sim.ticks + 200000)
+		line.append("%s %d" % [RoomCatalog.IDS[sim.room], sim.lives])
+		if not NightRun.goes_on(sim):
+			break
+		sim = NightRun.next(sim, NightRun.by_worth(sim))
+	_results[index] = {
+		"rooms": NightRun.rooms_held(sim),
+		"minutes": float(sim.ticks) / 1800.0,
+		"line": ", ".join(line),
+	}
 
 
 ## One whole run, called on a worker thread. Writes only its own slot.

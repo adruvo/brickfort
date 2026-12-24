@@ -62,6 +62,9 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "daily_win", "from": Source.RECORD, "arg": "daily_wins", "goal": 1},
 	{"id": "daily_20", "from": Source.RECORD, "arg": "dailies", "goal": 20},
 	{"id": "weekly_5", "from": Source.RECORD, "arg": "weeklies", "goal": 5},
+	{"id": "night_1", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 5},
+	{"id": "night_3", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 15},
+	{"id": "night_7", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 35},
 ]
 ## A win with this many toys or fewer counts as "few".
 const FEW_TOYS: int = 12

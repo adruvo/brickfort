@@ -85,6 +85,8 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 		if sim.brick_picks > 1:
 			return _tr("HUD_PICK_BRICKS").format({"count": sim.brick_picks})
 		return _tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
+	if not sim.suitcase.toys.is_empty():
+		return _tr("HUD_SUITCASE").format({"count": sim.suitcase.toys.size()})
 	# Nobody is told to buy what the coins do not reach.
 	for toy: int in ToyCatalog.COUNT:
 		if sim.setup.allows_toy(toy) and sim.can_afford(toy):
@@ -176,3 +178,25 @@ static func check_key(check: TdGrid.Check) -> String:
 		TdGrid.Check.PIPE:
 			return "HUD_ON_PIPE"
 	return "HUD_OUTSIDE"
+
+
+## What a player who starts this wave has seen and needs no word about any more.
+static func mark_wave(sim: TdSim) -> void:
+	mark("start")
+	if sim.wave >= 2:
+		mark("maze")
+	if sim.dares.offer != DareCatalog.NONE:
+		mark("dare")
+	for kind: Vector2i in sim.plan.summary(sim.wave):
+		if EnemyCatalog.FLYING[kind.x]:
+			mark("flyers")
+	if sim.entry_active(1):
+		mark("door")
+	if sim.grid.has_belts:
+		mark("belt")
+	if sim.grid.has_pipe:
+		mark("pipe")
+	if sim.room == RoomCatalog.Room.ATTIC:
+		mark("middle")
+	if sim.room == RoomCatalog.Room.GARDEN:
+		mark("wagon")

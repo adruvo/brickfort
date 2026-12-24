@@ -1,4 +1,4 @@
-extends PlaytestStory
+extends PlaytestNight
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -94,6 +94,8 @@ func _ready() -> void:
 		await _touch_walk()
 	elif argument == "padwin":
 		await _pad_win()
+	elif argument == "night":
+		await _night()
 	elif argument == "story":
 		await _story()
 	elif argument == "pad":

@@ -14,6 +14,7 @@ rem   tools\autoplay.cmd 1920x1080 gallery  the same moments of every room, for 
 rem   tools\autoplay.cmd 540x960 touch      fingers only, portrait (540x1200 for a tall phone)
 rem   tools\autoplay.cmd 1280x800 pad       a gamepad only (set SteamDeck=1 for the Deck labels)
 rem   tools\autoplay.cmd 1280x800 padwin   a whole run won with a gamepad only
+rem   tools\autoplay.cmd 1920x1080 night   a long night with its suitcase, by keys
 rem   tools\autoplay.cmd 1280x800 play-still  any scenario in reduced motion
 rem Steam is never used here: the playtest must not write stats or scores.
 setlocal

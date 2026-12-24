@@ -271,6 +271,16 @@ static func record_endless_stars(data: Dictionary, waves: int, score: int) -> in
 	return waves
 
 
+## Books a long night and gives its stars. The record counts the rooms held in all nights.
+static func record_night(data: Dictionary, night: int, rooms: int, score: int) -> int:
+	SaveProfile.record_run(data, score, 0)
+	raise_record(data, NightCatalog.RECORD, (night - 1) * NightCatalog.ROOMS + rooms)
+	var earned: int = rooms * NightCatalog.STARS_ROOM
+	earned += NightCatalog.STARS_NIGHT if rooms == NightCatalog.ROOMS else 0
+	_set_profile(data, "stars", stars(data) + earned)
+	return earned
+
+
 ## The best endless runs of a room, the best one first: {score, wave, kills, date}.
 static func endless_list(data: Dictionary, room: int) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

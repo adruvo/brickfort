@@ -8,6 +8,9 @@ var waves: int = 0
 var score: int = 0
 var stars: int = 0
 var endless: bool = false
+## Which long night it was, 0 for every other run, and how many of its rooms were held.
+var night: int = 0
+var rooms: int = 0
 ## Name of the leaderboard this run counts for, "" for none.
 var board: String = ""
 var daily_key: String = ""
@@ -49,6 +52,12 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		)
 		book.board = GameConfig.endless_board(sim.room)
 		book.new_best = book.place == 1
+	elif NightRun.plan_of(sim) != null:
+		var plan: NightPlan = NightRun.plan_of(sim)
+		book.night = plan.night
+		book.rooms = NightRun.rooms_held(sim)
+		book.waves += plan.waves_before
+		book.stars = MetaProgress.record_night(data, book.night, book.rooms, book.score)
 	else:
 		# A daily or weekly run has no step (-1): it opens nothing on the ladder.
 		book.stars = MetaProgress.record_run(
@@ -68,7 +77,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.ending = not home_before
 	if MetaProgress.golden_rooms(data) > golden_before:
 		book.golden = sim.room
-	if book.won and not event:
+	if book.won and not event and book.night == 0:
 		MetaProgress.mark_keepsake(data, sim.room, sim.setup.keepsake)
 	MetaProgress.clear_run(data)
 	book._count(data, sim)
@@ -77,7 +86,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 			book.news.append(_news(opened, sim))
 	if not book.won and not book.endless:
 		book.review = RunReview.of(sim)
-		if not event and sim.rung == 0:
+		if not event and sim.rung == 0 and book.night == 0:
 			book.gifts = HelpParcel.size(data, sim.room)
 	book.achievements = AchievementBook.collect(data)
 	return book
@@ -99,7 +108,7 @@ func _count(data: Dictionary, sim: TdSim) -> void:
 	MetaProgress.add_record(data, "train_pops", stats.pops_of(ToyCatalog.Toy.TRAIN))
 	MetaProgress.add_record(data, "dares", sim.dares.kept)
 	MetaProgress.raise_record(data, "longest_walk", sim.grid.shortest_path())
-	if not won:
+	if not won or night > 0:
 		return
 	if sim.lives >= TdSim.START_LIVES:
 		MetaProgress.add_record(data, "clean_wins", 1)
@@ -121,6 +130,8 @@ static func _open_things(data: Dictionary, full_game: bool) -> PackedStringArray
 			result.append("endless:%s" % id)
 		if KeepsakeCatalog.is_open(data, room):
 			result.append("keepsake:%s" % KeepsakeCatalog.IDS[room])
+	if NightCatalog.is_open(data, full_game):
+		result.append("night")
 	return result
 
 
@@ -128,6 +139,8 @@ static func _news(opened: String, sim: TdSim) -> Dictionary:
 	if opened.begins_with("room:"):
 		var room: int = RoomCatalog.room_of(opened.trim_prefix("room:"))
 		return {"key": "RESULT_ROOM", "values": {"room": RoomCatalog.name_key(room)}}
+	if opened == "night":
+		return {"key": "RESULT_NIGHT_OPEN", "values": {}}
 	if opened.begins_with("endless:"):
 		return {"key": "RESULT_ENDLESS", "values": {}}
 	if opened.begins_with("keepsake:"):

@@ -96,6 +96,12 @@ func _ready() -> void:
 		title = tr("RESULT_ENDLESS_TITLE").format(values)
 		summary = tr("RESULT_ENDLESS_SUMMARY").format(values)
 		tone = PageHead.ORANGE
+	elif book.night > 0:
+		var night: Dictionary[String, int] = {
+			"night": book.night, "rooms": book.rooms, "all": NightCatalog.ROOMS, "waves": book.waves
+		}
+		title = tr("RESULT_NIGHT_WON" if book.won else "RESULT_NIGHT_LOST").format(night)
+		summary = tr("RESULT_NIGHT_SUMMARY").format(night)
 	PageHead.dress(panel, _line(column, title, &"HeaderLabel"), tone)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -337,7 +343,10 @@ func _build_next(column: Control, wide: bool) -> void:
 	_step = _find_step()
 	var goal: String = _step.sentence(tr)
 	var same_run: bool = (
-		not book.endless and book.board.is_empty() and _step.is_run_in(_room, _rung)
+		not book.endless
+		and book.night == 0
+		and book.board.is_empty()
+		and _step.is_run_in(_room, _rung)
 	)
 	_again.name = "Again"
 	_again.text = "RESULT_AGAIN"

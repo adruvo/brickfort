@@ -27,7 +27,9 @@ var setup: RunSetup
 var mods: RunMods = RunMods.new()
 var enemies: TdEnemies
 var combat: TdCombat
-## Which bugs come when: the normal run, the endless one, the weekly twists or a puzzle.
+## The toys a long night brought along.
+var suitcase: TdSuitcase = TdSuitcase.new()
+## Which bugs come when: the normal run, the endless one, the weekly twists, a night or a puzzle.
 var plan: WavePlan
 
 var run_seed: int = 0
@@ -108,9 +110,10 @@ func belts_just_turned() -> bool:
 	return plan.belts_turned(wave) != plan.belts_turned(wave - 1)
 
 
-## How many of this toy are left in a puzzle box, -1 when coins are the only limit.
-func toys_left(_toy: int) -> int:
-	return -1
+## How many of this toy are left in a puzzle box or a suitcase, -1 when only coins count.
+func toys_left(toy: int) -> int:
+	var packed: int = suitcase.count(toy)
+	return packed if packed > 0 else -1
 
 
 func is_over() -> bool:
@@ -208,6 +211,8 @@ func skip_brick() -> bool:
 
 
 func toy_price(toy: int) -> int:
+	if suitcase.count(toy) > 0:
+		return 0
 	var base: float = float(ToyCatalog.cost(toy)) * mods.toy_mult
 	if has_tag_discount():
 		base *= StickerCatalog.PRICE_TAG_MULT
@@ -250,13 +255,15 @@ func can_buy_toy(toy: int, cell: Vector2i) -> bool:
 func buy_toy(toy: int, cell: Vector2i) -> bool:
 	if not can_buy_toy(toy, cell):
 		return false
-	var tower: TdTower = TdTower.new()
+	var tower: TdTower = suitcase.take(toy)
+	if tower == null:
+		tower = TdTower.new()
+		tower.spent = toy_price(toy)
+		_tag_used = _tag_used or phase == Phase.BUILD
 	tower.toy = toy
 	tower.cell = cell
-	tower.spent = toy_price(toy)
 	tower.fresh = phase == Phase.BUILD
 	tower.boosted = grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST
-	_tag_used = _tag_used or phase == Phase.BUILD
 	tower.aim = tower.center() + Vector2(0.0, -1.0)
 	tower.cooldown = TdCombat.RETRY_TICKS
 	coins -= tower.spent
@@ -291,6 +298,7 @@ func sell_toy(cell: Vector2i) -> bool:
 	if tower == null or is_over():
 		return false
 	coins += sell_value(tower)
+	suitcase.take_back(tower)
 	combat.remove(tower)
 	return true
 
@@ -443,7 +451,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 	enemies.loads.give(enemies, grid, slot, order)
 	var every: int = plan.champion_every()
 	if EnemyCatalog.is_boss(kind):
-		if not plan.endless and wave < WaveTable.COUNT:
+		if plan.boss_is_guest(wave):
 			enemies.max_hp[slot] *= LadderCatalog.GUEST_BOSS_HP[room]
 		elif _bosses > 0:
 			enemies.max_hp[slot] *= LadderCatalog.TWIN_BOSS_HP[room]

@@ -204,6 +204,7 @@ func play_build(sim: TdSim) -> void:
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
+	_unpack(sim)
 	match style:
 		Style.CARELESS:
 			_spend_carelessly(sim)
@@ -295,6 +296,12 @@ func _origin_on_path(sim: TdSim, offer: int, rotation: int) -> Vector2i:
 	var on_path: Vector2i = TdGrid.cell_of(path[_rng.range_int(1, path.size() - 2)])
 	var shape: Array[Vector2i] = BrickCatalog.cells(sim.brick_offer[offer].shape, rotation)
 	return on_path - shape[_rng.pick_index(shape.size())]
+
+
+## The toys a long night brought along cost nothing and come first.
+func _unpack(sim: TdSim) -> void:
+	for tower: TdTower in sim.suitcase.toys.duplicate():
+		_buy(sim, _path_points(sim), tower.toy)
 
 
 func _spend_on_many(sim: TdSim) -> void:

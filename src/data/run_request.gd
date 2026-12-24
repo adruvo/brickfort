@@ -2,7 +2,7 @@ class_name RunRequest
 extends RefCounted
 ## What the game scene should start: set by the menu before the scene change.
 
-enum Mode { NEW, CONTINUE, DAILY, ENDLESS, WEEKLY, PUZZLE }
+enum Mode { NEW, CONTINUE, DAILY, ENDLESS, WEEKLY, PUZZLE, NIGHT }
 
 static var mode: Mode = Mode.NEW
 ## Room and ladder step of a new run. An endless run uses the room only.

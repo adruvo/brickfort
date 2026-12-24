@@ -80,7 +80,7 @@ func _ready() -> void:
 	_save_run()
 	UiOverlay.focus(hud.first_focus())
 	_check_sticker.call_deferred()
-	if not sim.plan.twists.is_empty() and sim.wave == 1:
+	if not RunWords.twists(sim, tr).is_empty() and sim.wave == 1:
 		hud.banner(RunWords.twists(sim, tr), 8.0)
 	elif sim.plan.gifts > 0 and sim.wave == 1:
 		var gifts: String = HelpParcel.line(sim.plan.gifts, tr)
@@ -156,7 +156,7 @@ func start_wave() -> void:
 	if not sim.start_wave():
 		return
 	if not sim.plan.is_puzzle():
-		_mark_seen()
+		BuildTips.mark_wave(sim)
 	_ticker.reset()
 	# Old news would hide what comes now.
 	hud.board.end_banner()
@@ -169,27 +169,6 @@ func start_wave() -> void:
 	keep_focus()
 
 
-func _mark_seen() -> void:
-	MetaProgress.mark_hint(Save.data, "start")
-	if sim.wave >= 2:
-		MetaProgress.mark_hint(Save.data, "maze")
-	if sim.dares.offer != DareCatalog.NONE:
-		MetaProgress.mark_hint(Save.data, "dare")
-	for kind: Vector2i in sim.plan.summary(sim.wave):
-		if EnemyCatalog.FLYING[kind.x]:
-			MetaProgress.mark_hint(Save.data, "flyers")
-	if sim.entry_active(1):
-		MetaProgress.mark_hint(Save.data, "door")
-	if sim.grid.has_belts:
-		MetaProgress.mark_hint(Save.data, "belt")
-	if sim.grid.has_pipe:
-		MetaProgress.mark_hint(Save.data, "pipe")
-	if sim.room == RoomCatalog.Room.ATTIC:
-		MetaProgress.mark_hint(Save.data, "middle")
-	if sim.room == RoomCatalog.Room.GARDEN:
-		MetaProgress.mark_hint(Save.data, "wagon")
-
-
 func open_pause() -> void:
 	if _pause_menu != null or _leaving or _booked or SceneRouter.is_transitioning:
 		return
@@ -198,12 +177,11 @@ func open_pause() -> void:
 	get_tree().paused = true
 	Events.pause_changed.emit(true)
 	_pause_menu = PauseMenu.new()
-	if not sim.plan.twists.is_empty():
-		_pause_menu.note = RunWords.twists(sim, tr)
+	_pause_menu.note = RunWords.twists(sim, tr)
 	_pause_menu.keeps_run = not sim.plan.is_puzzle()
 	_pause_menu.where = where_line()
 	_pause_menu.resumed.connect(_on_resumed)
-	_pause_menu.menu_requested.connect(_on_menu_requested)
+	_pause_menu.menu_requested.connect(leave)
 	_pause_menu.restart_requested.connect(_on_again)
 	UiOverlay.open(hud, _pause_menu, self)
 
@@ -215,6 +193,18 @@ func fast_forward(ticks: int) -> void:
 			return
 		sim.step()
 		_play_events()
+
+
+## On to the next room of a long night, which is in the save data.
+func go_on() -> void:
+	_leaving = true
+	RunRequest.mode = RunRequest.Mode.CONTINUE
+	SceneRouter.go_to_game()
+
+
+func leave() -> void:
+	_leaving = true
+	SceneRouter.go_to_menu()
 
 
 ## Where the run stands, for the pause.
@@ -434,6 +424,10 @@ func _finish() -> void:
 	build.blocked = true
 	hud.refresh(sim)
 	hud.close_tray()
+	if NightRun.goes_on(sim):
+		NightPlay.save_next(sim, NightRun.by_worth(sim))
+		_end_run(true, NightPlay.pack.bind(self))
+		return
 	var full_game: bool = Platform.entitlements.is_full_game()
 	var now: int = int(Time.get_unix_time_from_system())
 	var book: RunBook = RunBook.finish(Save.data, start, full_game, now)
@@ -444,17 +438,22 @@ func _finish() -> void:
 	AchievementBook.sync(Save.data, Platform.backend)
 	Platform.backend.store_stats()
 	Save.save_game()
-	GameSfx.play(&"win" if book.won else &"lose", 0.0)
-	_music.end(book.won)
-	_after_outro = _show_end.bind(book)
-	var seconds: float = OUTRO_WON if book.won else OUTRO_LOST
-	room.moments.run_over(room.toy_box(), book.won)
+	_end_run(book.won, _show_end.bind(book))
+
+
+## The last moment in the room, then what comes after it.
+func _end_run(won: bool, after: Callable) -> void:
+	GameSfx.play(&"win" if won else &"lose", 0.0)
+	_music.end(won)
+	_after_outro = after
+	var seconds: float = OUTRO_WON if won else OUTRO_LOST
+	room.moments.run_over(room.toy_box(), won)
 	if Juice.reduced_motion:
-		_show_end(book)
+		after.call()
 		return
-	room.toys.run_over(book.won)
+	room.toys.run_over(won)
 	_reframe()
-	_show_outcome(book.won, seconds - 0.7)
+	_show_outcome(won, seconds - 0.7)
 	_outro_left = seconds
 
 
@@ -486,7 +485,7 @@ func _show_results(book: RunBook) -> void:
 	_results.icons = hud.icons()
 	_results.again_pressed.connect(_on_again)
 	_results.next_pressed.connect(_on_next)
-	_results.menu_pressed.connect(_on_menu_requested)
+	_results.menu_pressed.connect(leave)
 	UiOverlay.open(hud, _results, self)
 	if book.won and not Platform.entitlements.is_full_game():
 		_results.open_upsell.call_deferred()
@@ -508,7 +507,7 @@ func _finish_puzzle() -> void:
 		puzzle.index, stars, puzzle.hints_used > 0, fresh
 	)
 	done.next_pressed.connect(_on_puzzle)
-	done.menu_pressed.connect(_on_menu_requested)
+	done.menu_pressed.connect(leave)
 	UiOverlay.open(hud, done, self)
 
 
@@ -567,6 +566,8 @@ func _on_again() -> void:
 		RunRequest.mode = RunRequest.Mode.WEEKLY
 	elif sim.plan.endless:
 		RunRequest.mode = RunRequest.Mode.ENDLESS
+	elif NightRun.plan_of(sim) != null:
+		RunRequest.mode = RunRequest.Mode.NIGHT
 	SceneRouter.go_to_game()
 
 
@@ -581,8 +582,3 @@ func _on_puzzle(index: int) -> void:
 	RunRequest.mode = RunRequest.Mode.PUZZLE
 	RunRequest.puzzle = index
 	SceneRouter.go_to_game()
-
-
-func _on_menu_requested() -> void:
-	_leaving = true
-	SceneRouter.go_to_menu()

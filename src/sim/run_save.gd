@@ -35,6 +35,7 @@ static func to_dict(sim: TdSim) -> Dictionary:
 		"stickers": Array(sim.stickers),
 		"grid": sim.grid.to_dict(),
 		"towers": tower_list,
+		"suitcase": sim.suitcase.to_list(),
 		"setup": sim.setup.to_dict(),
 	}
 
@@ -48,13 +49,14 @@ static func load(data: Dictionary) -> TdSim:
 	var saved_room: int = RoomCatalog.room_of(str(data.get("room", RoomCatalog.IDS[0])))
 	if saved_room < 0:
 		return null
-	var saved_plan: WavePlan = WavePlan.create(saved_room, SimJson.int_of(data.get("rung")))
-	saved_plan.load_dict(SimJson.dict_of(data.get("plan")))
+	var saved_plan: WavePlan = WavePlan.restore(
+		saved_room, SimJson.int_of(data.get("rung")), SimJson.dict_of(data.get("plan"))
+	)
 	var sim: TdSim = TdSim.new(
 		SimJson.int_of(data.get("seed")), RunSetup.from_dict(setup_data), 0, 0, saved_plan
 	)
 	sim.wave = SimJson.int_of(data.get("wave"))
-	if sim.wave < 1 or (not sim.plan.endless and sim.wave > WaveTable.COUNT):
+	if sim.wave < 1 or (not sim.plan.endless and sim.wave > sim.plan.last_wave()):
 		return null
 	sim.waves_cleared = sim.wave - 1
 	sim._lay_floor()
@@ -92,5 +94,6 @@ static func load(data: Dictionary) -> TdSim:
 		var at: int = TdGrid.index_of(tower.cell)
 		tower.boosted = sim.grid.stud[at] == BrickCatalog.Stud.BOOST
 		sim.combat.add(tower)
+	sim.suitcase.load_list(SimJson.array_of(data.get("suitcase")))
 	sim.dares.load_dict(sim, SimJson.dict_of(data.get("dares")))
 	return sim
