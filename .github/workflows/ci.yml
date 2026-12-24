@@ -82,6 +82,8 @@ jobs:
 
       - name: Run the Linux export for a few seconds
         run: |
+          # A crash must not hide behind the pipe.
+          set -o pipefail
           chmod +x build/linux/Brickfort.x86_64
           build/linux/Brickfort.x86_64 --headless --quit-after 120 | tee linux_run.log
           grep -q "Platform: null" linux_run.log
@@ -91,6 +93,7 @@ jobs:
         env:
           NO_STEAM: "0"
         run: |
+          set -o pipefail
           test -s build/linux/libsteam_api.so
           build/linux/Brickfort.x86_64 --headless --quit-after 120 | tee linux_steam_run.log
           grep -q "Steam not used" linux_steam_run.log

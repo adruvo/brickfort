@@ -180,6 +180,19 @@ func test_save_autoload_reports_recovery_with_a_toast() -> void:
 	assert_int(SaveProfile.best_score(Save.data)).is_equal(0)
 
 
+## A save of a later version is put aside, and the player is told that and not that it is damaged.
+func test_a_newer_save_is_not_called_damaged() -> void:
+	Events.toast_requested.connect(_on_toast)
+	var file: FileAccess = FileAccess.open(_dir.path_join("save.json"), FileAccess.WRITE)
+	file.store_string('{"version": 999}')
+	file.close()
+	Save.load_game()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Events.toast_requested.disconnect(_on_toast)
+	assert_array(_toasts).contains(["TOAST_SAVE_NEWER"])
+
+
 func test_audio_has_placeholder_sounds_and_plays() -> void:
 	for sound: StringName in [&"ui_hover", &"ui_click", &"ui_confirm", &"ui_back", &"pickup"]:
 		assert_bool(Audio.has_sound(sound)).is_true()

@@ -27,7 +27,9 @@ func load_game() -> void:
 	match store.last_status:
 		SaveStore.Status.RECOVERED_FROM_BACKUP:
 			Events.toast_requested.emit.call_deferred("TOAST_SAVE_RECOVERED")
-		SaveStore.Status.RESET_CORRUPT, SaveStore.Status.RESET_NEWER_VERSION:
+		SaveStore.Status.RESET_NEWER_VERSION:
+			Events.toast_requested.emit.call_deferred("TOAST_SAVE_NEWER")
+		SaveStore.Status.RESET_CORRUPT:
 			Events.toast_requested.emit.call_deferred("TOAST_SAVE_RESET")
 
 
