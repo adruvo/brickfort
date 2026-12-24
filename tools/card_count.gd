@@ -129,6 +129,18 @@ static func hand_of(room: int, run_seed: int) -> Array[String]:
 	return hand
 
 
+## The cards of a run by wave, the hard ones with a mark: " 8:queue! 10:weaver".
+static func words(sim: TdSim, bot: TdBotCards) -> String:
+	var line: String = ""
+	for one: Vector2i in bot.played:
+		var played: WaveCard = sim.plan.evening.card(one.x)
+		var who: String = CardCatalog.IDS[one.y]
+		if one.y == CardCatalog.Card.CROWD:
+			who = "%s%d" % [RoomCatalog.IDS[played.room].left(2), played.row]
+		line += " %d:%s%s" % [one.x, who, "!" if played.hard else ""]
+	return line
+
+
 static func _share(runs: Vector2i) -> int:
 	return roundi(100.0 * float(runs.y) / float(maxi(runs.x, 1)))
 

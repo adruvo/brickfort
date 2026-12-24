@@ -271,17 +271,20 @@ func _run(index: int) -> void:
 		"passed": bot.passed,
 		"line":
 		(
-			"seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
-			% [
-				sim.run_seed,
-				sim.waves_cleared,
-				sim.lives,
-				sim.coins_earned,
-				sim.coins,
-				sim.combat.towers.size(),
-				sim.path_now(),
-				str(Array(bot.lives_after_wave)),
-			]
+			(
+				"seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
+				% [
+					sim.run_seed,
+					sim.waves_cleared,
+					sim.lives,
+					sim.coins_earned,
+					sim.coins,
+					sim.combat.towers.size(),
+					sim.path_now(),
+					str(Array(bot.lives_after_wave)),
+				]
+			)
+			+ CardCount.words(sim, bot.cards)
 		),
 	}
 

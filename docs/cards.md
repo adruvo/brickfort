@@ -34,8 +34,13 @@ special card and another crowd, so a run offers six of the eight. From step 8 on
 today's row for a wave is its budget. A dealt crowd gets as many bugs as the budget pays for, times the share of its
 card, and the bugs get the health of their card (`CardCatalog.HEALTH`, the number to tune). The health curve, the coins and the ladder rules stay where they are.
 
-In a room that was never won the dealt waves have 80% of that health (`Evening.NEW_ROOM`): a new player still learns
-the toys, and bugs in another order every time are harder to learn from.
+**A room that was never won** is dealt more gently, because a new player still learns the toys. The dealt waves have
+75% of that health (`Evening.NEW_ROOM`), and there is one hard card in the whole run, before wave 14 or 17
+(`Evening.FIRST_HARD`). All other tables have two plain cards that differ in who comes and in the gift. A room that was
+won once is dealt in full.
+
+**The plainer card always lies first** and has the focus, for everybody: nobody gets a hard wave by pressing the button
+once too often.
 
 **The gift** is paid after the wave when nobody got into the toy box. Else it is gone, and nothing more is lost.
 
@@ -54,7 +59,7 @@ give costs 12 coins.
 | **Moving day** | Every beetle carries a brick. Popped inside a chalk ring, the brick is yours, three at most | Bend the way through a ring and fight there | Robot, top, train | The bricks |
 | **Night moths** | Each one flies to the strongest toy that is still awake and sits on it: the toy sleeps until the moth is shot or flicked | Spread the strength, cover toys with toys | Plane, frog, soldier | Hearts |
 | **The queue** | Snails in front, roaches behind, nobody overtakes | Hit the whole block at once, be ready when the last snail is gone | Marble, robot, paint | Coins |
-| **Two doors** | The wave comes out of both holes at the same moment, half and half | Fight on the last stretch both ways share | Marble, train, drum | Hearts |
+| **Two doors** | The wave comes out of both holes at the same moment, half and half. The player may shut one of them: then all come out of the other, for half the gift | Compare the two ways, and pay with the gift when one of them is too short | Marble, train, drum | Hearts |
 | **The tunnel** | A mole cricket digs between two marked cells of the way. The short cut is open until the cricket is popped | Kill it before the first mark, or wait at the second | Robot, frog, surprise box | Bricks |
 | **Lights out** | Toys reach 2 cells. In the light of three torches they see as always | Build in the light | Top, clay, water | Coins |
 
@@ -86,11 +91,14 @@ torches, the lock on the hole. The note of the wave has a tile for every special
   she goes over the walls.
 - **The carrier is cut.** A bug that takes a brick out of a wall is the woodworm of pass 1, and a bug with a brick on
   its back is moving day.
-- **Every choice has a hard card.** With fixed gifts one card would always be the better one. So either card can be
+- **Every choice has a hard card** once the room was won. With fixed gifts one card would always be the better one. So either card can be
   the hard one, and the same card is worth it in one run and not in the next.
 - **Lights out and the lamp moth** ask for nearly the same, so a run has one of them at most. Night moths come to a
   small rug in smaller number (one for every three toys), or they would put everything to sleep.
-- **Two doors** on step 3 and above, where both holes are open anyway, is a wave with more bugs.
+- **Two doors** was only a wave with more bugs on step 3 and above, where both holes are open anyway. Now it is the one
+  wave in which a hole can be shut. A button beside the start button turns through both open, the first shut and the
+  second shut; a padlock hangs before the hole, and the ways and the numbers over the holes follow at once. It can be
+  changed until the wave starts and is in the saved run (`TdCards.shut()`).
 
 ## Measured
 
@@ -127,3 +135,29 @@ Bricks that are lifted or gnawed, the ball, the plug and the trapdoor belong to 
 What the cards promise: they read `grid.entries`, `grid.goal`, `grid.stud` and `grid.brick` in the moment they need
 them and never keep a cell from one wave to the next. A thief whose brick is gone looks for another stud. New kinds
 of bugs and events go to the end of their lists: who lands second moves behind the other.
+
+### Where the moving maze meets the cards when it is rebased on 0.20.0
+
+Compared with branch `next/maze` at eff4ef4, 27 files are changed on both sides. What needs a decision:
+
+| File | What the cards did | What the maze has to do |
+|---|---|---|
+| `src/data/enemy_catalog.gd` | `Kind` 22 to 29 are DRUMMER to LAMP_MOTH, `COUNT` is 30 | WOODWORM becomes 30, `COUNT` 31; its value goes to the end of every table with one row per kind. `is_single(kind)` names the bugs that are never champions and carry nothing: add it there |
+| `src/game/enemy_models.gd`, `src/game/enemy_layer.gd`, `src/data/bug_counsel.gd` | Meshes, sizes, colors and words of the eight bugs; `MESH_KINDS` is the list of kinds with a mesh | The worm goes behind them, `BARE_SNAIL` and `ROLLED` move on by one |
+| `src/sim/td_events.gd` | DRUM to LAMP at the end | GNAW, BRICK_GONE, BRICK_BACK, FLOOR_MOVED behind LAMP |
+| `src/sim/td_grid.gd` | `is_floor`, `field_to`, `floor_near`, `tunnel`, `tunnel_open`, `tunnel_shut` | Keep one `is_floor` and one `floor_near`, those of the maze (they know the ball); `field_to` has to flood `wall` instead of `brick` |
+| `src/sim/td_sim.gd` | `cards` instead of `dares`; `floor_changed()`; nothing can be built or taken back while `cards.is_choosing(self)`; `cards.act.lay(self)` after a brick was laid or taken back | Keep one `floor_changed()`. A lift, a brick laid again and `TdUndo` ask `is_choosing` too and end with `cards.act.lay(self)`, or rings and tunnel stand on the old way |
+| `src/sim/spawn_queue.gd`, `src/game/ui/wave_strip.gd` | `left_by_kind()` | The same function is in both: keep one |
+| `src/sim/wave_plan.gd`, `src/sim/night_plan.gd` | `groups()` is `_groups()` with the card on top; the row of a wave comes from `_row()`, which the long night overrides | `TdMoves.worm_groups()` goes on top of `_groups()`, `table_wave()` stays beside `_row()`. Worms are not in the budget of a card |
+| `src/sim/td_combat.gd` | `dark`: reach of toys without light | Nothing, `carry()` stands beside it. `refresh()` after a ride brings the reach up to date |
+| `src/sim/td_bot.gd` | `cards: TdBotCards`, asked first in the build phase | `maze.lift()` comes after the card was picked |
+| `src/sim/run_save.gd` | Key `cards`, `dares` is not read any more | Its key `moving` stands beside it |
+| `src/game/game.gd`, `src/game/room_view.gd` | `is_choosing()`, `EveningPlay`, `CardLayer` | `MoveNews.after_wave` before the page with the cards opens; `MoveLayer` and `CardLayer` are both bound |
+| `src/game/ui/game_hud.gd` | No `dare`; `HoleButton` stands beside the start button | Hide it with `asking` like the start button |
+| `src/game/build_tips.gd` | Tips of cards come first | Then those of `MoveNews` |
+| `tools/balance.gd`, `tools/autoplay.gd` | Options `cards`, `table`, `judge`, `greedy`, `timid`, `novice`, `learning`, `guest-ID`; scenarios `evening`, `acts`, `cardpages` | Both lists stay |
+
+`DareCatalog`, `TdDares`, `DareCard` and their tests are gone; whatever still says `sim.dares` or `plan.dare` in a new
+file asks `sim.cards` or `plan.evening`. `locale/strings.csv`, `game_colors.gd`, `toy_room_sounds.gd` and the documents
+only have lines of both sides next to each other. After the merge measure the woodworm in a wave of the tunnel and of
+moving day, those two change the way in the wave as well.
