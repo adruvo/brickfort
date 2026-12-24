@@ -37,6 +37,12 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5q. Night in the room 0.16.0 | one look for the whole game: rooms after dark, old toys, real insects, a sober interface; endless with room to breathe | done |
 | 5r. Music and bets 0.17.0 | own music in layers for every room, dares and keepsakes, a calm tray, a real toy shelf, woven rugs, toys with outlines of their own | done |
 | 5s. A reason to go on 0.18.0 | the long night, dares that are bets, a crowd that can be read, toys with names, strings without noise | done |
+| 5t. Few and strong 0.19.0 | twelve toys in an endless run and finished ones that join, brick colors that can be told apart in a crowd, a phone screen that shows what is touched, frames as fast as in 0.17.0 | done |
+| 5u. The maze has to move | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | next |
+| 5v. Tonight's cards | waves 7 to 19 are dealt from cards, a choice of two before some of them, a guest in the middle of a run; the dares go into it | open |
+| 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | open |
+| 5x. A longer road | toys before the ending, a first win that opens less at once, deeds, a short night | open |
+| 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -272,11 +278,30 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
 
+## Why the next passes are about the maze
+
+An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
+brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
+milestones 5u to 5y answer that, in this order.
+
+## Done in 0.19.0
+
+- **Few toys, strong ones** in an endless run: `docs/gdd.md`, "Endless run". The bots clear as many waves as before.
+- **Brick colors.** In a crowded wave the bricks step back in brightness only; the six colors stay apart, also for a
+  red-green blind eye. Three stickers ask for red, blue and yellow bricks, so this is a rule and not only a look.
+- **An upright phone.** The speed stands where the start button was, the bugs left are one slim row instead of three
+  large pictures, the niches never move between building and a wave, and a steeper camera makes the rug taller.
+- **Speed.** The slower desktop of 0.18.0 could not be found again: see "Bench" in `docs/testing.md`.
+- **The long night that printed nothing** in a balance run of 0.18.0: the process had ended before its first line and
+  the script around it threw the exit code away. It was not found again: the
+  same night, 25 more fresh starts of it and 60 of a short run all came through. The script now prints a failed run.
+
 ## Done in 0.18.0
 
 ### Why play on after the ending?
 
-After about fifteen hours a player has won five rooms, owns the shelf and has solved most of the puzzles. What is
+Once a player has won five rooms and owns the shelf (the walk `story` needs six runs for the rooms, about fifteen
+wins pay for the shelf), most of the puzzles are solved as well. What is
 left was more of the same: a step higher in a room that is known, a wave further in an endless run. Nothing asked
 for a new decision.
 

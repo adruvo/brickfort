@@ -206,7 +206,8 @@ each other (`game_flow_test.gd` checks it).
 | `TdFlick` | The three flicks of the player in a wave: how many are left, when the next one comes back, what one does |
 | `TdLuggage` | Who carries what in this wave, and what the thing does when its bug pops |
 | `TdPuzzleSim` | A puzzle box: glued bricks, a fixed stock of pieces and toys, `retry()` and `clear_all()`, `apply_layout()` for solutions |
-| `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest |
+| `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest. `TdBotLate` holds what it knows about a full rug of an endless run |
+| `TdJoin` | Endless run: which finished toys can be joined into one, and the limit of the rug |
 
 In the garden the grid has `stops`: the toy box stands on one of them, `TdGrid.ahead_dist` and
 `ahead_flow` are a second field to the next one, and bugs with `TdEnemies.ahead` follow it. The
@@ -326,17 +327,16 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                coin is spent
     TowerPanel                 the toy the player tapped
     WaveStrip                  bugs of the next wave or big cards of those left in the wave under
-                               way, stickers of the run, on a dark note; in portrait the cards grow to
-                               the height the tray leaves free, and in the build phase the note
-                               stands beside the start button (`low`); the stickers wrap into rows,
+                               way, stickers of the run, on a dark note; in portrait it is one slim
+                               row while a wave runs, and in the build phase the note stands beside
+                               the start button (`low`); the stickers wrap into rows,
                                so the tray never grows over the rug. `BugFacts` says for each bug its
                                trait and the toys of the player that help (`BugCounsel` in src/data,
                                read from the catalogs): as a card in portrait, as a line of a list
                                beside the rug (`_add_lines`). A lone bug gets a `BugPortrait` there
     OfferRow                   the bricks on offer and Skip
     DareCard                   the dare over the start button, one row to tick
-    PaceButton                 the speed, in the place of the start button while a wave runs beside
-                               the rug
+    PaceButton                 the speed, in the place of the start button while a wave runs
     PuzzleNote                 the picture, the lesson and the stars of the puzzle box
   TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a
                                finger is down (`InputHints.guard`); it used to cancel taps on buttons
@@ -413,7 +413,7 @@ little: most of a frame is script, so count what runs per bug first. Measured nu
 ### Save
 
 Save version 7 counts the lost runs per room (`rooms.<id>.losses`) and whether the player wants
-the parcel (`help_off`). Version 6 added `records` (counters of the achievements), `endless` (ten best runs per
+the parcel (`help_off`). Version 6 added `records` (counters of the achievements), `endless` (eight best runs per
 room), `weekly`, `puzzles` (1 solved, 2 solved without a hint) and `achievements`. Version 5 added `rooms` (best wave, wins and highest won step per room) and `last` (the
 room and step chosen last). Version 4 added `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,
 `daily`, `run` (the sim of a run in progress) and `hints`. The run is written after every

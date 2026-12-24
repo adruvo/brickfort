@@ -50,15 +50,15 @@ The target for the first paid release. All designs, names and art are our own.
 | Difficulty steps per room | 10 | 10 |
 | Puzzle boxes (fixed bricks and toys) | 40 | 40 |
 | Modes | run, endless, daily, weekly, puzzles | all five |
-| Achievements | about 40 | 40 |
+| Achievements | about 40 | 43 |
 
 Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
 ## The run
 
 One room is one run: 20 waves, 14 to 20 minutes at 1x speed. The speed (1x, 2x, 3x) is one wide
-button where the start button was before the wave, on an upright phone a small one over the room,
-also key F and gamepad Y. There is never more than one.
+button where the start button was before the wave, also key F and gamepad Y. There is never more
+than one. On an upright phone a small one over the room shows it while building, too.
 
 ```
 build phase                               wave
@@ -88,7 +88,7 @@ build phase                               wave
 - The shop shows only toys the player has. Few toys get big tiles, up to 14 still fit. A toy
   the coins do not reach has a pale tile and a red price, its picture stays readable.
 - Bricks are placed only between waves, so the path never shifts under walking bugs.
-- 170 coins and 20 lives at the start. Win by clearing wave 20, lose at 0 lives.
+- 190 coins and 20 lives at the start. Win by clearing wave 20, lose at 0 lives.
 - The run is saved after every build action. Killing the app in the middle of a wave
   returns to the build phase before it.
 
@@ -229,13 +229,23 @@ with 420 coins, 6 bricks and a sticker, every wave climbs like 1.6 normal ones, 
 comes after every second wave, the boss in wave 10 and then every 5 waves, with a second one
 from wave 20. From wave 10 on the late waves return in a new order with 9% more bugs and 2% more
 pace per wave. No wave gets more than 1.7 times the bugs it is made of: from wave 18 on the rest comes
-as health, so a late wave is hard and not only a heap. A toy with all its upgrades can be wound tighter:
-10% stronger per turn, ten turns, 150 coins for the first and 75 more for each one after it, so
-late coins have a use. A drum has nothing to wind. Health follows the curve of the normal run without an end, and after wave 10 the bugs
+as health, so a late wave is hard and not only a heap. Health follows the curve of the normal run without an end, and after wave 10 the bugs
 get used to being slowed, held, pushed and punched (4% per wave), so no trick holds forever.
-The careful bots clear 10 to 15 waves on average, in 10 to 20 minutes; the best run got to wave 26.
+The careful bots clear 11 to 15 waves on average, in 10 to 25 minutes; the best run got to wave 26.
 
-The ten best runs per room are kept in the save and shown in the room select screen and in
+**Few toys, strong ones** (`EndlessTable`, `TdJoin`). A rug with thirty toys has no decisions left and
+nobody can read it. So an endless run holds twelve toys, and what is worth a place is the question:
+
+- *Joining.* A finished toy takes in another finished one of its kind. The other one leaves the rug, its brick
+  stays and is free for something else. The toy that stays deals 80% more, reaches a fifth of a cell farther,
+  keeps the higher number of turns and the age of the older one, and it looks it: larger, on a brass plate with a rivet
+  for every toy inside. Three can go in. It costs nothing, but one strong toy covers one place where two covered two.
+- *Winding.* A finished toy can be wound tighter: 10% stronger per turn, ten turns, 150 coins for the first
+  and 75 more for each one after it.
+- A drum helps others: it has nothing to wind and joins nobody.
+- A run saved before the limit keeps all of its toys; it gets no new ones until it is under twelve.
+
+The eight best runs per room are kept in the save and shown in the room select screen and in
 the results; the score also goes to the board `endless_<room>`. An endless run pays a star
 per wave and opens nothing on the ladder. Its results name what to aim for: the best wave
 of the room to beat, the next endless achievement with how far it is, and a toy the run did
@@ -593,4 +603,6 @@ a placement is refused.
 
 ## Next
 
-The content of 1.0 is complete. What is left is people playing it: see `docs/plan.md`.
+The content of 1.0 is **not** complete. The rooms, toys and modes of the table above exist, but a run changes too
+little: the waves of a room are the same every time, a brick that lies stays, and after the first waves of a room
+nothing new comes until the boss. What comes next is in `docs/plan.md`.

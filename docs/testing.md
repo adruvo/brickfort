@@ -174,6 +174,9 @@ and 10 to 10 of 48. Step 4 is the same run for run. Endless with the cap of 1.7 
 turns (`8 endless rooms`, cleared waves, 0.15.0 / 0.16.0): `mazer` 13.8 / 13.6, `focus` 13.9 / 12.5. `focus`
 puts coins into turns that it used to save for a new toy.
 
+Twelve toys and joining (`12 endless rooms`, cleared waves, 0.18.0 / 0.19.0): `mazer` 13.1 / 12.5, `focus`
+12.9 / 13.6. The limit takes the heap away and not the waves.
+
 `tools\balance.cmd` gains little from its threads. Many runs are several times faster as several
 processes with `threads-1` and different seeds (`seed-N`).
 
@@ -583,8 +586,26 @@ other Godot processes, both held to 8 of 16 threads at a low priority:
 | phone 0.17.0 | 3.40 | 4.73 | 5.9, 7.6 |
 | phone 0.18.0 | 3.24 | 4.15 | 6.3, 8.1 |
 
-On the desktop 0.18.0 was the slower one in five of six rounds, by about 0.1 ms. The cause was not measured, the
-tiles under the toys and the edge of light on the bugs are the new things drawn. On the phone profile the rounds differ by more than the versions.
+On the desktop 0.18.0 was the slower one in five of six rounds, by about 0.1 ms.
+
+That was looked for on 2026-12-24 for 0.19.0. Four rounds of 0.17.0, 0.18.0 and 0.18.0 with one change taken back
+each (the edge of light, the bricks, the tiles under the toys, what is sent to the shaders): 0.18.0 was as fast as
+0.17.0 or faster in every round (2.25, 2.27, 2.36, 3.83 against 2.28, 2.55, 3.14, 3.82 ms), and no version without
+one of the changes was faster than 0.18.0 whole. In the six rounds above 0.17.0 always ran first; now the order
+turns every round. The new line "BENCH median ms" splits a frame into sim, view, draw and GPU: when other programs
+work, view and draw take up to 1.8 times as long and the GPU time stays the same (1.75 ms), so differences of a tenth
+of a millisecond are the PC and not the game. Two small savings stayed in: the tiles cast no shadow, and the calm of
+a wave is sent to the shaders only when it changes.
+
+The same morning, 0.18.0 / 0.19.0, six rounds with the order turning, uncapped, PC load 1 to 32%, one other Godot
+process, both held to 8 of 16 threads at a low priority:
+
+| Profile | Average ms, median of 6 | p95 ms | Worst frame ms, median and most |
+|---|---|---|---|
+| desktop 0.18.0 | 2.31 | 3.17 | 4.6, 8.6 |
+| desktop 0.19.0 | 2.30 | 3.16 | 4.6, 5.1 |
+| phone 0.18.0 | 3.55 | 4.92 | 6.6, 9.2 |
+| phone 0.19.0 | 3.50 | 4.87 | 6.4, 7.1 |
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
