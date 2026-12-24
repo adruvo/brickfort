@@ -127,6 +127,9 @@ tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots
 tools\balance.cmd 48 cards rooms          what became of every card when the bots toss a coin: what each is worth
 tools\balance.cmd 48 cards judge rooms    the bots pick with judgement: how often each is taken (also greedy, timid)
 tools\balance.cmd 48 table rooms          without cards: the table as it stands
+tools\balance.cmd 64 novice free rooms learning cards  a new player in rooms that were never won
+tools\balance.cmd 40 rooms step-6 cards guest-weaver   every run gets this guest (locksmith, twins, lamp_moth)
+tools\balance.cmd 96 bathroom mazer cards each          one line per run: hearts after every wave, and its cards
 tools\balance.cmd 32 night-3               the third long night: how many rooms are held
 tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
@@ -320,6 +323,7 @@ tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, off
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 390x844 evening         the two cards before a wave: dealt, pushed aside, picked (also evening-sk)
+tools\autoplay.cmd 390x844 cardpages-sk    the eight special cards as pages, and the shut hole (also without -sk)
 tools\autoplay.cmd 1920x1080 acts          every special card and guest: the build phase and three moments of its wave
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end

@@ -316,7 +316,8 @@ the layouts that only look for the longest way (40% in the first box, which teac
 
 What comes in waves 7 to 19 is dealt from cards by the seed, two cards lie on the table before waves 8, 11, 14 and 17,
 and a guest comes in wave 10 or 13. The player picks a card first and builds for it then. All rules, cards, guests and
-gifts: [cards.md](cards.md). They took the place of the dares, which asked for the same thing (a harder wave for a
+gifts: [cards.md](cards.md). In a room that was never won only one card of the run is a hard one, before wave 14 or
+17. They took the place of the dares, which asked for the same thing (a harder wave for a
 gift) without changing what the player does.
 
 ## Keepsakes

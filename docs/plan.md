@@ -39,7 +39,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5s. A reason to go on 0.18.0 | the long night, dares that are bets, a crowd that can be read, toys with names, strings without noise | done |
 | 5t. Few and strong 0.19.0 | twelve toys in an endless run and finished ones that join, brick colors that can be told apart in a crowd, a phone screen that shows what is touched, frames as fast as in 0.17.0 | done |
 | 5u. The maze has to move | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | next |
-| 5v. Tonight's cards | waves 7 to 19 are dealt from cards, a choice of two before some of them, a guest in the middle of a run; the dares go into it | open |
+| 5v. Tonight's cards 0.20.0 | waves 7 to 19 are dealt from cards, a choice of two before four of them, a guest in the middle of a run; the dares went into it | done |
 | 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | open |
 | 5x. A longer road | toys before the ending, a first win that opens less at once, deeds, a short night | open |
 | 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
@@ -283,6 +283,18 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.20.0
+
+- **Tonight's cards**, all in `docs/cards.md`: waves 7 to 19 are dealt by the seed, two cards lie on the table before
+  waves 8, 11, 14 and 17, and one of four guests comes in wave 10 or 13. Eight special cards and four guests, each
+  with a rule that asks for another way to build. Two runs of a room share 8% of these waves in the same place.
+- **The dares are gone.** They asked for the same bet without changing what the player does.
+- **A room that was never won** is dealt more gently: one hard card in the whole run, late, and the plainer card always
+  lies first. A new player who picks blind wins as often as before the cards.
+- **A hole can be shut** when the wave comes through two doors, for half the gift.
+- **Cut from the audit**: the carrier (moving day and the woodworm are the same thought) and the weaver that closes a
+  passage (she goes over the walls). Why: `docs/cards.md`, "Changed against the audit".
 
 ## Done in 0.19.0
 

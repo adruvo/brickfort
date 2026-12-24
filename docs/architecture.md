@@ -339,6 +339,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     CardsPage, EveningCard     the two cards before a wave, a modal page that can be pushed aside to
                                look at the room. `EveningPlay` opens it, tells of the guest and gives the
                                events of the cards their sounds and words
+    HoleButton                 beside the start button when the wave comes through two doors: both holes
+                               open, or one of them shut for half the gift
     PaceButton                 the speed, in the place of the start button while a wave runs
     PuzzleNote                 the picture, the lesson and the stars of the puzzle box
   TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a

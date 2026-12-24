@@ -102,21 +102,31 @@ torches, the lock on the hole. The note of the wave has a tile for every special
 
 ## Measured
 
-`tools\balance.cmd 32 rooms cards` (`judge`, `step-N`), 2026-12-24, `mazer` and `focus` in all five rooms. BLIND bots
-toss a coin; the JUDGE plays the wave with both cards on a copy of the run and takes the better end, which is more
-than any player can do.
+`tools\balance.cmd 32 rooms cards` (`judge`, `greedy`, `timid`, `step-N`), 2026-12-24, `mazer` and `focus` in all five
+rooms, runs won. A coin decides for the BLIND bot. The JUDGE plays the wave with both cards on a copy of the run and
+takes the better end, which is more than any player can do.
 
-| | Step 0 | Step 3 | Step 6 | Step 10 | New player, never won |
-| --- | --- | --- | --- | --- | --- |
-| The table before (0.18.0) | 87% | 61% | 24% | 5% | 35% |
-| Dealt, a coin decides | 86% | 58% | 20% | 4% | 19% |
-| Dealt, the easy card always | | | | | 36% |
+| | Step 0 | Step 3 | Step 6 | Step 10 |
+| --- | --- | --- | --- | --- |
+| The table before (0.18.0) | 87% | 61% | 24% | 5% |
+| A coin decides | 83% | 57% | 15% | 4% |
+| Always the easy card | | 68% | | |
+| Always the hard card | 78% | 48% | | |
+| The judge | | 73% | | |
 
+- **A new player** (`64 novice free rooms learning cards`, a room that was never won): 38% by coin and 46% with the easy
+  card, 34% without cards. Before the one late hard card it was 19% by coin.
 - **Two runs of a room** share 8% of the waves 7 to 19 in the same place and 41% anywhere, 10 of 13 at the very most.
-- **Taken by the judge** on step 3: every card in 40% to 65% of the tables it lay on. The hard side in 69%:
-  somebody who knows how the wave ends takes it more often than the 65% that were wanted.
-- **Worth**: a run with a card is won as often as one that was offered it and took the other, within 6 points on step 3 and 4
-  on step 0.
+- **Taken by the judge** on step 3: every card in 43% to 63% of the tables it lay on, the hard side in 67%, a little
+  more than the 65% that were wanted. With two doors it shuts a hole in 16% of the waves: sometimes right, mostly not.
+- **The guests** on step 6, the same runs with each of them in turn (`guest-ID`, 880 runs, 780 for the weaver): who
+  meets the weaver wins 23%, the locksmith 22%, the lamp moth 25%, the twins 26%.
+- **The bathroom** is the room where a wrong card costs most. `mazer` on step 0, 96 runs: 96% without cards, 94% with
+  the easy card and with the judge, 83% by coin, 72% with the hard card. Nearly nothing is lost in dealt crowds and
+  plain cards; a hard special card taken blind costs 1.5 hearts, and six of the sixteen lost runs ended in one. That is
+  the bet, so it stays.
+- **Known weakness:** the easy card is a good answer nearly always, only 5 points behind the judge on step 3. The hard
+  one pays for somebody who sees that the maze fits it.
 
 ## Shared with the maze that moves (pass 1)
 
