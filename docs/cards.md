@@ -22,14 +22,15 @@ the dares.
 
 **The hand** (`Evening`, src/sim/evening.gd) follows from the seed, the room and the step alone, with a random
 stream of its own. So everybody has the same cards in a daily or weekly run, and nothing of the hand has to be
-saved but what was picked. A run without an evening (puzzle boxes, runs saved by an older version) plays the table
-as it stands.
+saved but what was picked. An empty `Evening` (puzzle boxes, tests, runs saved by an older version) is the table as
+it stands.
 
 **The deal.** The 13 rows of waves 7 to 19 of the room and four of the room next door are the crowds. No crowd comes
 twice in a run and no special card is offered twice. The two cards of a choice never have the same gift. Lights out
-and the lamp moth are never in one run. From step 8 on, where a boss visits wave 10, the guest always comes in 13.
+and the lamp moth are never in one run. Of the four choices two are between two special cards and two between a
+special card and another crowd, so a run offers six of the eight. From step 8 on, where a boss visits wave 10, the guest always comes in 13.
 
-**The budget.** Every kind of bug has a weight (`WaveTable.threat`: health, armor, shell, pace, flight). The weight of
+**The budget.** Every kind of bug has a weight (`EnemyCatalog.threat`: health, armor, shell, pace, flight; `WaveTable.weight` adds up a wave). The weight of
 today's row for a wave is its budget. A dealt crowd gets as many bugs as the budget pays for, times the share of its
 card. The health curve, the coins and the ladder rules stay where they are.
 
@@ -38,15 +39,15 @@ card. The health curve, the coins and the ladder rules stay where they are.
 **Other modes.** Long night: one choice in every room, before its fifth wave (the budget of the wave it stands for).
 Endless: before every fourth wave the wave as it is, without a gift, lies beside one special card with a gift; who
 always leaves the card plays the run of before. Daily and weekly: dealt from the seed of the day, never from what
-the profile has won. Puzzle boxes: none. The skeleton key lets the player deal two other cards, once for every
-choice, for 12 coins.
+the profile has won. Puzzle boxes: none. With the skeleton key every gift is twice as big, but a wave that had none to
+give costs 12 coins.
 
 ## The eight special cards
 
 | Card | Rule | What the player does | Answers | Gift |
 |---|---|---|---|---|
 | **The parade** | Ants march behind a drummer. While the drum beats they take half the damage. A flick makes him drop the sticks for 4 s; when he falls all ants stop for 2 s | Reach into the column instead of its head, save flicks for him | Plane, robot, marble | Coins |
-| **The thief** | Three thieves leave the way, pull a stud out of a brick and carry it back to their hole. Popped on the way out, the stud flies back. Without a stud on the rug they go for the box | Guard the way out too, not only the way in | Water, clay, train | Coins |
+| **The thief** | Three thieves leave the way, pull a stud out of a brick and carry it back to the hole they came from. Popped on the way out, the stud flies back. Without a stud on the rug they go for the box | Guard the way out too, not only the way in | Water, clay, train | Coins |
 | **Moving day** | Every beetle carries a brick. Popped inside a chalk ring, the brick is yours, three at most | Bend the way through a ring and fight there | Robot, top, train | The bricks |
 | **Night moths** | Each one flies to the strongest toy that is still awake and sits on it: the toy sleeps until the moth is shot or flicked | Spread the strength, cover toys with toys | Plane, frog, soldier | Hearts |
 | **The queue** | Snails in front, roaches behind, nobody overtakes | Hit the whole block at once, be ready when the last snail is gone | Marble, robot, paint | Coins |
@@ -98,6 +99,7 @@ Bricks that are lifted or gnawed, the ball, the plug and the trapdoor belong to 
 | `TdGrid.tunnel_open(a, b)`, `tunnel_shut()` | A second short cut beside the pipe. `set_pipe()` for the plug only between two waves | cards |
 | `TdEvents.Kind.BRICK_GONE` | A brick left the rug: a = `TdSim.Gone` (LIFTED, GNAWED), b c = cell, d = color | pass 1 |
 | `TdEvents.Kind.BRICK_BACK` | It is on the rug again: b c = cell, d = color | pass 1 |
+| `TdCards.act` | The rule of the card that is played (`TdAct`), a wave long. It asks `floor_changed()` like everybody else | cards |
 | `TdEnemies.loads.bricks` | Bricks the player gets in the next build phase; moving day adds to it, a gnawed one may too | both |
 
 What the cards promise: they read `grid.entries`, `grid.goal`, `grid.stud` and `grid.brick` in the moment they need

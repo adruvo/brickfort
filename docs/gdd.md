@@ -166,7 +166,7 @@ the next one closer. Nothing of this is hidden:
 
 - **A gentle and a full start.** On the steps 0 to 2 the bugs of the first nine waves have less
   health (40% of it in wave 1, all of it from wave 10 on), on the steps above 65%. In return the
-  first waves (`FirstWaves`: seven in the bedroom, five in the other rooms) have more bugs that
+  first waves (`WaveTable`: seven in the bedroom, five in the other rooms) have more bugs that
   come faster: a crowd to shoot at from the first toy on, not six ants in a row.
   Wave 17 of the kitchen is eased there as well: 26 fruit flies in two groups instead of 36 in one.
 - **Something to decide in every wave.** Three things a new player can do before there are
@@ -312,30 +312,12 @@ and an empty floor loses too. `tools\puzzle_lab.gd` found the solutions and the 
 bugs: at most 3 of 100 random layouts win (8 in the first three boxes), and at most a third of
 the layouts that only look for the longest way (40% in the first box, which teaches it).
 
-## Dares
+## Tonight's cards
 
-Before a wave (from wave 3 on, in an endless run from wave 2, never before a boss) one dare lies over the start
-button: the wave gets harder in one way, and a gift is there if no bug gets in (`DareCatalog`, `TdDares`). If one
-does, the coins for the cleared wave are gone too: a dare is a bet. Leaving it costs nothing. It can be taken and put
-back until the wave starts.
-
-| Dare | The wave | Kept by bots | Coins in wave 5 and 10 | or lives | or bricks |
-| --- | --- | --- | --- | --- | --- |
-| hurry | bugs 150% faster | 87% | 120, 180 | 5 | 2 |
-| crowd | twice the bugs, each with 130% more health | 88% | 120, 180 | 5 | 2 |
-| champions | every bug is a champion | 89% | 120, 180 | 5 | 2 |
-| shells | 250% more health | 81% | 180, 270 | 8 | 3 |
-| hands off | no flicks, and the best toys rest: one, and one more for every three toys | 82% | 180, 270 | 8 | 3 |
-| short arms | every toy reaches 1.5 cells less | 75% | 240, 360 | 10 | 4 |
-
-The gift is coins, lives, bricks or a sticker, the seed of the run says which. The rarer a dare is kept, the more it
-gives (`DareCatalog.WORTH`). Kept: `tools\balance.cmd 48 dares rooms`, about 950 dares of every kind in all rooms,
-taken after every wave without a leak. Runs won by the same bots on step 0: without
-dares 91%, taking every dare 60%, taking only the dares that will be kept (`judges`) 97%. So a dare is worth it for
-somebody who judges the maze, and the end of the run for somebody who does not.
-
-What it asks: is this maze good enough today, and against these bugs? Fast ants before a long maze are free money,
-a crowd of flyers is not.
+What comes in waves 7 to 19 is dealt from cards by the seed, two cards lie on the table before waves 8, 11, 14 and 17,
+and a guest comes in wave 10 or 13. The player picks a card first and builds for it then. All rules, cards, guests and
+gifts: [cards.md](cards.md). They took the place of the dares, which asked for the same thing (a harder wave for a
+gift) without changing what the player does.
 
 ## Keepsakes
 
@@ -345,7 +327,7 @@ a keepsake puts a star on it for that room: twenty-five in all.
 
 | Keepsake | From | Gives | Takes |
 | --- | --- | --- | --- |
-| skeleton key | bedroom | a kept dare pays double | 12 coins for every dare that is left |
+| skeleton key | bedroom | the gifts of cards are twice as big | 12 coins for every wave without a gift |
 | shopping list | kitchen | toys cost 30% less | upgrades cost 35% more |
 | tin bucket | bathroom | one more brick after every wave | half of the coins for a cleared wave |
 | old photograph | attic | two stickers of an offer instead of one | the run starts with 6 lives |

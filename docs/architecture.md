@@ -190,7 +190,8 @@ each other (`game_flow_test.gd` checks it).
 | `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train, paint, dolls, frog) |
 | `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot, and the damage of a beam or a bullet along a line |
 | `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
-| `TdDares`, `DareCatalog` | The dare before a wave: which one, taken or not, broken, paid. Its random stream is its own, so a run that takes none is the same run as without them |
+| `Evening`, `WaveCard` | The cards of a run (docs/cards.md): dealt from seed, room and step with a random stream of their own; `WavePlan.evening` is asked for the card of a wave. Without cards it is empty and the table is played as it stands |
+| `TdCards`, `TdAct` (`src/sim/acts/`) | The table with two cards, the rule of the card that is played, its gift. One small class per special card and guest: `lay()` in the build phase, `start()`, `spawned()`, `step()`, `finish()` in the wave. `TdAct` itself does nothing |
 | `NightRun`, `NightPlan`, `TdSuitcase` | The long night: `NightRun.next()` makes the sim of the next room and hands hearts, stickers and numbers on; `NightPlan` is a `WavePlan` whose waves come out of the normal run of the room; the suitcase gives its toys away for nothing (`TdSim.toys_left`, `toy_price`) |
 | `KeepsakeCatalog` | The one thing taken along into a run; its effects are fields of `RunMods` (`carry()`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
@@ -221,8 +222,8 @@ view shows why.
 ### Data (`src/data/`)
 
 `ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves per room, sticker waves, hp scaling,
-the ladder rules that change who comes), `FirstWaves` (the full first waves of the steps 0 to 2; the
-endless run and the steps above ask `WaveTable.plain`), `LuggageCatalog` (who carries what, by room and wave),
+the ladder rules that change who comes, the full first waves of the steps 0 to 2; the endless run and
+the steps above ask `WaveTable.plain`), `CardCatalog` (the cards of an evening), `LuggageCatalog` (who carries what, by room and wave),
 `StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
 belts, pipes, stops of the wagon), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
 unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
@@ -335,7 +336,9 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                read from the catalogs): as a card in portrait, as a line of a list
                                beside the rug (`_add_lines`). A lone bug gets a `BugPortrait` there
     OfferRow                   the bricks on offer and Skip
-    DareCard                   the dare over the start button, one row to tick
+    CardsPage, EveningCard     the two cards before a wave, a modal page that can be pushed aside to
+                               look at the room. `EveningPlay` opens it, tells of the guest and gives the
+                               events of the cards their sounds and words
     PaceButton                 the speed, in the place of the start button while a wave runs
     PuzzleNote                 the picture, the lesson and the stars of the puzzle box
   TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a

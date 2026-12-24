@@ -33,7 +33,8 @@ enough for hours.
 
 - A room has seven layers over the same chords: `bed`, `tune`, `answer`, `clock`, `march`, `strain`, `boss`.
   Building is the first three, a wave grows out of them: the clockwork starts, the march comes in and gets
-  fuller up to wave 9, `strain` joins from wave 15 on or when few lives are left, `boss` while a boss walks.
+  fuller up to wave 9, `strain` joins from wave 15 on or when few lives are left, `boss` while a boss or a guest walks.
+  A guest knocks three times first and a low string answers (`CardSounds`, `guest_in`).
   Nothing stops and nothing starts anew, the levels move over 3.5 seconds.
 - **It is not there all the time.** `MusicPlan.PLAN` is thirteen stretches of 37 seconds: the tune is heard in
   four of them, far answers in five, and in two there is nothing at all.

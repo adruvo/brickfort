@@ -68,7 +68,7 @@ tools\steam_check.cmd                check the Steam adapter against the running
 - Bricks are placed only in the build phase. The sim is saved only in the build phase
   (`TdSim.to_dict`); a wave in progress resumes from the build phase before it.
 - Numbers live in the catalogs in `src/data/` (`ToyCatalog`, `EnemyCatalog`, `WaveTable`,
-  `FirstWaves`, `LuggageCatalog`, `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`,
+  `CardCatalog`, `LuggageCatalog`, `StickerCatalog`, `BrickCatalog`, `MetaCatalog`, `RoomCatalog`, `LadderCatalog`,
   `EndlessTable`, `TwistCatalog`, `PuzzleCatalog`, `AchievementCatalog`). After
   changing one, run
   `tools\balance.cmd 48` (two bots) and keep `test/unit/balance_test.gd` green. A change of

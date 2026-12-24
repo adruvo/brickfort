@@ -124,8 +124,9 @@ tools\balance.cmd 96 novice free rooms   a new player with the starting toys
 tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
 tools\balance.cmd 64 without-jack        is a toy worth its place?
 tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots (bought every second time)
-tools\balance.cmd 48 dares rooms           the bots take a dare after a wave without a leak; how many are kept
-tools\balance.cmd 48 dares judges rooms    only the dares that the maze will keep: what they are worth at most
+tools\balance.cmd 48 cards rooms          what became of every card when the bots toss a coin: what each is worth
+tools\balance.cmd 48 cards judge rooms    the bots pick with judgement: how often each is taken (also greedy, timid)
+tools\balance.cmd 48 table rooms          without cards: the table as it stands
 tools\balance.cmd 32 night-3               the third long night: how many rooms are held
 tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
@@ -152,7 +153,7 @@ a step that looks easier than the one before it is mostly noise. What holds: the
 kitchen is never easier than the bedroom (it used to be). The attic and the garden are the
 hardest rooms on the normal step.
 
-With the fuller first waves of 0.15.0 (`FirstWaves`, only up to step 2), won of 64 on step 0 in
+With the fuller first waves of 0.15.0 (only up to step 2), won of 64 on step 0 in
 percent, the same seeds in both versions, on 2026-12-23:
 
 | `mazer / focus`, then `novice` | Bedroom | Kitchen | Bathroom | Attic | Garden |
@@ -318,7 +319,8 @@ tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
 tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, offers, a fight, its loss; a boss and a win
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
-tools\autoplay.cmd 390x844 dares           the keepsakes, a dare before, taken, in the wave and after it (also dares-sk)
+tools\autoplay.cmd 390x844 evening         the two cards before a wave: dealt, pushed aside, picked (also evening-sk)
+tools\autoplay.cmd 1920x1080 acts          every special card and guest: the build phase and three moments of its wave
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
