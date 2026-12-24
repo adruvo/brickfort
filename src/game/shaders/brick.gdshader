@@ -70,10 +70,11 @@ float pressed(vec2 p, int number) {
 void fragment() {
 	vec3 base = lin(COLOR.rgb);
 	float light = dot(base, vec3(0.3, 0.55, 0.15));
-	// While a wave runs the pieces step back: darker, less apart in brightness, never grey. What is
-	// brighter than all of them is a toy.
-	vec3 back = mix(base, vec3(light), 0.2);
-	back *= 0.74 * pow(0.13 / max(light, 0.02), 0.32);
+	// While a wave runs the pieces step back: darker and a little less apart in brightness, but with
+	// all of their color, or six kinds of brick are one brown wall. What is brighter than all of
+	// them is a toy.
+	vec3 back = max(mix(vec3(light), base, 1.2), vec3(0.0));
+	back *= 0.74 * pow(0.13 / max(light, 0.02), 0.18);
 	base = mix(base, back, calm);
 	light = mix(light, dot(back, vec3(0.3, 0.55, 0.15)), calm);
 	float loud = 1.0 - 0.6 * calm;
@@ -87,7 +88,7 @@ void fragment() {
 	float shade = 1.0;
 	// Where hands and falls have worn it: along the upper edge.
 	float rim = max(top * smoothstep(0.075, 0.0, edge_at), (1.0 - top) * smoothstep(height - 0.1, height, spot.y) * step(spot.y, height + 0.01));
-	base = mix(base, vec3(light), 0.26 + 0.2 * big);
+	base = mix(base, vec3(light), (0.26 + 0.2 * big) * (1.0 - 0.55 * calm));
 	base *= 0.72 + 0.42 * big + 0.14 * fine;
 	base = mix(base, base * 1.7 + 0.05, 0.9 * worn.b * loud);
 	base = mix(base, base * 1.5 + 0.04, 0.7 * loud * texture(grain, at.yx * 0.21 + 0.4).b);

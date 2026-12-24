@@ -8,10 +8,10 @@ extends RefCounted
 const BRICKS: Array[Color] = [
 	Color("8e3427"),
 	Color("c8a04a"),
-	Color("3a5268"),
-	Color("667d55"),
-	Color("bdb59c"),
-	Color("5c485e")
+	Color("2f4f74"),
+	Color("5f8a50"),
+	Color("b8b7ae"),
+	Color("7b5480")
 ]
 const STUD_BOOST: Color = Color("a8502c")
 const STUD_SLOW: Color = Color("3f7288")
