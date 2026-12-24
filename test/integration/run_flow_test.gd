@@ -369,6 +369,8 @@ func test_clear_puts_every_brick_and_toy_back_into_the_box() -> void:
 
 func test_a_wave_without_a_new_bug_introduces_nobody() -> void:
 	var game: Game = _game(await _start())
+	# The rows of the table, without the cards of this seed.
+	game.sim.plan.evening = Evening.new()
 	game.sim.wave = 13
 	assert_int(game.sim.plan.new_kind(13)).is_equal(-1)
 	game.start_wave()
@@ -517,6 +519,8 @@ func test_stickers_leave_the_bugs_of_a_wave_big_in_portrait() -> void:
 	game.hud.layout(true)
 	for sticker: int in 6:
 		game.sim.stickers.append(sticker)
+	# The rows of the table: the last one has the most kinds of bugs.
+	game.sim.plan.evening = Evening.new()
 	game.sim.wave = 19
 	game.sim.phase = TdSim.Phase.WAVE
 	game.hud.refresh(game.sim)

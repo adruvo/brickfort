@@ -172,6 +172,7 @@ func test_a_moth_puts_the_best_toy_to_sleep_and_a_flick_wakes_it() -> void:
 	cheap.toy = ToyCatalog.Toy.DRUM
 	dear.toy = ToyCatalog.Toy.DRUM
 	_begin(sim)
+	assert_bool(sim.cards.act is MothsAct).is_true()
 	for tick: int in 30 * 20:
 		if dear.resting:
 			break
@@ -203,6 +204,7 @@ func test_moths_that_are_left_alone_fly_away() -> void:
 func test_nobody_overtakes_the_last_snail() -> void:
 	var sim: TdSim = _sim(CardCatalog.Card.QUEUE)
 	_begin(sim)
+	assert_bool(sim.cards.act is QueueAct).is_true()
 	for second: int in 40:
 		_run(sim, 1.0)
 		var last: float = -1.0

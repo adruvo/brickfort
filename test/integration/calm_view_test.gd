@@ -114,6 +114,8 @@ func test_every_door_says_how_many_bugs_still_come() -> void:
 	await runner.simulate_frames(3)
 	var game: Game = runner.scene()
 	game.sim.wave = 14
+	# Nothing is counted while two cards wait.
+	game.sim.cards.pick(game.sim, 0)
 	game.room.show_current_path()
 	await runner.simulate_frames(2)
 	var doors: EntryLayer = game.room.doors
@@ -138,6 +140,7 @@ func test_names_and_helpers_stand_beside_the_rug() -> void:
 		game.sim.stickers.append(sticker)
 	for wave: int in [1, 9, 14, 19]:
 		game.sim.wave = wave
+		game.sim.cards.pick(game.sim, 0)
 		game.hud.layout(false)
 		game.hud.refresh(game.sim)
 		await runner.simulate_frames(4)

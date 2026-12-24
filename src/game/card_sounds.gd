@@ -3,8 +3,9 @@ extends RefCounted
 ## The sounds of the cards of an evening and of the guests, made like all others (SfxVoice). Dry and
 ## small: wood, tin, paper, a low string.
 
-const SOFT: float = 0.4
-const NORMAL: float = 0.6
+## Loudest sample, on the scale of ToyRoomSounds: its normal and its loud one.
+const SOFT: float = 0.28
+const NORMAL: float = 0.45
 
 
 static func add(to: Dictionary[StringName, AudioStreamWAV]) -> void:

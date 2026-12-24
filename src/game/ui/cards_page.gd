@@ -9,6 +9,8 @@ const SLIDE: float = 0.34
 
 var _sim: TdSim
 var _icons: ToyIcons
+## The start button of the tray: it waits for the pick, and the way back to the cards lies on it.
+var _start: Control
 var _cards: Array[EveningCard] = []
 var _dim: ColorRect = ColorRect.new()
 var _table: VBoxContainer = VBoxContainer.new()
@@ -16,10 +18,11 @@ var _look: Button = Button.new()
 var _aside: bool = false
 
 
-static func create(sim: TdSim, icons: ToyIcons) -> CardsPage:
+static func create(sim: TdSim, icons: ToyIcons, start: Control) -> CardsPage:
 	var page: CardsPage = CardsPage.new()
 	page._sim = sim
 	page._icons = icons
+	page._start = start
 	return page
 
 
@@ -71,14 +74,10 @@ func _lay() -> void:
 		_cards.append(card)
 	_table.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_table.offset_bottom = -100.0
-	_look.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_look.offset_left = -210.0
-	_look.offset_right = 210.0
-	var edge: Vector4 = SafeArea.insets(self)
-	_look.offset_top = -96.0 - edge.w
-	_look.offset_bottom = -20.0 - edge.w
 	_look.add_theme_font_size_override("font_size", 36 if tall else 28)
-	_look.text = "CARDS_BACK" if _aside else "CARDS_LOOK"
+	_place_look()
+	# The tray turns with the screen, maybe after this page.
+	_place_look.call_deferred()
 	if not _aside:
 		UiOverlay.focus(_cards[0])
 		_deal.call_deferred()
@@ -94,9 +93,25 @@ func turn() -> void:
 	_table.visible = not _aside
 	_dim.visible = not _aside
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if _aside else Control.MOUSE_FILTER_STOP
-	_look.text = "CARDS_BACK" if _aside else "CARDS_LOOK"
+	_place_look()
 	if not _aside:
 		UiOverlay.focus(_cards[0])
+
+
+## Under the cards, or in the place of the start button while they are aside.
+func _place_look() -> void:
+	_look.text = "CARDS_BACK" if _aside else "CARDS_LOOK"
+	if _aside:
+		_look.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_look.global_position = _start.global_position
+		_look.size = _start.size
+		return
+	var edge: float = SafeArea.insets(self).w
+	_look.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_look.offset_left = -210.0
+	_look.offset_right = 210.0
+	_look.offset_top = -96.0 - edge
+	_look.offset_bottom = -20.0 - edge
 
 
 func is_aside() -> bool:

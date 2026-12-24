@@ -24,9 +24,9 @@ func offer() -> void:
 	if page != null or not sim.cards.is_open(sim):
 		return
 	_game.build.blocked = true
-	page = CardsPage.create(sim, _game.hud.icons())
+	page = CardsPage.create(sim, _game.hud.icons(), _game.hud.start_button)
 	page.picked.connect(_on_picked)
-	_game.hud.strip.modulate.a = 0.0
+	_hush(true)
 	GameSfx.play(&"card_deal", 0.0)
 	UiOverlay.open(_game.hud, page, _game)
 
@@ -34,13 +34,20 @@ func offer() -> void:
 func _on_picked(side: int) -> void:
 	page = null
 	_game.build.blocked = false
-	_game.hud.strip.modulate.a = 1.0
+	_hush(false)
 	if _game.sim.cards.pick(_game.sim, side):
 		GameSfx.play(&"card_pick", 0.0)
 	# The room gets what the card needs, and the run is saved with the pick.
 	_game.build.changed.emit()
 	_game.build.update_view()
 	UiOverlay.focus(_game.hud.first_focus())
+
+
+## The note of the wave and the keys of the rug say nothing while two cards wait.
+func _hush(quiet: bool) -> void:
+	var shown: float = 0.0 if quiet else 1.0
+	_game.hud.strip.modulate.a = shown
+	_game.hud.hints.get_parent_control().modulate.a = shown
 
 
 ## Says one wave ahead who will visit.

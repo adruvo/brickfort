@@ -162,6 +162,8 @@ func test_wave_strip_shows_bugs_and_stickers() -> void:
 	var game: Game = _game(runner)
 	assert_int(game.hud.strip.kind_count()).is_equal(1)
 	assert_int(game.hud.strip.sticker_count()).is_equal(0)
+	# The rows of the table, without the cards of this seed.
+	game.sim.plan.evening = Evening.new()
 	game.sim.wave = 10
 	game.sim.stickers.append(StickerCatalog.Sticker.GLITTER)
 	game.build.update_view()

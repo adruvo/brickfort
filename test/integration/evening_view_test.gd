@@ -71,6 +71,10 @@ func test_the_cards_can_be_pushed_aside_to_see_the_room() -> void:
 	page.turn()
 	assert_bool(page.card(0).is_visible_in_tree()).is_false()
 	assert_bool(game.build.blocked).is_true()
+	# The way back lies on the start button, which waits for the pick.
+	var back: Button = page.find_child("Look", false, false)
+	var start: Rect2 = game.hud.start_button.get_global_rect()
+	assert_bool(back.get_global_rect().grow(1.0).encloses(start)).is_true()
 	page.turn()
 	assert_bool(page.card(0).is_visible_in_tree()).is_true()
 	assert_bool(page.card(0).has_focus()).is_true()
