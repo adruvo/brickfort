@@ -63,7 +63,7 @@ func step(combat: TdCombat, enemies: TdEnemies) -> void:
 		_tracks_left -= 1
 		if enemies.tick % TRACK_EVERY == 0:
 			_paint_feet(enemies)
-	rolls.step(enemies)
+	rolls.step(enemies, _events)
 	if not _thrown.is_empty():
 		_catch(combat, enemies)
 	if not pots.cells.is_empty() or pots.rest > 0:

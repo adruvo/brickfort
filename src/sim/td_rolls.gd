@@ -13,6 +13,8 @@ var prev_y: PackedFloat32Array = PackedFloat32Array()
 
 var _damage: PackedFloat32Array = PackedFloat32Array()
 var _row: PackedInt32Array = PackedInt32Array()
+## Where each of them passed last: its trail is drawn from corner to corner.
+var _last: PackedVector2Array = PackedVector2Array()
 ## The cells each of them still rolls to, the next one first.
 var _ways: Array[PackedInt32Array] = []
 ## The bugs each of them hit, by the tick they were born.
@@ -27,6 +29,7 @@ func clear() -> void:
 	prev_y.clear()
 	_damage.clear()
 	_row.clear()
+	_last.clear()
 	_ways.clear()
 	_hit.clear()
 
@@ -39,16 +42,17 @@ func add(from: Vector2, way: PackedInt32Array, amount: float, row: int) -> void:
 	prev_y.append(from.y)
 	_damage.append(amount)
 	_row.append(row)
+	_last.append(from)
 	_ways.append(way)
 	_hit.append({})
 
 
-func step(enemies: TdEnemies) -> void:
+func step(enemies: TdEnemies, events: TdEvents) -> void:
 	var index: int = 0
 	while index < count:
 		prev_x[index] = x[index]
 		prev_y[index] = y[index]
-		if _roll(index):
+		if _roll(index, events):
 			_strike(enemies, index)
 			index += 1
 		else:
@@ -56,7 +60,7 @@ func step(enemies: TdEnemies) -> void:
 
 
 ## Returns false at the end of its way.
-func _roll(index: int) -> bool:
+func _roll(index: int, events: TdEvents) -> bool:
 	var left: float = PairCatalog.WHIP_SPEED * DT
 	while left > 0.0:
 		if _ways[index].is_empty():
@@ -74,6 +78,10 @@ func _roll(index: int) -> bool:
 			x[index] = here.x
 			y[index] = here.y
 			return true
+		var from: Vector2 = _last[index]
+		if from.distance_to(to) < 1.6:
+			events.push(TdEvents.Kind.ROLL, from.x, from.y, to.x, to.y)
+		_last[index] = to
 		x[index] = to.x
 		y[index] = to.y
 		left -= gap
@@ -101,5 +109,6 @@ func _drop(index: int) -> void:
 	prev_y.remove_at(index)
 	_damage.remove_at(index)
 	_row.remove_at(index)
+	_last.remove_at(index)
 	_ways.remove_at(index)
 	_hit.remove_at(index)

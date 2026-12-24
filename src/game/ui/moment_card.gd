@@ -78,6 +78,7 @@ func add_second(picture: Texture2D) -> void:
 	var other: TextureRect = _picture.duplicate()
 	other.texture = picture
 	other.position = _picture.position + Vector2(step, 0.0)
+	other.scale = Vector2.ONE
 	add_child(other)
 	for label: Label in [_title, _line]:
 		label.position.x += step

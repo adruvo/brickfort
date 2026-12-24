@@ -230,8 +230,9 @@ func test_a_top_whips_a_marble_around_the_corner() -> void:
 	assert_bool(_pairs.whip(_combat, _enemies, Vector2(5.5, 5.5), 20.0, 0)).is_true()
 	assert_int(_pairs.rolls.count).is_equal(1)
 	for tick: int in 60:
-		_pairs.rolls.step(_enemies)
+		_pairs.rolls.step(_enemies, _events)
 	assert_int(_pairs.rolls.count).is_equal(0)
+	assert_bool(_events.has_kind(TdEvents.Kind.ROLL)).is_true()
 	assert_float(_enemies.hp[far]).is_less(full)
 	# The top rests before it whips the next one.
 	assert_bool(_pairs.whip(_combat, _enemies, Vector2(5.5, 5.5), 20.0, 0)).is_false()

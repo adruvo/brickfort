@@ -1000,7 +1000,7 @@ PAIR_SPARK_TEXT,"The robot's beam jumps from one wet bug to the next, around cor
 PAIR_TRACK,The painted track,Farebná trať
 PAIR_TRACK_TEXT,"A train that rams a painted bug paints everybody on its way, and the way too.","Vláčik, ktorý vrazí do zafarbeného chrobáka, zafarbí všetkých po ceste, aj cestu."
 PAIR_POT,The fired pot,Vypálený hrniec
-PAIR_POT_TEXT,"The magnifier fires clay into a pot. It closes one of two ways for a while, on the last way it bursts into shards.","Lupa vypáli plastelínu na hrniec. Jednu z dvoch ciest na chvíľu zavrie, na poslednej ceste sa rozletí na črepy."
+PAIR_POT_TEXT,"The magnifier fires clay into a pot. It shuts one of two ways, on the last way it bursts.","Lupa vypáli plastelínu na hrniec. Zavrie jednu z dvoch ciest, na poslednej sa rozletí."
 PAIR_WHIP,The whip,Rozbeh
 PAIR_WHIP_TEXT,"A marble that lands by a spinning top rolls on along the way, around every corner.","Guľôčka, ktorá dopadne pri vĺčiku, sa kotúľa ďalej po ceste, za každý roh."
 PAIR_CATCH,The catch,Chyť ho

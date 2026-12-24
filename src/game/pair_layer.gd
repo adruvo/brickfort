@@ -7,7 +7,8 @@ const TRACKS: int = 80
 const POTS: int = 12
 const ROLLS: int = 24
 const SPARK: Color = Color("bfe4f2")
-const PAINTS: Array[Color] = [Color("eae0ca"), Color("a9552f"), Color("d4a64b")]
+const PAINTS: Array[Color] = [Color("2c7f7a"), Color("a9552f"), Color("d4a64b")]
+const STEEL: Color = Color("e6eef4")
 const POT: Color = Color("a4532f")
 const GLOW: Color = Color("ff9d4a")
 const FADE: float = 24.0
@@ -52,6 +53,9 @@ func play_event(fx: FxLayer, events: TdEvents, index: int) -> void:
 	match events.kind_at(index):
 		TdEvents.Kind.SPARK:
 			_spark(fx, RoomSpace.world(a, x, 0.55), RoomSpace.world(y, d, 0.55))
+		TdEvents.Kind.ROLL:
+			var from: Vector3 = RoomSpace.world(a, x, 0.2)
+			fx.streak(from, RoomSpace.world(y, d, 0.2), STEEL, 0.34, 0.34)
 		TdEvents.Kind.PAIR:
 			_happen(fx, int(a), Vector2(x, y), int(d))
 		TdEvents.Kind.POT:
@@ -78,17 +82,11 @@ func _happen(fx: FxLayer, pair: int, at: Vector2, how: int) -> void:
 			fx.ring(RoomSpace.world(at.x, at.y, 0.7), 1.0, GameColors.GOLD, 0.4)
 
 
-## Two crooked lines, a wide blue one and a thin white one, so it is no beam of the robot.
+## A crooked line with a bright core, and a star where it strikes: no beam of the robot is blue.
 static func _spark(fx: FxLayer, from: Vector3, to: Vector3) -> void:
-	var way: Vector3 = to - from
-	var side: Vector3 = way.cross(Vector3.UP).normalized() * 0.16
-	var knee: Vector3 = from + way * 0.45 + side + Vector3(0.0, 0.22, 0.0)
-	var elbow: Vector3 = from + way * 0.62 - side + Vector3(0.0, 0.1, 0.0)
-	var last: Vector3 = from
-	for point: Vector3 in [knee, elbow, to]:
-		fx.streak(last, point, Color("6fb3d2"), 0.26, 0.3, FxLayer.Shape.LIGHTNING)
-		fx.streak(last, point, SPARK, 0.1, 0.3, FxLayer.Shape.LIGHTNING)
-		last = point
+	fx.streak(from, to, Color("4aa8d8"), 0.3, 0.32, FxLayer.Shape.LIGHTNING)
+	fx.streak(from, to, SPARK, 0.07, 0.32, FxLayer.Shape.LASER)
+	fx.hit(to, 0.42, SPARK, FxLayer.Hit.SPARKS, 0.3)
 
 
 func _draw_tracks(pairs: TdPairs, tick: int) -> void:
@@ -132,8 +130,8 @@ func _draw_rolls(rolls: TdRolls, alpha: float, delta: float) -> void:
 	for index: int in many:
 		var from: Vector2 = Vector2(rolls.prev_x[index], rolls.prev_y[index])
 		var at: Vector2 = from.lerp(Vector2(rolls.x[index], rolls.y[index]), alpha)
-		var turn: Basis = Basis(Vector3(0.8, 0.0, 0.6), _turned).scaled(Vector3.ONE * 1.9)
-		_rolls.set_instance_transform(index, Transform3D(turn, RoomSpace.world(at.x, at.y, 0.26)))
+		var turn: Basis = Basis(Vector3(0.8, 0.0, 0.6), _turned).scaled(Vector3.ONE * 2.3)
+		_rolls.set_instance_transform(index, Transform3D(turn, RoomSpace.world(at.x, at.y, 0.3)))
 	_rolls.visible_instance_count = many
 
 

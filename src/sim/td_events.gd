@@ -45,6 +45,7 @@ enum Kind {
 	LAMP,  ## a = the half that is dark, 0 or 1, -1 when the light is back, b c = the moth
 	PAIR,  ## a = PairCatalog.Pair, b c = where two toys did something together, d = how strong
 	SPARK,  ## a b = from, c d = to: one jump of the spark between two wet bugs
+	ROLL,  ## a b = from, c d = to: a whipped marble rolled on by one cell
 	POT,  ## b c = a fired pot that burst, d = how far the shards fly
 }
 
