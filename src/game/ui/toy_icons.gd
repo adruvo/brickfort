@@ -3,7 +3,17 @@ extends Node
 ## Renders each toy and each bug once into a small texture for the HUD, so the icons are
 ## the real 3D models.
 
-const SIZE: int = 200
+const SIZE: int = 240
+## How far a toy turns to the side for its picture: long guns point at the viewer, so that the toy
+## and not its barrel fills the picture.
+const TURN: float = 0.7
+const TURNS: Dictionary[int, float] = {
+	ToyCatalog.Toy.SOLDIER: 0.34,
+	ToyCatalog.Toy.WATER: 0.95,
+	ToyCatalog.Toy.TRAIN: 0.8,
+}
+## Where the camera stands, seen from the middle of the thing.
+const EYE: Vector3 = Vector3(0.0, 2.1, 3.4)
 const LONG_FEELERS: Array[int] = [
 	EnemyCatalog.Kind.ROACH_KING,
 ]
@@ -17,10 +27,13 @@ func _ready() -> void:
 	GameMaterials.use(GameMaterials.NO_ROOM)
 	for toy: int in ToyCatalog.COUNT:
 		var model: Node3D = ToyLayer.build(toy, 0, GameMaterials.icon())
-		var toy_box: AABB = ToyLayer.head_mesh(toy, 0).get_aabb()
-		# Seen from a third above: the height counts whole, the depth a half.
-		var high: float = toy_box.end.y * 0.86 + toy_box.size.z * 0.5
-		_viewports.append(_render(model, maxf(high, 1.0) * 1.06, toy_box.end.y * 0.5))
+		var turn: float = TURNS.get(toy, TURN)
+		var seen: Rect2 = _seen([ToyLayer.base_mesh(toy, 0), ToyLayer.head_mesh(toy, 0)], turn)
+		# The picture is as big as the toy: moved so that the toy stands in its middle.
+		var view: Basis = Basis.looking_at(-EYE)
+		var middle: Vector2 = seen.get_center()
+		model.position = -(view.x * middle.x + view.y * middle.y)
+		_viewports.append(_render(model, maxf(seen.size.x, seen.size.y) * 1.03, 0.0, turn))
 	for kind: int in EnemyCatalog.COUNT:
 		var bug: MeshInstance3D = MeshInstance3D.new()
 		bug.mesh = EnemyModels.mesh(kind)
@@ -56,7 +69,25 @@ func bug_texture(kind: int) -> Texture2D:
 	return _bugs[kind].get_texture()
 
 
-func _render(model: Node3D, frame: float, middle: float) -> SubViewport:
+## What the camera sees of these meshes, turned around the upright axis: right and up from the
+## origin.
+static func _seen(meshes: Array[ArrayMesh], turn: float) -> Rect2:
+	var view: Basis = Basis.looking_at(-EYE)
+	var spin: Basis = Basis(Vector3.UP, turn)
+	var found: Rect2 = Rect2()
+	var first: bool = true
+	for mesh: ArrayMesh in meshes:
+		for surface: int in mesh.get_surface_count():
+			var corners: PackedVector3Array = mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for corner: Vector3 in corners:
+				var at: Vector3 = spin * corner
+				var spot: Vector2 = Vector2(at.dot(view.x), at.dot(view.y))
+				found = Rect2(spot, Vector2.ZERO) if first else found.expand(spot)
+				first = false
+	return found
+
+
+func _render(model: Node3D, frame: float, middle: float, turn: float = TURN) -> SubViewport:
 	var viewport: SubViewport = SubViewport.new()
 	viewport.size = Vector2i(SIZE, SIZE)
 	viewport.own_world_3d = true
@@ -64,12 +95,12 @@ func _render(model: Node3D, frame: float, middle: float) -> SubViewport:
 	viewport.msaa_3d = Viewport.MSAA_4X
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(viewport)
-	model.rotation.y = 0.7
+	model.rotation.y = turn
 	viewport.add_child(model)
 	var camera: Camera3D = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = frame
-	camera.position = Vector3(0.0, middle + 2.1, 3.4)
+	camera.position = EYE + Vector3(0.0, middle, 0.0)
 	viewport.add_child(camera)
 	camera.look_at(Vector3(0.0, middle, 0.0))
 	var sun: DirectionalLight3D = DirectionalLight3D.new()

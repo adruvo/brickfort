@@ -9,15 +9,16 @@ signal peeked(toy: int, by_keys: bool)
 
 const GAP: float = 10.0
 ## Tile heights by the number of rows, never under the 44 pixels of a finger on a phone. Up to FEW
-## toys have wide niches with their names beside the rug, more of them narrow ones without.
+## toys have wide niches with their names, more of them glass cases (ToyButton.plain).
 const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
-const TALL_ASPECT: float = 1.95
-const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 122.0]
+## More than FEW toys in portrait: two rows of glass cases, narrow and high, so the toys are large.
+const CASE_PORTRAIT: float = 188.0
+const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 136.0]
 const FEW: int = 8
 const FEW_LANDSCAPE: int = 6
 ## How much a tile beside the rug may grow into free room, by the number of rows.
-const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 12.0]
-const TILE_LEAST: float = 96.0
+const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 18.0]
+const TILE_LEAST: float = 112.0
 ## The tray beside the rug of a phone is wider (GameHud.tray_wide), its tiles as high as a finger.
 const TILE_LEAST_WIDE: float = 122.0
 ## 16:10 screens have this much more to share than 16:9.
@@ -70,11 +71,24 @@ func refresh(sim: TdSim, armed: int) -> void:
 		var locked: bool = not sim.setup.allows_toy(button.toy)
 		var left: int = sim.toys_left(button.toy)
 		var price: int = sim.toy_price(button.toy)
+		button.gift = left > 0 and not sim.plan.is_puzzle()
 		button.refresh(price, sim.can_afford(button.toy), locked, armed == button.toy, left)
 		button.visible = not locked
+		button.known = BuildTips.seen(known_hint(button.toy))
 		button.disabled = locked or sim.is_over()
 		count += int(not locked)
 	fit(count)
+
+
+## The mark in the save that a toy was built once.
+static func known_hint(toy: int) -> String:
+	return "built_%s" % ToyCatalog.IDS[toy]
+
+
+## A toy was built: nobody has to be told again how that works or what this one is called.
+static func remember(toy: int) -> void:
+	BuildTips.mark("toy")
+	BuildTips.mark(known_hint(toy))
 
 
 ## Columns and tile height, so that few toys are big and many still fit.
@@ -86,7 +100,7 @@ func fit(count: int) -> void:
 	if _portrait:
 		columns = clampi(count, 3, 5)
 		if count > 5:
-			columns = 4 if count <= FEW else (5 if _is_tall() else ceili(float(count) / 2.0))
+			columns = 4 if count <= FEW else ceili(float(count) / 2.0)
 	elif count > FEW_LANDSCAPE:
 		columns = 4 if count <= FEW else 5
 	elif boxed:
@@ -97,6 +111,8 @@ func fit(count: int) -> void:
 	rows = maxi(ceili(float(count) / float(columns)), 1)
 	if _portrait:
 		_high = TILE_PORTRAIT[mini(rows, TILE_PORTRAIT.size() - 1)]
+		if count > FEW:
+			_high = CASE_PORTRAIT
 	else:
 		_high = TILE_LANDSCAPE[mini(rows, TILE_LANDSCAPE.size() - 1)]
 		_high += clampf(get_viewport_rect().size.y - 1080.0, 0.0, TALLEST - 1080.0) / 10.0
@@ -107,11 +123,6 @@ func fit(count: int) -> void:
 ## The tray is as wide as that of a phone on its side (GameHud.tray_wide).
 func _is_wide() -> bool:
 	return get_viewport_rect().size.x - GameHud.ROOM_LEAST > GameHud.TRAY_WIDTH
-
-
-func _is_tall() -> bool:
-	var full: Vector2 = get_viewport_rect().size
-	return full.y >= full.x * TALL_ASPECT
 
 
 ## The height all rows take without growing.

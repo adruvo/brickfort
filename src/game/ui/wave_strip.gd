@@ -39,6 +39,8 @@ const LINE_GAP: float = 4.0
 const TOYS_WIDE: float = 0.33
 ## What the bugs carry: a picture with its name, on the small notes only the picture.
 const LOAD: float = 46.0
+## The title over the large pictures of a wave and the number under them.
+const WORDS_HIGH: float = 84.0
 const LOAD_GAP: float = 6.0
 
 ## The note beside the start button of portrait. Set by the HUD before refresh().
@@ -109,6 +111,12 @@ func refresh(
 	var known: bool = room.y >= 0.0 and room.x > 0.0
 	if known:
 		large = room.y >= ROOM_LARGE
+		if stacked and large:
+			# The list or the large pictures, over the luggage and the stickers.
+			var free: float = room.y - STEP - _below(sim, room.x)
+			large = free >= ROOM_LARGE - STEP
+			if not fighting:
+				large = large and _line_high(sim.plan.summary(sim.wave).size(), free) >= LINE_LEAST
 		big = large
 	if low:
 		large = false
@@ -148,12 +156,18 @@ func height_at(width: float) -> float:
 func comfort(sim: TdSim, width: float) -> float:
 	var lines: int = sim.plan.summary(sim.wave).size()
 	var high: float = STEP + 16.0 + HEAD_HIGH + float(lines) * (LINE_EASY + LINE_GAP)
+	return high + _below(sim, width)
+
+
+## The luggage and the stickers of this wave, under the bugs.
+static func _below(sim: TdSim, width: float) -> float:
+	var high: float = 0.0
 	if not LuggageCatalog.of_plan(sim.plan, sim.wave).is_empty():
 		high += LOAD + LOAD_GAP
 	var stickers: int = sim.stickers.size()
-	return (
-		high + (_rows_high(stickers, _badge_side(stickers), width) + 8.0 if stickers > 0 else 0.0)
-	)
+	if stickers > 0:
+		high += _rows_high(stickers, _badge_side(stickers), width) + 8.0
+	return high
 
 
 ## Number of bug kinds on show.
@@ -202,6 +216,9 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		side = BIG[mini(summary.size(), BIG.size() - 1)]
 		if stacked and summary.size() > 3:
 			side = minf(side, LARGE)
+		if stacked and space != Vector2.ZERO:
+			# As large as the title, the number, the luggage and the stickers leave it.
+			side = clampf(space.y - STEP - _below(sim, space.x) - WORDS_HIGH, LARGE, side)
 	if low:
 		side = LOW[mini(summary.size(), LOW.size() - 1)]
 		if not sim.stickers.is_empty():
@@ -218,8 +235,6 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 	# While a wave runs one look has to do: how many of whom are left.
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	var facts: bool = space != Vector2.ZERO and not fighting
-	if stacked and _line_high(summary.size(), _free_high(space)) < LINE_LEAST:
-		facts = false
 	_portrait_of = -1
 	if facts and stacked and summary.size() == 1 and _free_high(space) >= BugPortrait.LEAST:
 		_portrait_of = summary[0].x

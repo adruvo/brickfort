@@ -153,6 +153,29 @@ func test_the_tray_has_room_for_every_number_of_toys() -> void:
 	get_tree().root.size = before
 
 
+## A phone on its side has the least height: all toys, bricks, luggage and a row of stickers.
+func test_the_tray_of_a_phone_on_its_side_keeps_the_start_button() -> void:
+	var before: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(844, 390)
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(2)
+	var game: Game = runner.scene()
+	var hud: GameHud = game.hud
+	for wave: int in [1, 5, 8]:
+		game.sim.wave = wave
+		game.sim.dares.deal(game.sim)
+		game.sim.stickers.append(wave)
+		hud.refresh(game.sim)
+		await runner.simulate_frames(3)
+		hud.refresh(game.sim)
+		await runner.simulate_frames(3)
+		assert_bool(hud.offers.visible).is_true()
+		var end: float = hud.start_button.get_global_rect().end.y
+		assert_float(end).is_less_equal(hud.get_viewport_rect().size.y)
+	get_tree().root.size = before
+
+
 func test_the_news_of_a_wave_is_told_once() -> void:
 	var sim: TdSim = TdSim.new(3)
 	assert_array(Array(WaveNews.of(sim))).contains([tr("LOAD_BISCUIT_TEXT"), tr("TIP_FLICK")])

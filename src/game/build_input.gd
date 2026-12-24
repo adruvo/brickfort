@@ -514,7 +514,7 @@ func _buy_at(cell: Vector2i) -> void:
 	_note_bad = false
 	if sim.buy_toy(armed_toy, cell):
 		GameSfx.play(&"toy_place")
-		BuildTips.mark("toy")
+		ToyShop.remember(armed_toy)
 		_toy_known = true
 		cursor = cell
 		if not sim.can_afford(armed_toy):

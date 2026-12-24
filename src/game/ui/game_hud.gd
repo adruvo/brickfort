@@ -46,7 +46,7 @@ const GAP: float = ToyShop.GAP
 ## How long the lane tells about a tapped bug or sticker.
 const INFO_SECONDS: float = 5.0
 ## What the bugs of a wave keep of the tray while the tiles grow.
-const STRIP_ROOM: float = 330.0
+const STRIP_ROOM: float = 276.0
 ## Rows of stickers the note beside the start button holds, and what one more needs.
 const STICKERS_IN_ROW: int = 8
 const STICKER_ROW: float = 46.0
@@ -398,13 +398,18 @@ func _size_tray(sim: TdSim, boxed: bool) -> void:
 	high += (DareCard.HIGH + GAP) * float(sim.setup.dares)
 	if boxed:
 		high += PUZZLE_HIGH + GAP
-	high = minf(high, TRAY_HEIGHT_TALL if shop.rows > 2 else TRAY_HEIGHT)
+	high = minf(high, TRAY_HEIGHT_TALL if _shop_is_full() else TRAY_HEIGHT)
 	if is_equal_approx(high, _tray_high):
 		return
 	_tray_high = high
 	if _portrait:
 		_place_tray()
 		tray_changed.emit()
+
+
+## So many toys that their glass cases take a third of the tray.
+func _shop_is_full() -> bool:
+	return shop.rows > 2 or shop.least_height() > 2.0 * ToyShop.CASE_PORTRAIT
 
 
 func _column() -> BoxContainer:

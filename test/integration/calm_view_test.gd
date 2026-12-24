@@ -145,8 +145,8 @@ func test_names_and_helpers_stand_beside_the_rug() -> void:
 		await runner.simulate_frames(2)
 		assert_float(game.hud.tray_width()).is_less_equal(game.hud.tray_wide())
 		for button: ToyButton in game.hud.toy_buttons:
-			# Fourteen toys: pictures and prices, the card says the name.
-			assert_bool(button.shows_name()).is_false()
+			# Fourteen toys: each one says its name until it was built once.
+			assert_bool(button.shows_name()).is_true()
 		var kinds: int = game.sim.plan.summary(wave).size()
 		var facts: int = _count(game.hud.strip, "BugFacts") + _count(game.hud.strip, "BugPortrait")
 		assert_int(facts).is_equal(kinds)
@@ -156,6 +156,28 @@ func test_names_and_helpers_stand_beside_the_rug() -> void:
 		# A picture and at least two toys for every bug.
 		var pictures: int = game.hud.strip.find_children("*", "TextureRect", true, false).size()
 		assert_int(pictures).is_greater_equal(kinds * 3)
+
+
+## A toy that was built once keeps its name to itself until somebody asks for it.
+func test_a_known_toy_says_its_name_when_it_is_asked() -> void:
+	var button: ToyButton = auto_free(ToyButton.new())
+	add_child(button)
+	button.setup(ToyCatalog.Toy.ROBOT, null)
+	button.plain = true
+	button.size = Vector2(100.0, 180.0)
+	button.refresh(120, true, false, false)
+	assert_bool(button.shows_name()).is_true()
+	button.known = true
+	assert_bool(button.shows_name()).is_false()
+	button.grab_focus()
+	assert_bool(button.shows_name()).is_true()
+	button.release_focus()
+	assert_bool(button.shows_name()).is_false()
+	button.refresh(120, true, false, true)
+	assert_bool(button.shows_name()).is_true()
+	button.refresh(120, true, false, false)
+	ToyShop.remember(ToyCatalog.Toy.ROBOT)
+	assert_bool(BuildTips.seen(ToyShop.known_hint(ToyCatalog.Toy.ROBOT))).is_true()
 
 
 ## The tray of a puzzle box beside the rug: its task once, the bug with its trait and its helpers.
