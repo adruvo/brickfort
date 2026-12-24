@@ -291,3 +291,14 @@ func test_every_taste_picks_and_a_greedy_bot_takes_the_hard_card() -> void:
 			assert_bool(played.hard).is_true()
 		elif taste == TdBotCards.Taste.TIMID:
 			assert_bool(played.hard).is_false()
+
+
+func test_the_cards_are_gentler_in_a_room_that_was_never_won() -> void:
+	var known: Evening = TdSim.new(9, _setup(true)).plan.evening
+	var fresh: Evening = TdSim.new(9, _setup(false)).plan.evening
+	for wave: int in [7, 9, 10, 13]:
+		assert_int(fresh.card(wave).card).is_equal(known.card(wave).card)
+		assert_float(fresh.health(wave)).is_equal_approx(
+			known.health(wave) * Evening.NEW_ROOM, 0.001
+		)
+	assert_float(fresh.health(3)).is_equal(1.0)

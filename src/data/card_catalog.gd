@@ -69,7 +69,7 @@ const STAR: PackedInt32Array = [
 # The numbers of the rules, tuned with tools\balance.cmd cards.
 ## Health of the bugs that come with a card.
 const HEALTH: PackedFloat32Array = [
-	1.15, 2.1, 1.15, 1.6, 1.0, 2.0, 1.25, 0.95, 1.05, 1.2, 0.8, 1.5, 1.0
+	1.15, 1.85, 1.15, 1.6, 1.0, 1.9, 1.25, 0.95, 0.92, 1.2, 0.75, 1.5, 1.0
 ]
 ## Share of the budget of a wave that is spent on the crowd beside the bugs a card is about.
 const CROWD: PackedFloat32Array = [
@@ -94,8 +94,8 @@ const GIFTS: PackedInt32Array = [
 	Gift.NONE,
 	Gift.NONE,
 ]
-const COINS: float = 40.0
-const COINS_PER_WAVE: float = 6.0
+const COINS: float = 30.0
+const COINS_PER_WAVE: float = 5.0
 const LIVES: int = 2
 const BRICKS: int = 1
 

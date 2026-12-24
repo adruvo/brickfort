@@ -23,6 +23,9 @@ const NIGHT_CHOICE: int = 5
 const ENDLESS_EVERY: int = 4
 ## Early waves of a room that was won come from next door this often.
 const CHANGED_LESSON: float = 0.5
+## Health of the dealt waves in a room that was never won: somebody who still learns the toys has
+## enough to do with bugs that come in another order every time.
+const NEW_ROOM: float = 0.8
 
 var mode: Mode = Mode.RUN
 ## Wave to the side (0 or 1) the player took.
@@ -30,6 +33,7 @@ var picks: Dictionary[int, int] = {}
 
 var _seed: int = 0
 var _leg: int = 0
+var _eases: bool = false
 var _dealt: Dictionary[int, WaveCard] = {}
 var _tables: Dictionary[int, Array] = {}
 
@@ -48,6 +52,7 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 	elif plan.endless:
 		evening.mode = Mode.ENDLESS
 	else:
+		evening._eases = not knows_room
 		evening._deal_run(plan.room, plan.rung, knows_room)
 	return evening
 
@@ -81,7 +86,9 @@ func card(wave: int) -> WaveCard:
 ## More or less health of the bugs of a wave because of its card.
 func health(wave: int) -> float:
 	var played: WaveCard = card(wave)
-	return played.health() if played != null else 1.0
+	if played == null:
+		return 1.0
+	return played.health() * (NEW_ROOM if _eases else 1.0)
 
 
 ## A number that changes when another card is played in this wave, 0 without one: for views that
