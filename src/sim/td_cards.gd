@@ -74,11 +74,34 @@ func pick(sim: TdSim, side: int) -> bool:
 	return true
 
 
+## May the player shut one of the two holes now? Only the card with two doors allows it, for half of
+## its gift.
+func can_shut(sim: TdSim) -> bool:
+	if sim.phase != TdSim.Phase.BUILD or act.card == null:
+		return false
+	return act.card.card == CardCatalog.Card.TWO_DOORS
+
+
+## The hole that is shut in the wave that comes or runs, -1 for none.
+func shut_hole() -> int:
+	return act.card.shut if act.card != null else -1
+
+
+## Shuts a hole, or opens both with -1. As often as the player likes until the wave starts.
+func shut(sim: TdSim, hole: int) -> bool:
+	if not can_shut(sim) or hole < -1 or hole >= TdGrid.ENTRY_COUNT:
+		return false
+	act.card.shut_hole(hole)
+	return true
+
+
 ## How much of its gift a card gives in this run.
 static func amount(sim: TdSim, card: WaveCard) -> int:
+	@warning_ignore("integer_division")
+	var many: int = card.many if card.shut < 0 else maxi(card.many / 2, mini(card.many, 1))
 	if sim.setup.keepsake == KeepsakeCatalog.Keepsake.KEY:
-		return card.many * KeepsakeCatalog.KEY_GIFTS
-	return card.many
+		return many * KeepsakeCatalog.KEY_GIFTS
+	return many
 
 
 ## What a wave without a gift costs: only the skeleton key asks for it.
@@ -110,10 +133,13 @@ func pay(sim: TdSim) -> void:
 
 
 func to_dict(sim: TdSim) -> Dictionary:
-	return {"picks": sim.plan.evening.to_list(), "kept": kept}
+	return {"picks": sim.plan.evening.to_list(), "kept": kept, "shut": shut_hole()}
 
 
 func load_dict(sim: TdSim, data: Dictionary) -> void:
 	kept = maxi(SimJson.int_of(data.get("kept")), 0)
 	sim.plan.evening.load_list(SimJson.array_of(data.get("picks")))
 	lay(sim)
+	var hole: int = SimJson.int_of(data.get("shut", -1))
+	if act.card != null and act.card.card == CardCatalog.Card.TWO_DOORS:
+		act.card.shut_hole(clampi(hole, -1, TdGrid.ENTRY_COUNT - 1))

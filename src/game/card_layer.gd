@@ -76,13 +76,21 @@ func sync(sim: TdSim) -> void:
 		_lay_tunnel(_act as TunnelAct)
 	elif _act is LocksmithAct:
 		var smith: LocksmithAct = _act
+		_lock_up(sim, smith.locked_hole())
 		_lock.visible = not smith.is_open
-		_lock.position = _at(TdAct.outside(sim.grid, smith.locked_hole()), 0.0)
-		var out: Vector2i = RoomCatalog.outside(sim.grid.entries[smith.locked_hole()])
-		_lock.basis = Basis.looking_at(Vector3(float(out.x), 0.0, float(out.y)), Vector3.UP)
-		_padlock.position = _lock.position + Vector3(0.0, 0.75, 0.0)
-		_face_player(_padlock)
 		_lay_dots(smith.way)
+	elif sim.cards.shut_hole() >= 0:
+		_lock_up(sim, sim.cards.shut_hole())
+
+
+## Hangs the bar and the padlock before a hole.
+func _lock_up(sim: TdSim, hole: int) -> void:
+	_lock.visible = true
+	_lock.position = _at(TdAct.outside(sim.grid, hole), 0.0)
+	var out: Vector2i = RoomCatalog.outside(sim.grid.entries[hole])
+	_lock.basis = Basis.looking_at(Vector3(float(out.x), 0.0, float(out.y)), Vector3.UP)
+	_padlock.position = _lock.position + Vector3(0.0, 0.75, 0.0)
+	_face_player(_padlock)
 
 
 ## Writes the dark into the map of the room, blue. Returns false when it stayed as it was.

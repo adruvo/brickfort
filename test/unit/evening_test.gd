@@ -229,7 +229,8 @@ func test_a_run_in_the_middle_of_its_cards_survives_saving() -> void:
 
 
 func test_a_long_night_has_one_choice_in_every_room() -> void:
-	var firsts: Array[int] = []
+	var seen: Array[int] = []
+	var tables: Array[Array] = []
 	for leg: int in NightCatalog.ROOMS:
 		var evening: Evening = Evening.deal(NightPlan.of(4711, 1, leg), 99, true)
 		var open: Array[int] = []
@@ -239,9 +240,11 @@ func test_a_long_night_has_one_choice_in_every_room() -> void:
 		assert_array(open).is_equal([Evening.NIGHT_CHOICE])
 		var table: Array[WaveCard] = evening.table(Evening.NIGHT_CHOICE)
 		assert_int(table[0].gift).is_not_equal(table[1].gift)
-		firsts.append(table[0].card)
-	for card: int in firsts:
-		assert_int(firsts.count(card)).is_equal(1)
+		tables.append([table[0].card, table[1].card])
+		seen.append_array([table[0].card, table[1].card])
+	# Every room has a card that no other room has.
+	for cards: Array in tables:
+		assert_int(mini(seen.count(cards[0]), seen.count(cards[1]))).is_equal(1)
 
 
 func test_an_endless_run_may_always_leave_the_wave_as_it_is() -> void:
@@ -302,3 +305,84 @@ func test_the_cards_are_gentler_in_a_room_that_was_never_won() -> void:
 			known.health(wave) * Evening.NEW_ROOM, 0.001
 		)
 	assert_float(fresh.health(3)).is_equal(1.0)
+
+
+func test_a_room_that_was_never_won_has_one_hard_card_and_late() -> void:
+	for run_seed: int in 40:
+		var evening: Evening = _evening(run_seed, BEDROOM, 0, false)
+		var hard: int = 0
+		for wave: int in Evening.CHOICES:
+			var table: Array[WaveCard] = evening.table(wave)
+			assert_int(table[0].gift).is_not_equal(table[1].gift)
+			for one: WaveCard in table:
+				if one.hard:
+					hard += 1
+					assert_array(Array(Evening.FIRST_HARD)).contains([wave])
+		assert_int(hard).is_equal(1)
+
+
+func test_the_plainer_card_lies_first() -> void:
+	for run_seed: int in 40:
+		for knows: bool in [true, false]:
+			var evening: Evening = _evening(run_seed, BEDROOM, 0, knows)
+			for wave: int in Evening.CHOICES:
+				var table: Array[WaveCard] = evening.table(wave)
+				assert_bool(table[0].hard).is_false()
+				if table[1].card == CardCatalog.Card.CROWD:
+					assert_bool(table[1].hard).is_true()
+
+
+func test_one_of_two_doors_can_be_shut_for_half_the_gift() -> void:
+	for rung: int in [0, 3, 6]:
+		var dealt: WaveCard = WaveCard.special(CardCatalog.Card.TWO_DOORS, WaveCard.new(), 0)
+		dealt.gift = CardCatalog.Gift.LIVES
+		dealt.many = 4
+		var setup: RunSetup = RunSetup.everything()
+		var sim: TdSim = TdSim.new(5, setup, BEDROOM, rung)
+		sim.plan.evening = Evening.new()
+		sim.plan.evening._dealt[9] = dealt
+		sim.wave = 9
+		sim.cards.lay(sim)
+		var many: int = sim.plan.enemy_count(9)
+		var mark: int = sim.plan.evening.mark(9)
+		assert_bool(sim.entry_active(0) and sim.entry_active(1)).is_true()
+		for hole: int in TdGrid.ENTRY_COUNT:
+			assert_bool(sim.cards.shut(sim, hole)).is_true()
+			assert_bool(sim.entry_active(hole)).is_false()
+			assert_bool(sim.entry_active(1 - hole)).is_true()
+			assert_int(sim.plan.enemy_count(9)).is_equal(many)
+			assert_int(TdCards.amount(sim, dealt)).is_equal(2)
+			assert_int(sim.plan.evening.mark(9)).is_not_equal(mark)
+		assert_bool(sim.cards.shut(sim, -1)).is_true()
+		assert_int(TdCards.amount(sim, dealt)).is_equal(4)
+		sim.cards.shut(sim, 1)
+		var lives: int = sim.lives
+		_clear(sim, true)
+		assert_int(sim.lives).is_equal(lives + 2)
+
+
+func test_no_hole_is_shut_without_the_card_or_in_a_wave() -> void:
+	var crowd: TdSim = _with(WaveCard.special(CardCatalog.Card.QUEUE, WaveCard.new(), 0))
+	assert_bool(crowd.cards.shut(crowd, 0)).is_false()
+	var sim: TdSim = _with(WaveCard.special(CardCatalog.Card.TWO_DOORS, WaveCard.new(), 0))
+	assert_bool(sim.cards.shut(sim, 2)).is_false()
+	sim.start_wave()
+	assert_bool(sim.cards.shut(sim, 0)).is_false()
+
+
+func test_a_shut_hole_is_in_the_saved_run() -> void:
+	for run_seed: int in 60:
+		var sim: TdSim = TdSim.new(run_seed, _setup())
+		for wave: int in Evening.CHOICES:
+			for side: int in 2:
+				if sim.plan.evening.table(wave)[side].card != CardCatalog.Card.TWO_DOORS:
+					continue
+				sim.wave = wave
+				sim.sticker_offer.clear()
+				assert_bool(sim.cards.pick(sim, side)).is_true()
+				assert_bool(sim.cards.shut(sim, 1)).is_true()
+				var again: TdSim = TdSim.from_dict(sim.to_dict())
+				assert_int(again.cards.shut_hole()).is_equal(1)
+				assert_bool(again.entry_active(1)).is_false()
+				return
+	fail("no run had two doors")

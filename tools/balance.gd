@@ -10,6 +10,7 @@ extends SceneTree
 ## table (no cards: the waves as they stand in the table), learning (the room was never won),
 ## judge | greedy | timid (how the bot picks a card, a coin by default),
 ## cards (what became of every card, over all cells of the call),
+## guest-CARD (every run has this guest, all else the same: guest-weaver),
 ## with-KEEPSAKE,
 ## night-N (the whole long night N, five rooms with a suitcase between them),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
@@ -251,6 +252,7 @@ func _run(index: int) -> void:
 	bot.random_stickers = _options.has("stickers")
 	bot.flicks = _options.has("flicks")
 	bot.cards.taste = _taste()
+	_invite(sim)
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:
@@ -282,6 +284,14 @@ func _run(index: int) -> void:
 			]
 		),
 	}
+
+
+## Puts the guest that is measured in the place of the one that was dealt.
+func _invite(sim: TdSim) -> void:
+	var guest: Vector2i = sim.plan.evening.guest()
+	for card: int in CardCatalog.GUESTS:
+		if guest.x >= 0 and _options.has("guest-%s" % CardCatalog.IDS[card]):
+			sim.plan.evening.card(guest.y).card = card
 
 
 func _taste() -> TdBotCards.Taste:

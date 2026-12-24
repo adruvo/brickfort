@@ -80,6 +80,40 @@ func test_the_cards_can_be_pushed_aside_to_see_the_room() -> void:
 	assert_bool(page.card(0).has_focus()).is_true()
 
 
+## Two doors: a button beside the start button shuts a hole, by mouse, keys and pad alike.
+func test_a_button_shuts_a_hole_and_opens_it_again() -> void:
+	RunRequest.forced_seed = RUN_SEED
+	var runner: GdUnitSceneRunner = scene_runner(GAME)
+	await runner.simulate_frames(3)
+	var game: Game = runner.scene()
+	var holes: HoleButton = game.hud.find_child("Holes", true, false)
+	assert_bool(holes.is_visible_in_tree()).is_false()
+	game.sim.wave = 9
+	game.sim.plan.evening._dealt[9] = WaveCard.special(
+		CardCatalog.Card.TWO_DOORS, WaveCard.new(), 0
+	)
+	game.sim.cards.lay(game.sim)
+	game.build.update_view()
+	await runner.simulate_frames(3)
+	assert_bool(holes.is_visible_in_tree()).is_true()
+	var doors: EntryLayer = game.room.doors
+	for portrait: bool in [false, true]:
+		game.hud.layout(portrait)
+		for hole: int in [0, 1, -1]:
+			UiOverlay.focus(holes)
+			await runner.simulate_frames(1)
+			runner.simulate_key_pressed(KEY_ENTER)
+			await runner.await_input_processed()
+			await runner.simulate_frames(3)
+			assert_int(game.sim.cards.shut_hole()).is_equal(hole)
+			assert_array(doors.shown()).is_equal([0, 1] if hole < 0 else [1 - hole])
+			assert_bool(holes.has_focus()).is_true()
+			assert_bool(game.hud.start_button.size.x >= 250.0).is_true()
+	assert_bool(game.sim.start_wave()).is_true()
+	await runner.simulate_frames(3)
+	assert_bool(holes.is_visible_in_tree()).is_false()
+
+
 ## Every card in both languages: nothing is cut off, on a wide and on a tall screen.
 func test_every_card_has_room_for_its_words() -> void:
 	var icons: ToyIcons = auto_free(ToyIcons.new())

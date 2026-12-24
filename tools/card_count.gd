@@ -14,6 +14,7 @@ var _tried: Dictionary[Vector2i, Vector4i] = {}
 ## By card: waves it was played in the runs themselves, lives lost there.
 var _lost: Dictionary[int, Vector2i] = {}
 var _runs: Vector2i = Vector2i.ZERO
+var _doors: Vector2i = Vector2i.ZERO
 
 
 func count(results: Array[Dictionary]) -> void:
@@ -22,6 +23,7 @@ func count(results: Array[Dictionary]) -> void:
 		var bot: TdBotCards = result["cards"]
 		var won: int = int(is_same(result["won"], true))
 		_runs += Vector2i(1, won)
+		_doors += bot.doors
 		var seen: Dictionary[int, bool] = {}
 		var after: PackedInt32Array = result["after"]
 		for one: Vector2i in bot.played:
@@ -47,6 +49,7 @@ func count(results: Array[Dictionary]) -> void:
 func print_all() -> void:
 	print("-- cards: runs %d, won %d%%" % [_runs.x, _share(_runs)])
 	print("   hard card taken %d%%, easy card %d%%" % [_turned(_sides[0]), _turned(_sides[1])])
+	print("   two doors: a hole shut in %d%% of %d waves" % [_share(_doors), _doors.x])
 	for card: int in CardCatalog.COUNT:
 		var line: String = "   %-11s" % CardCatalog.IDS[card]
 		var had: Vector2i = _with.get(card, Vector2i.ZERO)

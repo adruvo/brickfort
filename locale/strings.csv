@@ -942,7 +942,10 @@ CARD_MOTHS_TEXT,Moths sit on your best toys and put them to sleep. A shot or a f
 CARD_QUEUE,The queue,Rad
 CARD_QUEUE_TEXT,"Snails in front, roaches behind. When the last snail falls, the rest runs.","Vpredu slimáky, za nimi šváby. Keď padne posledný slimák, ostatní sa rozbehnú."
 CARD_TWO_DOORS,Two doors,Dvoje dvere
-CARD_TWO_DOORS_TEXT,"The wave comes out of both holes at once, half and half.","Vlna vyjde naraz z oboch dier, z každej polovica."
+CARD_TWO_DOORS_TEXT,"The wave comes out of both holes at once. You may shut one, for half the gift.","Vlna vyjde naraz z oboch dier. Jednu môžeš zamknúť, za polovicu darčeka."
+HOLE_SHUT,"Shut a hole, half the gift","Zamknúť dieru, pol darčeka"
+HOLE_OTHER,Shut the other hole,Zamknúť druhú dieru
+HOLE_OPEN,Open both holes,Otvoriť obe diery
 CARD_TUNNEL,The tunnel,Tunel
 CARD_TUNNEL_TEXT,A mole cricket digs a short cut between two marks. Pop it and the tunnel falls in.,Krtonôžka vyhrabe skratku medzi dvoma značkami. Poraz ju a tunel sa zasype.
 CARD_LIGHTS_OUT,Lights out,Zhasnuté

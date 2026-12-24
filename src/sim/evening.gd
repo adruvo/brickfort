@@ -23,9 +23,12 @@ const NIGHT_CHOICE: int = 5
 const ENDLESS_EVERY: int = 4
 ## Early waves of a room that was won come from next door this often.
 const CHANGED_LESSON: float = 0.5
+## In a room that was never won a run has one hard card, before one of these waves. All other tables
+## have two plain ones.
+const FIRST_HARD: PackedInt32Array = [14, 17]
 ## Health of the dealt waves in a room that was never won: somebody who still learns the toys has
 ## enough to do with bugs that come in another order every time.
-const NEW_ROOM: float = 0.8
+const NEW_ROOM: float = 0.75
 
 var mode: Mode = Mode.RUN
 ## Wave to the side (0 or 1) the player took.
@@ -95,7 +98,9 @@ func health(wave: int) -> float:
 ## keep what they showed.
 func mark(wave: int) -> int:
 	var played: WaveCard = card(wave)
-	return played.card * 1000 + played.room * 100 + played.row + 1 if played != null else 0
+	if played == null:
+		return 0
+	return ((played.shut + 1) * 100 + played.card) * 1000 + played.room * 100 + played.row + 1
 
 
 func pick(wave: int, side: int) -> bool:
@@ -128,9 +133,13 @@ func _deal_run(room: int, rung: int, knows_room: bool) -> void:
 	# Two tables with two special cards, two where one of them is only a crowd.
 	var plain: Array[int] = [0, 0, 1, 1]
 	rng.shuffle(plain)
+	var only_hard: int = 0 if knows_room else FIRST_HARD[rng.pick_index(FIRST_HARD.size())]
 	for index: int in CHOICES.size():
 		var wave: int = CHOICES[index]
-		_tables[wave] = _lay(specials, plain[index] != 0, crowds, wave, room, rng)
+		var cards: Array[WaveCard] = _lay(specials, plain[index] != 0, crowds, wave, room, rng)
+		var hard: int = rng.range_int(0, 1)
+		_give_gifts(cards, wave, hard if only_hard in [0, wave] else -1, rng)
+		_tables[wave] = _in_order(cards)
 	for wave: int in range(FIRST_WAVE, LAST_WAVE + 1):
 		if CHOICES.has(wave):
 			continue
@@ -145,7 +154,7 @@ func _deal_run(room: int, rung: int, knows_room: bool) -> void:
 			_dealt[wave] = WaveCard.crowd(next_door(room), wave)
 
 
-## Two cards with different gifts for a wave, one of them the hard one.
+## Two cards with different gifts for a wave.
 func _lay(
 	specials: Array[int],
 	with_crowd: bool,
@@ -166,12 +175,19 @@ func _lay(
 				break
 		specials.erase(second)
 	cards.append(WaveCard.special(second, _take(crowds, wave, room), rng.range_int(0, 1)))
-	_give_gifts(cards, wave, rng.range_int(0, 1), rng)
-	if rng.chance(0.5):
+	return cards
+
+
+## The plainer card lies first, where the focus is: nobody gets the hard one by pressing the button
+## once too often.
+static func _in_order(cards: Array[WaveCard]) -> Array[WaveCard]:
+	var crowd_last: bool = cards[1].card == CardCatalog.Card.CROWD and not cards[1].hard
+	if cards[0].hard or crowd_last:
 		cards.reverse()
 	return cards
 
 
+## hard: the side of the hard card, -1 for none.
 func _give_gifts(cards: Array[WaveCard], wave: int, hard: int, rng: SimRng) -> void:
 	for index: int in cards.size():
 		var dealt: WaveCard = cards[index]
@@ -223,7 +239,7 @@ func _night_table() -> Array[WaveCard]:
 			second = special
 	cards.append(WaveCard.special(second, as_it_is, rng.range_int(0, 1)))
 	_give_gifts(cards, NightCatalog.FROM_WAVE[_leg] + NIGHT_CHOICE - 1, _leg % 2, rng)
-	return cards
+	return _in_order(cards)
 
 
 static func _is_endless_choice(wave: int) -> bool:

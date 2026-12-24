@@ -22,6 +22,9 @@ var hard: bool = false
 ## CardCatalog.Gift and how much of it.
 var gift: int = CardCatalog.Gift.NONE
 var many: int = 0
+## The hole the player shut for this wave (CardCatalog.Card.TWO_DOORS), -1 for none. Set it with
+## shut_hole().
+var shut: int = -1
 
 ## The rows once they are made: the HUD asks for them in every frame.
 var _rows: Array = []
@@ -42,20 +45,29 @@ static func special(of: int, base: WaveCard, from_door: int) -> WaveCard:
 	return dealt
 
 
+## Everybody comes out of the other hole then. -1 opens both again.
+func shut_hole(hole: int) -> void:
+	shut = hole
+	_rows_rung = -1
+
+
 func health() -> float:
 	return CardCatalog.HEALTH[card] * (CardCatalog.HARD_HEALTH if hard else 1.0)
 
 
 ## Does the ladder open the second hole for this card too (LadderCatalog.Step.OPEN_DOORS)?
 func may_split() -> bool:
-	return not (
-		[
-			CardCatalog.Card.PARADE,
-			CardCatalog.Card.QUEUE,
-			CardCatalog.Card.LOCKSMITH,
-			CardCatalog.Card.WEAVER,
-		]
-		. has(card)
+	return (
+		shut < 0
+		and not (
+			[
+				CardCatalog.Card.PARADE,
+				CardCatalog.Card.QUEUE,
+				CardCatalog.Card.LOCKSMITH,
+				CardCatalog.Card.WEAVER,
+			]
+			. has(card)
+		)
 	)
 
 
@@ -95,7 +107,7 @@ func _made(base: Array, rung: int) -> Array:
 				_line(ROACH, budget * 0.6, 12.0, 6.0, door),
 			]
 		CardCatalog.Card.TWO_DOORS:
-			rows = _halves(others)
+			rows = _halves(others) if shut < 0 else _through(others, 1 - shut)
 		CardCatalog.Card.TUNNEL:
 			rows += [[EnemyCatalog.Kind.MOLE, 1, 1.0, 0.0, door]]
 		CardCatalog.Card.LOCKSMITH:

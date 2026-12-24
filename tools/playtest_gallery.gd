@@ -10,6 +10,7 @@ extends PlaytestHands
 ##   tools\autoplay.cmd 390x844 gallerycrowd     every bug in its thickest wave
 ##   tools\autoplay.cmd 1920x1080 filmlong      heavy waves at 1x and 3x: start, middle and end
 ##   tools\autoplay.cmd 390x844 evening         the two cards before a wave
+##   tools\autoplay.cmd 390x844 cardpages-sk    all eight special cards, and a hole that is shut
 ##   tools\autoplay.cmd 1920x1080 acts          every special card and guest in its wave
 ##   tools\autoplay.cmd 390x844 cards           what a toy is, before it costs: touch, mouse, pad
 
@@ -282,6 +283,41 @@ func _gallery_evening() -> void:
 		_expect(not game.sim.cards.is_open(game.sim), "a click takes a card")
 		_expect(game.sim.plan.evening.picks[wave] == 1, "it is the card that was clicked")
 		await _shot("choice_%d_picked" % wave)
+
+
+## All eight special cards, each once as the hard one, and two doors with both open and with either
+## one shut.
+func _gallery_card_pages() -> void:
+	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	_know_everything()
+	var game: Game = await _evening_game(RoomCatalog.Room.BEDROOM, 8)
+	if game == null:
+		return
+	for index: int in CardCatalog.SPECIALS.size():
+		var other: int = (index + 3) % CardCatalog.SPECIALS.size()
+		var cards: Array[WaveCard] = []
+		for card: int in [CardCatalog.SPECIALS[index], CardCatalog.SPECIALS[other]]:
+			var dealt: WaveCard = WaveCard.special(card, WaveCard.new(), 0)
+			dealt.hard = not cards.is_empty()
+			dealt.gift = CardCatalog.GIFTS[card]
+			dealt.many = CardCatalog.amount(dealt.gift, 17, dealt.hard)
+			cards.append(dealt)
+		game.sim.plan.evening._tables[game.sim.wave] = cards
+		game.evening.offer()
+		await _wait(1.0)
+		await _shot("page_%s" % CardCatalog.IDS[cards[1].card])
+		UiOverlay.close(game.evening.page)
+		game.evening.page = null
+		await _wait(0.3)
+	game = await _evening_game(RoomCatalog.Room.BEDROOM, 9)
+	_lay_act(game, CardCatalog.Card.TWO_DOORS)
+	await _wait(1.0)
+	await _shot("doors_open")
+	for hole: int in [0, 1, -1]:
+		await _press("Holes")
+		await _wait(0.8)
+		_expect(game.sim.cards.shut_hole() == hole, "the button turns to hole %d" % hole)
+		await _shot("doors_shut_%d" % (hole + 1))
 
 
 ## Every special card and guest: how its wave looks while it is built for, and three moments of it.

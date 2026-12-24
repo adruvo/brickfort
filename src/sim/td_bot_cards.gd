@@ -5,6 +5,8 @@ extends RefCounted
 ## JUDGE   plays the wave with either card on a copy of the run and takes the one that ends better.
 ##         Nobody judges that well, but a careful player comes close to it.
 ## BLIND   flips a coin. GREEDY takes the greater gift, TIMID the easier card.
+## With two doors the judge tries it with both open and with either one shut, the coin decides, the
+## timid one shuts the hole with the shorter way and the greedy one none.
 
 enum Taste { JUDGE, BLIND, GREEDY, TIMID }
 
@@ -23,6 +25,8 @@ var offered: Array[Vector2i] = []
 var sides: Array[Vector2i] = [Vector2i.ZERO, Vector2i.ZERO]
 ## What the judge saw, one entry for every card it tried: [card, hard, lives lost, gift kept, died].
 var tried: Array[PackedInt32Array] = []
+## Waves with two doors, and in how many of them a hole was shut.
+var doors: Vector2i = Vector2i.ZERO
 ## Cards of the run in the order they were played, guests and crowds too: [wave, card].
 var played: Array[Vector2i] = []
 
@@ -44,6 +48,9 @@ func pick(bot: TdBot, sim: TdSim) -> void:
 			offered[table[index].card] += one
 			sides[0 if table[index].hard else 1] += one
 		sim.cards.pick(sim, side)
+	if sim.cards.can_shut(sim):
+		sim.cards.shut(sim, _hole(bot, sim))
+		doors += Vector2i(1, int(sim.cards.shut_hole() >= 0))
 	var card: WaveCard = sim.plan.evening.card(sim.wave)
 	if card != null:
 		played.append(Vector2i(sim.wave, card.card))
@@ -64,11 +71,33 @@ func _choose(bot: TdBot, sim: TdSim, table: Array[WaveCard]) -> int:
 	return _rng.range_int(0, 1)
 
 
-## How the wave ends with this card, in coins.
-func _worth(bot: TdBot, sim: TdSim, side: int) -> float:
+## The hole to shut, -1 for none.
+func _hole(bot: TdBot, sim: TdSim) -> int:
+	match taste:
+		Taste.GREEDY:
+			return -1
+		Taste.TIMID:
+			return 0 if sim.grid.path_length(0) < sim.grid.path_length(1) else 1
+		Taste.JUDGE:
+			var best: int = -1
+			var most: float = _worth(bot, sim, -1)
+			for hole: int in TdGrid.ENTRY_COUNT:
+				var worth: float = _worth(bot, sim, -1, hole)
+				if worth > most:
+					most = worth
+					best = hole
+			return best
+	return _rng.range_int(0, TdGrid.ENTRY_COUNT) - 1
+
+
+## How the wave ends with this card, in coins. side -1: the card is picked already. hole: this one
+## is shut.
+func _worth(bot: TdBot, sim: TdSim, side: int, hole: int = -1) -> float:
 	var copy: TdSim = TdSim.from_dict(sim.to_dict())
-	if copy == null or not copy.cards.pick(copy, side):
+	if copy == null or (side >= 0 and not copy.cards.pick(copy, side)):
 		return DEAD
+	if side < 0:
+		copy.cards.shut(copy, hole)
 	var card: WaveCard = copy.plan.evening.card(copy.wave)
 	var hand: TdBot = bot.twin()
 	hand.play_build(copy)
@@ -86,7 +115,8 @@ func _worth(bot: TdBot, sim: TdSim, side: int) -> float:
 	var gained: int = copy.lives - lives
 	if card.gift == CardCatalog.Gift.LIVES and kept:
 		gained -= copy.cards.paid.z
-	tried.append(PackedInt32Array([card.card, int(card.hard), -gained, int(kept), int(died)]))
+	if side >= 0:
+		tried.append(PackedInt32Array([card.card, int(card.hard), -gained, int(kept), int(died)]))
 	if died:
 		return DEAD
 	var worth: float = float(copy.coins_earned - coins)

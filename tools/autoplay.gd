@@ -86,6 +86,8 @@ func _ready() -> void:
 		await _gallery_cards()
 	elif argument == "evening":
 		await _gallery_evening()
+	elif argument == "cardpages":
+		await _gallery_card_pages()
 	elif argument == "filmcards":
 		await _film_evening()
 	elif argument == "acts":

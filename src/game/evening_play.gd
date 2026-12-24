@@ -11,11 +11,16 @@ const TOAST: float = 3.0
 var page: CardsPage
 
 var _game: Game
+var _holes: HoleButton = HoleButton.new()
 var _march: float = 0.0
 
 
 func bind(game: Game) -> void:
 	_game = game
+	var start: Button = game.hud.start_button
+	start.add_sibling(_holes)
+	start.get_parent().move_child(_holes, start.get_index())
+	_holes.pressed.connect(_turn_holes)
 
 
 ## Lays the cards on the table when the wave that comes has a choice.
@@ -59,8 +64,19 @@ func announce() -> void:
 		_game.hud.banner(tr("TOAST_GUEST").format({"wave": guest.y, "name": name_text}), 5.0)
 
 
+func _turn_holes() -> void:
+	if not _game.sim.cards.shut(_game.sim, HoleButton.next(_game.sim)):
+		return
+	GameSfx.play(&"lock_open", 0.0)
+	_game.build.changed.emit()
+	_game.build.update_view()
+
+
 func _process(delta: float) -> void:
-	if _game == null or _game.sim.phase != TdSim.Phase.WAVE:
+	if _game == null or _game.sim == null:
+		return
+	_holes.refresh(_game.sim, not _game.hud.placing and _game.hud.selected == null)
+	if _game.sim.phase != TdSim.Phase.WAVE:
 		return
 	var parade: ParadeAct = _game.sim.cards.act as ParadeAct
 	if parade == null or not parade.beats:
