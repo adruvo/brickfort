@@ -74,6 +74,8 @@ var _aspect: float = 1.0
 var _calm: float = 0.0
 ## Share of the step back that the toys on the rug ask for.
 var _crowd: float = HUSH_LEAST
+## What the shaders were told last: every word to them costs a frame a little.
+var _quiet: float = -1.0
 var _sun: DirectionalLight3D = DirectionalLight3D.new()
 var _environment: Environment = Environment.new()
 var _watch_turn: int = 0
@@ -402,9 +404,12 @@ func hush(delta: float, fighting: bool) -> void:
 	var toys_out: int = _sim.combat.towers.size() if _sim != null else 0
 	var share: float = clampf(float(toys_out) / HUSH_TOYS, 0.0, 1.0)
 	_crowd = move_toward(_crowd, lerpf(HUSH_LEAST, 1.0, share), delta * HUSH_SPEED * 0.3)
-	RenderingServer.global_shader_parameter_set(&"calm", _calm * _crowd)
-	_sun.shadow_opacity = lerpf(RoomLight.SHADE, RoomLight.SHADE_CALM, _calm * _crowd)
 	doors.update(delta, fighting)
+	if _calm * _crowd == _quiet:
+		return
+	_quiet = _calm * _crowd
+	RenderingServer.global_shader_parameter_set(&"calm", _quiet)
+	_sun.shadow_opacity = lerpf(RoomLight.SHADE, RoomLight.SHADE_CALM, _quiet)
 
 
 ## Frames the rug inside free (fractions of the screen, 0 to 1). In landscape the room

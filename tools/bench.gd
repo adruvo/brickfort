@@ -159,6 +159,7 @@ func _report() -> void:
 			% [float(_sim_usec) / float(_frame_usec.size()) / 1000.0, _sim_ticks]
 		)
 	)
+	_report_median()
 	_report_worst()
 	var frames: float = float(_frame_usec.size())
 	var window: float = 1000000.0 / float(FramePacing.PHONE_FPS) * frames
@@ -182,6 +183,28 @@ func _report() -> void:
 			]
 		)
 	)
+
+
+## The frame in the middle, part by part: a busy PC moves it far less than the average, so this is
+## the line to compare two versions with.
+func _report_median() -> void:
+	var middle: PackedStringArray = PackedStringArray()
+	var names: PackedStringArray = ["sim", "view", "draw", "gpu"]
+	for index: int in names.size():
+		var values: PackedFloat32Array = PackedFloat32Array()
+		for part: Vector4 in _parts:
+			values.append(part[index])
+		middle.append("%s %.3f" % [names[index], _median(values)])
+	var whole: PackedFloat32Array = PackedFloat32Array()
+	for usec: int in _frame_usec:
+		whole.append(float(usec) / 1000.0)
+	print("BENCH median ms: %.3f = %s" % [_median(whole), ", ".join(middle)])
+
+
+func _median(values: PackedFloat32Array) -> float:
+	values.sort()
+	@warning_ignore("integer_division")
+	return values[values.size() / 2]
 
 
 ## What the slowest frames were made of. What is left over is outside of the game: the driver
