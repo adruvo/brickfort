@@ -221,7 +221,7 @@ const KNEE_MAX: float = 0.45
 ## The slingshot is the sticker for big bugs: bosses and champions, and the wide ones.
 const SLINGSHOT_MULT: float = 2.0
 const SLINGSHOT_WIDE_MULT: float = 1.5
-const ALBUM_STEP: float = 0.03
+const ALBUM_STEP: float = 0.05
 const FAVOURITE_RATE: float = 2.0
 const SORE_FEET_SECONDS: float = 20.0
 const SORE_FEET_MULT: float = 1.4

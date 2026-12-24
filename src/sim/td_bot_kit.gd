@@ -10,9 +10,13 @@ const NEAR: PackedFloat32Array = [4.0, 2.6, 2.4, 3.2, 0.0]
 ## Steps up the way from a surprise box to where a thrown bug flies by.
 const FLIGHT: int = 3
 const DRUM_FROM: int = 5
+## What it buys against flyers, the best first. A magnifier needs too long for a wasp.
+const GUNS: Array[int] = [ToyCatalog.Toy.PLANE, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.SOLDIER]
 
 ## KitCatalog.Build, -1 to toss for one when the kit is chosen.
 var build: int = -1
+## Exactly these toys in this order, for trying out kits (balance report).
+var wanted: Array[int] = []
 ## Never puts toys together on purpose, for the balance report.
 var alone: bool = false
 ## The six toys, empty when there was nothing to choose.
@@ -26,6 +30,8 @@ func pack(bot: TdBot, sim: TdSim, rng: SimRng) -> void:
 	if build < 0:
 		build = rng.range_int(0, KitCatalog.COUNT - 1)
 	var kit: Array[int] = KitCatalog.suggest(build, owned)
+	if not wanted.is_empty():
+		kit = wanted.duplicate()
 	if bot.favorite >= 0 and owned.has(bot.favorite) and not kit.has(bot.favorite):
 		kit[_least_missed(kit)] = bot.favorite
 	if TdKit.choose(sim, kit):
@@ -45,7 +51,7 @@ func next_toy(sim: TdSim, bought: int) -> int:
 	if bought < 2 and packed.has(ToyCatalog.Toy.SOLDIER):
 		return ToyCatalog.Toy.SOLDIER
 	if _needs_guns(sim):
-		for toy: int in [ToyCatalog.Toy.PLANE, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.SOLDIER]:
+		for toy: int in GUNS:
 			if packed.has(toy) and _count(sim, toy) <= _count(sim, ToyCatalog.Toy.SOLDIER):
 				return toy
 	for offset: int in packed.size():
@@ -55,12 +61,12 @@ func next_toy(sim: TdSim, bought: int) -> int:
 	return -1
 
 
-## Flyers come soon and fewer than a third of the toys reach them.
+## Flyers come soon and fewer than half of the toys reach them.
 static func _needs_guns(sim: TdSim) -> bool:
 	var up: int = 0
 	for tower: TdTower in sim.combat.towers:
-		up += int(KitCatalog.REACH_UP.has(tower.toy))
-	if up * 3 >= sim.combat.towers.size():
+		up += int(GUNS.has(tower.toy))
+	if up * 2 >= sim.combat.towers.size():
 		return false
 	for wave: int in range(sim.wave, sim.wave + 3):
 		for entry: Vector2i in sim.plan.summary(wave):

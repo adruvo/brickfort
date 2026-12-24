@@ -17,7 +17,7 @@ extends SceneTree
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
 ## kit (the bot chooses six toys), build-ID (always this build: build-wall), builds (a line for
 ## every build), alone (it never puts a pair together), pairs (how often each pair happened),
-## leaks (who got in),
+## leaks (who got in), kits-soldier.top...+soldier.clay... (these six toys, line by line),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
 ## share of won runs for every sticker that was taken).
 
@@ -37,6 +37,7 @@ var _style: int = 0
 var _twists: Array[int] = []
 var _favorite: int = -1
 var _build: int = -1
+var _wanted_kit: Array[int] = []
 ## Sticker id to (runs that took it, of them won).
 var _sticker_wins: Dictionary[int, Vector2i] = {}
 ## Over every cell of the call: sticker id to (taken, won when taken, passed, won when passed)
@@ -85,6 +86,11 @@ func _init() -> void:
 	for build: int in KitCatalog.COUNT:
 		if _options.has("build-%s" % KitCatalog.IDS[build]):
 			_build = build
+	for option: String in _options:
+		if option.begins_with("kits-"):
+			_play_kits(option.trim_prefix("kits-"), rooms, steps[0], styles)
+			quit(0)
+			return
 	if _options.has("builds"):
 		for build: int in KitCatalog.COUNT:
 			_build = build
@@ -209,6 +215,19 @@ func _play(room: int, rung: int, bot: String) -> void:
 			print("    %-10s n=%3d  damage each=%7.0f" % [key, int(sum.x), sum.y / sum.x])
 
 
+## Kits written out: kits-soldier.plane.clay.lens.train.robot+soldier.top...
+func _play_kits(list: String, rooms: Array[int], step: int, styles: Array[String]) -> void:
+	_build = 0
+	for words: String in list.split("+"):
+		_wanted_kit.clear()
+		for id: String in words.split("."):
+			_wanted_kit.append(ToyCatalog.IDS.find(id))
+		print("-- %s" % words)
+		for room: int in rooms:
+			for bot: String in styles:
+				_play(room, step, bot)
+
+
 ## For every pair: in how many runs it happened and how often in one of those.
 func _print_pairs() -> void:
 	for pair: int in PairCatalog.COUNT:
@@ -307,6 +326,7 @@ func _run(index: int) -> void:
 	bot.flicks = _options.has("flicks")
 	bot.cards.taste = _taste()
 	bot.kit.build = _build
+	bot.kit.wanted = _wanted_kit
 	bot.kit.alone = _options.has("alone")
 	_invite(sim)
 	bot.run(sim)
