@@ -114,9 +114,13 @@ func refresh(
 		if stacked and large:
 			# The list or the large pictures, over the luggage and the stickers.
 			var free: float = room.y - STEP - _below(sim, room.x)
-			large = free >= ROOM_LARGE - STEP
-			if not fighting:
-				large = large and _line_high(sim.plan.summary(sim.wave).size(), free) >= LINE_LEAST
+			if fighting:
+				large = free >= SMALL + WORDS_HIGH
+			else:
+				large = (
+					free >= ROOM_LARGE - STEP
+					and _line_high(sim.plan.summary(sim.wave).size(), free) >= LINE_LEAST
+				)
 		big = large
 	if low:
 		large = false
@@ -218,7 +222,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 			side = minf(side, LARGE)
 		if stacked and space != Vector2.ZERO:
 			# As large as the title, the number, the luggage and the stickers leave it.
-			side = clampf(space.y - STEP - _below(sim, space.x) - WORDS_HIGH, LARGE, side)
+			side = clampf(space.y - STEP - _below(sim, space.x) - WORDS_HIGH, SMALL, side)
 	if low:
 		side = LOW[mini(summary.size(), LOW.size() - 1)]
 		if not sim.stickers.is_empty():

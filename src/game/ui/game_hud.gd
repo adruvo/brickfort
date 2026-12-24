@@ -46,7 +46,7 @@ const GAP: float = ToyShop.GAP
 ## How long the lane tells about a tapped bug or sticker.
 const INFO_SECONDS: float = 5.0
 ## What the bugs of a wave keep of the tray while the tiles grow.
-const STRIP_ROOM: float = 276.0
+const STRIP_ROOM: float = 290.0
 ## Rows of stickers the note beside the start button holds, and what one more needs.
 const STICKERS_IN_ROW: int = 8
 const STICKER_ROW: float = 46.0

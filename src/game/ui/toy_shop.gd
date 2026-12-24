@@ -13,12 +13,12 @@ const GAP: float = 10.0
 const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
 ## More than FEW toys in portrait: two rows of glass cases, narrow and high, so the toys are large.
 const CASE_PORTRAIT: float = 188.0
-const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 136.0]
+const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 132.0]
 const FEW: int = 8
 const FEW_LANDSCAPE: int = 6
 ## How much a tile beside the rug may grow into free room, by the number of rows.
 const TILE_GROWTH: Array[float] = [0.0, 110.0, 80.0, 18.0]
-const TILE_LEAST: float = 112.0
+const TILE_LEAST: float = 106.0
 ## The tray beside the rug of a phone is wider (GameHud.tray_wide), its tiles as high as a finger.
 const TILE_LEAST_WIDE: float = 122.0
 ## 16:10 screens have this much more to share than 16:9.
