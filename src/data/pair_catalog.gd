@@ -18,8 +18,8 @@ const TOYS: Array[Vector2i] = [
 ## Spark: how long water stays on a bug, how far a beam jumps, how often and what is left of it.
 const WET_SECONDS: float = 3.0
 const SPARK_FAR: float = 1.6
-const SPARK_JUMPS: int = 6
-const SPARK_KEEP: float = 0.75
+const SPARK_JUMPS: int = 8
+const SPARK_KEEP: float = 0.85
 ## Track: how long the rails behind a painted train stay wet.
 const TRACK_SECONDS: float = 4.0
 ## Pot: seconds of light until it is fired, seconds it closes the way, the rest before the next
