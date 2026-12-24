@@ -573,18 +573,18 @@ On the evening of 2026-12-23 for 0.17.0, 0.16.0 / 0.17.0 in turns, three rounds,
 
 On this PC the phone profile is under 5 ms and no frame is near 25 ms. A real phone was not measured.
 
-In the night of 2026-12-24 for 0.18.0, 0.17.0 / 0.18.0 in turns, three rounds, uncapped, PC load 6 to 34%, up to 4
+In the night of 2026-12-24 for 0.18.0, 0.17.0 / 0.18.0 in turns, six rounds, uncapped, PC load 6 to 48%, up to 4
 other Godot processes, both held to 8 of 16 threads at a low priority:
 
-| Profile | Average ms, median of 3 | p95 ms | Worst frame ms, median and most |
+| Profile | Average ms, median of 6 | p95 ms | Worst frame ms, median and most |
 |---|---|---|---|
-| desktop 0.17.0 | 2.17 | 3.02 | 4.3, 4.9 |
-| desktop 0.18.0 | 2.26 | 3.33 | 5.5, 7.4 |
-| phone 0.17.0 | 3.61 | 5.12 | 7.1, 7.6 |
-| phone 0.18.0 | 3.13 | 4.04 | 6.3, 6.9 |
+| desktop 0.17.0 | 2.18 | 3.04 | 5.0, 8.2 |
+| desktop 0.18.0 | 2.32 | 3.43 | 6.2, 8.6 |
+| phone 0.17.0 | 3.40 | 4.73 | 5.9, 7.6 |
+| phone 0.18.0 | 3.24 | 4.15 | 6.3, 8.1 |
 
-The rounds of one version differ by more than the two versions do (desktop 0.17.0: 2.02 to 2.19 ms, 0.18.0: 2.06 to
-2.37 ms), so neither is called faster.
+On the desktop 0.18.0 was the slower one in five of six rounds, by about 0.1 ms. The cause was not measured, the
+tiles under the toys and the edge of light on the bugs are the new things drawn. On the phone profile the rounds differ by more than the versions.
 
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
