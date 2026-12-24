@@ -171,7 +171,8 @@ func height_at(width: float) -> float:
 func comfort(sim: TdSim, width: float) -> float:
 	var lines: int = sim.plan.summary(sim.wave).size()
 	var high: float = STEP + 16.0 + HEAD_HIGH + float(lines) * (LINE_EASY + LINE_GAP)
-	return high + _below(sim, width)
+	# A single kind of bug needs less than the least a list is shown with.
+	return maxf(high, ROOM_LARGE) + _below(sim, width)
 
 
 ## The luggage and the stickers of this wave, under the bugs.
