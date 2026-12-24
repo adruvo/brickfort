@@ -105,6 +105,8 @@ var flicks: bool = false
 var bought: int = 0
 ## Picks between the two cards on the table and counts what came of it.
 var cards: TdBotCards
+## The six toys it takes along, and where it puts two that belong together.
+var kit: TdBotKit = TdBotKit.new()
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
 var favorite: int = -1
@@ -133,6 +135,7 @@ func twin() -> TdBot:
 	other.flicks = flicks
 	other.bought = bought
 	other.favorite = favorite
+	other.kit = kit
 	return other
 
 
@@ -174,6 +177,7 @@ func play_wave(sim: TdSim) -> void:
 
 ## Everything a player does between two waves.
 func play_build(sim: TdSim) -> void:
+	kit.pack(self, sim, _rng)
 	while sim.needs_sticker():
 		var pick: int = _pick_sticker(sim)
 		var offer: Array[int] = sim.sticker_offer.duplicate()
@@ -374,6 +378,9 @@ func buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
 func _next_toy(sim: TdSim) -> int:
 	if favorite >= 0 and bought % 2 == 1 and sim.setup.allows_toy(favorite):
 		return favorite
+	var packed: int = kit.next_toy(sim, bought)
+	if packed >= 0:
+		return packed
 	for offset: int in BUILD_ORDER.size():
 		var toy: int = BUILD_ORDER[(bought + offset) % BUILD_ORDER.size()]
 		if sim.setup.allows_toy(toy):
@@ -497,6 +504,8 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 			seen += _coverage(cell, box_lanes, reach) * BOX_GUARD
 		elif style == Style.FOCUS:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
+		if style == Style.MAZER or style == Style.FOCUS:
+			seen += kit.bonus(sim, cell, toy)
 		if seen > best_seen:
 			best_seen = seen
 			best = cell

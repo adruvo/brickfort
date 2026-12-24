@@ -35,8 +35,10 @@ var mods: RunMods = RunMods.new()
 var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
 var lumps: TdLumps = TdLumps.new()
-var tracks: TdTracks = TdTracks.new()
+var tracks: TdTracks
 var fire: TdFire = TdFire.new()
+## What two toys do together.
+var pairs: TdPairs
 ## 1 for every cell without light, empty while the whole rug is lit (LightsOutAct, LampMothAct).
 var dark: PackedByteArray = PackedByteArray()
 ## Ticks since the wave began (the wind-up key looks at it).
@@ -62,6 +64,8 @@ func _init(enemies: TdEnemies, events: TdEvents, grid: TdGrid) -> void:
 	_enemies = enemies
 	_events = events
 	_grid = grid
+	pairs = TdPairs.new(grid, events)
+	tracks = TdTracks.new(pairs)
 	_enemies.stats = stats
 	_enemies.puddles = puddles
 
@@ -200,6 +204,7 @@ func bug_at(bug: int) -> Vector3:
 func start_wave(entries: Array[int] = [0], ahead: bool = false) -> void:
 	wave_ticks = 0
 	_kills_before = _enemies.kills
+	pairs.clear()
 	tracks.start_wave(_grid, entries, ahead)
 	lumps.clear()
 	fire.clear()
@@ -225,6 +230,7 @@ func clear_shots() -> void:
 	lumps.clear()
 	tracks.clear()
 	fire.clear()
+	pairs.clear()
 	for tower: TdTower in towers:
 		tower.stunned = 0
 		tower.frenzy = 0.0
@@ -263,6 +269,7 @@ func step() -> void:
 	lumps.step(_enemies, _events)
 	tracks.step(_enemies, _events)
 	fire.step(_enemies)
+	pairs.step(self, _enemies)
 	stats.source = -1
 
 
@@ -378,7 +385,13 @@ func _fire_robot(
 	var stun: float = 0.0
 	if branch == ToyCatalog.Branch.B:
 		stun = ToyCatalog.special(tower.toy, tower.variant())
+	var wet: int = pairs.wet_in_beam(_enemies, from, from + way * reach)
+	var spot: Vector2 = Vector2.ZERO
+	if wet >= 0:
+		spot = Vector2(_enemies.x[wet], _enemies.y[wet])
 	TdAreas.line(_enemies, from, from + way * reach, ToyCatalog.BEAM_WIDTH, amount, stun)
+	if wet >= 0:
+		pairs.spark(_enemies, wet, spot, amount)
 	if branch != ToyCatalog.Branch.A:
 		return
 	for turn: int in range(1, 4):
@@ -395,9 +408,12 @@ func _fire_water(tower: TdTower, target: int, reach: float, amount: float, branc
 	if branch == ToyCatalog.Branch.B:
 		var from: Vector2 = tower.center()
 		TdAreas.slow(_enemies, from, reach, keep, ticks, true)
+		for bug: int in TdAreas.near(_enemies, from, reach, true):
+			pairs.soak(_enemies, bug)
 		_enemies.damage_area(from.x, from.y, reach, amount, true, true)
 		return
 	_enemies.slow(target, keep, ticks)
+	pairs.soak(_enemies, target)
 	if branch == ToyCatalog.Branch.A:
 		if tower.shots % ToyCatalog.FREEZE_EVERY == ToyCatalog.FREEZE_EVERY - 1:
 			_enemies.stun(target, ToyCatalog.FREEZE_SECONDS)
@@ -523,6 +539,9 @@ func _land(slot: int, at: int) -> bool:
 	if kind == Shot.JAM:
 		var hurt: float = amount * ToyCatalog.JAM_DAMAGE_SHARE
 		puddles.add(x, y, radius, ToyCatalog.JAM_SECONDS, hurt, stats.source)
+	elif kind == Shot.MARBLE:
+		if pairs.whip(self, _enemies, Vector2(x, y), amount, stats.source):
+			return false
 	if shot_data[at + F_HOPS] < 1.0:
 		return false
 	var next: int = _enemies.first_in_range(

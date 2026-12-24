@@ -47,6 +47,7 @@ var fx: FxLayer = FxLayer.new()
 var luggage: LuggageLayer = LuggageLayer.new()
 ## What the card of the wave puts on the rug.
 var cards: CardLayer = CardLayer.new()
+var pairs: PairLayer = PairLayer.new()
 ## The hand of the player, and what the toys did after a wave.
 var hand: FlickHand = FlickHand.new()
 var tags: ToyTags = ToyTags.new()
@@ -106,6 +107,7 @@ func _ready() -> void:
 		enemies,
 		luggage,
 		cards,
+		pairs,
 		hand,
 		tags,
 		fx,
@@ -393,6 +395,8 @@ func frame(alpha: float, delta: float) -> void:
 	tags.update(delta)
 	fx.update(_sim.combat, alpha, delta)
 	ground.update(_sim.combat, alpha)
+	if pairs.update(_sim, alpha, delta):
+		show_current_path()
 	moments.update(delta)
 	camera.fov = _fov * (1.0 - moments.closer())
 	camera.position = _home + moments.look_shift(_target) + moments.slide_shift()

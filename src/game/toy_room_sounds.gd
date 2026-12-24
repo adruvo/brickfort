@@ -75,6 +75,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_moments(result)
 	_luggage(result)
 	CardSounds.add(result)
+	PairSounds.add(result)
 	return result
 
 

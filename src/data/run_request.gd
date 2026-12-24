@@ -14,6 +14,9 @@ static var keepsake: int = KeepsakeCatalog.NONE
 static var puzzle: int = 0
 ## Fixed seed for tests and the scripted playtest, 0 = pick one.
 static var forced_seed: int = 0
+## For tests and scripted walks about something else: no kit is chosen, the run has every toy the
+## profile owns. Stays until it is taken back.
+static var all_toys: bool = false
 
 
 static func reset() -> void:

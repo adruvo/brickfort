@@ -14,6 +14,8 @@ const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
 ## More than FEW toys in portrait: two rows of glass cases, narrow and high, so the toys are large.
 const CASE_PORTRAIT: float = 192.0
 const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 132.0]
+## The kit of six in portrait: one row of cases, as high as the row it saves allows.
+const CASE_KIT: float = 236.0
 const FEW: int = 8
 const FEW_LANDSCAPE: int = 6
 ## How much a tile beside the rug may grow into free room, by the number of rows.
@@ -101,18 +103,22 @@ func fit(count: int) -> void:
 		columns = clampi(count, 3, 5)
 		if count > 5:
 			columns = 4 if count <= FEW else ceili(float(count) / 2.0)
+		if count == KitCatalog.SIZE:
+			columns = count
 	elif count > FEW_LANDSCAPE:
 		columns = 4 if count <= FEW else 5
 	elif boxed:
 		# The task of the box, the hint and the bricks need the room of a second row.
 		columns = clampi(count, 3, 5)
 	for button: ToyButton in buttons:
-		button.plain = count > FEW
+		button.plain = count > FEW or (_portrait and count == KitCatalog.SIZE)
 	rows = maxi(ceili(float(count) / float(columns)), 1)
 	if _portrait:
 		_high = TILE_PORTRAIT[mini(rows, TILE_PORTRAIT.size() - 1)]
 		if count > FEW:
 			_high = CASE_PORTRAIT
+		elif count == KitCatalog.SIZE:
+			_high = CASE_KIT
 	else:
 		_high = TILE_LANDSCAPE[mini(rows, TILE_LANDSCAPE.size() - 1)]
 		_high += clampf(get_viewport_rect().size.y - 1080.0, 0.0, TALLEST - 1080.0) / 10.0

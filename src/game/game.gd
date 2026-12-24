@@ -152,7 +152,7 @@ func sticker_picker() -> StickerPicker:
 
 ## Is a page open on which the player picks a sticker or a card?
 func is_choosing() -> bool:
-	return _picker != null or evening.page != null
+	return _picker != null or evening.is_open()
 
 
 func results() -> ResultsScreen:

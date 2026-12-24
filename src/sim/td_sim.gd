@@ -254,7 +254,7 @@ func sell_value(tower: TdTower) -> int:
 func can_buy_toy(toy: int, cell: Vector2i) -> bool:
 	if is_over() or not setup.allows_toy(toy) or not grid.is_brick(cell):
 		return false
-	return combat.tower_at(cell) == null and can_afford(toy)
+	return combat.tower_at(cell) == null and can_afford(toy) and not TdKit.is_open(self)
 
 
 func buy_toy(toy: int, cell: Vector2i) -> bool:
@@ -318,6 +318,7 @@ func entry_active(entry: int) -> bool:
 ## The floor is not what it was a moment ago, or a hole opened: trains, toys and bugs whose next
 ## cell is a brick now have to know. Call it after every change of the grid in a wave.
 func floor_changed() -> void:
+	combat.pairs.pots.ask_again(enemies)
 	for slot: int in enemies.count:
 		var target: int = enemies.target_cell[slot]
 		if enemies.alive[slot] != 0 and target >= 0 and grid.dist[target] < 0:
@@ -327,7 +328,7 @@ func floor_changed() -> void:
 
 
 func start_wave() -> bool:
-	if phase != Phase.BUILD or cards.is_choosing(self):
+	if phase != Phase.BUILD or cards.is_choosing(self) or TdKit.is_open(self):
 		return false
 	_leave_bricks()
 	coins = maxi(coins - TdCards.fee(self), 0)
@@ -376,6 +377,9 @@ func step() -> void:
 	enemies.last_few = enemies_waiting() == 0 and enemies.alive_count <= StickerCatalog.BROOM_BUGS
 	flicks.step()
 	combat.step()
+	if combat.pairs.pots.floor_moved:
+		combat.pairs.pots.floor_moved = false
+		floor_changed()
 	enemies.step()
 	cards.act.step(self)
 	if enemies.wagon_kicks > 0:

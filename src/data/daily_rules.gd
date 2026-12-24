@@ -26,8 +26,11 @@ static func for_date(date_key: String, full_game: bool) -> DailyRules:
 	var pool: Array[int] = []
 	for candidate: int in TwistCatalog.COUNT:
 		# "No water" means nothing on a day without the water pistol.
+		# Nor may it take the only pair of the box apart.
 		var dry: bool = candidate == TwistCatalog.Twist.DRY
-		if not (dry and rules.toys.size() > 0 and not rules.toys.has(ToyCatalog.Toy.WATER)):
+		var spark: Array[int] = [PairCatalog.Pair.SPARK]
+		var no_water: bool = not rules.toys.has(ToyCatalog.Toy.WATER)
+		if not (dry and full_game and (no_water or PairCatalog.within(rules.toys) == spark)):
 			pool.append(candidate)
 	rules.twist = pool[rng.pick_index(pool.size())]
 	return rules
@@ -56,6 +59,11 @@ static func _box(rng: SimRng) -> Array[int]:
 		if toy != ToyCatalog.Toy.SOLDIER:
 			others.append(toy)
 	rng.shuffle(others)
+	# Two toys that do something together come first (docs/together.md).
+	var pair: Vector2i = PairCatalog.TOYS[rng.pick_index(PairCatalog.COUNT)]
+	for toy: int in [pair.x, pair.y]:
+		others.erase(toy)
+		others.push_front(toy)
 	var box: Array[int] = [ToyCatalog.Toy.SOLDIER]
 	var support: int = 0
 	var flyers: int = 1

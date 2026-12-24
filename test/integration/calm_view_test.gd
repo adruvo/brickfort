@@ -10,6 +10,7 @@ var _dir: String
 func before() -> void:
 	_dir = create_temp_dir("calm_view")
 	DevTools.force_automated = true
+	RunRequest.all_toys = true
 
 
 func before_test() -> void:
@@ -32,6 +33,7 @@ func after_test() -> void:
 
 func after() -> void:
 	DevTools.force_automated = false
+	RunRequest.all_toys = false
 	Save.data = SaveMigrations.defaults()
 
 

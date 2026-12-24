@@ -25,8 +25,13 @@ var _next: PackedInt32Array = PackedInt32Array()
 var _stop: PackedInt32Array = PackedInt32Array()
 var _number: PackedInt32Array = PackedInt32Array()
 var _numbers: int = 0
+var _pairs: TdPairs
 ## Key: number of the train times 4096 plus the slot of a bug it already hit.
 var _hit: Dictionary[int, int] = {}
+
+
+func _init(pairs: TdPairs) -> void:
+	_pairs = pairs
 
 
 ## ahead: somebody in this wave walks to the next stop of the toy box.
@@ -59,13 +64,46 @@ func free_cell(from: Vector2, reach: float, lumps: TdLumps) -> int:
 		var path: PackedInt32Array = paths[index]
 		for step: int in range(1, path.size() - 1):
 			var cell: int = path[step]
-			if lumps.row[cell] >= 0:
+			if lumps.row[cell] >= 0 or _pairs.pots.cells.has(cell):
 				continue
 			var gap: float = from.distance_squared_to(_center(cell))
 			if gap <= best_gap:
 				best_gap = gap
 				best = cell
 	return best
+
+
+## The cells a marble rolls along that landed here, to the side with more bugs. Empty away from the
+## ways.
+func alley(enemies: TdEnemies, from: Vector2, cells: int) -> PackedInt32Array:
+	var best: PackedInt32Array = PackedInt32Array()
+	var most: int = 0
+	for index: int in range(_current, paths.size()):
+		var path: PackedInt32Array = paths[index]
+		var at: int = -1
+		var closest: float = 1.5
+		for step: int in path.size():
+			var gap: float = from.distance_squared_to(_center(path[step]))
+			if gap < closest:
+				closest = gap
+				at = step
+		if at < 0:
+			continue
+		var up: int = _bugs_on(enemies, path, maxi(at - cells, 0), at)
+		var down: int = _bugs_on(enemies, path, at, mini(at + cells, path.size() - 1))
+		if maxi(up, down) <= most:
+			continue
+		most = maxi(up, down)
+		best = path.slice(maxi(at - cells, 0), at + 1)
+		best.reverse()
+		if down > up:
+			best = path.slice(at, at + cells + 1)
+	return best
+
+
+## The number a train keeps for its whole ride.
+func number_of(slot: int) -> int:
+	return _number[slot]
 
 
 ## Sends a train from the spot of the way closest to the toy towards the hole. Returns the
@@ -202,6 +240,7 @@ func _ram(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 			continue
 		_hit[key] = enemies.born_tick[bug]
 		events.push(TdEvents.Kind.RAM, 0.0, enemies.x[bug], enemies.y[bug])
+		_pairs.ram(enemies, _number[slot], bug)
 		if not enemies.damage(bug, damage[slot]):
 			enemies.push_back(bug, _push[slot])
 

@@ -72,6 +72,18 @@ static func create(
 	return card
 
 
+## A second picture beside the first one: the words step aside for it.
+func add_second(picture: Texture2D) -> void:
+	var step: float = PICTURE * 0.72
+	var other: TextureRect = _picture.duplicate()
+	other.texture = picture
+	other.position = _picture.position + Vector2(step, 0.0)
+	add_child(other)
+	for label: Label in [_title, _line]:
+		label.position.x += step
+		label.size.x -= step
+
+
 func _build(tone: Color, pictured: bool) -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(Palette.BACKGROUND_DEEP, 0.92)

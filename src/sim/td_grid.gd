@@ -54,6 +54,8 @@ var pipe: PackedInt32Array = PackedInt32Array()
 var has_pipe: bool = false
 ## The two ends of the tunnel (cell indices), NO_TUNNEL without one.
 var tunnel: Vector2i = NO_TUNNEL
+## The floor cell a clay pot closes for a while (TdPots), -1 without one.
+var shut: int = -1
 
 var _queue: PackedInt32Array = PackedInt32Array()
 
@@ -179,14 +181,26 @@ func tunnel_shut() -> void:
 	rebuild()
 
 
+## A pot closes a floor cell. Whoever calls this asked before if a way is left.
+func close_cell(index: int) -> void:
+	shut = index
+	rebuild()
+
+
+func open_cell() -> void:
+	if shut >= 0:
+		shut = -1
+		rebuild()
+
+
 ## Can a bug stand here?
 func is_floor(cell: Vector2i) -> bool:
-	return in_bounds(cell) and brick[index_of(cell)] == 0
+	return in_bounds(cell) and brick[index_of(cell)] == 0 and index_of(cell) != shut
 
 
 ## Steps from every cell to this one, for a bug that does not walk to the toy box.
 func field_to(cell: Vector2i) -> PackedInt32Array:
-	return _flood(brick, cell)
+	return _flood(_blocked_with([]), cell)
 
 
 ## The floor cell with a way to the toy box that is closest to a point.
@@ -280,11 +294,12 @@ func clear_cells(cells: Array[Vector2i]) -> void:
 
 
 func rebuild() -> void:
-	dist = _flood(brick, goal)
+	var blocked: PackedByteArray = brick if shut < 0 else _blocked_with([])
+	dist = _flood(blocked, goal)
 	for index: int in SIZE:
 		flow[index] = next_cell(index)
 	if not stops.is_empty():
-		ahead_dist = _flood(brick, next_stop())
+		ahead_dist = _flood(blocked, next_stop())
 		for index: int in SIZE:
 			ahead_flow[index] = next_cell(index, ahead_dist)
 	slow_zone.fill(0)
@@ -371,6 +386,8 @@ func path_cells(entry: int, field: PackedInt32Array = dist) -> PackedInt32Array:
 
 func _blocked_with(extra: Array[Vector2i]) -> PackedByteArray:
 	var blocked: PackedByteArray = brick.duplicate()
+	if shut >= 0:
+		blocked[shut] = 1
 	for cell: Vector2i in extra:
 		if in_bounds(cell):
 			blocked[index_of(cell)] = 1

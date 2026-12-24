@@ -995,3 +995,33 @@ LOAD_MOVED_BRICK_SHOUT,+1 brick,+1 kocka
 LOAD_STUD,Stolen stud,Ukradnutý výstupok
 LOAD_STUD_TEXT,Pop the thief and the stud is back in its brick.,Poraz zlodeja a výstupok je späť v kocke.
 LOAD_STUD_SHOUT,Stud back,Výstupok späť
+PAIR_SPARK,The spark,Iskra
+PAIR_SPARK_TEXT,"The robot's beam jumps from one wet bug to the next, around corners too.","Lúč robota preskakuje z jedného mokrého chrobáka na druhého, aj za roh."
+PAIR_TRACK,The painted track,Farebná trať
+PAIR_TRACK_TEXT,"A train that rams a painted bug paints everybody on its way, and the way too.","Vláčik, ktorý vrazí do zafarbeného chrobáka, zafarbí všetkých po ceste, aj cestu."
+PAIR_POT,The fired pot,Vypálený hrniec
+PAIR_POT_TEXT,"The magnifier fires clay into a pot. It closes one of two ways for a while, on the last way it bursts into shards.","Lupa vypáli plastelínu na hrniec. Jednu z dvoch ciest na chvíľu zavrie, na poslednej ceste sa rozletí na črepy."
+PAIR_WHIP,The whip,Rozbeh
+PAIR_WHIP_TEXT,"A marble that lands by a spinning top rolls on along the way, around every corner.","Guľôčka, ktorá dopadne pri vĺčiku, sa kotúľa ďalej po ceste, za každý roh."
+PAIR_CATCH,The catch,Chyť ho
+PAIR_CATCH_TEXT,"A bug the surprise box throws past a frog is caught in flight, however strong it is.","Chrobáka, ktorého čertík hodí okolo žaby, chytí žaba v lete, nech je akokoľvek silný."
+PAIR_FOUND,Together!,Spolu!
+KIT_TITLE,Six toys go along,Šesť hračiek ide s tebou
+KIT_LONG_WAY,The long way,Dlhá cesta
+KIT_LONG_WAY_TEXT,"Build the longest maze you can.","Postav čo najdlhšie bludisko."
+KIT_CORNER,The killing corner,Horúci roh
+KIT_CORNER_TEXT,"Wind the way around one spot.","Omotaj cestu okolo jedného miesta."
+KIT_WALL,The wall,Hrádza
+KIT_WALL_TEXT,"Stop them on one long lane.","Zastav ich v jednej dlhej uličke."
+KIT_HUNTERS,The hunters,Lovci
+KIT_HUNTERS_TEXT,"Throw them back and catch them.","Hádž ich späť a chytaj ich."
+KIT_GO,Off we go,Ideme na to
+KIT_SUGGEST,Suggested,Navrhnúť
+KIT_COUNT,{count} of {all} toys,{count} z {all} hračiek
+KIT_FLAW_SIZE,"Pick {count} toys.","Vyber {count} hračiek."
+KIT_FLAW_FLYERS,"Nothing here reaches the flyers.","Na letcov tu nič nedočiahne."
+KIT_FLAW_HURT,"Too few of them hurt a bug.","Primálo z nich chrobákom ublíži."
+KIT_FLAW_CHEAP,"The first waves need a cheap toy.","Prvé vlny chcú lacnú hračku."
+KIT_ROOM,{room}: {bugs},{room}: {bugs}
+SHELF_PAIRS,Toys together,Hračky spolu
+SHELF_PAIR_UNKNOWN,Two toys do something together. Which ones?,Dve hračky spolu niečo dokážu. Ktoré?

@@ -9,6 +9,8 @@ const MARCH_SECONDS: float = 2.2
 const TOAST: float = 3.0
 
 var page: CardsPage
+## The kit before the first wave, and the pairs of toys.
+var together: TogetherPlay = TogetherPlay.new()
 
 var _game: Game
 var _holes: HoleButton = HoleButton.new()
@@ -17,6 +19,8 @@ var _march: float = 0.0
 
 func bind(game: Game) -> void:
 	_game = game
+	add_child(together)
+	together.bind(game)
 	var start: Button = game.hud.start_button
 	start.add_sibling(_holes)
 	start.get_parent().move_child(_holes, start.get_index())
@@ -26,7 +30,7 @@ func bind(game: Game) -> void:
 ## Lays the cards on the table when the wave that comes has a choice.
 func offer() -> void:
 	var sim: TdSim = _game.sim
-	if page != null or not sim.cards.is_open(sim):
+	if together.offer() or page != null or not sim.cards.is_open(sim):
 		return
 	_game.build.blocked = true
 	page = CardsPage.create(sim, _game.hud.icons(), _game.hud.start_button)
@@ -34,6 +38,11 @@ func offer() -> void:
 	_hush(true)
 	GameSfx.play(&"card_deal", 0.0)
 	UiOverlay.open(_game.hud, page, _game)
+
+
+## Is a page open on which the player picks?
+func is_open() -> bool:
+	return page != null or together.page != null
 
 
 func _on_picked(side: int) -> void:
@@ -90,6 +99,7 @@ func _process(delta: float) -> void:
 
 func play_event(events: TdEvents, index: int) -> void:
 	var a: float = events.value(index, 0)
+	together.play_event(events, index)
 	match events.kind_at(index):
 		TdEvents.Kind.GUEST_IN:
 			_guest_in(int(a), events.value(index, 2))

@@ -39,6 +39,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		room = RoomCatalog.Room.BEDROOM
 	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(data), full_game)
 	setup.cards = true
+	setup.picks_kit = not RunRequest.all_toys
 	setup.knows_room = MetaProgress.room_wins(data, room) > 0
 	if mode == RunRequest.Mode.ENDLESS and MetaCatalog.endless_open(data, room, full_game):
 		var plan: WavePlan = WavePlan.create(room, 0)
@@ -112,5 +113,6 @@ func _weekly(unix_time: int) -> void:
 	var run_seed: int = SimRng.seed_from_string("weekly-%s" % week)
 	var fair: RunSetup = RunSetup.everything()
 	fair.cards = true
+	fair.picks_kit = not RunRequest.all_toys
 	fair.knows_room = true
 	sim = TdSim.new(run_seed, fair, 0, 0, plan)

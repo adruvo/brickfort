@@ -1,4 +1,4 @@
-extends PlaytestNight
+extends PlaytestTogether
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -24,6 +24,8 @@ extends PlaytestNight
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
+## kit, together, together_POT, filmtogether: the six toys of a run and the five pairs that act
+##        together (PlaytestTogether).
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -58,7 +60,15 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
-	if argument == "looks":
+	# Only these choose six toys; every other walk shows the whole box.
+	RunRequest.all_toys = not (argument in ["kit", "story"])
+	if argument == "kit":
+		await _kit()
+	elif argument.begins_with("together"):
+		await _together(argument.trim_prefix("together_"))
+	elif argument == "filmtogether":
+		await _film_together()
+	elif argument == "looks":
 		await _looks()
 	elif argument == "moments":
 		await _moments()

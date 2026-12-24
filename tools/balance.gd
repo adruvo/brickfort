@@ -15,6 +15,8 @@ extends SceneTree
 ## night-N (the whole long night N, five rooms with a suitcase between them),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
+## kit (the bot chooses six toys), build-ID (always this build: build-wall), builds (a line for
+## every build), alone (it never puts a pair together), pairs (how often each pair happened),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
 ## share of won runs for every sticker that was taken).
 
@@ -33,6 +35,7 @@ var _rung: int = 0
 var _style: int = 0
 var _twists: Array[int] = []
 var _favorite: int = -1
+var _build: int = -1
 ## Sticker id to (runs that took it, of them won).
 var _sticker_wins: Dictionary[int, Vector2i] = {}
 ## Over every cell of the call: sticker id to (taken, won when taken, passed, won when passed)
@@ -76,6 +79,18 @@ func _init() -> void:
 	if _number("night-", 0) > 0:
 		for bot: String in styles:
 			_play_nights(bot)
+		quit(0)
+		return
+	for build: int in KitCatalog.COUNT:
+		if _options.has("build-%s" % KitCatalog.IDS[build]):
+			_build = build
+	if _options.has("builds"):
+		for build: int in KitCatalog.COUNT:
+			_build = build
+			print("-- %s" % KitCatalog.IDS[build])
+			for room: int in rooms:
+				for bot: String in styles:
+					_play(room, steps[0], bot)
 		quit(0)
 		return
 	if _options.has("favors"):
@@ -177,6 +192,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 			]
 		)
 	)
+	if _options.has("pairs"):
+		_print_pairs()
 	if _options.has("cards"):
 		_cards.count(_results)
 	if _options.has("stickers"):
@@ -187,6 +204,24 @@ func _play(room: int, rung: int, bot: String) -> void:
 		for key: String in keys:
 			var sum: Vector2 = variants[key]
 			print("    %-10s n=%3d  damage each=%7.0f" % [key, int(sum.x), sum.y / sum.x])
+
+
+## For every pair: in how many runs it happened and how often in one of those.
+func _print_pairs() -> void:
+	for pair: int in PairCatalog.COUNT:
+		var runs: int = 0
+		var times: int = 0
+		for result: Dictionary in _results:
+			var counts: PackedInt32Array = result["pairs"]
+			runs += int(counts[pair] > 0)
+			times += counts[pair]
+		if runs > 0:
+			print(
+				(
+					"    pair %-6s in %d of %d runs, %.0f times in each"
+					% [PairCatalog.IDS[pair], runs, _runs, float(times) / float(runs)]
+				)
+			)
 
 
 func _play_nights(bot: String) -> void:
@@ -252,6 +287,8 @@ func _run(index: int) -> void:
 	bot.random_stickers = _options.has("stickers")
 	bot.flicks = _options.has("flicks")
 	bot.cards.taste = _taste()
+	bot.kit.build = _build
+	bot.kit.alone = _options.has("alone")
 	_invite(sim)
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
@@ -267,6 +304,7 @@ func _run(index: int) -> void:
 		"after": bot.lives_after_wave,
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
+		"pairs": sim.combat.pairs.counts,
 		"stickers": bot.taken,
 		"passed": bot.passed,
 		"line":
@@ -385,6 +423,7 @@ func _setup() -> RunSetup:
 		if _options.has("without-%s" % ToyCatalog.IDS[toy]):
 			setup.toys[toy] = false
 	setup.cards = not _options.has("table")
+	setup.picks_kit = _options.has("kit") or _options.has("builds") or _build >= 0
 	setup.knows_room = not _options.has("learning")
 	for keepsake: int in KeepsakeCatalog.COUNT:
 		if _options.has("with-%s" % KeepsakeCatalog.IDS[keepsake]):

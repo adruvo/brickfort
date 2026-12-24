@@ -30,6 +30,8 @@ var _hint: Label = Label.new()
 var _buy: Button = Button.new()
 var _price: CenterContainer = CenterContainer.new()
 var _back: Button = Button.new()
+## The way to the pairs of toys that were found (PairsPage).
+var _together: Button = Button.new()
 var _chosen: int = -1
 ## Where the note lies. Its texts ask for more height until they know their width.
 var _note_at: Rect2 = Rect2()
@@ -111,6 +113,17 @@ func _build_head() -> void:
 	title.text = "SHELF_TITLE"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_head.add_child(title)
+	_together.name = "Together"
+	_together.theme_type_variation = &"SmallButton"
+	_together.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_together.text = (
+		"%s %d/%d"
+		% [tr("SHELF_PAIRS"), PairBook.found(Save.data).size(), PairCatalog.COUNT]
+	)
+	_together.pressed.connect(
+		func() -> void: UiOverlay.open(_content, PairsPage.new(), self)
+	)
+	_head.add_child(_together)
 	_head.add_child(HudIcon.create(HudIcon.Kind.STAR, 54.0))
 	_stars.theme_type_variation = &"StatLabel"
 	_stars.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
