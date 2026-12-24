@@ -15,6 +15,9 @@ signal asked(text: String)
 
 const SMALL: float = 58.0
 const LARGE: float = 92.0
+## The slim row of portrait while a wave runs, for up to three kinds of bugs and for more.
+const ROW_FIGHT: float = 100.0
+const ROW_FIGHT_MANY: float = 76.0
 ## A bug on the low note beside the start button: a single kind has room for more.
 const LOW: Array[float] = [64.0, 150.0, 104.0, 76.0, 62.0, 52.0]
 ## Picture sizes of the big cards during a wave, by the number of bug kinds (1 to 5).
@@ -67,7 +70,8 @@ var _cards: Dictionary[int, Control] = {}
 var _pictures: Array[Control] = []
 var _shown_key: String = ""
 var _skipped: int = 0
-var _few: bool = false
+## The side of a picture in the slim row.
+var _row_side: float = SMALL
 var _paper: StyleBoxFlat = TrayLook.paper()
 
 
@@ -111,7 +115,9 @@ func refresh(
 	var known: bool = room.y >= 0.0 and room.x > 0.0
 	if known:
 		large = room.y >= ROOM_LARGE
-		if stacked and large:
+		if stacked and not large:
+			big = false
+		elif stacked:
 			# The list or the large pictures, over the luggage and the stickers.
 			var free: float = room.y - STEP - _below(sim, room.x)
 			if fighting:
@@ -121,7 +127,12 @@ func refresh(
 					free >= ROOM_LARGE - STEP
 					and _line_high(sim.plan.summary(sim.wave).size(), free) >= LINE_LEAST
 				)
-		big = large
+			big = large
+		else:
+			# On a phone the niches and the rug need the room more than large pictures: while a
+			# wave runs one row says how many of whom are left.
+			big = large and not fighting
+			large = big
 	if low:
 		large = false
 		big = false
@@ -208,7 +219,8 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 	_labels.clear()
 	_cards.clear()
 	_pictures.clear()
-	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
+	var alone: bool = vertical or (sim.phase == TdSim.Phase.WAVE and not stacked)
+	_bugs.alignment = BoxContainer.ALIGNMENT_CENTER if alone else BoxContainer.ALIGNMENT_BEGIN
 	_stickers.alignment = (
 		FlowContainer.ALIGNMENT_CENTER if vertical else FlowContainer.ALIGNMENT_END
 	)
@@ -227,7 +239,13 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		side = LOW[mini(summary.size(), LOW.size() - 1)]
 		if not sim.stickers.is_empty():
 			side = minf(side, SMALL)
-	_few = summary.size() <= 3 and sim.stickers.is_empty()
+	var fighting: bool = sim.phase == TdSim.Phase.WAVE
+	_row_side = SMALL
+	if stacked and summary.size() <= 3 and sim.stickers.is_empty():
+		# Beside the rug a wave of few kinds, without stickers yet, has the room for more.
+		_row_side = LARGE
+	elif fighting and not stacked:
+		_row_side = ROW_FIGHT if summary.size() <= 3 else ROW_FIGHT_MANY
 	for sticker: int in sim.stickers:
 		var badge: StickerBadge = StickerBadge.new()
 		badge.sticker = sticker
@@ -237,12 +255,12 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 	_stickers.visible = not sim.stickers.is_empty()
 	_add_loads(LuggageCatalog.of_plan(sim.plan, sim.wave), large or stacked)
 	# While a wave runs one look has to do: how many of whom are left.
-	var fighting: bool = sim.phase == TdSim.Phase.WAVE
 	var facts: bool = space != Vector2.ZERO and not fighting
 	_portrait_of = -1
 	if facts and stacked and summary.size() == 1 and _free_high(space) >= BugPortrait.LEAST:
 		_portrait_of = summary[0].x
-	_title.visible = (large or not stacked) and not low and not facts
+	# The bar over the slim row of a wave already says what is counted.
+	_title.visible = (large or not (stacked or fighting)) and not low and not facts
 	_facts_home.visible = facts and _portrait_of < 0
 	for edge: String in ["margin_left", "margin_right"]:
 		_facts_home.add_theme_constant_override(edge, NOTE_EDGE if stacked else 0)
@@ -478,10 +496,9 @@ func _bug_card(
 	picture.texture = _icons.bug_texture(kind)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# Beside the rug a wave of few kinds, without stickers yet, has the room for more.
-	var few: bool = stacked and not large and _few
+	var few: bool = not large and not low and _row_side > SMALL
 	if not large and not low:
-		side = LARGE if few else SMALL
+		side = _row_side
 	picture.custom_minimum_size = Vector2(side, side)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)

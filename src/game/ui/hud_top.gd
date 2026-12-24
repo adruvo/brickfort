@@ -83,6 +83,12 @@ func layout(portrait: bool, right: float) -> void:
 	_keys_row.offset_top = MARGIN
 
 
+## In portrait the speed stands here while there is no wave; then the start button is the bar for it
+## (PaceButton): one control, not two.
+func show_speed(shown: bool) -> void:
+	speed_button.visible = shown
+
+
 ## walk_after: the walk with the brick in hand, -1 without one. title: the name of a puzzle box.
 func refresh(sim: TdSim, placing: bool, walk_after: int, title: String) -> void:
 	flicks.refresh(sim)

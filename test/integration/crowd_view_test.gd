@@ -218,12 +218,17 @@ func test_there_is_one_control_for_the_speed_in_every_shape_of_the_screen() -> v
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	var game: Game = runner.scene()
-	game.start_wave()
 	for portrait: bool in [true, false]:
 		game.hud.layout(portrait)
 		game.hud.refresh(game.sim)
 		assert_bool(game.hud.speed_button.is_visible_in_tree()).is_equal(portrait)
-		assert_bool(game.hud.pace_button.is_visible_in_tree()).is_equal(not portrait)
+		assert_bool(game.hud.pace_button.is_visible_in_tree()).is_false()
+	game.start_wave()
+	for portrait: bool in [true, false]:
+		game.hud.layout(portrait)
+		game.hud.refresh(game.sim)
+		assert_bool(game.hud.speed_button.is_visible_in_tree()).is_false()
+		assert_bool(game.hud.pace_button.is_visible_in_tree()).is_true()
 
 
 func _layer() -> EnemyLayer:

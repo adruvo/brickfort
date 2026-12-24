@@ -12,7 +12,7 @@ const GAP: float = 10.0
 ## toys have wide niches with their names, more of them glass cases (ToyButton.plain).
 const TILE_PORTRAIT: Array[float] = [0.0, 150.0, 122.0, 122.0]
 ## More than FEW toys in portrait: two rows of glass cases, narrow and high, so the toys are large.
-const CASE_PORTRAIT: float = 188.0
+const CASE_PORTRAIT: float = 192.0
 const TILE_LANDSCAPE: Array[float] = [0.0, 140.0, 126.0, 132.0]
 const FEW: int = 8
 const FEW_LANDSCAPE: int = 6

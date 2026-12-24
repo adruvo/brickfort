@@ -12,7 +12,7 @@ const FOV_WIDE: float = 40.0
 const PITCH_WIDE: float = deg_to_rad(50.0)
 ## Portrait: steep enough to see behind the bricks, with a lens wide enough for the wall above.
 const FOV_TALL: float = 40.0
-const PITCH_TALL: float = deg_to_rad(54.0)
+const PITCH_TALL: float = deg_to_rad(61.0)
 ## Share of the free height above the rug that shows the room, at least.
 const HEADROOM: float = 0.27
 const HEADROOM_TALL: float = 0.12

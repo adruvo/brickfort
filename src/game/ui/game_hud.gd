@@ -30,12 +30,12 @@ const TRAY_WIDTH: float = 612.0
 const TRAY_WIDEST: float = 780.0
 const ROOM_LEAST: float = 1560.0
 const MARGIN: float = 16.0
-const START_HIGH: float = 122.0
 ## Beside the rug with all toys the start button and the bricks leave some height to the names.
 const START_HIGH_WIDE: float = 96.0
 const OFFER_HIGH_WIDE: float = 122.0
-## In portrait the bugs of the next wave stand beside the start button, big enough to know them.
-const START_HIGH_TALL: float = 158.0
+## In portrait the bugs of the next wave stand beside the start button, big enough to know them. The
+## row is as high in every phase, so the niches over it never move under a thumb.
+const START_HIGH_TALL: float = 150.0
 ## The portrait tray never gets higher: the rug and the room need the rest.
 const TRAY_HEIGHT: float = 860.0
 ## With the names of all toys on a tall phone.
@@ -70,7 +70,8 @@ var puzzle_number: int = 0
 var shop: ToyShop = ToyShop.new()
 var toy_buttons: Array[ToyButton] = shop.buttons
 var start_button: Button = Button.new()
-## Beside the rug the start button turns into this one while a wave runs, so the niches never move.
+## The start button turns into this one while a wave runs, so the niches never move and the speed is
+## where the thumb already is.
 var pace_button: PaceButton = PaceButton.new()
 var offers: OfferRow = OfferRow.new()
 var cards: Array[PieceCard] = offers.cards
@@ -256,7 +257,6 @@ func refresh(sim: TdSim) -> void:
 	# Without bricks on offer the note about the wave has their place.
 	var noted: bool = not full and not boxed
 	if _portrait:
-		start_button.custom_minimum_size.y = START_HIGH if noted else START_HIGH_TALL
 		shop.grow(0.0)
 	else:
 		var frame: float = _tray.get_theme_stylebox(&"panel").get_minimum_size().y
@@ -270,17 +270,16 @@ func refresh(sim: TdSim) -> void:
 	# three rows of a phone, that never shrink under a finger.
 	var most: int = 4 if tray_wide() <= TRAY_WIDTH else 3
 	var roomy: bool = not full or (not _portrait and shop.rows < most)
-	# While a wave runs the lane above shows its progress; the start row would only repeat it and in
-	# portrait the bugs left get its room. Beside the rug it is the speed then, and a puzzle box
-	# keeps it: there it is the retry button.
+	# While a wave runs the lane above shows its progress; the start row would only repeat it, so it is
+	# the speed then. A puzzle box keeps it as well: there it is the retry button.
 	var fighting: bool = sim.phase == TdSim.Phase.WAVE
-	pace_button.visible = fighting and not _portrait
+	pace_button.visible = fighting
+	pace_button.custom_minimum_size.y = start_button.custom_minimum_size.y
+	top.show_speed(_portrait and building)
 	start_button.visible = not placing and (boxed or not pace_button.visible)
-	_start_row.visible = (
-		pace_button.visible or (not (fighting and not boxed) and not (_portrait and tower.visible))
-	)
+	_start_row.visible = pace_button.visible or not (_portrait and tower.visible)
 	_size_tray(sim, boxed)
-	_house_strip(_portrait and _start_row.visible and not noted, noted or not _portrait)
+	_house_strip(_portrait and _start_row.visible and full, not full or not _portrait)
 	var room: Vector2 = Vector2(-1.0, -1.0)
 	if not strip.low and not tower.visible:
 		room = _strip_room()
@@ -570,7 +569,7 @@ func _build_tray() -> void:
 	_start_row.add_child(undo_button)
 	start_button.name = "Start"
 	start_button.theme_type_variation = &"PrimaryButton"
-	start_button.custom_minimum_size = Vector2(0.0, START_HIGH)
+	start_button.custom_minimum_size = Vector2(0.0, START_HIGH_TALL)
 	start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	start_button.pressed.connect(start_pressed.emit)

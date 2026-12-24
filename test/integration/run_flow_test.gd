@@ -485,6 +485,8 @@ func test_the_portrait_tray_of_a_puzzle_box_keeps_the_start_button() -> void:
 func _portrait_tray(mode: RunRequest.Mode) -> void:
 	var runner: GdUnitSceneRunner = await _start(mode)
 	var game: Game = _game(runner)
+	# The phases are set by hand: an empty wave would be cleared at once.
+	game.set_process(false)
 	game.hud.layout(true)
 	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
 	var limit: float = GameHud.TRAY_HEIGHT
@@ -498,7 +500,7 @@ func _portrait_tray(mode: RunRequest.Mode) -> void:
 			assert_bool(game.hud.start_button.is_visible_in_tree()).is_true()
 			assert_int(game.hud.strip.kind_count()).is_greater(0)
 			if mode == RunRequest.Mode.NEW:
-				# The next wave is shown as big as the bugs left during a wave.
+				# Beside the start button the next wave is a picture, not a sign.
 				assert_float(game.hud.strip.picture_side()).is_greater_equal(150.0)
 		game.sim.phase = (
 			TdSim.Phase.WAVE if game.sim.phase == TdSim.Phase.BUILD else TdSim.Phase.BUILD
@@ -506,10 +508,12 @@ func _portrait_tray(mode: RunRequest.Mode) -> void:
 	game.sim.phase = TdSim.Phase.BUILD
 
 
-## Six stickers fit one row of the portrait tray: they do not shrink the bugs of the wave.
+## In a wave the bugs left are one slim row, so the rug and the niches keep their room, and the
+## stickers do not shrink it.
 func test_stickers_leave_the_bugs_of_a_wave_big_in_portrait() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
+	game.set_process(false)
 	game.hud.layout(true)
 	for sticker: int in 6:
 		game.sim.stickers.append(sticker)
@@ -518,7 +522,8 @@ func test_stickers_leave_the_bugs_of_a_wave_big_in_portrait() -> void:
 	game.hud.refresh(game.sim)
 	await runner.simulate_frames(3)
 	assert_int(game.hud.strip.kind_count()).is_greater(2)
-	assert_float(game.hud.strip.picture_side()).is_greater_equal(100.0)
+	assert_float(game.hud.strip.picture_side()).is_greater_equal(WaveStrip.ROW_FIGHT_MANY)
+	assert_bool(game.hud.pace_button.is_visible_in_tree()).is_true()
 	var tray: PanelContainer = game.hud.find_child("Tray", false, false)
 	assert_float(tray.get_combined_minimum_size().y).is_less_equal(GameHud.TRAY_HEIGHT)
 	game.sim.phase = TdSim.Phase.BUILD
