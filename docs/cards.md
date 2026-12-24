@@ -1,0 +1,105 @@
+# Tonight's cards
+
+What comes in a run is dealt, not listed, so no two runs are the same and the player has a say in it. This replaces
+the dares.
+
+- **Waves 1 to 6** are the lessons of the room. They stay as they are until the room was won once; after that some
+  of them come from the room next door.
+- **Waves 7 to 19** are dealt by the seed.
+- **Before waves 8, 11, 14 and 17** two cards lie on the table. The player picks one, and only then builds.
+- **Wave 10 or 13** brings a guest. Wave 20 is the boss, as before.
+
+## A card is a record
+
+`CardCatalog` (src/data/card_catalog.gd) holds one row per card, `WaveCard` is one that was dealt:
+
+| Field | Meaning |
+|---|---|
+| `card` | `CardCatalog.Card`. The order is save format: append only |
+| `room`, `row` | The crowd that comes with it: a row of `WaveTable` (own room or the one next door) |
+| `hard` | One of the two cards of a choice: more health, double gift |
+| `gift`, `many` | Coins, bricks or hearts, and how many |
+
+**The hand** (`Evening`, src/sim/evening.gd) follows from the seed, the room and the step alone, with a random
+stream of its own. So everybody has the same cards in a daily or weekly run, and nothing of the hand has to be
+saved but what was picked. A run without an evening (puzzle boxes, runs saved by an older version) plays the table
+as it stands.
+
+**The deal.** The 13 rows of waves 7 to 19 of the room and four of the room next door are the crowds. No crowd comes
+twice in a run and no special card is offered twice. The two cards of a choice never have the same gift. Lights out
+and the lamp moth are never in one run. From step 8 on, where a boss visits wave 10, the guest always comes in 13.
+
+**The budget.** Every kind of bug has a weight (`WaveTable.threat`: health, armor, shell, pace, flight). The weight of
+today's row for a wave is its budget. A dealt crowd gets as many bugs as the budget pays for, times the share of its
+card. The health curve, the coins and the ladder rules stay where they are.
+
+**The gift** is paid after the wave when nobody got into the toy box. Else it is gone, and nothing more is lost.
+
+**Other modes.** Long night: one choice in every room, before its fifth wave (the budget of the wave it stands for).
+Endless: before every fourth wave the wave as it is, without a gift, lies beside one special card with a gift; who
+always leaves the card plays the run of before. Daily and weekly: dealt from the seed of the day, never from what
+the profile has won. Puzzle boxes: none. The skeleton key lets the player deal two other cards, once for every
+choice, for 12 coins.
+
+## The eight special cards
+
+| Card | Rule | What the player does | Answers | Gift |
+|---|---|---|---|---|
+| **The parade** | Ants march behind a drummer. While the drum beats they take half the damage. A flick makes him drop the sticks for 4 s; when he falls all ants stop for 2 s | Reach into the column instead of its head, save flicks for him | Plane, robot, marble | Coins |
+| **The thief** | Three thieves leave the way, pull a stud out of a brick and carry it back to their hole. Popped on the way out, the stud flies back. Without a stud on the rug they go for the box | Guard the way out too, not only the way in | Water, clay, train | Coins |
+| **Moving day** | Every beetle carries a brick. Popped inside a chalk ring, the brick is yours, three at most | Bend the way through a ring and fight there | Robot, top, train | The bricks |
+| **Night moths** | Each one flies to the strongest toy that is still awake and sits on it: the toy sleeps until the moth is shot or flicked | Spread the strength, cover toys with toys | Plane, frog, soldier | Hearts |
+| **The queue** | Snails in front, roaches behind, nobody overtakes | Hit the whole block at once, be ready when the last snail is gone | Marble, robot, paint | Coins |
+| **Two doors** | The wave comes out of both holes at the same moment, half and half | Fight on the last stretch both ways share | Marble, train, drum | Hearts |
+| **The tunnel** | A mole cricket digs between two marked cells of the way. The short cut is open until the cricket is popped | Kill it before the first mark, or wait at the second | Robot, frog, surprise box | Bricks |
+| **Lights out** | Toys reach 2 cells. In the light of three torches they see as always | Build in the light | Top, clay, water | Coins |
+
+## The guests
+
+A guest walks with a smaller crowd and has the health of a small boss. It takes 4 toys if it gets in and pays 60
+coins if it does not.
+
+| Guest | Rule | What the player does |
+|---|---|---|
+| **The locksmith** | The second hole is locked. It walks around the edge of the rug to the lock and works there for 4 s. From then on every second bug comes out there | Guard the edge between the holes |
+| **The weaver** | Steps over the bricks straight to the box and pulls a thread. While she lives, all others walk along the thread behind her: the maze does not count. When she falls the thread tears and everybody drops to the floor | Strength in the middle, not along the way |
+| **The twins** | One out of each hole. When one falls, the other brings it back after 5 s with half the health, three times at most | Let them meet and take them down together |
+| **The lamp moth** | One half of the room is dark: toys there reach 2 cells. After 8 s it flies to the other half | Do not keep everything in one half, reach high |
+
+## How a player sees it coming
+
+The choice is a page with two cards: the picture, the name, the rule in one sentence, the bugs with their numbers,
+the hole and the gift. A guest is named one wave ahead. In the build phase everything a card needs stands on the rug
+already: the rings, the two ends of the tunnel (they follow the way while the player builds), the light of the
+torches, the lock on the hole. The note of the wave has a tile for every special bug, like for any other.
+
+## Changed against the audit
+
+- **The parade.** Scattering over all ways would help the player: in a maze every other way is longer. Now the
+  drummer protects his ants, which makes him a target.
+- **The weaver.** A closed passage makes the way longer too, or there is no other way and she can close nothing. Now
+  she goes over the walls.
+- **The carrier is cut.** A bug that takes a brick out of a wall is the woodworm of pass 1, and a bug with a brick on
+  its back is moving day.
+- **Every choice has a hard card.** With fixed gifts one card would always be the better one. So either card can be
+  the hard one, and the same card is worth it in one run and not in the next.
+- **Lights out and the lamp moth** ask for nearly the same, so a run has one of them at most. Night moths come to a
+  small rug in smaller number (one for every three toys), or they would put everything to sleep.
+- **Two doors** on step 3 and above, where both holes are open anyway, is a wave with more bugs.
+
+## Shared with the maze that moves (pass 1)
+
+Bricks that are lifted or gnawed, the ball, the plug and the trapdoor belong to pass 1. The names both sides use:
+
+| Name | What it does | Written by |
+|---|---|---|
+| `TdSim.floor_changed()` | The floor is not what it was, in a wave or between two: the ways of trains, bugs whose next cell is a brick now, toys. Call it after every change of `TdGrid` in a wave | cards |
+| `TdGrid.is_floor(cell)` | Can a bug stand here: no brick, no ball | cards, pass 1 adds the ball |
+| `TdGrid.tunnel_open(a, b)`, `tunnel_shut()` | A second short cut beside the pipe. `set_pipe()` for the plug only between two waves | cards |
+| `TdEvents.Kind.BRICK_GONE` | A brick left the rug: a = `TdSim.Gone` (LIFTED, GNAWED), b c = cell, d = color | pass 1 |
+| `TdEvents.Kind.BRICK_BACK` | It is on the rug again: b c = cell, d = color | pass 1 |
+| `TdEnemies.loads.bricks` | Bricks the player gets in the next build phase; moving day adds to it, a gnawed one may too | both |
+
+What the cards promise: they read `grid.entries`, `grid.goal`, `grid.stud` and `grid.brick` in the moment they need
+them and never keep a cell from one wave to the next. A thief whose brick is gone looks for another stud. New kinds
+of bugs and events go to the end of their lists: who lands second moves behind the other.
