@@ -191,6 +191,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot, and the damage of a beam or a bullet along a line |
 | `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
 | `TdDares`, `DareCatalog` | The dare before a wave: which one, taken or not, broken, paid. Its random stream is its own, so a run that takes none is the same run as without them |
+| `NightRun`, `NightPlan`, `TdSuitcase` | The long night: `NightRun.next()` makes the sim of the next room and hands hearts, stickers and numbers on; `NightPlan` is a `WavePlan` whose waves come out of the normal run of the room; the suitcase gives its toys away for nothing (`TdSim.toys_left`, `toy_price`) |
 | `KeepsakeCatalog` | The one thing taken along into a run; its effects are fields of `RunMods` (`carry()`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
@@ -233,7 +234,8 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 `DailyRules` the twist and the toy box of a date,
 `RunBook` books a finished run into the save (stars, lists, boards, news, achievements),
 `RunReview` says why a run was lost, `HelpParcel` what the next try gets for it,
-`EndlessGoal` what an endless run leaves to aim for, and
+`EndlessGoal` what an endless run leaves to aim for, `NightCatalog` the route, the rules and the numbers of
+the long night, and
 `NextStep` works out the one goal the menu and the results offer next. Right after a win an open
 room goes before a puzzle box.
 
@@ -268,6 +270,7 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     GroundLayer                lumps of clay, trains under way, rays and fire
     BrickLayer                 one MultiMesh of bricks and one per kind of stud, ghost piece, drop and
                                squash
+    ToyBatches                 also draws the dark tile under every toy, one MultiMesh for all
     ToyLayer                   how every toy stands (`ToyPose`): turning heads, recoil, breathing and looking around while no bug
                                is up, range ring, cursor. The foot of a toy stands still in a wave. No node
                                per toy: `ToyBatches` draws all feet and heads of a model at once
@@ -313,8 +316,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
                                when room is short. Up to six toys beside the rug and up to eight in portrait
-                               show their names; more toys are picture and price only, the name is on
-                               the card of the toy (`ToyCard`). The toys of a puzzle
+                               have wide niches; more toys stand in glass cases (`plain`) that they fill,
+                               with a short name under each until it was built once in this save, later
+                               only for the one that is pointed at, in focus or in the hand. In portrait
+                               they are two rows of seven. The toys of a puzzle
                                box stand in one row there (`boxed`). `peeked` says which
                                toy is under the pointer, the finger or the focus
     ToyCard                    name, price, effect, numbers and the next step of that toy, before a
@@ -342,6 +347,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                and read the same
   BuildTips                    onboarding tips, the status line and the button hints; tips that say
                                "tap" name the pad buttons when a pad is in the hand (`worded`)
+  NightPlay                    from one room of a long night to the next: NightPackScreen with its
+                               NightCards, and the saved run
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   ResultsHero                  two pictures on the results: the boss or the bug that got in, and the
                                toy that did the most

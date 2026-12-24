@@ -36,6 +36,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5p. The first ten minutes 0.15.0 | full first waves with luggage, flicks of the player, heaps as numbers, a puzzle page that says what is next, one speed control, faster sim and drawing | done |
 | 5q. Night in the room 0.16.0 | one look for the whole game: rooms after dark, old toys, real insects, a sober interface; endless with room to breathe | done |
 | 5r. Music and bets 0.17.0 | own music in layers for every room, dares and keepsakes, a calm tray, a real toy shelf, woven rugs, toys with outlines of their own | done |
+| 5s. A reason to go on 0.18.0 | the long night, dares that are bets, a crowd that can be read, toys with names, strings without noise | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -270,6 +271,53 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 - A longer rule under a room took height from its picture, so the names of the attic and the
   garden stood higher than the others. Every card keeps room for the lines of the longest rule
   (`RoomCard.hold_lines`), so pictures and names line up at every size.
+
+## Done in 0.18.0
+
+### Why play on after the ending?
+
+After about fifteen hours a player has won five rooms, owns the shelf and has solved most of the puzzles. What is
+left was more of the same: a step higher in a room that is known, a wave further in an endless run. Nothing asked
+for a new decision.
+
+| Candidate | For | Against | |
+| --- | --- | --- | --- |
+| The long night: five rooms, one suitcase, night after night harder | a new question (what do I take along?), uses every room, toy and sticker that was earned, every night is another route, and there is always a next one | was refused in 0.17.0 as a run of two hours: with six waves a room it is about forty minutes and is saved in between | **built** |
+| A puzzle editor with codes to share | puzzles without an end | needs people to share with before the game has any; no server | no |
+| Levels of mastery for every toy | a number that grows | a number, not a decision; makes the balance of the ladder meaningless | no |
+| A second garden, more rooms | easy to sell | gone after one evening each | no |
+
+Rules and numbers: `docs/gdd.md`, "The long night".
+
+### The rest of 0.18.0
+
+- **Strings without noise** in the music (`docs/music.md`): the largest step between two samples of a room fell from
+  about 0.15 to 0.05; in the kitchen to 0.11, which is its wood block.
+- **A crowd that can be read**: every toy stands on a dark tile with a pale edge, bricks step back further in a wave,
+  bugs have an edge of light, and one that is hidden shines through brighter. Judged in color, in grey and as a
+  red-green blind eye sees it.
+- **Toys that fill their case**, better lit, with their names until they were built once, and on a phone in two rows
+  of seven.
+- **Dares are bets**: harder, and who fails loses the coins of the wave (`docs/gdd.md`, "Dares").
+- **The finished exe is driven, not only the project** (`docs/testing.md`, "The finished exe"). It found a crash in
+  front of the menu that no test and no walk had seen, and a newer save that was called damaged.
+
+### Ten worst things after playing from the first launch to the ending
+
+Walks `story`, `first`, `touch`, `pad`, `modes`, `endgame` and `night`; the pictures were judged one by one.
+
+| | Seen | |
+| --- | --- | --- |
+| 1 | On a phone on its side the start button hung under the edge with all toys, bricks and luggage in the tray | fixed, with a test |
+| 2 | The ending said that one thing is left, a golden window, and the menu sent the player to the shelf: nobody heard of the long night | fixed: the ending, the results and the menu name it |
+| 3 | In the first waves five bricks on an empty rug turned almost black, though there was no crowd to step back for | fixed: they step back as far as there are toys |
+| 4 | With seven or eight toys "Marble cannon" was written half as large as "Drum" | fixed: short names |
+| 5 | The range of a toy was a thick yellow tape that painted the toys in it | fixed: a thin line |
+| 6 | In the thickest corner of a late endless run bugs still pass behind three toys in a row | better, open |
+| 7 | The same on a phone: a bug is about 12 pixels there | open |
+| 8 | Nobody has listened to the music, it was only measured | open |
+| 9 | The first win tells ten things on one page | open |
+| 10 | Nobody but bots has played a long night | open |
 
 ## Done in 0.17.0
 
@@ -570,13 +618,14 @@ the results was white on cream.
    and toys with real input events and then lets the bot build. The feel of dragging on a
    touch screen, the difficulty for a person and the difficulty order of the puzzle boxes are
    unproven; all balance numbers come from bots.
+   The long night is measured with bots only: which four toys a person packs, and whether that is fun, is unknown.
 2. Nobody has judged the sounds by ear on a phone speaker, and nobody has listened to the music at all. Tests check peak, silence at the end
    and that all of them differ; `--sfx-probe` measures the mix of a busy fight.
 3. The garden asks for planning that the bots do only roughly: a person may find it much easier
    or much harder than the numbers say.
 4. No real phone was measured, only an emulator (debug build).
 5. Dated boards on Steam are tested with a fake only (app id 480 is never written to).
-6. The `touch` and `pad` walks send the events of a finger and a pad, but no real gamepad or
+6. The `touch` and `pad` walks and the driven exe get the events of a finger and a pad, but no real gamepad or
    Steam Deck was held: the pad labels follow the name the driver reports, tested with names only.
 7. The marble cannon is still a weak favourite for the bots (`docs/testing.md`). The top as a
    favourite still costs the spreading bot some bedroom wins (53% against about 70%). All
@@ -587,7 +636,7 @@ the results was white on cream.
 ## Also open
 
 - Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
-- The 40 achievements and the five endless boards have to be created in Steamworks once the
+- The 43 achievements and the five endless boards have to be created in Steamworks once the
   app exists (`docs/release.md`); run `tools\steam_check.cmd` then.
 
 ## Needs the owner

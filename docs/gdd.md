@@ -305,26 +305,24 @@ the layouts that only look for the longest way (40% in the first box, which teac
 ## Dares
 
 Before a wave (from wave 3 on, in an endless run from wave 2, never before a boss) one dare lies over the start
-button: the wave gets harder in one way, and a gift is there if no bug gets in (`DareCatalog`, `TdDares`).
-Leaving it costs nothing. It can be taken and put back until the wave starts.
+button: the wave gets harder in one way, and a gift is there if no bug gets in (`DareCatalog`, `TdDares`). If one
+does, the coins for the cleared wave are gone too: a dare is a bet. Leaving it costs nothing. It can be taken and put
+back until the wave starts.
 
-| Dare | The wave |
-| --- | --- |
-| hurry | bugs 45% faster |
-| crowd | twice as many bugs |
-| shells | bugs with 70% more health |
-| short arms | every toy reaches one cell less far |
-| champions | every third bug is a champion |
-| hands off | no flicks |
+| Dare | The wave | Kept by bots | Coins in wave 5 and 10 | or lives | or bricks |
+| --- | --- | --- | --- | --- | --- |
+| hurry | bugs 150% faster | 87% | 120, 180 | 5 | 2 |
+| crowd | twice the bugs, each with 130% more health | 88% | 120, 180 | 5 | 2 |
+| champions | every bug is a champion | 89% | 120, 180 | 5 | 2 |
+| shells | 250% more health | 81% | 180, 270 | 8 | 3 |
+| hands off | no flicks, and the best toys rest: one, and one more for every three toys | 82% | 180, 270 | 8 | 3 |
+| short arms | every toy reaches 1.5 cells less | 75% | 240, 360 | 10 | 4 |
 
-Gifts: 16 coins and 2.4 more per wave (60% of it for hands off), one more brick, two lives, or now and then a
-sticker. Which dare and gift come follows from the seed of the run and the wave alone, in a random stream of
-its own, so a daily run has the same dares for everybody and a run that leaves them is not changed at all.
-Profiles that never cleared five waves see none: a first evening is full without them.
-
-A bot that takes every dare after a wave without a leak keeps 69 to 100 percent of them, most often about 90, and
-wins less often than one that takes none (86 against 91 percent of 480 runs on step 0): they are a bet, not a
-gift. Hands off is the easiest one for a bot, because it hardly ever flicks.
+The gift is coins, lives, bricks or a sticker, the seed of the run says which. The rarer a dare is kept, the more it
+gives (`DareCatalog.WORTH`). Kept: `tools\balance.cmd 48 dares rooms`, about 950 dares of every kind in all rooms,
+taken after every wave without a leak. Runs won by the same bots on step 0: without
+dares 91%, taking every dare 60%, taking only the dares that will be kept (`judges`) 97%. So a dare is worth it for
+somebody who judges the maze, and the end of the run for somebody who does not.
 
 What it asks: is this maze good enough today, and against these bugs? Fast ants before a long maze are free money,
 a crowd of flyers is not.
@@ -345,6 +343,30 @@ a keepsake puts a star on it for that room: twenty-five in all.
 
 Daily, weekly and endless runs go without, so their scores stay comparable.
 
+## The long night
+
+What is there to do after the ending? The ladder, the puzzles and the endless run ask for more of the same room.
+The long night asks for something else: **what do you take along?** (`NightCatalog`, `NightPlan`, `NightRun`,
+`TdSuitcase`). It opens with the first win in the garden and stands on the challenges page from the first day,
+locked, so that everybody sees what waits behind the last room.
+
+- All five rooms in one go, in another order every time, six waves each. The first room starts where a normal run
+  is in wave 4, the last one ends with its boss.
+- After every room the bricks, the coins and the other toys stay behind. **Four toys fit into the suitcase.** They
+  keep their upgrades and cost nothing in the next room. The page that asks shows the next room and what bends it,
+  so the choice is a plan: a sharpshooter for the long lanes of the attic, or two tops for the flyers of the garden?
+- Hearts and stickers go along, three hearts more for every room that was held. Every room begins with a sticker and
+  gives one more in its middle, so a night grows into a build of ten stickers that no other mode gives.
+- Every night that is held makes the next one harder, without an end: 15% more health per night, and from the second
+  night on one room more with a harder rule out of the weekly run.
+- The run is saved between the waves and between the rooms; nobody has to play it in one evening.
+- It pays four stars per room and ten for the whole night, has three achievements (night 1, 3 and 7) and is the goal
+  that the menu offers right after the ending.
+
+`tools\balance.cmd 48 night-N`, whole nights held by the two good bots (`mazer` / `focus`): night 1 71% / 92%,
+night 3 52% / 92%, night 5 19% / 79%, night 8 4% / 52%. The waves alone last 14 to 20 minutes at normal speed; with
+building a night takes about forty.
+
 ## Weekly run
 
 Beside the daily run: one seed, one room and 2 or 3 rule twists per ISO week, the same for
@@ -355,7 +377,7 @@ go to the board `weekly_<week>`.
 
 ## Achievements
 
-40, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
+43, defined in `AchievementCatalog` from what the save file knows, so an old profile gets
 what it already earned. They are shown on their own page with progress and handed to the
 platform through `Platform.backend`. None of them needs luck or a certain date.
 
@@ -526,6 +548,10 @@ a placement is refused.
   time of the wave and get them back after it (the global shader value `calm`). Bugs keep their
   colors and are drawn with a dark edge, champions with a golden
   line, bosses with a red rim and their health in the tray.
+  **Every toy stands on a dark tile with a pale edge**, so its shape never runs into the studs of the brick below;
+  in a wave bricks lose half of their brightness, their wear and most of their shadow, bugs get an edge of light.
+  They step back only as far as there are toys (`RoomView.hush`, the full measure from fourteen on): five bricks on
+  an empty rug keep their colors.
   A bug in a crowd has no health bar (champions and bosses always have theirs), and effects get
   smaller and fainter the more bugs are on the rug.
 - **A heap is a number.** Where five or more bugs of a kind walk in one cell they are drawn as one
@@ -536,6 +562,8 @@ a placement is refused.
   wave all of the next one; the door fades when nobody comes any more.
 - Interface: thin and sober. Slate panels, bone text, lamp gold for the main action and the focus, brick
   red for warnings. Font: Overpass.
+- **A toy in the tray stands in its own lit niche with its name under it**, on every screen size. A narrow niche
+  uses the short name (Soldier, Cannon), the full one is on the card of the toy, on hover, on focus and while it is held.
 - A brick drops, squashes, puffs dust and clicks. Toys turn, recoil and wobble. Bugs move
   their legs and wings, get a little lighter when hit and pop into bits.
 - The picture never shakes. While a wave runs the camera stands still: a hit is shown by the thing
@@ -553,8 +581,8 @@ a placement is refused.
   note as it lights, golden ones sparkle, fireflies drift over the lawn and the camera comes
   slowly closer.
 - While building, the way of the bugs is drawn as chevrons with a dark edge, the way with the
-  held brick in blue over it, and the reach of a toy as a circle with a dark rim and 
-  dashes, so both read on the light rugs. Marbles and planes in flight cast a soft
+  held brick in blue over it, and the reach of a toy as one thin pale line between two dark ones
+  (`ring.gdshaderinc`), so both read on the light rugs and nothing inside the circle is tinted. Marbles and planes in flight cast a soft
   spot on the floor. The corners of the room view are a little darker.
 - Sound is synthesized (`SfxVoice`: tones, struck tin, glass and wood, filtered noise). Every toy
   has its own material: a cork, tin beeps, a paper flutter, a glass marble on wood, a spring, a

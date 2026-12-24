@@ -107,7 +107,7 @@ Steamworks for lobbies. Usage and the local two window stand-in: `docs/steam-int
 ### Achievements and stats
 
 - Define them in Steamworks > Stats & Achievements with the API names of
-  `AchievementCatalog` (`ACH_FIRST_WIN`, 40 in all; names and texts are the `ACH_*` rows of
+  `AchievementCatalog` (`ACH_FIRST_WIN`, 43 in all; names and texts are the `ACH_*` rows of
   `locale/strings.csv`), then publish the Steamworks changes (they are not live before that).
 - Code: `Platform.backend.unlock_achievement(id)`, `set_stat_int`, `add_stat_int`,
   `set_stat_float`, then `store_stats()` at checkpoints (end of run), not every frame.

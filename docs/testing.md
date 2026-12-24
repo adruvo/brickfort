@@ -125,6 +125,8 @@ tools\balance.cmd 64 kitchen toys step-3 what every toy variant dealt
 tools\balance.cmd 64 without-jack        is a toy worth its place?
 tools\balance.cmd 32 favors step-3        every toy as the favourite of the bots (bought every second time)
 tools\balance.cmd 48 dares rooms           the bots take a dare after a wave without a leak; how many are kept
+tools\balance.cmd 48 dares judges rooms    only the dares that the maze will keep: what they are worth at most
+tools\balance.cmd 32 night-3               the third long night: how many rooms are held
 tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
 ```
@@ -315,6 +317,7 @@ tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can i
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 390x844 dares           the keepsakes, a dare before, taken, in the wave and after it (also dares-sk)
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
+tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
 tools\autoplay.cmd 1280x800 padwin  a gamepad only, from the menu to a won run
@@ -570,6 +573,19 @@ On the evening of 2026-12-23 for 0.17.0, 0.16.0 / 0.17.0 in turns, three rounds,
 
 On this PC the phone profile is under 5 ms and no frame is near 25 ms. A real phone was not measured.
 
+In the night of 2026-12-24 for 0.18.0, 0.17.0 / 0.18.0 in turns, three rounds, uncapped, PC load 6 to 34%, up to 4
+other Godot processes, both held to 8 of 16 threads at a low priority:
+
+| Profile | Average ms, median of 3 | p95 ms | Worst frame ms, median and most |
+|---|---|---|---|
+| desktop 0.17.0 | 2.17 | 3.02 | 4.3, 4.9 |
+| desktop 0.18.0 | 2.26 | 3.33 | 5.5, 7.4 |
+| phone 0.17.0 | 3.61 | 5.12 | 7.1, 7.6 |
+| phone 0.18.0 | 3.13 | 4.04 | 6.3, 6.9 |
+
+The rounds of one version differ by more than the two versions do (desktop 0.17.0: 2.02 to 2.19 ms, 0.18.0: 2.06 to
+2.37 ms), so neither is called faster.
+
 `tools\bench.cmd 300 phone` runs the phone profile: portrait window, MSAA 2x and in every frame
 the work of a frame at 60 fps. Since 0.11.0 without the cap: with it every frame lasted 16.7 ms
 and p95 said nothing. It prints the busy time per frame (script plus GPU render) and its
@@ -628,6 +644,28 @@ hits the other big bugs 50% harder (-16 to -1 +-9), the snowball grows 1% per po
 the top, the yellow crayon +14 and the blanket +14 sit beside them: nothing was trimmed.
 The weakest are now the skirting board -13, twins -10, the moving box -10 and the red
 crayon -10, all at the edge of the noise.
+
+## The finished exe
+
+`tools\export.cmd` starts the exported Windows file headless for 300 frames with an empty save folder of its own
+(`build\first_run`) and fails when it does not end with 0. This is not the same as starting the pck with the editor:
+before 0.18.0 was pushed one script read a property of a run that was not there yet. The editor wrote an error
+line and went on, the release build ended at once with an access violation, in front of the menu.
+
+A release build ignores `-s`. To drive it, copy it beside an `override.cfg` with `[autoload]` and
+`Probe="*<path to a script>"`, and point `APPDATA` to an empty folder, so that no real save is touched. This was done
+on 2026-12-24 for 0.18.0, with the events that a gamepad sends (`InputEventJoypadButton`,
+`InputEventJoypadMotion`) and with saves in the folder before the start:
+
+| | What the exported exe did |
+| --- | --- |
+| gamepad | stick and d-pad move the focus, A starts, takes and places a brick, X turns it, Start pauses, B goes on |
+| window minimized in a wave (by a call, not by the keys of a person) | pauses at once, no tick goes by, waits after the return until A is pressed |
+| saves of 0.15.0 and 0.17.0 with a run in wave 9 | the run goes on with 13 toys and 36 bricks |
+| saves of version 1 and 4 | converted, stars and rooms kept |
+| cut in half, with a backup beside it | restored from the backup, the player is told |
+| cut in half, noise, empty, no backup | starts afresh, the old file is kept as `save.json.corrupt`, the player is told |
+| a save of a later version | starts afresh, kept as `save.json.newer`, the player is told that it is newer, not damaged |
 
 ## CI
 
