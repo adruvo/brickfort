@@ -29,7 +29,7 @@ const CHAMPION_EVERY: int = 1
 ## Hands off: no flicks, and the best toys rest: one, and one more for every so many toys.
 const REST_EVERY: int = 3
 ## What a dare is worth by how often it is lost (tools\balance.cmd dares).
-const WORTH: PackedFloat32Array = [1.25, 1.0, 1.25, 2.0, 1.25, 1.5]
+const WORTH: PackedFloat32Array = [1.0, 1.0, 1.5, 2.0, 1.0, 1.5]
 ## Coins for a kept dare of worth 1: this and so much more per wave.
 const COINS: int = 60
 const COINS_PER_WAVE: float = 12.0
