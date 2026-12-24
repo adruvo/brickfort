@@ -97,19 +97,53 @@ func test_a_kept_dare_pays_and_a_leak_loses_it() -> void:
 	assert_int(kept.plan.dare).is_equal(DareCatalog.NONE)
 	var lost: TdSim = _with(DareCatalog.Dare.HURRY, DareCatalog.Gift.COINS)
 	lost.dares.take(lost, true)
+	var stake: int = int(lost.plan.clear_bonus(lost.wave))
 	_clear(lost, false)
-	assert_int(lost.coins).is_equal(plain.coins)
+	# Somebody who dares and fails gets nothing for the wave.
+	assert_int(stake).is_greater(0)
+	assert_int(lost.coins).is_equal(plain.coins - stake)
 	assert_that(lost.dares.paid).is_equal(
 		Vector3i(DareCatalog.Dare.HURRY, DareCatalog.Gift.COINS, 0)
 	)
 	var brick: TdSim = _with(DareCatalog.Dare.HURRY, DareCatalog.Gift.BRICK)
 	brick.dares.take(brick, true)
+	var bricks: int = brick.dares.amount(brick)
 	_clear(brick, true)
-	assert_int(brick.brick_picks).is_equal(2)
+	assert_int(brick.brick_picks).is_equal(1 + bricks)
 	var sticker: TdSim = _with(DareCatalog.Dare.HURRY, DareCatalog.Gift.STICKER)
 	sticker.dares.take(sticker, true)
 	_clear(sticker, true)
 	assert_bool(sticker.needs_sticker()).is_true()
+
+
+func test_hands_off_sends_the_best_toys_to_rest_for_one_wave() -> void:
+	var sim: TdSim = _with(DareCatalog.Dare.HANDS_OFF, DareCatalog.Gift.COINS)
+	sim.brick_picks = 0
+	for index: int in 6:
+		var cell: Vector2i = Vector2i(index + 1, 3)
+		sim.grid.place([cell], 0, 0, BrickCatalog.Stud.NONE)
+		var tower: TdTower = TdTower.new()
+		tower.cell = cell
+		sim.combat.add(tower)
+		sim.combat.stats.pops[tower.row] = index
+	assert_int(_resting(sim)).is_equal(0)
+	sim.dares.take(sim, true)
+	assert_int(_resting(sim)).is_equal(DareCatalog.resting(6))
+	assert_int(sim.dares.number(sim)).is_equal(DareCatalog.resting(6))
+	assert_bool(sim.combat.towers[5].resting).is_true()
+	assert_bool(sim.combat.towers[0].resting).is_false()
+	sim.dares.take(sim, false)
+	assert_int(_resting(sim)).is_equal(0)
+	sim.dares.take(sim, true)
+	_clear(sim, true)
+	assert_int(_resting(sim)).is_equal(0)
+
+
+func _resting(sim: TdSim) -> int:
+	var count: int = 0
+	for tower: TdTower in sim.combat.towers:
+		count += int(tower.resting)
+	return count
 
 
 func test_a_taken_dare_and_a_keepsake_survive_saving() -> void:

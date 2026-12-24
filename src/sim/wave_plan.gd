@@ -89,7 +89,7 @@ func new_kind(wave: int) -> int:
 func hp_scale(wave: int) -> float:
 	if is_puzzle():
 		return puzzle_hp
-	var tough: float = DareCatalog.SHELLS_HP if dare == DareCatalog.Dare.SHELLS else 1.0
+	var tough: float = DareCatalog.health(dare)
 	if endless:
 		return EndlessTable.hp_scale(wave, room) * tough
 	var scale: float = (

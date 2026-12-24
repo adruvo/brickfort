@@ -124,7 +124,7 @@ func refresh() -> void:
 	for tower: TdTower in towers:
 		TdSpots.refresh(self, _grid, _enemies, tower)
 	for drum: TdTower in towers:
-		if drum.toy != ToyCatalog.Toy.DRUM:
+		if drum.toy != ToyCatalog.Toy.DRUM or drum.resting:
 			continue
 		var reach: float = reach_of(drum)
 		var share: float = ToyCatalog.special(drum.toy, drum.variant())
@@ -140,6 +140,23 @@ func refresh() -> void:
 			_enemies.pops.coin_spots.append(drum.center().y)
 			_enemies.pops.coin_spots.append(reach * reach)
 			_enemies.pops.coin_spots.append(float(pay))
+
+
+## So many toys with the most pops of the run take the next wave off, none with 0.
+func rest(count: int) -> void:
+	var order: Array[TdTower] = towers.duplicate()
+	order.sort_custom(
+		func(a: TdTower, b: TdTower) -> bool:
+			var more: int = stats.pops[a.row] - stats.pops[b.row]
+			return more > 0 or (more == 0 and a.row < b.row)
+	)
+	var changed: bool = false
+	for index: int in order.size():
+		var tired: bool = index < count
+		changed = changed or order[index].resting != tired
+		order[index].resting = tired
+	if changed:
+		refresh()
 
 
 func reach_of(tower: TdTower) -> float:
@@ -232,8 +249,8 @@ func step() -> void:
 	_take_stomps()
 	for index: int in towers.size():
 		var tower: TdTower = towers[index]
-		if tower.stunned > 0:
-			tower.stunned -= 1
+		if tower.stunned > 0 or tower.resting:
+			tower.stunned = maxi(tower.stunned - 1, 0)
 			continue
 		tower.cooldown -= 1
 		if tower.cooldown > 0:

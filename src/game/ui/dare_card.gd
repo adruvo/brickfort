@@ -38,7 +38,7 @@ func refresh(sim: TdSim, free: bool) -> void:
 	if not visible:
 		return
 	_dare = dares.offer
-	_rule = tr(DareCatalog.text_key(_dare)).format({"more": DareCatalog.percent(_dare)})
+	_rule = tr(DareCatalog.text_key(_dare)).format({"more": dares.number(sim)})
 	if _lost:
 		_pay = tr("DARE_LOST")
 	else:

@@ -105,6 +105,9 @@ var bought: int = 0
 ## Takes a dare when no bug got in the wave before, like a careful player, and counts them. Off by
 ## default, as the balance has to hold without them.
 var dares: bool = false
+## Takes a dare only when its maze will keep it, which it finds out by playing the wave on a copy of
+## the run. Nobody judges that well: what this bot wins is what the dares are worth at most.
+var judges: bool = false
 var dared: Array[Vector2i] = []
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
@@ -150,8 +153,19 @@ func _dare(sim: TdSim) -> void:
 	var paid: Vector3i = sim.dares.paid
 	if paid.x != DareCatalog.NONE:
 		dared[paid.x] += Vector2i(1, mini(paid.z, 1))
-	if _was_calm():
+	if _was_calm() and (not judges or _would_keep(sim)):
 		sim.dares.take(sim, true)
+
+
+func _would_keep(sim: TdSim) -> bool:
+	var copy: TdSim = TdSim.from_dict(sim.to_dict())
+	if copy == null or not copy.dares.take(copy, true):
+		return false
+	copy.start_wave()
+	while copy.phase == TdSim.Phase.WAVE:
+		copy.step()
+		copy.events.clear()
+	return copy.dares.paid.z > 0
 
 
 ## Did nobody get into the toy box in the wave before?
@@ -190,8 +204,6 @@ func play_build(sim: TdSim) -> void:
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
-	if dares:
-		_dare(sim)
 	match style:
 		Style.CARELESS:
 			_spend_carelessly(sim)
@@ -201,6 +213,8 @@ func play_build(sim: TdSim) -> void:
 			_spend_on_few(sim)
 		Style.NOVICE:
 			_spend_like_a_novice(sim)
+	if dares:
+		_dare(sim)
 
 
 func _pick_sticker(sim: TdSim) -> int:

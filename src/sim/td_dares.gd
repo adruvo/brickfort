@@ -43,9 +43,28 @@ func take(sim: TdSim, on: bool) -> bool:
 		if offer == DareCatalog.Dare.SHORT_ARMS:
 			sim.mods.dared_reach = DareCatalog.SHORT_ARMS_CELLS
 			sim.combat.refresh()
+		_send_to_rest(sim)
 	else:
 		_let_go(sim)
 	return true
+
+
+## The wave starts: toys may have been bought or sold since the dare was taken.
+func begin(sim: TdSim) -> void:
+	if taken:
+		_send_to_rest(sim)
+
+
+## The number in the words of the dare on the table.
+func number(sim: TdSim) -> int:
+	if offer == DareCatalog.Dare.HANDS_OFF:
+		return DareCatalog.resting(sim.combat.towers.size())
+	return DareCatalog.percent(offer)
+
+
+## The coins of the wave are lost with a dare that was not kept.
+func costs_the_wave() -> bool:
+	return taken and failed
 
 
 ## How much the gift is worth in this run.
@@ -72,6 +91,24 @@ func settle(sim: TdSim) -> void:
 	kept += 0 if failed else 1
 
 
+## The gift of a dare that was kept.
+func pay(sim: TdSim) -> void:
+	settle(sim)
+	var many: int = paid.z
+	if many <= 0:
+		return
+	match paid.y:
+		DareCatalog.Gift.COINS:
+			sim._earn(many)
+		DareCatalog.Gift.BRICK:
+			sim.brick_picks += many
+		DareCatalog.Gift.LIVES:
+			sim.lives += many
+		DareCatalog.Gift.STICKER:
+			if sim.sticker_offer.is_empty():
+				sim._roll_stickers()
+
+
 func to_dict() -> Dictionary:
 	return {"taken": taken, "kept": kept}
 
@@ -83,8 +120,14 @@ func load_dict(sim: TdSim, data: Dictionary) -> void:
 		take(sim, true)
 
 
+func _send_to_rest(sim: TdSim) -> void:
+	if offer == DareCatalog.Dare.HANDS_OFF:
+		sim.combat.rest(DareCatalog.resting(sim.combat.towers.size()))
+
+
 func _let_go(sim: TdSim) -> void:
 	sim.plan.dare = DareCatalog.NONE
+	sim.combat.rest(0)
 	if sim.mods.dared_reach != 0.0:
 		sim.mods.dared_reach = 0.0
 		sim.combat.refresh()

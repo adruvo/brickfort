@@ -75,6 +75,7 @@ PAUSE_STEP,Step {step},Stupeň {step}
 TOAST_NEW_BEST,New best score.,Nové najlepšie skóre.
 TOAST_SAVE_RECOVERED,Save restored from backup.,Uložená hra obnovená zo zálohy.
 TOAST_SAVE_RESET,The save file was damaged. Starting fresh.,Uložená hra bola poškodená. Začíname odznova.
+TOAST_SAVE_NEWER,This save is from a newer version. It was put aside. Starting fresh.,Uložená hra je z novšej verzie. Odložili sme ju a začíname odznova.
 TOAST_SAVE_FAILED,Saving failed.,Ukladanie zlyhalo.
 TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
@@ -120,10 +121,15 @@ HUD_PICK_BRICKS,Pick a brick. Bricks to place: {count},Vyber kocku. Zostáva pol
 HUD_READY,Add toys or start the wave.,Pridaj hračky alebo spusti vlnu.
 HUD_READY_POOR,You can start the wave.,Môžeš spustiť vlnu.
 TOY_SOLDIER,Tin soldier,Cínový vojačik
+TOY_SOLDIER_SHORT,Soldier,Vojačik
 TOY_ROBOT,Robot,Robot
+TOY_ROBOT_SHORT,Robot,Robot
 TOY_WATER,Water pistol,Vodná pištoľ
+TOY_WATER_SHORT,Pistol,Pištoľ
 TOY_PLANE,Planes,Lietadielka
+TOY_PLANE_SHORT,Planes,Lietadlá
 TOY_MARBLE,Marble cannon,Guľôčkové delo
+TOY_MARBLE_SHORT,Cannon,Delo
 TOY_SOLDIER_TEXT,Tin soldier: quick single shots. Cheap and reliable.,Cínový vojačik: rýchle jednotlivé výstrely. Lacný a spoľahlivý.
 TOY_ROBOT_TEXT,Robot: a slow beam that burns every bug in a line.,"Robot: pomalý lúč, ktorý spáli všetky chrobáky v rade."
 TOY_WATER_TEXT,"Water pistol: little damage, but wet bugs walk slowly.","Vodná pištoľ: malé zranenie, ale mokré chrobáky idú pomaly."
@@ -245,8 +251,11 @@ TIP_BELT,Belts carry bugs. Make them walk against the arrows.,Pásy nesú chrob�
 TIP_HOLE,Careful: bugs now also come out of the second hole.,Pozor: chrobáky už lezú aj z druhej diery.
 TOAST_BELTS,The belts turned around. Check your maze.,Pásy sa otočili. Pozri si bludisko.
 TOY_TOP,Spinning top,Vĺčik
+TOY_TOP_SHORT,Top,Vĺčik
 TOY_DRUM,Drum,Bubon
+TOY_DRUM_SHORT,Drum,Bubon
 TOY_JACK,Surprise box,Čertík
+TOY_JACK_SHORT,Box,Čertík
 TOY_TOP_TEXT,"Spinning top: hits everything right next to it through armor, low flyers at half strength, and bugs in its whirl wobble slower.","Vĺčik: zasiahne všetko hneď pri sebe, aj cez pancier, nízke letce polovičnou silou. Chrobáky v jeho víre spomalia."
 TOY_DRUM_TEXT,Drum: does not shoot. Toys around it shoot faster.,Bubon: nestrieľa. Hračky okolo neho strieľajú rýchlejšie.
 TOY_JACK_TEXT,Surprise box: it springs open and throws all bugs around it back the way they came.,"Čertík: vyskočí a odhodí všetky chrobáky okolo seba späť, odkiaľ prišli."
@@ -390,7 +399,7 @@ RESULT_WORLD,Best players,Najlepší hráči
 RESULT_WEEKLY,Weekly run {week},Týždenná výzva {week}
 CHALLENGES_TITLE,Challenges,Výzvy
 CHALLENGES_HINT_FREE,Everybody plays the same bricks. The free version plays with the first toys.,Všetci hrajú s rovnakými kockami. Verzia zadarmo má len prvé hračky.
-CHALLENGES_HINT,"Everybody plays the same bricks and rules. The day brings its own toy box, the week the whole shelf.","Všetci hrajú s rovnakými kockami a pravidlami. Deň prináša vlastnú škatuľu hračiek, týždeň celú policu."
+CHALLENGES_HINT,"The day and the week are the same for everybody. The long night is different every time.","Deň a týždeň sú pre všetkých rovnaké. Dlhá noc je zakaždým iná."
 CHALLENGE_DAILY,Daily run,Denná výzva
 CHALLENGE_DAILY_TEXT,"Twenty waves, new every day. Your best score of the day counts.","Dvadsať vĺn, každý deň nové. Ráta sa najlepšie skóre dňa."
 CHALLENGE_DAILY_TOYS,Toys of the day: {toys},Hračky dňa: {toys}
@@ -598,10 +607,13 @@ TIP_PIPE,Bugs crawl through the pipe. Make its two ends lie badly for them.,"Chr
 TIP_MIDDLE,Here the toy box is in the middle. Wind the way around it like a snail shell.,Debna je tu uprostred. Obtoč cestu okolo nej ako ulitu.
 HUD_ON_PIPE,The end of the pipe has to stay free.,Koniec potrubia musí ostať voľný.
 TOY_CLAY,Modelling clay,Plastelína
+TOY_CLAY_SHORT,Clay,Plastelína
 TOY_CLAY_TEXT,Modelling clay: lays sticky lumps on the way. Whoever steps into one is held for a moment.,"Plastelína: kladie na cestu lepkavé hrudky. Kto na ňu stúpi, na chvíľu uviazne."
 TOY_LENS,Magnifier,Lupa
+TOY_LENS_SHORT,Magnifier,Lupa
 TOY_LENS_TEXT,Magnifier: its light gets hotter the longer it stays on one bug. Good against big ones.,"Lupa: čím dlhšie svieti na jedného chrobáka, tým viac páli. Dobrá na veľkých."
 TOY_TRAIN,Toy train,Vláčik
+TOY_TRAIN_SHORT,Train,Vláčik
 TOY_TRAIN_TEXT,Toy train: rides along the way against the bugs and rams everybody on it.,Vláčik: ide po ceste proti chrobákom a narazí do každého.
 BRANCH_CLAY_A,Sticky clay,Lepkavá plastelína
 BRANCH_CLAY_A_TEXT,Four lumps that hold longer.,"Štyri hrudky, ktoré držia dlhšie."
@@ -701,10 +713,13 @@ TOAST_WAGON,The wagon rolled on. Check your maze.,Vozík sa presunul. Pozri si b
 HUD_PATH_LATER,After the wagon moves: {from} -> {to},Po presune vozíka: {from} -> {to}
 REVIEW_AHEAD,The earwigs waited at the next stop of the wagon. Put some toys by the orange arrows too.,Ucholaky čakali pri ďalšej zastávke vozíka. Daj pár hračiek aj k oranžovým šípkam.
 TOY_PAINT,Paint pot,Farba
+TOY_PAINT_SHORT,Paint,Farba
 TOY_PAINT_TEXT,Paint pot: splashes a group with paint. Painted bugs take more damage from all your toys.,Farba: ofarbí celú skupinu. Ofarbené chrobáky utrpia väčšiu škodu od všetkých hračiek.
 TOY_DOLL,Nesting doll,Matrioška
+TOY_DOLL_SHORT,Doll,Matrioška
 TOY_DOLL_TEXT,"Nesting doll: weak at first, but it grows with every wave it stands. Buy it early.","Matrioška: najprv je slabá, ale každou vlnou, ktorú stojí, rastie. Kúp ju včas."
 TOY_FROG,Hungry frog,Žaba
+TOY_FROG_SHORT,Frog,Žaba
 TOY_FROG_TEXT,"Hungry frog: swallows flying bugs whole, and all others that are almost done. Then it chews for a while.","Žaba: lietajúce chrobáky zhltne celé, ostatné len keď už melú z posledného. Potom chvíľu prežúva."
 BRANCH_PAINT_A,Thinner,Riedidlo
 BRANCH_PAINT_A_TEXT,Eats through shells too: painted bugs have no armor.,Rozožerie aj panciere: ofarbené chrobáky nemajú ochranu.
@@ -754,7 +769,7 @@ NEXT_CLIMB_GOLD,{room}: win step {step} and its window in the house turns golden
 HOUSE_CONTINUE,Continue,Ďalej
 HOUSE_END_1,The last bug is gone. The garden is quiet again.,Posledný chrobák je preč. V záhrade je znova ticho.
 HOUSE_END_2,The wagon rolls home and all the toys are in it.,Vozík sa vezie domov a sú v ňom všetky hračky.
-HOUSE_END_3,One thing is left: win step 5 in a room and its window turns golden.,Jedno ešte ostáva: vyhraj v miestnosti stupeň 5 a jej okno sa rozžiari na zlato.
+HOUSE_END_3,"Two things are left. The long night: all rooms in one go, with one suitcase. And step 5 turns the window of a room golden.","Dve veci ešte ostávajú. Dlhá noc: všetky miestnosti naraz, s jedným kufrom. A stupeň 5 rozžiari okno miestnosti na zlato."
 HOUSE_GOLD_1,{room}: step {step} won. Its window turns golden.,{room}: stupeň {step} je za tebou. Jej okno sa rozžiarilo na zlato.
 HOUSE_GOLD_2,Golden windows: {have} of {need},Zlaté okná: {have} z {need}
 HOUSE_GOLD_ALL,All five windows are golden. A golden star stands at your toy box from now on.,Všetkých päť okien je zlatých. Pri debni odteraz stojí zlatá hviezda.
@@ -861,14 +876,14 @@ PUZZLE_OPENS,"This box opens when you solve one of these two: {one} or {two}.","
 PUZZLE_SHELF,Shelf {number},Polica {number}
 PUZZLE_RULE,"Two stars without a hint, one with.","Bez nápovedy dve hviezdy, s nápovedou jedna."
 DARE_HURRY_TEXT,Dare: {more} % faster bugs,Stávka: o {more} % rýchlejšie
-DARE_CROWD_TEXT,Dare: twice as many bugs,Stávka: dvakrát toľko chrobákov
+DARE_CROWD_TEXT,"Dare: twice the bugs, {more} % tougher","Stávka: dvojnásobok, o {more} % odolnejší"
 DARE_SHELLS_TEXT,Dare: {more} % more health,Stávka: vydržia o {more} % viac
-DARE_SHORT_ARMS_TEXT,Dare: toys reach 1 cell less,Stávka: dosah hračiek o 1 menej
-DARE_CHAMPIONS_TEXT,Dare: every third is a champion,Stávka: každý tretí je šampión
-DARE_HANDS_OFF_TEXT,Dare: no flicks this wave,Stávka: bez cvrnkania
-DARE_FOR,Nobody gets in: {gift},Nik neprejde: {gift}
+DARE_SHORT_ARMS_TEXT,Dare: toys reach 1.5 cells less,"Stávka: dosah hračiek o 1,5 menej"
+DARE_CHAMPIONS_TEXT,Dare: every bug is a champion,Stávka: každý je šampión
+DARE_HANDS_OFF_TEXT,"Dare: no flicks, best toys rest: {more}","Stávka: necvrnkáš, najlepšie spia: {more}"
+DARE_FOR,"Win: {gift}. Lose: wave coins","Výhra: {gift}. Prehra: mince vlny"
 DARE_FEE,(leave it: -{coins}),(inak -{coins})
-DARE_LOST,Somebody got in - the dare is lost,Niekto prešiel - stávka je preč
+DARE_LOST,Somebody got in - no coins for this wave,Niekto prešiel - vlna je bez mincí
 DARE_KEPT,Dare kept: {gift},Stávka vyšla: {gift}
 DARE_GIFT_COINS,{count} coins,{count} mincí
 DARE_GIFT_BRICK,bricks +{count},kocky +{count}
@@ -888,3 +903,28 @@ KEEPSAKE_MARBLE,Glass marble,Sklená guľôčka
 KEEPSAKE_MARBLE_TEXT,"Only two toys of a kind, but every toy hits 30 % harder.","Len dve hračky z druhu, ale každá zasiahne o 30 % silnejšie."
 RESULT_KEEPSAKE,Found: {thing},Nájdené: {thing}
 HUD_KIND_FULL,Two of a kind is all the marble allows.,Guľôčka dovolí len dve hračky z druhu.
+NIGHT_TITLE,The long night,Dlhá noc
+NIGHT_LINE,"{rooms} rooms, {waves} waves each","{rooms} miestností, v každej {waves} vĺn"
+NIGHT_TEXT,"All rooms in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. Lives and stickers go along. Every night you hold makes the next one harder.","Všetky miestnosti naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. Životy a nálepky idú s tebou. Po každej ubránenej noci je ďalšia ťažšia."
+NIGHT_BEST,"Night {night} is next. Best try: {rooms}/{all} rooms.","Na rade je noc {night}. Najlepší pokus: {rooms}/{all}."
+NIGHT_LOCKED,Win the garden first,Najprv vyhraj v záhrade
+NIGHT_WHERE,"Night {night}, room {room}/{rooms}","Noc {night}, miestnosť {room}/{rooms}"
+NIGHT_PACK_TITLE,Pack the suitcase,Zbaľ kufor
+NIGHT_PACK_TEXT,"The bricks and the other toys stay here, and so do the coins.","Kocky a ostatné hračky ostávajú tu, mince tiež."
+NIGHT_PACK_COUNT,In the suitcase: {count}/{most},V kufri: {count}/{most}
+NIGHT_NEXT,Next: {room},Ďalej: {room}
+NIGHT_GO,Go on: {room},Pokračuj: {room}
+NIGHT_LATER,Save and go to the menu,Uložiť a ísť do menu
+RESULT_NIGHT_WON,Night {night} is over. The house is safe.,Noc {night} je za tebou. Dom je v bezpečí.
+RESULT_NIGHT_LOST,Night {night} ended too early.,Noc {night} sa skončila priskoro.
+RESULT_NIGHT_SUMMARY,"Rooms held: {rooms}/{all}, waves: {waves}","Ubránené miestnosti: {rooms}/{all}, vlny: {waves}"
+NEXT_TRY_NIGHT,"All five rooms in one night, with four toys in a suitcase.","Všetkých päť miestností za jednu noc, so štyrmi hračkami v kufri."
+NEXT_BEAT_NIGHT,Night {need} of the long night is waiting. It is harder than the last one.,Čaká noc číslo {need}. Je ťažšia ako tá posledná.
+ACH_NIGHT_1_NAME,Till the morning,Až do rána
+ACH_NIGHT_1_TEXT,Hold all rooms of a long night.,Ubráň všetky miestnosti dlhej noci.
+ACH_NIGHT_3_NAME,Night watch,Nočná stráž
+ACH_NIGHT_3_TEXT,Hold all rooms of night 3.,Ubráň všetky miestnosti tretej noci.
+ACH_NIGHT_7_NAME,A week without sleep,Týždeň bez spánku
+ACH_NIGHT_7_TEXT,Hold all rooms of night 7.,Ubráň všetky miestnosti siedmej noci.
+HUD_SUITCASE,Toys in the suitcase: {count}. They cost nothing.,Hračky v kufri: {count}. Nestoja nič.
+RESULT_NIGHT_OPEN,The long night is open. You find it under Challenges.,Dlhá noc je otvorená. Nájdeš ju vo Výzvach.

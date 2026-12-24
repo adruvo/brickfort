@@ -20,6 +20,8 @@ var aim: Vector2 = Vector2.ZERO
 var shots: int = 0
 ## Ticks until a toy a boss knocked over stands up again.
 var stunned: int = 0
+## It takes the wave off (DareCatalog.Dare.HANDS_OFF).
+var resting: bool = false
 ## Frenzy of the spinning top, 0 to ToyCatalog.FRENZY_MAX. Ends with the wave.
 var frenzy: float = 0.0
 ## Magnifying glass: the bugs in its light, the strongest ray first, and how hot it is, from 0

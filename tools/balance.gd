@@ -7,6 +7,7 @@ extends SceneTree
 ## bot names (mazer, focus, novice, careless; default mazer and focus), threads-N, toys
 ## (damage by toy), each (one line per run), without-TOY (takes a toy out of the box),
 ## flicks (the bot also flicks bugs back), dares (it takes one after a wave without a leak),
+## judges (only the dares that its maze will keep: what dares are worth at most),
 ## with-KEEPSAKE,
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
@@ -187,6 +188,7 @@ func _run(index: int) -> void:
 	bot.random_stickers = _options.has("stickers")
 	bot.flicks = _options.has("flicks")
 	bot.dares = _options.has("dares")
+	bot.judges = _options.has("judges")
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:

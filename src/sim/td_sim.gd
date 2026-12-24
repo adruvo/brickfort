@@ -305,6 +305,7 @@ func start_wave() -> bool:
 		return false
 	_leave_bricks()
 	coins = maxi(coins - dares.fee(self), 0)
+	dares.begin(self)
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
 	if mods.has(StickerCatalog.Sticker.SCRAPED_KNEE):
@@ -497,7 +498,7 @@ func _clear_wave() -> void:
 	waves_cleared = wave
 	combat.clear_shots()
 	combat.grow_up()
-	var bonus: int = _wave_bonus()
+	var bonus: int = 0 if dares.costs_the_wave() else _wave_bonus()
 	_earn(bonus)
 	if not _leaked and mods.has(StickerCatalog.Sticker.BAND_AID):
 		lives += 1
@@ -524,30 +525,12 @@ func _clear_wave() -> void:
 	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
 		brick_picks += KeepsakeCatalog.BUCKET_BRICKS
 	enemies.loads.bricks = 0
-	_pay_dare()
+	dares.pay(self)
 	wave += 1
 	_tag_used = false
 	_lay_floor()
 	dares.deal(self)
 	_roll_bricks()
-
-
-## The gift of a dare that was kept.
-func _pay_dare() -> void:
-	dares.settle(self)
-	var many: int = dares.paid.z
-	if many <= 0:
-		return
-	match dares.paid.y:
-		DareCatalog.Gift.COINS:
-			_earn(many)
-		DareCatalog.Gift.BRICK:
-			brick_picks += many
-		DareCatalog.Gift.LIVES:
-			lives += many
-		DareCatalog.Gift.STICKER:
-			if sticker_offer.is_empty():
-				_roll_stickers()
 
 
 ## Coins for a cleared wave, with the stickers that pay per wave.
