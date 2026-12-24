@@ -386,3 +386,30 @@ func test_a_shut_hole_is_in_the_saved_run() -> void:
 				assert_bool(again.entry_active(1)).is_false()
 				return
 	fail("no run had two doors")
+
+
+func test_the_judge_compares_the_ways_through_two_doors() -> void:
+	var differ: int = 0
+	var seen: int = 0
+	for run_seed: int in 60:
+		var sim: TdSim = TdSim.new(run_seed, _setup())
+		var table: Array[WaveCard] = sim.plan.evening.table(Evening.CHOICES[0])
+		var side: int = 0 if table[0].card == CardCatalog.Card.TWO_DOORS else 1
+		if table[side].card != CardCatalog.Card.TWO_DOORS:
+			continue
+		seen += 1
+		sim.wave = Evening.CHOICES[0]
+		sim.coins = 600
+		sim.sticker_offer.clear()
+		assert_bool(sim.cards.pick(sim, side)).is_true()
+		sim.cards.shut(sim, 0)
+		var bot: TdBot = TdBot.new(run_seed)
+		var open: float = bot.cards._worth(bot, sim, -1)
+		var shut: float = bot.cards._worth(bot, sim, -1, 1)
+		differ += int(not is_equal_approx(open, shut))
+		# Whoever plays a copy for the judge leaves the holes as they are.
+		bot.cards.leaves_holes = true
+		bot.play_build(sim)
+		assert_int(sim.cards.shut_hole()).is_equal(0)
+	assert_int(seen).is_greater(2)
+	assert_int(differ).is_greater(0)

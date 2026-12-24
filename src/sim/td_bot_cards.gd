@@ -19,6 +19,8 @@ const DEAD: float = -100000.0
 const MOST_TICKS: int = 9000
 
 var taste: Taste = Taste.BLIND
+## The holes are somebody else's choice: the bot that plays a copy for the judge leaves them.
+var leaves_holes: bool = false
 ## By CardCatalog.Card and by side (hard first): [offered, taken].
 var offered: Array[Vector2i] = []
 ## The same for the hard (0) and the easy (1) card of a table.
@@ -48,7 +50,7 @@ func pick(bot: TdBot, sim: TdSim) -> void:
 			offered[table[index].card] += one
 			sides[0 if table[index].hard else 1] += one
 		sim.cards.pick(sim, side)
-	if sim.cards.can_shut(sim):
+	if sim.cards.can_shut(sim) and not leaves_holes:
 		sim.cards.shut(sim, _hole(bot, sim))
 		doors += Vector2i(1, int(sim.cards.shut_hole() >= 0))
 	var card: WaveCard = sim.plan.evening.card(sim.wave)
@@ -63,8 +65,8 @@ func _choose(bot: TdBot, sim: TdSim, table: Array[WaveCard]) -> int:
 		Taste.TIMID:
 			return 1 if table[0].hard else 0
 		Taste.JUDGE:
-			var first: float = _worth(bot, sim, 0)
-			var second: float = _worth(bot, sim, 1)
+			var first: float = _best_worth(bot, sim, 0, table[0])
+			var second: float = _best_worth(bot, sim, 1, table[1])
 			if is_equal_approx(first, second):
 				return _rng.range_int(0, 1)
 			return 0 if first > second else 1
@@ -90,16 +92,25 @@ func _hole(bot: TdBot, sim: TdSim) -> int:
 	return _rng.range_int(0, TdGrid.ENTRY_COUNT) - 1
 
 
+## A card with two doors is worth what its best way is worth.
+func _best_worth(bot: TdBot, sim: TdSim, side: int, card: WaveCard) -> float:
+	var most: float = _worth(bot, sim, side)
+	if card.card == CardCatalog.Card.TWO_DOORS:
+		for hole: int in TdGrid.ENTRY_COUNT:
+			most = maxf(most, _worth(bot, sim, side, hole))
+	return most
+
+
 ## How the wave ends with this card, in coins. side -1: the card is picked already. hole: this one
 ## is shut.
 func _worth(bot: TdBot, sim: TdSim, side: int, hole: int = -1) -> float:
 	var copy: TdSim = TdSim.from_dict(sim.to_dict())
 	if copy == null or (side >= 0 and not copy.cards.pick(copy, side)):
 		return DEAD
-	if side < 0:
-		copy.cards.shut(copy, hole)
+	copy.cards.shut(copy, hole)
 	var card: WaveCard = copy.plan.evening.card(copy.wave)
 	var hand: TdBot = bot.twin()
+	hand.cards.leaves_holes = true
 	hand.play_build(copy)
 	var lives: int = copy.lives
 	var coins: int = copy.coins_earned
@@ -115,7 +126,7 @@ func _worth(bot: TdBot, sim: TdSim, side: int, hole: int = -1) -> float:
 	var gained: int = copy.lives - lives
 	if card.gift == CardCatalog.Gift.LIVES and kept:
 		gained -= copy.cards.paid.z
-	if side >= 0:
+	if side >= 0 and hole < 0:
 		tried.append(PackedInt32Array([card.card, int(card.hard), -gained, int(kept), int(died)]))
 	if died:
 		return DEAD
