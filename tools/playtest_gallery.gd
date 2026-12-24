@@ -312,13 +312,14 @@ func _gallery_acts() -> void:
 func _film_evening() -> void:
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	_know_everything()
-	var acts: Array[int] = [
-		CardCatalog.Card.MOVING_DAY,
-		CardCatalog.Card.MOTHS,
-		CardCatalog.Card.TUNNEL,
-		CardCatalog.Card.LIGHTS_OUT,
-		CardCatalog.Card.WEAVER,
-	]
+	# With the ticks that pass before the camera runs.
+	var acts: Dictionary[int, int] = {
+		CardCatalog.Card.MOVING_DAY: 180,
+		CardCatalog.Card.MOTHS: 60,
+		CardCatalog.Card.TUNNEL: 330,
+		CardCatalog.Card.LIGHTS_OUT: 150,
+		CardCatalog.Card.WEAVER: 270,
+	}
 	var game: Game = await _evening_game(RoomCatalog.Room.KITCHEN, 8)
 	if game == null:
 		return
@@ -331,11 +332,12 @@ func _film_evening() -> void:
 	for act: int in acts:
 		game = await _evening_game(act % RoomCatalog.COUNT, 9)
 		_lay_act(game, act)
-		await _wait(1.5)
+		await _wait(1.2)
 		game.start_wave()
 		game.sim.enemies.hp_mult *= 2.0
 		game.sim.lives = 999
-		await _wait(11.0)
+		game.fast_forward(acts[act])
+		await _wait(10.0)
 
 
 ## Plays the wave that comes with this card, and builds for it.

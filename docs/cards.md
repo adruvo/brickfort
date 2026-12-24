@@ -17,7 +17,7 @@ the dares.
 |---|---|
 | `card` | `CardCatalog.Card`. The order is save format: append only |
 | `room`, `row` | The crowd that comes with it: a row of `WaveTable` (own room or the one next door) |
-| `hard` | One of the two cards of a choice: more health, double gift |
+| `hard` | One of the two cards of a choice: twice the health, twice the gift |
 | `gift`, `many` | Coins, bricks or hearts, and how many |
 
 **The hand** (`Evening`, src/sim/evening.gd) follows from the seed, the room and the step alone, with a random
@@ -32,7 +32,10 @@ special card and another crowd, so a run offers six of the eight. From step 8 on
 
 **The budget.** Every kind of bug has a weight (`EnemyCatalog.threat`: health, armor, shell, pace, flight; `WaveTable.weight` adds up a wave). The weight of
 today's row for a wave is its budget. A dealt crowd gets as many bugs as the budget pays for, times the share of its
-card. The health curve, the coins and the ladder rules stay where they are.
+card, and the bugs get the health of their card (`CardCatalog.HEALTH`, the number to tune). The health curve, the coins and the ladder rules stay where they are.
+
+In a room that was never won the dealt waves have 80% of that health (`Evening.NEW_ROOM`): a new player still learns
+the toys, and bugs in another order every time are harder to learn from.
 
 **The gift** is paid after the wave when nobody got into the toy box. Else it is gone, and nothing more is lost.
 
@@ -69,8 +72,9 @@ coins if it does not.
 
 ## How a player sees it coming
 
-The choice is a page with two cards: the picture, the name, the rule in one sentence, the bugs with their numbers,
-the hole and the gift. A guest is named one wave ahead. In the build phase everything a card needs stands on the rug
+The choice is a page with two cards: the picture, the name, the rule in one sentence, the bugs with their numbers and
+the gift; the hard card has a red line and says that it is twice as tough. The page can be pushed aside to look at the
+room, and until a card is picked nothing is told about the wave. A guest is named one wave ahead. In the build phase everything a card needs stands on the rug
 already: the rings, the two ends of the tunnel (they follow the way while the player builds), the light of the
 torches, the lock on the hole. The note of the wave has a tile for every special bug, like for any other.
 
@@ -87,6 +91,24 @@ torches, the lock on the hole. The note of the wave has a tile for every special
 - **Lights out and the lamp moth** ask for nearly the same, so a run has one of them at most. Night moths come to a
   small rug in smaller number (one for every three toys), or they would put everything to sleep.
 - **Two doors** on step 3 and above, where both holes are open anyway, is a wave with more bugs.
+
+## Measured
+
+`tools\balance.cmd 32 rooms cards` (`judge`, `step-N`), 2026-12-24, `mazer` and `focus` in all five rooms. BLIND bots
+toss a coin; the JUDGE plays the wave with both cards on a copy of the run and takes the better end, which is more
+than any player can do.
+
+| | Step 0 | Step 3 | Step 6 | Step 10 | New player, never won |
+| --- | --- | --- | --- | --- | --- |
+| The table before (0.18.0) | 87% | 61% | 24% | 5% | 35% |
+| Dealt, a coin decides | 86% | 58% | 20% | 4% | 19% |
+| Dealt, the easy card always | | | | | 36% |
+
+- **Two runs of a room** share 8% of the waves 7 to 19 in the same place and 41% anywhere, 10 of 13 at the very most.
+- **Taken by the judge** on step 3: every card in 40% to 65% of the tables it lay on. The hard side in 69%:
+  somebody who knows how the wave ends takes it more often than the 65% that were wanted.
+- **Worth**: a run with a card is won as often as one that was offered it and took the other, within 6 points on step 3 and 4
+  on step 0.
 
 ## Shared with the maze that moves (pass 1)
 
