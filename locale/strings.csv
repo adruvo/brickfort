@@ -98,6 +98,9 @@ HUD_WAVE_LEFT,"Wave {wave}, bugs left: {count}","Vlna {wave}, zostáva chrobáko
 HUD_TOWER,{name} - level {level},{name} - úr. {level}
 HUD_TURN,Wind it tighter,Natiahni pružinu
 HUD_TURN_TEXT,"{percent}% stronger. Turn {turn} of {max}, endless runs only.","O {percent} % silnejšia. Otočka {turn} z {max}, len v hre bez konca."
+HUD_JOIN,Join two into one,Spoj dve do jednej
+HUD_JOIN_TEXT,"{percent}% stronger, longer reach. Takes in the marked one.","O {percent} % silnejšia, dlhší dosah. Pohltí označenú."
+HUD_JOIN_NONE,Needs a second finished one of its kind.,Treba druhú hotovú toho istého druhu.
 HUD_MAX_LEVEL,This toy has everything. Nothing left to upgrade.,Táto hračka má všetko. Už niet čo vylepšiť.
 HUD_SELL,Sell,Predať
 HUD_SELL_SURE,Sell it?,Predať?
@@ -119,6 +122,8 @@ HUD_DEFEND,You have coins. Add or upgrade a toy.,Máš mince. Pridaj alebo vylep
 HUD_PICK_BRICK,Pick a brick and make the bugs walk more than {steps} steps.,Vyber kocku a donúť chrobáky prejsť viac ako {steps} krokov.
 HUD_PICK_BRICKS,Pick a brick. Bricks to place: {count},Vyber kocku. Zostáva položiť: {count}
 HUD_READY,Add toys or start the wave.,Pridaj hračky alebo spusti vlnu.
+HUD_READY_COUNT,Toys {count} of {most}. Add one or start the wave.,Hračky {count} z {most}. Pridaj ďalšiu alebo spusti vlnu.
+HUD_RUG_FULL,Twelve toys are the limit. Join two of a kind or sell an old one.,Dvanásť hračiek je strop. Spoj dve rovnaké alebo predaj starú.
 HUD_READY_POOR,You can start the wave.,Môžeš spustiť vlnu.
 TOY_SOLDIER,Tin soldier,Cínový vojačik
 TOY_SOLDIER_SHORT,Soldier,Vojačik

@@ -7,8 +7,8 @@ extends Node3D
 ## Room for so many toys of a model, more when they are needed.
 const STEP: int = 8
 
-## The tile under every toy, whatever the toy does on it.
-var _tiles: MultiMesh
+## The tiles under the toys, whatever they do on it, by how many toys were joined to the one above.
+var _tiles: Array[MultiMesh] = []
 ## By the key of the model (toy * 10 + variant): feet and heads.
 var _feet: Dictionary[int, MultiMesh] = {}
 var _heads: Dictionary[int, MultiMesh] = {}
@@ -17,19 +17,26 @@ var _model: Dictionary[int, int] = {}
 var _place: Dictionary[int, int] = {}
 
 
-## The toys of the room, model by cell. Every one of them has to be put() again.
-func lay_out(models: Dictionary[int, int], material: Material) -> void:
+## The toys of the room, model by cell, and by cell how many toys were joined to them. Every one of
+## them has to be put() again.
+func lay_out(
+	models: Dictionary[int, int], joined: Dictionary[int, int], material: Material
+) -> void:
 	_model = models.duplicate()
 	_place.clear()
-	if _tiles == null:
-		_tiles = _add(ToyModels.tile(), material)
-		_tiles.instance_count = TdGrid.SIZE
-	var slot: int = 0
+	var used: PackedInt32Array = PackedInt32Array()
+	for kind: int in EndlessTable.MAX_JOINED + 1:
+		used.append(0)
+		if _tiles.size() <= kind:
+			_tiles.append(_add(ToyModels.tile(kind), material, false))
+			_tiles[kind].instance_count = TdGrid.SIZE
 	for cell: int in models:
 		var at: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cell), ToyLayer.TOP)
-		_tiles.set_instance_transform(slot, Transform3D(Basis.IDENTITY, at))
-		slot += 1
-	_tiles.visible_instance_count = slot
+		var inside: int = joined.get(cell, 0)
+		_tiles[inside].set_instance_transform(used[inside], Transform3D(Basis.IDENTITY, at))
+		used[inside] += 1
+	for kind: int in _tiles.size():
+		_tiles[kind].visible_instance_count = used[kind]
 	var many: Dictionary[int, int] = {}
 	for cell: int in models:
 		var model: int = models[cell]
@@ -56,13 +63,16 @@ func put(cell: int, foot: ToyPose, head: ToyPose) -> void:
 	_heads[model].set_instance_transform(place, stand * head.placed())
 
 
-func _add(mesh: ArrayMesh, material: Material) -> MultiMesh:
+## shades: it throws a shadow. A flat tile on a brick has none to throw.
+func _add(mesh: ArrayMesh, material: Material, shades: bool = true) -> MultiMesh:
 	var multi: MultiMesh = MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = mesh
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = multi
 	instance.material_override = material
+	if not shades:
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
 	return multi

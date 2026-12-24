@@ -8,6 +8,7 @@ var branch: int = ToyCatalog.Branch.A
 var _name: Label = Label.new()
 var _text: Label = Label.new()
 var _price: Label = Label.new()
+var _coin: HudIcon = HudIcon.create(HudIcon.Kind.COIN, 28.0)
 var _stripe: Color = ToyModels.BRANCH_A
 
 
@@ -35,7 +36,7 @@ func _init() -> void:
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name.clip_text = true
 	row.add_child(_name)
-	row.add_child(HudIcon.create(HudIcon.Kind.COIN, 28.0))
+	row.add_child(_coin)
 	_price.theme_type_variation = &"SmallBoldLabel"
 	_price.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	row.add_child(_price)
@@ -67,7 +68,24 @@ func show_turn(branch_id: int, turns: int, price: int, affordable: bool) -> void
 	_show_price(branch_id, price, affordable)
 
 
+## Joining a finished toy in an endless run with another one of its kind (TdJoin), null when there
+## is none. It costs nothing but the other toy.
+func show_join(tower: TdTower, partner: TdTower) -> void:
+	_name.text = "HUD_JOIN"
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var more: int = partner.joined + 1 if partner != null else 1
+	var before: float = EndlessTable.power(tower.turns, tower.joined)
+	var words: Dictionary[String, int] = {
+		"percent": roundi(EndlessTable.JOIN_POWER * float(more) / before * 100.0),
+	}
+	_text.text = tr("HUD_JOIN_TEXT" if partner != null else "HUD_JOIN_NONE").format(words)
+	_show_price(tower.branch, 0, partner != null)
+	branch = TdJoin.WAY
+
+
 func _show_price(branch_id: int, price: int, affordable: bool) -> void:
+	_coin.visible = price > 0
+	_price.visible = price > 0
 	branch = branch_id
 	_stripe = ToyModels.BRANCH_B if branch_id == ToyCatalog.Branch.B else ToyModels.BRANCH_A
 	_price.text = str(price)

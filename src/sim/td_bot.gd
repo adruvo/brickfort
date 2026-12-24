@@ -205,6 +205,8 @@ func play_build(sim: TdSim) -> void:
 		if not _place_brick(sim):
 			sim.skip_brick()
 	_unpack(sim)
+	if style == Style.MAZER or style == Style.FOCUS:
+		TdBotLate.join_toys(self, sim)
 	match style:
 		Style.CARELESS:
 			_spend_carelessly(sim)
@@ -301,11 +303,11 @@ func _origin_on_path(sim: TdSim, offer: int, rotation: int) -> Vector2i:
 ## The toys a long night brought along cost nothing and come first.
 func _unpack(sim: TdSim) -> void:
 	for tower: TdTower in sim.suitcase.toys.duplicate():
-		_buy(sim, _path_points(sim), tower.toy)
+		buy(sim, path_points(sim), tower.toy)
 
 
 func _spend_on_many(sim: TdSim) -> void:
-	var path: Array[Vector2] = _path_points(sim)
+	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 40:
 		var wanted: int = 4 + sim.wave
 		var toy: int = _next_toy(sim)
@@ -314,7 +316,7 @@ func _spend_on_many(sim: TdSim) -> void:
 			toy = soldier
 		var did: bool = false
 		if sim.combat.towers.size() < wanted and toy >= 0 and sim.coins >= sim.toy_price(toy):
-			did = _buy(sim, path, toy)
+			did = buy(sim, path, toy)
 		if not did:
 			did = _upgrade_best(sim, path)
 		if not did:
@@ -323,7 +325,7 @@ func _spend_on_many(sim: TdSim) -> void:
 
 ## A base of cheap toys, then every toy is finished before the next one is bought.
 func _spend_on_few(sim: TdSim) -> void:
-	var path: Array[Vector2] = _path_points(sim)
+	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 40:
 		var count: int = sim.combat.towers.size()
 		var did: bool = false
@@ -332,13 +334,13 @@ func _spend_on_few(sim: TdSim) -> void:
 		if count >= base:
 			did = _upgrade_best(sim, path)
 		if not did and (count < base or _unfinished(sim) < FOCUS_OPEN):
-			did = _buy(sim, path, _answer_to(sim))
+			did = buy(sim, path, _answer_to(sim))
 		if not did:
 			break
 
 
 func _spend_like_a_novice(sim: TdSim) -> void:
-	var path: Array[Vector2] = _path_points(sim)
+	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 30:
 		var did: bool = false
 		if sim.combat.towers.size() > 2 and _rng.chance(NOVICE_UPGRADE_CHANCE):
@@ -368,7 +370,7 @@ func _spend_carelessly(sim: TdSim) -> void:
 	for guard: int in 4:
 		if sim.coins < price:
 			return
-		var path: Array[Vector2] = _path_points(sim)
+		var path: Array[Vector2] = path_points(sim)
 		var bricks: Array[Vector2i] = []
 		for cell: Vector2i in _free_bricks(sim):
 			if _coverage(cell, path, 2.0) > 0:
@@ -378,7 +380,7 @@ func _spend_carelessly(sim: TdSim) -> void:
 		sim.buy_toy(ToyCatalog.Toy.SOLDIER, bricks[_rng.pick_index(bricks.size())])
 
 
-func _buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
+func buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
 	if toy < 0 or sim.coins < sim.toy_price(toy):
 		return false
 	var cell: Vector2i = _best_free_brick(sim, path, toy)
@@ -457,7 +459,7 @@ func _unfinished(sim: TdSim) -> int:
 	return left
 
 
-func _path_points(sim: TdSim) -> Array[Vector2]:
+func path_points(sim: TdSim) -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	for entry: int in TdGrid.ENTRY_COUNT:
 		# A hole counts when somebody comes out of it in this wave or the next two.
@@ -552,7 +554,9 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 		# A branch that was started is finished before the next one begins.
 		var seen: int = _coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
 		if tower.level >= ToyCatalog.MAX_LEVEL:
-			# Winding a finished toy comes after everything else.
+			# Winding a finished toy comes after everything else, also after saving for a twin.
+			if TdJoin.is_full(sim) and sim.coins < price + TdBotLate.SAVE_FOR_TWIN:
+				continue
 			seen -= 1000 * (tower.turns + 1)
 		if seen > best_seen:
 			best_seen = seen

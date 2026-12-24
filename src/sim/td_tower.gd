@@ -35,6 +35,8 @@ var heat: float = 0.0
 var age: int = 0
 ## How many times it was wound tighter in an endless run (EndlessTable.TURN_POWER).
 var turns: int = 0
+## How many toys of its kind were joined to it in an endless run (TdJoin).
+var joined: int = 0
 ## Row in RunStats.
 var row: int = -1
 ## From stickers, studs, drums and neighbours; set by TdCombat.refresh().
@@ -68,6 +70,7 @@ func to_dict() -> Dictionary:
 		"row": row,
 		"age": age,
 		"turns": turns,
+		"joined": joined,
 	}
 
 
@@ -82,6 +85,7 @@ static func from_dict(data: Dictionary) -> TdTower:
 	tower.row = SimJson.int_of(data.get("row"), -1)
 	tower.cell = Vector2i(SimJson.int_of(data.get("x"), -1), SimJson.int_of(data.get("y"), -1))
 	tower.turns = clampi(SimJson.int_of(data.get("turns")), 0, EndlessTable.MAX_TURNS)
+	tower.joined = clampi(SimJson.int_of(data.get("joined")), 0, EndlessTable.MAX_JOINED)
 	tower.age = maxi(SimJson.int_of(data.get("age")), 0)
 	tower.spent = maxi(SimJson.int_of(data.get("spent")), 0)
 	tower.fresh = is_same(data.get("fresh"), true)

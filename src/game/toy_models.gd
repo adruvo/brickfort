@@ -41,12 +41,21 @@ const SIZES: Array[Vector3] = [
 
 
 ## A smooth dark tile with a pale edge covers the studs under a toy: the calm place that says from
-## far away that one stands here.
-static func tile() -> ArrayMesh:
+## far away that one stands here. Under a toy that took in others (TdJoin) the edge is brass, with
+## a rivet in a corner for each of them.
+static func tile(joined: int = 0) -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
+	kit.finish(MeshKit.Finish.BRASS if joined > 0 else MeshKit.Finish.CLOTH)
+	var rim: float = 0.17 if joined > 0 else 0.07
+	kit.box(
+		Vector3(0.0, -0.035, 0.0), Vector3(TILE, 0.05, TILE), BRANCH_A if joined > 0 else TILE_EDGE
+	)
+	for corner: int in joined:
+		var side: Vector2 = Vector2.ONE.rotated(float(corner + 1) * PI * 0.5)
+		var at: Vector2 = side * (TILE * 0.5 - 0.09)
+		kit.cylinder(Vector3(at.x, 0.01, at.y), 0.085, 0.07, Color("e8c67c"), 12)
 	kit.finish(MeshKit.Finish.CLOTH)
-	kit.box(Vector3(0.0, -0.035, 0.0), Vector3(TILE, 0.05, TILE), TILE_EDGE)
-	kit.box(Vector3(0.0, -0.02, 0.0), Vector3(TILE - 0.07, 0.05, TILE - 0.07), TILE_FACE)
+	kit.box(Vector3(0.0, -0.02, 0.0), Vector3(TILE - rim, 0.05, TILE - rim), TILE_FACE)
 	return kit.commit()
 
 

@@ -8,6 +8,8 @@ const TURN_SPEED: float = 14.0
 const DRAW_SIZE: float = 1.16
 ## Toys side by side leave each other room: smaller by this much for every neighbour.
 const NEIGHBOUR: float = 0.045
+## A toy that took in others of its kind is so much bigger for each.
+const JOINED: float = 0.07
 const TOP: float = RoomSpace.BRICK_HEIGHT + 0.1
 ## An upgraded toy jumps and turns once around: how long and how high.
 const TWIRL_SECONDS: float = 0.55
@@ -27,6 +29,8 @@ var _feet: Dictionary[int, ToyPose] = {}
 var _tops: Dictionary[int, ToyPose] = {}
 var _batches: ToyBatches = ToyBatches.new()
 var _levels: Dictionary[int, int] = {}
+## How many toys of its kind every toy took in (TdJoin).
+var _joined: Dictionary[int, int] = {}
 var _recoil: Dictionary[int, float] = {}
 var _pop: Dictionary[int, float] = {}
 var _twirl: Dictionary[int, float] = {}
@@ -43,6 +47,7 @@ var _ending: int = 0
 var _ending_time: float = 0.0
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _ring_material: ShaderMaterial = GameMaterials.ring(Color.WHITE)
+var _mark: MeshInstance3D = MeshInstance3D.new()
 var _ghost: Node3D
 var _ghost_material: ShaderMaterial = GameMaterials.ghost(Color.WHITE, 0.6)
 var _cursor: MeshInstance3D = MeshInstance3D.new()
@@ -58,6 +63,12 @@ func _ready() -> void:
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring.visible = false
 	add_child(_ring)
+	_mark.mesh = plane
+	_mark.scale = Vector3(0.72, 1.0, 0.72)
+	_mark.material_override = _mark_material()
+	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mark.visible = false
+	add_child(_mark)
 	var square: PlaneMesh = PlaneMesh.new()
 	square.size = Vector2(1.04, 1.04)
 	_cursor.mesh = square
@@ -106,7 +117,8 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 	for tower: TdTower in combat.towers:
 		var key: int = TdGrid.index_of(tower.cell)
 		alive[key] = true
-		if _feet.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
+		var same: bool = _joined.get(key, 0) == tower.joined
+		if same and _feet.has(key) and _levels[key] == tower.toy * 10 + tower.variant():
 			continue
 		var better: bool = _feet.has(key) and _levels[key] - _levels[key] % 10 == tower.toy * 10
 		var foot: ToyPose = ToyPose.new()
@@ -114,6 +126,7 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 		_feet[key] = foot
 		_tops[key] = ToyPose.new()
 		_levels[key] = tower.toy * 10 + tower.variant()
+		_joined[key] = tower.joined
 		if not _yaw.has(key):
 			_yaw[key] = 0.0
 		if animate:
@@ -133,13 +146,14 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 			_feet.erase(key)
 			_tops.erase(key)
 			_levels.erase(key)
+			_joined.erase(key)
 			_yaw.erase(key)
 			_recoil.erase(key)
 			_pop.erase(key)
 			_twirl.erase(key)
 			_spin.erase(key)
 			_lying.erase(key)
-	_batches.lay_out(_levels, GameMaterials.toy())
+	_batches.lay_out(_levels, _joined, GameMaterials.toy())
 	for key: int in _feet:
 		_batches.put(key, _feet[key], _tops[key])
 	return changed
@@ -193,7 +207,8 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 		var lying: float = move_toward(tilt, 1.0 if _falls(tower, key) else 0.0, step * 5.0)
 		_lying[key] = lying
 		node.rotation.z = lying * 1.35
-		var scale_now: float = (0.94 + float(tower.level) * 0.06) * DRAW_SIZE * size * _room[key]
+		var scale_now: float = 0.94 + float(tower.level) * 0.06 + float(tower.joined) * JOINED
+		scale_now *= DRAW_SIZE * size * _room[key]
 		if _pop.has(key):
 			var t: float = _pop[key] + delta * 3.4
 			if t >= 1.0 or still:
@@ -304,6 +319,14 @@ func show_range(center: Vector2, reach: float, color: Color) -> void:
 	_ring_material.set_shader_parameter("color", color)
 
 
+## A ring around the toy that would go into the open one, null for none.
+func mark_partner(partner: TdTower) -> void:
+	_mark.visible = partner != null
+	if partner != null:
+		var at: Vector2 = partner.center()
+		_mark.position = RoomSpace.world(at.x, at.y, RoomSpace.BRICK_HEIGHT + 0.15)
+
+
 func hide_range() -> void:
 	_ring.visible = false
 
@@ -344,6 +367,12 @@ func toy_count() -> int:
 ## How the foot of the toy on a cell stands.
 func pose_of(cell: Vector2i) -> ToyPose:
 	return _feet[TdGrid.index_of(cell)]
+
+
+static func _mark_material() -> ShaderMaterial:
+	var material: ShaderMaterial = GameMaterials.ring(Color("ffd37a"))
+	material.set_shader_parameter("fill", 0.5)
+	return material
 
 
 static func _cursor_material() -> ShaderMaterial:

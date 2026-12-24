@@ -329,8 +329,7 @@ func _pointer_input(event: InputEvent) -> void:
 		_moved += motion.relative.length()
 		if not _from_card and _moved < TAP_PIXELS:
 			return
-		var at: Vector2 = motion.position
-		at.y -= _lift
+		var at: Vector2 = motion.position - Vector2(0.0, _lift)
 		var cell: Vector2i = room.pick_cell(_fraction(at), false, EDGE_CELLS)
 		if TdGrid.in_bounds(cell):
 			_set_origin(cell - _grab)
@@ -476,6 +475,7 @@ func _hinted_piece() -> BrickPiece:
 
 
 func _draw_toy_previews() -> void:
+	room.toys.mark_partner(null if selected == null else TdJoin.partner(sim, selected))
 	if mode == Mode.TOY:
 		var tower: TdTower = TdTower.new()
 		tower.toy = armed_toy

@@ -219,9 +219,10 @@ func toy_price(toy: int) -> int:
 	return mods.price(roundi(base))
 
 
-## Can one more of this toy be had now? With the glass marble only two of a kind may stand.
+## Can one more of this toy be had now? With the glass marble only two of a kind may stand, in an
+## endless run only so many toys.
 func can_afford(toy: int) -> bool:
-	return coins >= toy_price(toy) and not combat.kind_is_full(toy)
+	return coins >= toy_price(toy) and not combat.kind_is_full(toy) and not TdJoin.is_full(self)
 
 
 ## The price tag sticker halves the first toy of every build phase.
@@ -272,11 +273,13 @@ func buy_toy(toy: int, cell: Vector2i) -> bool:
 
 
 ## The first upgrade picks the branch (ToyCatalog.Branch), the second one keeps it. In an endless
-## run a finished toy is wound tighter instead.
+## run a finished toy is wound tighter instead, or joined with another one (TdJoin.WAY).
 func upgrade_toy(cell: Vector2i, branch: int = ToyCatalog.Branch.A) -> bool:
 	var tower: TdTower = combat.tower_at(cell)
 	if tower == null or is_over():
 		return false
+	if branch == TdJoin.WAY:
+		return TdJoin.join(self, tower)
 	var price: int = upgrade_price(tower)
 	if price <= 0 or coins < price:
 		return false

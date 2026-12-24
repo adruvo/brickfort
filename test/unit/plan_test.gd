@@ -80,7 +80,7 @@ func test_a_finished_toy_is_wound_tighter_in_an_endless_run_only() -> void:
 		assert_bool(sim.upgrade_toy(tower.cell)).is_true()
 		assert_int(tower.level).is_equal(ToyCatalog.MAX_LEVEL)
 	assert_float(sim.combat.damage_of(tower)).is_equal_approx(
-		before * (1.0 + EndlessTable.TURN_POWER * EndlessTable.MAX_TURNS), 0.01
+		before * EndlessTable.power(EndlessTable.MAX_TURNS, 0), 0.01
 	)
 	assert_int(sim.upgrade_price(tower)).is_equal(0)
 	assert_bool(sim.upgrade_toy(tower.cell)).is_false()

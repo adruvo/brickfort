@@ -65,6 +65,8 @@ static func worded(key: String, pad: bool) -> String:
 static func refusal(sim: TdSim, toy: int) -> String:
 	if sim.plan.is_puzzle():
 		return "HUD_NONE_LEFT"
+	if TdJoin.is_full(sim):
+		return "HUD_RUG_FULL"
 	return "HUD_KIND_FULL" if sim.combat.kind_is_full(toy) else "HUD_NO_COINS"
 
 
@@ -87,6 +89,13 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 		return _tr("HUD_PICK_BRICK").format({"steps": sim.path_now()})
 	if not sim.suitcase.toys.is_empty():
 		return _tr("HUD_SUITCASE").format({"count": sim.suitcase.toys.size()})
+	if TdJoin.is_full(sim):
+		return _tr("HUD_RUG_FULL")
+	if TdJoin.most(sim) > 0:
+		var words: Dictionary[String, int] = {
+			"count": sim.combat.towers.size(), "most": TdJoin.most(sim)
+		}
+		return _tr("HUD_READY_COUNT").format(words)
 	# Nobody is told to buy what the coins do not reach.
 	for toy: int in ToyCatalog.COUNT:
 		if sim.setup.allows_toy(toy) and sim.can_afford(toy):

@@ -27,6 +27,14 @@ const WAVE_STEP: float = 1.6
 const TOUGHER: float = 1.08
 ## What slows, stuns, pushes and the surprise box lose per wave after the first boss.
 const GRIP_LOSS: float = 0.04
+## No more toys than this stand on the rug: late play is about which ones, not about how many, and
+## thirty of them on top of each other cannot be read.
+const MOST_TOYS: int = 12
+## Two finished toys of a kind can be joined into one (TdJoin): it gets this much of a toy stronger
+## for every toy in it and reaches further.
+const JOIN_POWER: float = 0.8
+const JOIN_REACH: float = 0.2
+const MAX_JOINED: int = 3
 ## A finished toy can be wound tighter with the coins that would lie idle: every turn makes it
 ## this much stronger and the next one dearer.
 const TURN_POWER: float = 0.1
@@ -66,6 +74,11 @@ static func hp_scale(wave: int, room: int) -> float:
 		* extra
 		* maxf(_bug_share(wave) / MOST_BUGS, 1.0)
 	)
+
+
+## What a finished toy does with these turns and the toys that were joined to it, 1 for none.
+static func power(turns: int, joined: int) -> float:
+	return 1.0 + TURN_POWER * float(turns) + JOIN_POWER * float(joined)
 
 
 ## Price of the next turn of a finished toy, 0 when it has them all.

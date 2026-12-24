@@ -79,8 +79,11 @@ func show_tower(sim: TdSim, tower: TdTower) -> void:
 	var price: int = sim.upgrade_price(tower)
 	var affordable: bool = sim.coins >= price
 	branch_a.visible = price > 0
-	branch_b.visible = price > 0 and tower.level == 0
-	_top_level.visible = price <= 0
+	var joins: bool = TdJoin.is_open(sim, tower)
+	branch_b.visible = (price > 0 and tower.level == 0) or joins
+	_top_level.visible = price <= 0 and not joins
+	if joins:
+		branch_b.show_join(tower, TdJoin.partner(sim, tower))
 	if price > 0 and tower.level >= ToyCatalog.MAX_LEVEL:
 		branch_a.show_turn(tower.branch, tower.turns, price, affordable)
 	elif price > 0:
