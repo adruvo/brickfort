@@ -83,5 +83,12 @@ static func beside(sim: TdSim, room: RoomView, cell: Vector2i) -> int:
 	return best
 
 
+## The bug the rug cursor means. A toy under it comes first.
+static func at_cursor(build: BuildInput) -> int:
+	if build.sim.combat.tower_at(build.cursor) != null:
+		return -1
+	return beside(build.sim, build.room, build.cursor)
+
+
 static func _fights(sim: TdSim) -> bool:
 	return sim.phase == TdSim.Phase.WAVE and TdFlick.allowed(sim.plan)

@@ -35,7 +35,8 @@ const FLASH_OF_KIND: PackedFloat32Array = [
 	0.35,
 	0.35,
 	0.4,
-	0.35
+	0.35,
+	0.6
 ]
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
@@ -69,7 +70,8 @@ const DRAW_SCALE: PackedFloat32Array = [
 	1.5,
 	1.35,
 	1.55,
-	1.5
+	1.5,
+	1.55
 ]
 ## Height the kind is drawn at above the floor.
 const DRAW_HEIGHT: PackedFloat32Array = [
@@ -102,7 +104,8 @@ const DRAW_HEIGHT: PackedFloat32Array = [
 	0.0,
 	0.0,
 	0.0,
-	1.75
+	1.75,
+	0.0
 ]
 ## Height of the health bar above the floor.
 const BAR_HEIGHT: PackedFloat32Array = [
@@ -135,8 +138,13 @@ const BAR_HEIGHT: PackedFloat32Array = [
 	1.15,
 	1.25,
 	0.75,
-	2.4
+	2.4,
+	0.85
 ]
+
+## A boss drops in: ticks until it lands (the second drum of its call), and from how high.
+const BOSS_DROP_TICKS: float = 13.0
+const BOSS_DROP: float = 3.2
 
 
 static func mesh(kind: int) -> ArrayMesh:
@@ -198,6 +206,8 @@ static func mesh(kind: int) -> ArrayMesh:
 			GuestModels.twin(kit)
 		EnemyCatalog.Kind.LAMP_MOTH:
 			GuestModels.lamp_moth(kit)
+		EnemyCatalog.Kind.WOODWORM:
+			LateCrawlerModels.woodworm(kit)
 		_:
 			CrawlerModels.lint(kit)
 	return kit.commit()
@@ -214,3 +224,17 @@ static func bare_snail() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	CrawlerModels.snail(kit, false)
 	return kit.commit()
+
+
+## A boss falls onto the rug and presses itself flat as it lands.
+static func drop_height(age: float) -> float:
+	var left: float = clampf(1.0 - age / BOSS_DROP_TICKS, 0.0, 1.0)
+	return BOSS_DROP * (1.0 - (1.0 - left) * (1.0 - left)) * left
+
+
+static func landing(age: float) -> Vector3:
+	var after: float = age - BOSS_DROP_TICKS
+	if after < 0.0:
+		return Vector3(0.92, 1.12, 0.92)
+	var ring: float = exp(-after * 0.16) * cos(after * 0.55) * 0.34
+	return Vector3(1.0 + ring * 0.6, 1.0 - ring, 1.0 + ring * 0.6)

@@ -6,9 +6,15 @@ extends Node3D
 
 const DROP_SECONDS: float = 0.38
 const GHOST_CELLS: int = 5
+const RATTLE_SECONDS: float = 0.6
 
 var _multi: MultiMesh = MultiMesh.new()
 var _known: PackedByteArray = PackedByteArray()
+## Cells of the brick in the hand: it is not drawn here.
+var _taken: Array[Vector2i] = []
+## Seconds since a brick began to rattle, by cell.
+var _rattle: Dictionary[int, float] = {}
+var _grid: TdGrid
 var _slot_of_cell: PackedInt32Array = PackedInt32Array()
 var _drop: Dictionary[int, float] = {}
 var _colors: PackedByteArray = PackedByteArray()
@@ -63,11 +69,12 @@ func _ready() -> void:
 func sync(grid: TdGrid, animate: bool = true) -> Array[Vector2i]:
 	var fresh: Array[Vector2i] = []
 	var slot: int = 0
+	_grid = grid
 	for kind: int in _studs:
 		_studs[kind].visible_instance_count = 0
 	for index: int in TdGrid.SIZE:
 		var value: int = grid.brick[index]
-		if value == 0:
+		if value == 0 or _taken.has(TdGrid.cell_of(index)):
 			_known[index] = 0
 			_slot_of_cell[index] = -1
 			continue
@@ -107,7 +114,36 @@ func _joined(grid: TdGrid, cell: Vector2i, value: int) -> Color:
 	return Color(sides[0], sides[1], sides[2], sides[3])
 
 
+## Takes these cells out of the picture, and lets the ones before fall back into it.
+func take(cells: Array[Vector2i]) -> void:
+	_taken = cells
+	sync(_grid)
+
+
+## Something moves inside these bricks, or under them.
+func rattle(cells: Array[Vector2i]) -> void:
+	if Juice.reduced_motion:
+		return
+	for cell: Vector2i in cells:
+		_rattle[TdGrid.index_of(cell)] = 0.0
+
+
+func is_moving(index: int) -> bool:
+	return _drop.has(index) or _rattle.has(index)
+
+
+## How high over its place the brick of a cell is now.
+func height_of(index: int) -> float:
+	return _transform_of(index).origin.y
+
+
 func _process(delta: float) -> void:
+	for index: int in _rattle.keys():
+		_rattle[index] += delta
+		if _rattle[index] >= RATTLE_SECONDS:
+			_rattle.erase(index)
+		if _slot_of_cell[index] >= 0:
+			_multi.set_instance_transform(_slot_of_cell[index], _transform_of(index))
 	if _drop.is_empty():
 		return
 	for index: int in _drop.keys():
@@ -144,6 +180,10 @@ func set_ghost(
 func _transform_of(index: int) -> Transform3D:
 	var origin: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(index))
 	var basis: Basis = Basis.IDENTITY
+	if _rattle.has(index):
+		var worn: float = 1.0 - _rattle[index] / RATTLE_SECONDS
+		origin.x += sin(_rattle[index] * 46.0) * 0.035 * worn
+		origin.y += absf(sin(_rattle[index] * 23.0)) * 0.05 * worn
 	if _drop.has(index) and not Juice.reduced_motion:
 		var t: float = _drop[index] / DROP_SECONDS
 		if t < 0.45:

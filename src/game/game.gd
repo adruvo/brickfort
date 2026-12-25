@@ -300,8 +300,6 @@ func _play_events() -> void:
 				GameSfx.play(&"bark")
 			TdEvents.Kind.GULP:
 				GameSfx.play(&"gulp", 0.1)
-			TdEvents.Kind.SPLAT:
-				pass
 			TdEvents.Kind.KICK:
 				GameSfx.play(&"kick", 0.0)
 			TdEvents.Kind.ROLLED:
@@ -309,6 +307,8 @@ func _play_events() -> void:
 				hud.banner(tr("TOAST_KICK"), 3.0)
 			TdEvents.Kind.WON, TdEvents.Kind.LOST:
 				_finish.call_deferred()
+			_:
+				MoveNews.play(events, index)
 	events.clear()
 
 
@@ -368,14 +368,13 @@ func _after_wave() -> void:
 	if sim.belts_just_turned():
 		hud.banner(tr("TOAST_BELTS"), 3.5)
 		GameSfx.play(&"belts", 0.0)
-	if TdMoves.wagon_rolled(sim.plan, sim.wave):
-		hud.banner(tr("TOAST_WAGON"), 4.5)
-		GameSfx.play(&"wagon", 0.0)
-	evening.announce()
+	var moved: bool = MoveNews.after_wave(self)
 	if sim.cards.is_choosing(sim) and not Juice.reduced_motion:
 		# The paper scraps first, then the choice.
 		build.blocked = true
-		create_tween().tween_callback(_offer_sticker).set_delay(STICKER_WAIT)
+		create_tween().tween_callback(_offer_sticker).set_delay(
+			STICKER_WAIT + RoomMover.ROLL_SECONDS * float(moved)
+		)
 		return
 	_offer_sticker()
 
@@ -411,6 +410,7 @@ func _on_sticker_picked(index: int) -> void:
 	build.blocked = false
 	if sim.choose_sticker(index):
 		GameSfx.play(&"sticker", 0.0)
+		MoveNews.after_wave(self, true)
 	build.update_view()
 	_save_run()
 	UiOverlay.focus(hud.first_focus())

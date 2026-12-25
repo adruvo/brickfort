@@ -40,3 +40,29 @@ static func flick(view: RoomView, kind: int, at: Vector2, popped: bool) -> void:
 
 static func _tr(key: String) -> String:
 	return TranslationServer.translate(key)
+
+
+## What happens on the way of the bugs: the pipe, clay, fireflies, the stag and trains.
+static func ground(view: RoomView, kind: int, look: int, at: Vector2, radius: float) -> void:
+	var full: float = view.calm()
+	var fx: FxLayer = view.fx
+	var low: Vector3 = RoomSpace.world(at.x, at.y, 0.25)
+	match kind:
+		TdEvents.Kind.PIPE:
+			fx.burst(low, Color("5c929d"), roundi(6.0 * full), 2.0)
+		TdEvents.Kind.LUMP:
+			var clay: Color = GameColors.TOYS[ToyCatalog.Toy.CLAY]
+			if look == ToyCatalog.Branch.B:
+				clay = Color("cc7744")
+			fx.ring(RoomSpace.world(at.x, at.y, 0.07), radius, Color(clay, full), 0.35)
+			fx.burst(low, clay, roundi(9.0 * full), 2.8)
+		TdEvents.Kind.GLOW:
+			var glow: Color = Color(Color("e2d9c3"), 0.7 * full)
+			fx.ring(RoomSpace.world(at.x, at.y, 0.4), radius, glow, 0.5)
+		TdEvents.Kind.CHARGE:
+			fx.number(RoomSpace.world(at.x, at.y, 2.2), "!", Color("bd4e42"), true)
+			fx.burst(low, Color("d6cdb8"), 14, 3.0)
+		TdEvents.Kind.CURL:
+			fx.burst(low, Color("abb2bc"), roundi(5.0 * full), 1.8)
+		TdEvents.Kind.RAM:
+			fx.burst(low, Color("dcc292"), roundi(6.0 * full), 3.0)

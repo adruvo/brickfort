@@ -23,12 +23,24 @@ var upgraded: Array[Vector2i] = []
 
 ## Extra size on small screens (RoomView).
 var size: float = 1.0
+## The bricks under them: a toy falls and shakes with its brick.
+var bricks: BrickLayer
+## Cells of the toys that ride on the brick in the hand (LiftView draws them).
+var away: Array[Vector2i] = []:
+	set(cells):
+		for cell: Vector2i in away:
+			_batches.show_tile(TdGrid.index_of(cell), true)
+		away = cells
 
 ## The foot and the head of every toy by its cell.
 var _feet: Dictionary[int, ToyPose] = {}
 var _tops: Dictionary[int, ToyPose] = {}
+## The pose of a toy that is not here.
+var _nowhere: ToyPose = ToyPose.new()
 var _batches: ToyBatches = ToyBatches.new()
 var _levels: Dictionary[int, int] = {}
+## The toys of the last sync: one that only changed its cell is not new.
+var _there: Dictionary[TdTower, bool] = {}
 ## How many toys of its kind every toy took in (TdJoin).
 var _joined: Dictionary[int, int] = {}
 var _recoil: Dictionary[int, float] = {}
@@ -54,6 +66,7 @@ var _cursor: MeshInstance3D = MeshInstance3D.new()
 
 
 func _ready() -> void:
+	_nowhere.scale = Vector3.ONE * 0.0001
 	add_child(_batches)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
@@ -129,13 +142,15 @@ func sync(combat: TdCombat, animate: bool = true) -> Array[Vector2i]:
 		_joined[key] = tower.joined
 		if not _yaw.has(key):
 			_yaw[key] = 0.0
-		if animate:
+		if animate and (better or not _there.has(tower)):
 			_pop[key] = 0.0
 			changed.append(tower.cell)
 			if better:
 				upgraded.append(tower.cell)
 				_twirl[key] = 0.0
+	_there.clear()
 	for tower: TdTower in combat.towers:
+		_there[tower] = true
 		var close: int = 0
 		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var next: Vector2i = tower.cell + way
@@ -179,9 +194,15 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 		var key: int = TdGrid.index_of(tower.cell)
 		if not _feet.has(key):
 			continue
+		if not away.is_empty() and away.has(tower.cell):
+			_batches.put(key, _nowhere, _nowhere)
+			_batches.show_tile(key, false)
+			_lying.erase(key)
+			continue
 		var before: float = _recoil[key] if _recoil.has(key) else 0.0
 		var step: float = delta
-		if before <= 0.0 and _ending == 0 and not (_pop.has(key) or _twirl.has(key)):
+		var shaken: bool = bricks != null and bricks.is_moving(key)
+		if before <= 0.0 and _ending == 0 and not (_pop.has(key) or _twirl.has(key) or shaken):
 			if (key + tower.cell.y) % 2 == _half and _lying.has(key):
 				continue
 			step = delta * 2.0
@@ -218,6 +239,8 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 				scale_now *= 1.0 + sin(t * PI) * 0.5 * (1.0 - t)
 				scale_now *= minf(t * 4.0, 1.0)
 		_turn_once(node, key, delta)
+		if shaken:
+			node.position.y = TOP + bricks.height_of(key)
 		if _ending > 0:
 			node.position.y = TOP + 0.5 * absf(sin(_ending_time * 5.5 + float(key) * 0.7))
 			node.rotation.y = 0.5 * sin(_ending_time * 5.5 + float(key))

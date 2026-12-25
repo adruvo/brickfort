@@ -9,12 +9,24 @@ const STEP: int = 8
 
 ## The tiles under the toys, whatever they do on it, by how many toys were joined to the one above.
 var _tiles: Array[MultiMesh] = []
+## The kind and the number of the tile in a cell.
+var _tile_at: Dictionary[int, Vector2i] = {}
 ## By the key of the model (toy * 10 + variant): feet and heads.
 var _feet: Dictionary[int, MultiMesh] = {}
 var _heads: Dictionary[int, MultiMesh] = {}
 ## By the cell of a toy: its model and its place among those of the model.
 var _model: Dictionary[int, int] = {}
 var _place: Dictionary[int, int] = {}
+
+
+## A toy that is in the hand of the player leaves no tile behind.
+func show_tile(cell: int, on_rug: bool) -> void:
+	if not _tile_at.has(cell):
+		return
+	var at: Vector2i = _tile_at[cell]
+	var size: Vector3 = Vector3.ONE if on_rug else Vector3.ONE * 0.001
+	var spot: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cell), ToyLayer.TOP)
+	_tiles[at.x].set_instance_transform(at.y, Transform3D(Basis.from_scale(size), spot))
 
 
 ## The toys of the room, model by cell, and by cell how many toys were joined to them. Every one of
@@ -24,6 +36,7 @@ func lay_out(
 ) -> void:
 	_model = models.duplicate()
 	_place.clear()
+	_tile_at.clear()
 	var used: PackedInt32Array = PackedInt32Array()
 	for kind: int in EndlessTable.MAX_JOINED + 1:
 		used.append(0)
@@ -34,6 +47,7 @@ func lay_out(
 		var at: Vector3 = RoomSpace.cell_center(TdGrid.cell_of(cell), ToyLayer.TOP)
 		var inside: int = joined.get(cell, 0)
 		_tiles[inside].set_instance_transform(used[inside], Transform3D(Basis.IDENTITY, at))
+		_tile_at[cell] = Vector2i(inside, used[inside])
 		used[inside] += 1
 	for kind: int in _tiles.size():
 		_tiles[kind].visible_instance_count = used[kind]

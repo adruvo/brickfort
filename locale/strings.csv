@@ -995,3 +995,28 @@ LOAD_MOVED_BRICK_SHOUT,+1 brick,+1 kocka
 LOAD_STUD,Stolen stud,Ukradnutý výstupok
 LOAD_STUD_TEXT,Pop the thief and the stud is back in its brick.,Poraz zlodeja a výstupok je späť v kocke.
 LOAD_STUD_SHOUT,Stud back,Výstupok späť
+BUG_WOODWORM,Woodworm,Červotoč
+BUG_WOODWORM_TEXT,A woodworm hates detours. It gnaws the brick out of the wall that costs it the most steps. Its marks show which one.,"Červotoč neznáša okľuky. Vyhryzie zo steny kocku, ktorá ho stojí najviac krokov. Stopy prezradia ktorú."
+BUG_WOODWORM_SHORT,Gnaws out a brick.,Vyhryzie označenú kocku.
+HUD_LIFT_FREE,Moving this brick is free. The toys come along.,Presun tejto kocky je zadarmo. Hračky idú s ňou.
+HUD_LIFT_PAID,Moving this brick costs {coins}.,Presun tejto kocky stojí {coins}.
+HUD_LIFT_POOR,Moving one more brick costs {coins}.,Presun ďalšej kocky stojí {coins}.
+HUD_PATH_SOON,After this wave: {from} -> {to},Po tejto vlne: {from} -> {to}
+HUD_WILL_FALL,After this wave it falls out here and comes back to you.,Po tejto vlne odtiaľto vypadne a vráti sa ti.
+HINT_LIFT,Lift the brick,Zdvihnúť kocku
+TIP_LIFT,"One brick is loose. Drag it to a better place, once in every build phase it is free.","Jedna kocka je uvoľnená. Potiahni ju na lepšie miesto, raz pred každou vlnou je to zadarmo."
+TIP_LIFT_PAD,"One brick is loose. {turn} brings the rug cursor, {accept} lifts the brick. Once in every build phase it is free.","Jedna kocka je uvoľnená. {turn} zapne kurzor na koberci, {accept} zdvihne kocku. Raz pred každou vlnou je to zadarmo."
+TIP_WORM,"Something knocks in the marked brick. A woodworm will gnaw it out. Guard the place, or lift the brick away.","V označenej kocke niečo klope. Červotoč ju vyhryzie. Stráž to miesto, alebo kocku presuň."
+TIP_LOOSE,"A brick came back to your hand, its toys are still on it. Lay it down again.",Kocka sa ti vrátila do ruky aj s hračkami. Polož ju znova.
+TIP_BALL,"After this wave the beach ball rolls to the chalk marks. If the way changes, the new one is orange.","Po tejto vlne sa nafukovacia lopta skotúľa na miesto označené kriedou. Ak sa zmení cesta, nová je oranžová."
+TIP_PLUG,"After this wave the pipe ends at the chalk marks. If the way changes, the new one is orange.","Po tejto vlne bude rúra ústiť na mieste označenom kriedou. Ak sa zmení cesta, nová je oranžová."
+TIP_HATCH,"After this wave another trapdoor opens at the chalk marks. If the way changes, the new one is orange.","Po tejto vlne sa otvorí iný poklop, pri kriedovej značke. Ak sa zmení cesta, nová je oranžová."
+TOAST_BALL,The beach ball rolled on.,Lopta sa prekotúľala.
+TOAST_PLUG,The pipe ends somewhere else now.,Rúra teraz ústi inde.
+TOAST_HATCH,Another trapdoor is open.,Otvoril sa iný poklop.
+TOAST_FREE_LIFTS,Bricks you can move for free now: {count}.,Kocky na presun zadarmo: {count}.
+TOAST_BALL_SOON,After the next wave the beach ball rolls on.,Po ďalšej vlne sa lopta prekotúľa.
+TOAST_PLUG_SOON,After the next wave the pipe ends somewhere else.,Po ďalšej vlne bude rúra ústiť inde.
+TOAST_HATCH_SOON,After the next wave another trapdoor opens.,Po ďalšej vlne sa otvorí iný poklop.
+TOAST_GNAWED,Gnawed out of the wall: {count}. You get to lay it again.,Vyhryzené zo steny: {count}. Môžeš to položiť znova.
+TOAST_PUSHED,Pushed out of the wall: {count}. You get to lay it again.,Vytlačené zo steny: {count}. Môžeš to položiť znova.

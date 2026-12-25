@@ -55,6 +55,8 @@ const PEEK_WAIT: float = 0.12
 
 ## What the tray shows; set by BuildInput before refresh().
 var placing: bool = false
+## A lifted brick hangs on the finger or the mouse: no buttons, letting go is all there is to do.
+var dragging: bool = false
 var armed_toy: int = -1
 var selected: TdTower
 var status_text: String = ""
@@ -240,8 +242,9 @@ func refresh(sim: TdSim) -> void:
 	speed_button.text = "%dx" % speed
 	pace_button.show_pace(speed)
 	var building: bool = sim.phase == TdSim.Phase.BUILD
-	offers.visible = sim.can_place_bricks() and not placing and selected == null
-	_place_row.visible = placing
+	var asking: bool = placing and not dragging
+	offers.visible = sim.can_place_bricks() and not asking and selected == null
+	_place_row.visible = asking
 	tower.visible = selected != null and not placing
 	offers.refresh(sim)
 	var boxed: bool = sim.plan.is_puzzle()
@@ -249,7 +252,7 @@ func refresh(sim: TdSim) -> void:
 	puzzle_note.show_box(-1 if _portrait or tower.visible else puzzle_number - 1)
 	shop.boxed = boxed
 	shop.refresh(sim, armed_toy)
-	undo_button.visible = not placing and sim.can_undo_brick()
+	undo_button.visible = not asking and sim.can_undo_brick()
 	var full: bool = offers.visible or _place_row.visible or tower.visible
 	# Without bricks on offer the note about the wave has their place.
 	var noted: bool = not full and not boxed
@@ -272,7 +275,7 @@ func refresh(sim: TdSim) -> void:
 	pace_button.visible = fighting
 	pace_button.custom_minimum_size.y = start_button.custom_minimum_size.y
 	top.show_speed(_portrait and building)
-	start_button.visible = not placing and (boxed or not pace_button.visible)
+	start_button.visible = not asking and (boxed or not pace_button.visible)
 	_start_row.visible = pace_button.visible or not (_portrait and tower.visible)
 	_size_tray(sim, boxed)
 	_house_strip(_portrait and _start_row.visible and full, not full or not _portrait)

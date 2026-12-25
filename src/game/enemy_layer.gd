@@ -38,10 +38,11 @@ const MESH_KINDS: Array[int] = [
 	EnemyCatalog.Kind.WEAVER,
 	EnemyCatalog.Kind.TWIN,
 	EnemyCatalog.Kind.LAMP_MOTH,
+	EnemyCatalog.Kind.WOODWORM,
 ]
 ## The models after the last of MESH_KINDS: a snail whose shell broke, a rolled woodlouse.
-const BARE_SNAIL: int = 29
-const ROLLED: int = 30
+const BARE_SNAIL: int = 30
+const ROLLED: int = 31
 const ROLL_SPEED: float = 0.35
 const POSED: int = -1
 const HIDDEN: int = -2
@@ -59,9 +60,6 @@ const BAR_FROM: float = 0.7
 const BAR_FROM_CHAMPION: float = 0.97
 ## How much of a crowd a bug may stand in (_narrow) before its bar fades away.
 const BAR_CROWD: float = 0.45
-## A boss drops in: ticks until it lands (the second drum of its call), and from how high.
-const BOSS_DROP_TICKS: float = 13.0
-const BOSS_DROP: float = 3.2
 const MAX_BOW: float = 1.5
 const CHAMPION_SIZE: float = 1.35
 ## Sideways distance of a wide bug from the middle of the path, in cells.
@@ -398,8 +396,8 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 			origin += (Vector3.UP * size - basis * Vector3.UP) * 0.24
 		if boss and not Juice.reduced_motion:
 			var age: float = float(tick - born[slot]) + alpha
-			origin.y += _drop_height(age)
-			basis = basis.scaled(_landing(age))
+			origin.y += EnemyModels.drop_height(age)
+			basis = basis.scaled(EnemyModels.landing(age))
 		var stand: Transform3D = Transform3D(basis, origin)
 		_pose[slot] = stand
 		multi.set_instance_transform(used, stand)
@@ -542,23 +540,16 @@ func is_shown(slot: int) -> bool:
 	return slot < gangs.shown.size() and gangs.shown[slot] > 0.5
 
 
-## A boss falls onto the rug and presses itself flat as it lands.
-static func _drop_height(age: float) -> float:
-	var left: float = clampf(1.0 - age / BOSS_DROP_TICKS, 0.0, 1.0)
-	return BOSS_DROP * (1.0 - (1.0 - left) * (1.0 - left)) * left
-
-
-static func _landing(age: float) -> Vector3:
-	var after: float = age - BOSS_DROP_TICKS
-	if after < 0.0:
-		return Vector3(0.92, 1.12, 0.92)
-	var ring: float = exp(-after * 0.16) * cos(after * 0.55) * 0.34
-	return Vector3(1.0 + ring * 0.6, 1.0 - ring, 1.0 + ring * 0.6)
-
-
 ## Where a bug was drawn last, and which way it looked.
 func spot(slot: int) -> Vector3:
 	return _seen_at[slot] if slot < _seen_at.size() else Vector3.ZERO
+
+
+## Turns a bug that stands still.
+func face(slot: int, yaw: float) -> void:
+	if slot < _yaw.size():
+		_yaw[slot] = lerp_angle(_yaw[slot], yaw, 0.15)
+		_across[slot] = Vector2(cos(_yaw[slot]), -sin(_yaw[slot]))
 
 
 func turn(slot: int) -> float:

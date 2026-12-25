@@ -243,6 +243,62 @@ static func caterpillar(kit: MeshKit) -> void:
 		kit.ball(Vector3(side * 0.05, 0.13, 0.345), Vector3(0.022, 0.03, 0.02), dark, 6, 4)
 
 
+## The woodworm: a fat pale grub that never saw the light. Its skin lies in rings, the gut shows
+## through as a dark line, the head is a hard brown cap with two black chisels, and it drags itself
+## along on six legs that are much too small.
+static func woodworm(kit: MeshKit) -> void:
+	var skin: Color = Color("d6c7a2")
+	var dark: Color = Color("1a0f0a")
+	var rings: int = 11
+	for ring: int in rings:
+		var t: float = float(ring) / float(rings - 1)
+		# Thick behind the head, a waist, and a swollen end.
+		var wide: float = 0.15 - 0.045 * sin(t * PI) + 0.02 * smoothstep(0.7, 1.0, t)
+		var bend: float = 0.06 * sin(t * 4.2 + 0.4)
+		var at: Vector3 = Vector3(bend, 0.02 + wide * 0.95, 0.17 - 0.56 * t)
+		kit.finish(MeshKit.Finish.WAX)
+		# Every second ring swells with the crawl.
+		kit.anim(0.38 if ring % 2 == 0 else -0.38)
+		var shade: Color = skin.darkened(0.05 * float(ring % 2) + 0.1 * t)
+		kit.ball(at, Vector3(wide, wide * 0.94, 0.046), shade, 16, 9)
+		kit.ball(
+			at + Vector3(0.0, wide * 0.2, 0.026),
+			Vector3(wide * 0.93, wide * 0.8, 0.02),
+			shade.darkened(0.34),
+			14,
+			7
+		)
+		kit.ball(
+			at + Vector3(0.0, wide * 0.9, 0.0), Vector3(0.026, 0.012, 0.04), Color("7a5a3a"), 7, 5
+		)
+		for side: float in [-1.0, 1.0]:
+			# Breathing holes.
+			kit.ball(at + Vector3(side * wide * 0.95, -0.01, 0.0), Vector3.ONE * 0.013, dark, 6, 4)
+			var root: Vector3 = at + Vector3(side * wide * 0.7, wide * 0.6, 0.0)
+			kit.rod(
+				root, root + Vector3(side * 0.07, 0.05, -0.02), 0.004, 0.001, Color("8a6a40"), 3
+			)
+	kit.anim(0.0)
+	kit.finish(MeshKit.Finish.PLASTIC)
+	kit.ball(Vector3(0.02, 0.15, 0.235), Vector3(0.135, 0.125, 0.075), Color("7c421c"), 18, 10)
+	kit.ball(Vector3(0.02, 0.185, 0.225), Vector3(0.1, 0.1, 0.06), Color("96572a"), 14, 8)
+	kit.ball(Vector3(0.02, 0.12, 0.3), Vector3(0.085, 0.05, 0.035), Color("4a2410"), 12, 6)
+	for side: float in [-1.0, 1.0]:
+		var hinge: Vector3 = Vector3(0.02 + side * 0.075, 0.105, 0.3)
+		var bow: Vector3 = Vector3(0.02 + side * 0.085, 0.085, 0.375)
+		kit.rod(hinge, bow, 0.036, 0.03, dark, 8)
+		kit.rod(bow, Vector3(0.02 + side * 0.012, 0.075, 0.425), 0.03, 0.006, dark, 7)
+		kit.rod(
+			hinge + Vector3(0.0, 0.05, 0.0),
+			hinge + Vector3(side * 0.05, 0.08, 0.04),
+			0.01,
+			0.004,
+			dark,
+			4
+		)
+	InsectParts.legs(kit, 3, Vector3(0.0, 0.06, 0.09), 0.1, 0.2, 0.01, 0.014, Color("6b3a1a"), 0.4)
+
+
 ## The dung beetle behind the ball he pushes: a blue black shell and a shovel with teeth.
 static func dung_beetle(kit: MeshKit) -> void:
 	var shell: Color = Color("1b2740")

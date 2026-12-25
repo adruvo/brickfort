@@ -60,6 +60,8 @@ var preview: PathLayer = PathLayer.new(Color("1d6fe0"), 0.95)
 var doors: EntryLayer = EntryLayer.new()
 var camera: Camera3D = Camera3D.new()
 var moments: RoomMoments = RoomMoments.new(fx)
+## The brick in the hand, the marks of the woodworm and what moves in the quiet rooms.
+var moving: MoveLayer = MoveLayer.new()
 
 var _sim: TdSim
 ## False until the first bind, so the markers of a loaded run do not pop in.
@@ -109,12 +111,14 @@ func _ready() -> void:
 		hand,
 		tags,
 		fx,
+		moving,
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
 	trophy.material_override = GameMaterials.icon()
 	trophy.visible = false
 	add_child(trophy)
+	toys.bricks = bricks
 	preview.position.y = 0.01
 	later.position.y = -0.008
 	camera.fov = FOV
@@ -189,6 +193,7 @@ func bind(sim: TdSim) -> void:
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
 	wagon.sync(sim.grid, TdMoves.wagon_stays(sim.plan, sim.wave) == 1, false)
+	moving.bind(self, sim)
 	cards.sync(sim)
 	show_current_path()
 	if not _bound:
@@ -202,6 +207,7 @@ func refresh() -> Vector2i:
 	GameMaterials.use(room)
 	_draw_map()
 	belts.sync(_sim.grid)
+	pipes.sync(_sim.grid)
 	var fresh: Array[Vector2i] = bricks.sync(_sim.grid)
 	for cell: Vector2i in fresh:
 		fx.burst(RoomSpace.cell_center(cell, 0.1), Color("8f8776"), 7, 2.0)
@@ -224,7 +230,9 @@ func show_current_path() -> void:
 	doors.sync(_sim.grid, entries, _bound)
 	_open_door(entries.has(RoomDecor.DOOR_ENTRY))
 	if not _sim.grid.stops.is_empty():
-		later.show_paths(_sim.grid, _sim.grid.ahead_dist, entries, _sim.grid.dist)
+		later.show_paths(_sim.grid, _sim.grid.ahead_dist, entries, _sim.grid)
+	else:
+		moving.sync(later, entries)
 
 
 ## The bedroom door is shut until bugs come through it.
@@ -246,12 +254,12 @@ func _open_entries() -> Array[int]:
 	return entries
 
 
-## Path the bugs would take with these extra bricks. Empty list hides the preview.
-func show_preview_path(cells: Array[Vector2i]) -> void:
+## The way of the bugs with these extra bricks and without a lifted one. An empty list hides it.
+func show_preview_path(cells: Array[Vector2i], without: int = 0) -> void:
 	if cells.is_empty():
 		preview.hide_paths()
 		return
-	preview.show_paths(_sim.grid, _sim.grid.field_with(cells), _open_entries())
+	preview.show_paths(_sim.grid, _sim.grid.field_with(cells, without), _open_entries())
 
 
 ## Visual side of one sim event.
@@ -321,10 +329,6 @@ func play_event(events: TdEvents, index: int) -> void:
 			if _shouted != _sim.wave:
 				_shouted = _sim.wave
 				fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("d4a64b"))
-		TdEvents.Kind.PIPE, TdEvents.Kind.LUMP, TdEvents.Kind.GLOW:
-			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
-		TdEvents.Kind.CHARGE, TdEvents.Kind.CURL, TdEvents.Kind.RAM:
-			_play_ground(events.kind_at(index), int(a), Vector2(x, y), d)
 		TdEvents.Kind.GUARDED:
 			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("5c929d"), 0.45)
 			fx.burst(RoomSpace.world(x, y, 0.8), Color("5c929d"), 10, 3.0)
@@ -348,8 +352,12 @@ func play_event(events: TdEvents, index: int) -> void:
 			LoadShots.flick(self, int(a), Vector2(x, y), d > 0.5)
 		TdEvents.Kind.WAVE_STARTED:
 			tags.start_wave(_sim.combat.stats)
+		TdEvents.Kind.GNAW, TdEvents.Kind.BRICK_GONE:
+			moving.play(events, index)
 		TdEvents.Kind.BOSS_IN:
 			moments.boss_arrives(RoomSpace.world(x, y, 0.08))
+		_:
+			LoadShots.ground(self, events.kind_at(index), int(a), Vector2(x, y), d)
 
 
 ## A pop is the reward of a hit: the crowd calms the hits around it but not the pop itself, and
@@ -389,6 +397,7 @@ func frame(alpha: float, delta: float) -> void:
 	if cards.shade(_sim, _map, delta):
 		GameMaterials.show_map(room, _map)
 	luggage.update(_sim.enemies, enemies, delta)
+	moving.update(delta)
 	hand.update(_sim.enemies, enemies, delta)
 	tags.update(delta)
 	fx.update(_sim.combat, alpha, delta)
@@ -568,28 +577,3 @@ func _projected_bounds() -> Rect2:
 func calm() -> float:
 	var crowd: float = clampf(1.15 - float(_sim.enemies.alive_count) / 110.0, 0.4, 1.0)
 	return crowd * (0.6 if _aspect < 1.0 else CALM_LANDSCAPE)
-
-
-## What happens on the way of the bugs: the pipe, clay, fireflies, the stag and trains.
-func _play_ground(kind: int, look: int, at: Vector2, radius: float) -> void:
-	var full: float = calm()
-	var low: Vector3 = RoomSpace.world(at.x, at.y, 0.25)
-	match kind:
-		TdEvents.Kind.PIPE:
-			fx.burst(low, Color("5c929d"), roundi(6.0 * full), 2.0)
-		TdEvents.Kind.LUMP:
-			var clay: Color = GameColors.TOYS[ToyCatalog.Toy.CLAY]
-			if look == ToyCatalog.Branch.B:
-				clay = Color("cc7744")
-			fx.ring(RoomSpace.world(at.x, at.y, 0.07), radius, Color(clay, full), 0.35)
-			fx.burst(low, clay, roundi(9.0 * full), 2.8)
-		TdEvents.Kind.GLOW:
-			var glow: Color = Color(Color("e2d9c3"), 0.7 * full)
-			fx.ring(RoomSpace.world(at.x, at.y, 0.4), radius, glow, 0.5)
-		TdEvents.Kind.CHARGE:
-			fx.number(RoomSpace.world(at.x, at.y, 2.2), "!", Color("bd4e42"), true)
-			fx.burst(low, Color("d6cdb8"), 14, 3.0)
-		TdEvents.Kind.CURL:
-			fx.burst(low, Color("abb2bc"), roundi(5.0 * full), 1.8)
-		TdEvents.Kind.RAM:
-			fx.burst(low, Color("dcc292"), roundi(6.0 * full), 3.0)

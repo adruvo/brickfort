@@ -36,6 +36,7 @@ const _FAMILY: Dictionary[int, int] = {
 	EnemyCatalog.Kind.BUTTERFLY: _BUZZ,
 	EnemyCatalog.Kind.SNAIL: _SQUISH,
 	EnemyCatalog.Kind.CATERPILLAR: _SQUISH,
+	EnemyCatalog.Kind.WOODWORM: _SQUISH,
 	EnemyCatalog.Kind.SILVERFISH: _ZIP,
 	EnemyCatalog.Kind.CENTI_PART: _ZIP,
 	EnemyCatalog.Kind.DRUMMER: _CRACK,
@@ -75,6 +76,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_moments(result)
 	_luggage(result)
 	CardSounds.add(result)
+	MazeSounds.add(result)
 	return result
 
 

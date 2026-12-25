@@ -66,6 +66,7 @@ const BUGS: Dictionary[int, Color] = {
 	EnemyCatalog.Kind.WEAVER: Color("6e4a2c"),
 	EnemyCatalog.Kind.TWIN: Color("9c2a1c"),
 	EnemyCatalog.Kind.LAMP_MOTH: Color("a87a32"),
+	EnemyCatalog.Kind.WOODWORM: Color("cbb891"),
 }
 
 

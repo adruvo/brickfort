@@ -1,8 +1,7 @@
 class_name BuildInput
 extends Node
-## Turns pointer, touch, keyboard and gamepad input into building: holding and placing a
-## brick piece with a ghost preview, putting toys on bricks, picking a toy to upgrade or
-## sell. Asks the sim for every rule; draws previews through RoomView and the HUD.
+## Turns pointer, touch, keyboard and gamepad input into building: bricks with a ghost, toys,
+## a toy to upgrade or sell. Asks the sim for every rule and draws through RoomView and the HUD.
 
 ## The sim changed (brick placed, toy bought, sold or upgraded, brick skipped).
 signal changed
@@ -14,7 +13,7 @@ enum Mode { IDLE, PIECE, TOY, CURSOR }
 const TOUCH_LIFT: float = 150.0
 const TAP_PIXELS: float = 16.0
 ## A dragged piece slides along the edge while the pointer is this many cells off the rug.
-const EDGE_CELLS: int = 2
+const EDGE_CELLS: int = 4
 const NO_HINT: Vector4i = Vector4i(-1, 0, 0, 0)
 
 var sim: TdSim
@@ -27,6 +26,8 @@ var origin: Vector2i = Vector2i(4, 6)
 var cursor: Vector2i = Vector2i(5, 7)
 var armed_toy: int = -1
 var selected: TdTower
+## The brick that was picked up from the rug, in Mode.PIECE.
+var lifts: LiftHand = LiftHand.new()
 ## Set while a menu or dialog is open over the game.
 var blocked: bool = false
 ## Text of a puzzle box, and the spot its last hint points at: where a brick goes as
@@ -34,6 +35,15 @@ var blocked: bool = false
 var puzzle_tip: String = ""
 var hint_brick: Vector4i = NO_HINT
 var hint_toy: Vector4i = NO_HINT
+## What BuildView draws from: the words about the last refusal, and how the player holds things.
+## Sell was pressed once on a toy that gives back less than it cost; the second sells.
+var sell_armed: bool = false
+var by_keys: bool = false
+var ghost_cell: Vector2i = Vector2i(-9, -9)
+## One of the toy in the hand was bought since it was picked up.
+var toy_known: bool = false
+var note: String = ""
+var note_bad: bool = false
 
 var _dragging: bool = false
 var _from_card: bool = false
@@ -43,18 +53,10 @@ var _grab: Vector2i = Vector2i.ZERO
 ## for a ghost picked up where it lies, so a piece never jumps when it is touched.
 var _lift: float = 0.0
 ## Where a finger came down off the ghost: a tap moves the piece there, a drag lifts it.
-var _press_cell: Vector2i = Vector2i(-1, -1)
-## Sell was pressed once on a toy that gives back less than it cost; the second sells.
-var _sell_armed: bool = false
+var _press_cell: Vector2i = LiftHand.NONE
 var _moved: float = 0.0
 var _touch: bool = false
-var _keys: bool = false
-var _ghost_toy_cell: Vector2i = Vector2i(-9, -9)
-var _ghost_toy_valid: bool = false
-## One of the toy in the hand was bought since it was picked up.
-var _toy_known: bool = false
-var _note: String = ""
-var _note_bad: bool = false
+var _ghost_valid: bool = false
 ## The press of the button flicked a bug: letting go of it does nothing more.
 var _flicked: bool = false
 var _aim: FlickAim = FlickAim.new()
@@ -64,7 +66,10 @@ func bind(run_sim: TdSim, room_view: RoomView, game_hud: GameHud) -> void:
 	sim = run_sim
 	room = room_view
 	hud = game_hud
-	hud.piece_pressed.connect(_on_piece_pressed)
+	hud.piece_pressed.connect(
+		func(index: int) -> void:
+			pick_piece(index, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	)
 	hud.skip_pressed.connect(skip)
 	hud.undo_pressed.connect(undo)
 	hud.toy_pressed.connect(arm_toy)
@@ -74,10 +79,6 @@ func bind(run_sim: TdSim, room_view: RoomView, game_hud: GameHud) -> void:
 	hud.upgrade_pressed.connect(upgrade_selected)
 	hud.sell_pressed.connect(sell_selected)
 	hud.close_tower_pressed.connect(cancel)
-
-
-func _on_piece_pressed(index: int) -> void:
-	pick_piece(index, Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 
 
 # Actions (also used by tests and the scripted playtest)
@@ -90,10 +91,10 @@ func pick_piece(index: int, by_pointer: bool = false) -> void:
 	mode = Mode.PIECE
 	offer = index
 	rotation = 0
-	var hinted: BrickPiece = _hinted_piece()
+	var hinted: BrickPiece = BuildView.hinted(self)
 	if hinted != null and sim.brick_offer[offer] == hinted:
 		rotation = hint_brick.y
-	_grab = _held_by()
+	_grab = HeldPiece.grip(held(), rotation, _touch, hud.is_portrait())
 	_lift = TOUCH_LIFT if by_pointer and _touch else 0.0
 	origin = _clamped(cursor - _grab)
 	if hinted != null and sim.brick_offer[offer] == hinted:
@@ -105,6 +106,38 @@ func pick_piece(index: int, by_pointer: bool = false) -> void:
 	if not by_pointer:
 		get_viewport().gui_release_focus()
 	update_view()
+
+
+## The piece in the hand, new or lifted. Null for none.
+func held() -> BrickPiece:
+	if lifts.brick != null:
+		return lifts.brick.piece
+	return sim.brick_offer[offer] if offer >= 0 and offer < sim.brick_offer.size() else null
+
+
+func is_dragging_brick() -> bool:
+	return lifts.brick != null and _dragging and not lifts.carried
+
+
+## Picks up a brick that lies on the rug, with its toys. False when none can be picked up here.
+func lift_brick(cell: Vector2i, by_pointer: bool = false) -> bool:
+	var brick: LyingBrick = sim.lift.brick_at(sim, cell)
+	if brick == null:
+		return false
+	_reset()
+	mode = Mode.PIECE
+	lifts.brick = brick
+	rotation = brick.rotation
+	origin = brick.origin
+	_grab = cell - origin
+	_lift = 0.0
+	_dragging = by_pointer
+	_from_card = false
+	_moved = TAP_PIXELS
+	GameSfx.play(&"brick_lift", 0.05)
+	get_viewport().gui_release_focus()
+	update_view()
+	return true
 
 
 func move_piece_to(cell: Vector2i) -> void:
@@ -119,6 +152,8 @@ func rotate_piece() -> void:
 	var middle: Vector2i = origin + _center_offset()
 	rotation = (rotation + 1) % 4
 	origin = _clamped(middle - _center_offset())
+	if _dragging:
+		_grab = HeldPiece.grip(held(), rotation, _touch, hud.is_portrait())
 	GameSfx.play(&"brick_rotate")
 	update_view()
 
@@ -126,48 +161,58 @@ func rotate_piece() -> void:
 func confirm_piece() -> bool:
 	if mode != Mode.PIECE:
 		return false
-	var check: TdGrid.Check = sim.check_brick(offer, rotation, origin)
-	if check != TdGrid.Check.OK or not sim.place_brick(offer, rotation, origin):
+	var lifted: bool = lifts.brick != null
+	if lifted and lifts.is_home(rotation, origin):
+		cancel()
+		return false
+	var laid: bool = (
+		sim.lift.move(sim, lifts.brick, rotation, origin)
+		if lifted
+		else sim.place_brick(offer, rotation, origin)
+	)
+	if not laid:
 		GameSfx.play(&"brick_bad")
 		update_view()
 		return false
 	cursor = origin + _center_offset()
-	BuildTips.mark("brick")
+	BuildTips.mark("lift" if lifted else "brick")
 	if sim.wave >= 2:
 		BuildTips.mark("maze")
+	var stay: bool = lifted and by_keys
 	_reset()
+	if stay:
+		mode = Mode.CURSOR
 	changed.emit()
 	update_view()
-	_refocus()
+	if not stay:
+		_refocus()
 	return true
 
 
 func skip() -> void:
 	if sim.skip_brick():
 		GameSfx.play(&"coin")
-		_reset()
-		changed.emit()
-		update_view()
-		_refocus()
+		_done()
 
 
 func undo() -> void:
 	if sim.undo_brick():
 		GameSfx.play(&"brick_pick")
-		_reset()
-		changed.emit()
-		update_view()
-		_refocus()
+		_done()
 
 
 ## Puts everything down: the held piece goes back to the tray, the toy is disarmed.
 func cancel() -> void:
 	if mode == Mode.IDLE and selected == null:
 		return
+	var on_rug: bool = lifts.brick != null and by_keys
 	_reset()
 	Audio.play_ui(&"ui_back")
+	if on_rug:
+		mode = Mode.CURSOR
 	update_view()
-	_refocus()
+	if not on_rug:
+		_refocus()
 
 
 func arm_toy(toy: int) -> void:
@@ -179,8 +224,8 @@ func arm_toy(toy: int) -> void:
 	_reset()
 	mode = Mode.TOY
 	armed_toy = toy
-	_keys = not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch
-	if _keys:
+	by_keys = not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch
+	if by_keys:
 		cursor = sim.combat.free_brick_near(cursor)
 		get_viewport().gui_release_focus()
 	update_view()
@@ -202,35 +247,40 @@ func tap_cell(cell: Vector2i) -> void:
 		return
 	if mode == Mode.TOY:
 		_buy_at(cell)
+	elif selected == null and lift_brick(cell):
+		# It hangs on the mouse now, the next click lays it.
+		lifts.carried = not by_keys and not _touch
+		_dragging = lifts.carried
+	elif selected == null and not LiftHand.refusal(sim, cell).is_empty():
+		GameSfx.play(&"brick_bad")
+		note = LiftHand.refusal(sim, cell)
+		note_bad = true
+		update_view()
 	elif selected != null or mode == Mode.CURSOR:
 		cancel()
 
 
 func upgrade_selected(branch: int = ToyCatalog.Branch.A) -> void:
 	if selected != null and sim.upgrade_toy(selected.cell, branch):
-		_sell_armed = false
+		sell_armed = false
 		GameSfx.play(&"toy_upgrade")
 		changed.emit()
 		update_view()
 		_refocus()
 
 
-## Sells the open toy. One that would give back less than was spent on it asks first: the
-## button says so, and a second press sells. A slip from Close costs nothing.
+## Sells the open toy. One that gives back less than was spent on it asks for a second press.
 func sell_selected() -> void:
 	if selected == null:
 		return
-	if not _sell_armed and sim.sell_value(selected) < selected.spent:
-		_sell_armed = true
+	if not sell_armed and sim.sell_value(selected) < selected.spent:
+		sell_armed = true
 		Audio.play_ui(&"ui_click")
 		update_view()
 		return
 	if sim.sell_toy(selected.cell):
 		GameSfx.play(&"toy_sell")
-		_reset()
-		changed.emit()
-		update_view()
-		_refocus()
+		_done()
 
 
 ## False when there is no bug or no flick left.
@@ -239,15 +289,6 @@ func flick(slot: int) -> bool:
 		return false
 	GameSfx.play(&"flick", 0.08)
 	BuildTips.mark("flick")
-	return true
-
-
-## The bug beside the rug cursor. A toy under it comes first.
-func _flick_beside() -> bool:
-	var bug: int = FlickAim.beside(sim, room, cursor)
-	if bug < 0 or sim.combat.tower_at(cursor) != null:
-		return false
-	flick(bug)
 	return true
 
 
@@ -262,7 +303,7 @@ func reset() -> void:
 
 func _process(_delta: float) -> void:
 	if sim != null:
-		_aim.follow(self, not _touch and not _keys)
+		_aim.follow(self, not _touch and not by_keys)
 
 
 ## Events before the GUI sees them. Returns true when the event is used up.
@@ -271,9 +312,14 @@ func handle_input(event: InputEvent) -> bool:
 		return false
 	if event is InputEventScreenTouch:
 		_touch = true
+		var finger: InputEventScreenTouch = event
+		if finger.pressed and finger.index > 0 and _dragging and mode == Mode.PIECE:
+			# The other thumb turns what the first one carries.
+			rotate_piece()
+			return true
 	elif event is InputEventMouseButton or event is InputEventMouseMotion:
 		_touch = event.device == InputEvent.DEVICE_ID_EMULATION
-		_pointer_input(event)
+		return _pointer_input(event)
 	elif (
 		event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion
 	):
@@ -289,7 +335,7 @@ func handle_room_input(event: InputEvent) -> void:
 		var motion: InputEventMouseMotion = event
 		_aim.pointer = _fraction(motion.position)
 		if mode == Mode.TOY and not _dragging:
-			_keys = false
+			by_keys = false
 			_hover_toy(room.pick_cell(_aim.pointer))
 	if not event is InputEventMouseButton:
 		return
@@ -302,11 +348,13 @@ func handle_room_input(event: InputEvent) -> void:
 		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	_keys = false
+	by_keys = false
 	_aim.pointer = _fraction(button.position)
 	if button.pressed:
 		var free: bool = mode == Mode.IDLE or (mode == Mode.TOY and not _touch)
 		_flicked = free and flick(_aim.under(self, FlickAim.TOUCH if _touch else FlickAim.MOUSE))
+		if mode == Mode.IDLE or mode == Mode.CURSOR:
+			lifts.press(sim, room.pick_cell(_aim.pointer), button.position)
 	if _flicked:
 		return
 	if mode == Mode.TOY and button.pressed and _touch:
@@ -321,46 +369,78 @@ func handle_room_input(event: InputEvent) -> void:
 		tap_cell(room.pick_cell(_fraction(button.position)))
 
 
-func _pointer_input(event: InputEvent) -> void:
-	if mode != Mode.PIECE or not _dragging:
-		return
+## The mouse or the finger, wherever it is. True when the event is used up.
+func _pointer_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
-		_moved += motion.relative.length()
-		if not _from_card and _moved < TAP_PIXELS:
-			return
-		var at: Vector2 = motion.position - Vector2(0.0, _lift)
-		var cell: Vector2i = room.pick_cell(_fraction(at), false, EDGE_CELLS)
-		if TdGrid.in_bounds(cell):
-			_set_origin(cell - _grab)
+		var pulled: Vector2i = lifts.dragged(motion.position, _touch)
+		if mode != Mode.PIECE and pulled != LiftHand.NONE:
+			by_keys = false
+			lift_brick(pulled, true)
+		if mode == Mode.PIECE and _dragging:
+			_drag(motion)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
-		if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		if button.button_index != MOUSE_BUTTON_LEFT or button.pressed:
+			return false
+		lifts.release()
+		if mode == Mode.PIECE and _dragging:
+			return _let_go(button.position)
+	return false
+
+
+func _drag(motion: InputEventMouseMotion) -> void:
+	_moved += motion.relative.length()
+	if not _from_card and _moved < TAP_PIXELS:
+		return
+	if lifts.brick != null and _touch:
+		var high: float = hud.get_viewport_rect().size.y
+		_lift = maxf(_lift, lifts.rise(room, motion.position, _grab, rotation, high))
+	var at: Vector2 = motion.position - Vector2(0.0, _lift)
+	var cell: Vector2i = room.pick_cell(_fraction(at), false, EDGE_CELLS)
+	if TdGrid.in_bounds(cell):
+		_set_origin(cell - _grab)
+
+
+## A new piece stays where it is let go and waits for a word, a lifted brick lies there at once.
+func _let_go(at: Vector2) -> bool:
+	if lifts.brick != null and _moved >= TAP_PIXELS:
+		if hud.free_rect().has_point(_fraction(at)):
 			_dragging = false
-			if not _from_card and _moved < TAP_PIXELS:
-				if _press_on_ghost:
-					rotate_piece()
-				elif TdGrid.in_bounds(_press_cell):
-					_set_origin(_press_cell - _center_offset())
-			_press_cell = Vector2i(-1, -1)
-			update_view()
+			lifts.carried = false
+			confirm_piece()
+			return true
+		if lifts.carried:
+			# On its way to a button of the tray.
+			return false
+		cancel()
+		return true
+	_dragging = false
+	if not _from_card and _moved < TAP_PIXELS:
+		if _press_on_ghost:
+			rotate_piece()
+		elif TdGrid.in_bounds(_press_cell):
+			_set_origin(_press_cell - _center_offset())
+	_press_cell = LiftHand.NONE
+	update_view()
+	return false
 
 
 func _press_piece(cell: Vector2i) -> void:
-	if not TdGrid.in_bounds(cell):
+	if not TdGrid.in_bounds(cell) or lifts.carried:
 		return
 	_dragging = true
 	_from_card = false
 	_moved = 0.0
-	_press_on_ghost = sim.brick_offer[offer].cells_at(rotation, origin).has(cell)
-	_press_cell = Vector2i(-1, -1)
+	_press_on_ghost = held().cells_at(rotation, origin).has(cell)
+	_press_cell = LiftHand.NONE
 	_lift = 0.0
 	if _press_on_ghost:
 		_grab = cell - origin
 	elif _touch:
 		# Wait: a tap puts the piece here, a drag lifts it above the finger.
 		_press_cell = cell
-		_grab = _held_by()
+		_grab = HeldPiece.grip(held(), rotation, _touch, hud.is_portrait())
 		_lift = TOUCH_LIFT
 	else:
 		_grab = _center_offset()
@@ -377,7 +457,7 @@ func _key_input(event: InputEvent) -> bool:
 	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"action_primary"):
 		if mode == Mode.PIECE:
 			confirm_piece()
-		elif mode != Mode.CURSOR or not _flick_beside():
+		elif mode != Mode.CURSOR or not flick(FlickAim.at_cursor(self)):
 			tap_cell(cursor)
 	elif event.is_action_pressed(&"action_secondary"):
 		rotate_piece()
@@ -393,9 +473,12 @@ func _key_input(event: InputEvent) -> bool:
 
 func _idle_key(event: InputEvent) -> bool:
 	if event.is_action_pressed(&"action_secondary") and not sim.is_over():
+		if selected != null and lift_brick(selected.cell):
+			by_keys = true
+			return true
 		_reset()
 		mode = Mode.CURSOR
-		_keys = true
+		by_keys = true
 		get_viewport().gui_release_focus()
 		update_view()
 		return true
@@ -406,7 +489,7 @@ func _idle_key(event: InputEvent) -> bool:
 
 
 func _step_cursor(step: Vector2i) -> void:
-	_keys = true
+	by_keys = true
 	if mode == Mode.PIECE:
 		_set_origin(origin + step)
 		return
@@ -422,133 +505,70 @@ func _step_cursor(step: Vector2i) -> void:
 
 ## Redraws the previews and the tray for the current mode.
 func update_view() -> void:
-	if sim == null:
-		return
-	var status: String = _note
-	var bad: bool = _note_bad
-	var walk_after: int = -1
-	if mode == Mode.PIECE and offer < sim.brick_offer.size():
-		var piece: BrickPiece = sim.brick_offer[offer]
-		var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
-		var check: TdGrid.Check = sim.check_brick(offer, rotation, origin)
-		var valid: bool = check == TdGrid.Check.OK
-		room.bricks.set_ghost(
-			cells, GameColors.brick(piece.color), valid, piece.stud_cell, piece.stud
-		)
-		var none: Array[Vector2i] = []
-		room.show_preview_path(cells if valid else none)
-		hud.confirm_button.disabled = not valid
-		if valid:
-			walk_after = sim.path_after(offer, rotation, origin)
-			status = BuildTips.walk_line(sim, piece, cells, walk_after)
-		else:
-			status = tr(BuildTips.check_key(check))
-			bad = true
-	else:
-		BuildTips.outline(sim, room, _hinted_piece(), hint_brick)
-	hud.walk_after = walk_after
-	_draw_toy_previews()
-	if status.is_empty():
-		status = BuildTips.status(sim, hud, armed_toy, selected)
-	hud.placing = mode == Mode.PIECE
-	hud.tower.sell_asks = _sell_armed
-	hud.armed_toy = armed_toy
-	hud.toy_known = _toy_known
-	hud.selected = selected
-	hud.status_text = status
-	hud.status_bad = bad
-	hud.refresh(sim)
-	var tip: String = "" if blocked or sim.phase == TdSim.Phase.WAVE else puzzle_tip
-	tip = "" if hud.puzzle_note.says(tip) else tip
-	if tip.is_empty() and not blocked:
-		tip = BuildTips.tip(sim, mode == Mode.PIECE, mode == Mode.TOY)
-		tip = BuildTips.worded(tip, InputHints.device == InputGlyphs.Device.GAMEPAD)
-	hud.show_tip(tip)
-	BuildTips.button_hints(hud, mode, selected != null)
-
-
-func _hinted_piece() -> BrickPiece:
-	if hint_brick.x < 0 or not sim is TdPuzzleSim:
-		return null
-	var box: TdPuzzleSim = sim
-	return box.puzzle.pieces[hint_brick.x]
-
-
-func _draw_toy_previews() -> void:
-	room.toys.mark_partner(null if selected == null else TdJoin.partner(sim, selected))
-	if mode == Mode.TOY:
-		var tower: TdTower = TdTower.new()
-		tower.toy = armed_toy
-		tower.cell = _ghost_toy_cell if TdGrid.in_bounds(_ghost_toy_cell) else cursor
-		if TdGrid.in_bounds(_ghost_toy_cell):
-			room.toys.show_range(tower.center(), sim.combat.reach_of(tower), Color("ffffff"))
-		else:
-			room.toys.hide_range()
-	elif selected != null:
-		room.toys.show_range(selected.center(), sim.combat.reach_of(selected), Color("ffd37a"))
-	else:
-		room.toys.hide_range()
-	if mode != Mode.TOY:
-		var spot: Vector2i = Vector2i(hint_toy.z, hint_toy.w)
-		room.toys.set_ghost(hint_toy.x, spot, hint_toy.x >= 0)
-		_ghost_toy_cell = Vector2i(-9, -9)
-	if _keys and (mode == Mode.CURSOR or mode == Mode.TOY):
-		room.toys.show_cursor(cursor, sim.grid.is_brick(cursor))
-	else:
-		room.toys.hide_cursor()
+	if sim != null:
+		BuildView.draw(self)
 
 
 func _hover_toy(cell: Vector2i) -> void:
 	var valid: bool = TdGrid.in_bounds(cell) and sim.can_buy_toy(armed_toy, cell)
-	if cell == _ghost_toy_cell and valid == _ghost_toy_valid:
+	if cell == ghost_cell and valid == _ghost_valid:
 		return
-	_ghost_toy_cell = cell
-	_ghost_toy_valid = valid
+	ghost_cell = cell
+	_ghost_valid = valid
 	var free: bool = TdGrid.in_bounds(cell) and sim.combat.tower_at(cell) == null
 	room.toys.set_ghost(armed_toy if free else -1, cell, valid)
-	_draw_toy_previews()
+	BuildView.draw_toys(self)
 
 
 func _buy_at(cell: Vector2i) -> void:
-	_note = ""
-	_note_bad = false
+	note = ""
+	note_bad = false
 	if sim.buy_toy(armed_toy, cell):
 		GameSfx.play(&"toy_place")
 		ToyShop.remember(armed_toy)
-		_toy_known = true
+		toy_known = true
 		cursor = cell
 		if not sim.can_afford(armed_toy):
 			_reset()
 			_refocus()
 		else:
-			_ghost_toy_cell = Vector2i(-9, -9)
+			ghost_cell = Vector2i(-9, -9)
 			room.toys.set_ghost(-1, Vector2i.ZERO, false)
 		changed.emit()
 	else:
 		GameSfx.play(&"brick_bad")
-		_note_bad = true
+		note_bad = true
 		if not sim.grid.is_brick(cell):
 			var pad: bool = InputHints.device == InputGlyphs.Device.GAMEPAD
-			_note = tr(BuildTips.worded("HUD_NEEDS_BRICK", pad))
+			note = tr(BuildTips.worded("HUD_NEEDS_BRICK", pad))
 		else:
-			_note = tr(BuildTips.refusal(sim, armed_toy))
+			note = tr(BuildTips.refusal(sim, armed_toy))
 	update_view()
 
 
 # Helpers
 
 
+## The rug changed and the hand is empty again.
+func _done() -> void:
+	_reset()
+	changed.emit()
+	update_view()
+	_refocus()
+
+
 func _reset() -> void:
 	mode = Mode.IDLE
 	offer = -1
+	lifts.drop()
 	armed_toy = -1
 	selected = null
 	_dragging = false
-	_toy_known = false
-	_press_cell = Vector2i(-1, -1)
-	_sell_armed = false
-	_note = ""
-	_note_bad = false
+	toy_known = false
+	_press_cell = LiftHand.NONE
+	sell_armed = false
+	note = ""
+	note_bad = false
 
 
 func _set_origin(wanted: Vector2i) -> void:
@@ -561,31 +581,11 @@ func _set_origin(wanted: Vector2i) -> void:
 
 
 func _center_offset() -> Vector2i:
-	if offer < 0 or offer >= sim.brick_offer.size():
-		return Vector2i.ZERO
-	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
-	@warning_ignore("integer_division")
-	return Vector2i((extent.x - 1) / 2, (extent.y - 1) / 2)
-
-
-## The cell of the piece a finger holds: the middle of its lowest row on screen, so the piece
-## floats whole above the finger. The mouse and the keys hold it by the middle.
-func _held_by() -> Vector2i:
-	var middle: Vector2i = _center_offset()
-	if not _touch or offer < 0 or offer >= sim.brick_offer.size():
-		return middle
-	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
-	# In landscape the room is seen from the side: down on screen is +x on the grid.
-	if hud.is_portrait():
-		return Vector2i(middle.x, extent.y - 1)
-	return Vector2i(extent.x - 1, middle.y)
+	return HeldPiece.middle(held(), rotation)
 
 
 func _clamped(wanted: Vector2i) -> Vector2i:
-	if offer < 0 or offer >= sim.brick_offer.size():
-		return wanted
-	var extent: Vector2i = BrickCatalog.extent(sim.brick_offer[offer].shape, rotation)
-	return wanted.clamp(Vector2i.ZERO, Vector2i(TdGrid.WIDTH, TdGrid.HEIGHT) - extent)
+	return HeldPiece.clamped(held(), rotation, wanted)
 
 
 func _fraction(point: Vector2) -> Vector2:

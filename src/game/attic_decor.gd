@@ -77,7 +77,7 @@ static func _windows(walls: Node3D) -> void:
 	back.paper(walls, look)
 
 
-## The hole in the gable and the open trapdoor.
+## The hole in the gable. The trapdoors open and close: RoomMover has them.
 static func _holes(room: Node3D) -> void:
 	var kit: MeshKit = MeshKit.new()
 	var front: float = -HALF.y - 1.0
@@ -85,7 +85,6 @@ static func _holes(room: Node3D) -> void:
 	kit.cylinder(
 		Vector3(0.0, 1.0, front - 0.1), 0.95, 0.3, Color.BLACK, 20, -1.0, ToyModels.FORWARD
 	)
-	kit.box(Vector3(0.0, 0.012, HALF.y + 1.15), Vector3(2.6, 0.02, 1.7), Color.BLACK)
 	RoomDecor.add_dark(room, kit)
 
 
@@ -328,29 +327,8 @@ static func _suitcase(kit: MeshKit) -> void:
 	)
 
 
-## The frame and the lid of the trapdoor and what lies around the quilt.
+## What lies around the quilt.
 static func _junk(kit: MeshKit) -> void:
-	var trap: Vector3 = Vector3(0.0, 0.05, HALF.y + 1.15)
-	kit.finish(MeshKit.Finish.WOOD)
-	for side: float in [-1.0, 1.0]:
-		kit.box(trap + Vector3(side * 1.4, 0.0, 0.0), Vector3(0.22, 0.12, 2.0), BEAM)
-		kit.box(trap + Vector3(0.0, 0.0, side * 0.94), Vector3(3.0, 0.12, 0.2), BEAM)
-		# The ladder looks out.
-		kit.box(trap + Vector3(side * 0.5, 0.2, 0.5), Vector3(0.14, 0.7, 0.16), CARD)
-	kit.box(trap + Vector3(0.0, 0.22, 0.5), Vector3(1.0, 0.12, 0.12), CARD)
-	for board: int in 3:
-		var at: Vector3 = trap + Vector3(2.8, 0.04, -0.5 + float(board) * 0.55)
-		kit.box(at, Vector3(2.3, 0.12, 0.5), WALL.lightened(0.05 * float(board)))
-	kit.box(trap + Vector3(2.2, 0.12, 0.05), Vector3(0.2, 0.06, 1.6), BEAM)
-	kit.finish(MeshKit.Finish.STEEL)
-	kit.rod(
-		trap + Vector3(3.7, 0.14, -0.2),
-		trap + Vector3(3.7, 0.14, 0.3),
-		0.05,
-		0.05,
-		Color("6a6c6f"),
-		6
-	)
 	# In front of the quilt: a lantern, wool, chessmen, cards and a torch.
 	_lantern(kit, Vector3(8.6, 0.0, -6.6))
 	kit.finish(MeshKit.Finish.CLOTH)

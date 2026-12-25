@@ -1,4 +1,4 @@
-extends PlaytestNight
+extends PlaytestMaze
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -21,6 +21,7 @@ extends PlaytestNight
 ##        endless past wave 25 (PlaytestStory), about half an hour.
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
 ##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
+## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
@@ -102,6 +103,10 @@ func _ready() -> void:
 		await _pad_win()
 	elif argument == "night":
 		await _night()
+	elif argument.begins_with("mazeruns"):
+		await _maze_runs(argument.trim_prefix("mazeruns").trim_prefix("-"))
+	elif argument.begins_with("maze"):
+		await _maze(argument.trim_prefix("maze"))
 	elif argument == "story":
 		await _story()
 	elif argument == "pad":

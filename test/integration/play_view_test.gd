@@ -206,7 +206,8 @@ func test_the_camera_never_moves_during_a_wave() -> void:
 	for room: int in [RoomCatalog.Room.BEDROOM, RoomCatalog.Room.GARDEN]:
 		RunRequest.reset()
 		RunRequest.room = room
-		RunRequest.forced_seed = 1003
+		# A seed with a crowd in the first endless wave.
+		RunRequest.forced_seed = 1000
 		var runner: GdUnitSceneRunner = await _start()
 		var game: Game = _game(runner)
 		var bot: TdBot = TdBot.new(7, TdBot.Style.MAZER)

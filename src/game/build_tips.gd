@@ -11,7 +11,8 @@ const PAD_WORDED: Array[String] = [
 	"TIP_UPGRADE",
 	"HUD_NEEDS_BRICK",
 	"HUD_PUT_TOY",
-	"TIP_FLICK"
+	"TIP_FLICK",
+	"TIP_LIFT"
 ]
 
 
@@ -40,13 +41,17 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_WAGON"
 	if not seen("maze") and sim.wave == 2:
 		return "TIP_MAZE"
+	var moves: String = MoveNews.soon_tip(sim)
+	if not moves.is_empty():
+		return moves
 	if not seen("flyers") and _flyers_come(sim):
 		return "TIP_FLYERS"
 	if not seen("upgrade") and sim.wave >= 3 and not sim.combat.towers.is_empty():
 		return "TIP_UPGRADE"
 	if not seen("door") and sim.entry_active(1):
 		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
-	return _card_rule(sim)
+	var news: String = MoveNews.tip(sim)
+	return news if not news.is_empty() else _card_rule(sim)
 
 
 ## The rule of the card that is played next, for as long as the player builds for it.
@@ -112,10 +117,12 @@ static func status(sim: TdSim, hud: GameHud, armed_toy: int, selected: TdTower) 
 
 
 ## How the walk of the bugs changes with the piece in hand, and what its stud does.
-static func walk_line(sim: TdSim, piece: BrickPiece, cells: Array[Vector2i], after: int) -> String:
+static func walk_line(
+	sim: TdSim, piece: BrickPiece, cells: Array[Vector2i], after: int, without: int = 0
+) -> String:
 	var line: String = _tr("HUD_PATH").format({"from": sim.path_now(), "to": after})
 	if sim.grid.walk_ahead() >= 0:
-		var later: int = sim.grid.shortest_walk(sim.grid.fields_with(cells)[1])
+		var later: int = sim.grid.shortest_walk(sim.grid.fields_with(cells, without)[1])
 		var words: Dictionary[String, int] = {"from": sim.grid.walk_ahead(), "to": later}
 		line += "\n" + _tr("HUD_PATH_LATER").format(words)
 	if piece.stud != BrickCatalog.Stud.NONE:
@@ -138,7 +145,9 @@ static func outline(sim: TdSim, room: RoomView, piece: BrickPiece, hint: Vector4
 
 
 ## The button hints under the room for what the player holds (keyboard and pad).
-static func button_hints(hud: GameHud, mode: BuildInput.Mode, toy_open: bool) -> void:
+static func button_hints(
+	hud: GameHud, mode: BuildInput.Mode, toy_open: bool, lifts: bool = false
+) -> void:
 	match mode:
 		BuildInput.Mode.PIECE:
 			hud.hints.set_hints(
@@ -154,8 +163,8 @@ static func button_hints(hud: GameHud, mode: BuildInput.Mode, toy_open: bool) ->
 			if toy_open:
 				# Not the pause: on a keyboard it is Escape too, one key with two meanings.
 				hud.hints.set_hints(
-					[&"ui_accept", &"ui_cancel", &"game_speed"],
-					["HINT_SELECT", "HINT_BACK", "HINT_SPEED"]
+					[&"ui_accept", &"ui_cancel", &"action_secondary" if lifts else &"game_speed"],
+					["HINT_SELECT", "HINT_BACK", "HINT_LIFT" if lifts else "HINT_SPEED"]
 				)
 			else:
 				hud.hints.set_hints(
@@ -215,3 +224,4 @@ static func mark_wave(sim: TdSim) -> void:
 		mark("middle")
 	if sim.room == RoomCatalog.Room.GARDEN:
 		mark("wagon")
+	MoveNews.mark_wave(sim)

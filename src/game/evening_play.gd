@@ -55,13 +55,14 @@ func _hush(quiet: bool) -> void:
 	_game.hud.hints.get_parent_control().modulate.a = shown
 
 
-## Says one wave ahead who will visit.
-func announce() -> void:
+## Says one wave ahead who will visit, "" when nobody will.
+func guest_line() -> String:
 	var sim: TdSim = _game.sim
 	var guest: Vector2i = sim.plan.evening.guest()
-	if guest.y == sim.wave + 1:
-		var name_text: String = tr(CardCatalog.name_key(guest.x))
-		_game.hud.banner(tr("TOAST_GUEST").format({"wave": guest.y, "name": name_text}), 5.0)
+	if guest.y != sim.wave + 1:
+		return ""
+	var name_text: String = tr(CardCatalog.name_key(guest.x))
+	return tr("TOAST_GUEST").format({"wave": guest.y, "name": name_text})
 
 
 func _turn_holes() -> void:
@@ -75,7 +76,8 @@ func _turn_holes() -> void:
 func _process(delta: float) -> void:
 	if _game == null or _game.sim == null:
 		return
-	_holes.refresh(_game.sim, not _game.hud.placing and _game.hud.selected == null)
+	var asking: bool = _game.hud.placing and not _game.hud.dragging
+	_holes.refresh(_game.sim, not asking and _game.hud.selected == null)
 	if _game.sim.phase != TdSim.Phase.WAVE:
 		return
 	var parade: ParadeAct = _game.sim.cards.act as ParadeAct

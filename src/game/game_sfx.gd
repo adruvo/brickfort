@@ -35,11 +35,14 @@ const GAP_MSEC: Dictionary[StringName, int] = {
 	&"pipe": 120,
 	&"leak": 120,
 	&"coin": 60,
+	&"gnaw": 260,
+	&"brick_out": 200,
 }
 ## What a phone does with its vibrator next to a sound.
 const HAPTICS: Dictionary[StringName, Haptics.Kind] = {
 	&"brick_pick": Haptics.Kind.TICK,
 	&"brick_rotate": Haptics.Kind.TICK,
+	&"brick_lift": Haptics.Kind.LIGHT,
 	&"brick_snap": Haptics.Kind.LIGHT,
 	&"brick_bad": Haptics.Kind.MEDIUM,
 	&"toy_place": Haptics.Kind.LIGHT,
