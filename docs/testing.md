@@ -133,6 +133,9 @@ tools\balance.cmd 96 bathroom mazer cards each          one line per run: hearts
 tools\balance.cmd 32 night-3               the third long night: how many rooms are held
 tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
+tools\balance.cmd 24 maze rooms step-3       how much of the way changed from wave 10 to 20, lifts, worms
+tools\balance.cmd 24 never-lifts rooms step-3  a bot that never lifts a brick (also random-lifts, ignores-worms)
+tools\balance.cmd 24 still rooms step-3      nothing in the maze moves, as before 0.21.0
 ```
 
 Four bots play differently: `mazer` builds the longest way and spreads toys, `focus` builds
@@ -326,6 +329,7 @@ tools\autoplay.cmd 390x844 evening         the two cards before a wave: dealt, p
 tools\autoplay.cmd 390x844 cardpages-sk    the eight special cards as pages, and the shut hole (also without -sk)
 tools\autoplay.cmd 1920x1080 acts          every special card and guest: the build phase and three moments of its wave
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
+tools\autoplay.cmd 1920x1080 maze       lifts by mouse, finger and pad, the woodworm, the move of every quiet room
 tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
@@ -426,6 +430,16 @@ Novice runs on a fresh profile, seconds at 1x per wave: length, time to the firs
 longest stretch without a pop. Bedroom, 2026-12-19: waves 1 to 4 last 12 to 15 s with the first
 pop after 5 to 8 s; waves 9 and 10 last 41 and 55 s. With 0.15.0 wave 1 still lasts 12.5 s with more
 than half as many ants again, the first pop comes after 5.7 s and wave 10 lasts 45 s.
+
+`tools/timeline.gd` prints for the first run through every room at which minute a bug, a load, a rule, a card or a move
+of the room is new, and fails when nothing is for 10 minutes (`-- 32 still`: as before 0.21.0):
+
+```
+godot --headless --path . -s res://tools/timeline.gd -- 32
+```
+
+Longest stretch on 2026-12-24 with 32 s to build a wave: bedroom 3.7 min, kitchen 3.8, bathroom 4.7, attic 2.7,
+garden 4.5. In 0.19.0 it was 18.5, 5.6, 11.1, 8.9 and 3.8.
 
 ## Performance bench
 
@@ -671,6 +685,10 @@ hits the other big bugs 50% harder (-16 to -1 +-9), the snowball grows 1% per po
 the top, the yellow crayon +14 and the blanket +14 sit beside them: nothing was trimmed.
 The weakest are now the skirting board -13, twins -10, the moving box -10 and the red
 crayon -10, all at the edge of the noise.
+
+For 0.21.0, 0.20.0 / 0.21.0 on 2026-12-24 and 25, two rounds, 4 to 7 other Godot processes, both held to 8 of 16 threads
+at a low priority, median ms of a frame: desktop 3.75 / 3.91 and 2.60 / 2.45, phone 5.99 / 5.90 and 3.96 / 3.55. No
+difference beside the noise of a busy PC.
 
 ## The finished exe
 

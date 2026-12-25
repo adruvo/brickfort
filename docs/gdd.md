@@ -64,6 +64,7 @@ than one. On an upright phone a small one over the room shows it while building,
 build phase                               wave
   pick 1 of 3 brick pieces (or skip +12)    bugs walk the shortest path
   place it: ghost, path preview, confirm    toys shoot, bugs drop coins
+  lift a brick that lies (from wave 4)      a woodworm gnaws at the wall
   buy, upgrade, sell toys                   a bug in the toy box costs lives
   after waves 2, 5, 8, 11, 14, 17:          toys can still be bought and upgraded
                                             a flick throws one bug back
@@ -76,7 +77,10 @@ build phase                               wave
   wagon that rolls on.
 - The first build phase gives 2 bricks, every later one gives 1. A piece that would wall
   the toy box off is refused: the ghost turns red and the tray says why.
-- The last brick can be taken back (Undo) until the next one is placed, a toy stands on it or
+- From wave 4 on a brick that lies can be picked up with its toys and laid somewhere else, once in every
+  build phase for nothing (three times when the room moved), then for 25, 50, 75 coins. The whole design of the moving maze is in
+  `docs/moving-maze.md`.
+- The last brick, new or lifted, can be taken back (Undo) until the next one is placed, a toy stands on it or
   the wave starts. The same three pieces come back, so undo is not a reroll.
 - The tray shows which bugs come next and how many. A bug met for the first time is
   introduced with one sentence about how to fight it.
@@ -87,7 +91,8 @@ build phase                               wave
   wave runs only the bugs that are left are shown. The words are on the card of a toy or a bug.
 - The shop shows only toys the player has. Few toys get big tiles, up to 14 still fit. A toy
   the coins do not reach has a pale tile and a red price, its picture stays readable.
-- Bricks are placed only between waves, so the path never shifts under walking bugs.
+- Bricks are placed only between waves. The path shifts under walking bugs only when somebody breaks it: a
+  woodworm, or the dung beetle that kicks the wagon.
 - 190 coins and 20 lives at the start. Win by clearing wave 20, lose at 0 lives.
 - The run is saved after every build action. Killing the app in the middle of a wave
   returns to the build phase before it.
@@ -109,7 +114,7 @@ About a third of the offered pieces carry one special stud:
 | --- | --- | --- |
 | Opens | from the start | full game, after 10 cleared waves in the bedroom |
 | Floor | a worn rug on boards, the bed | a checked cloth on stone tiles, cupboards, the stove |
-| Mazing rule | none: build the longest maze | conveyor belts. No brick fits on a belt. A bug walking with it is 1.8 times as fast, against it half as fast. The belts turn around after waves 4, 8, 12 and 16 |
+| Mazing rule | the beach ball: after waves 6, 11 and 15 it rolls onto four cells, pushes out what lies there and stays until it rolls on | conveyor belts. No brick fits on a belt. A bug walking with it is 1.8 times as fast, against it half as fast. The belts turn around after waves 4, 8, 12 and 16 |
 | Own bugs | spider, dust bunny, wasp | roach, fruit fly, snail |
 | Boss | the ant queen: lays ants | the roach king: his stomp knocks toys over for 3 seconds |
 
@@ -122,7 +127,7 @@ to build for both directions.
 | --- | --- | --- |
 | Opens | full game, after 10 cleared waves in the kitchen | full game, after 10 cleared waves in the bathroom |
 | Floor | a bath mat on worn tiles, the tub, a razor and a brush | a patched quilt on dark boards, trunks, covered furniture, an open hatch |
-| Mazing rule | a pipe with two ends. A bug that steps on one end comes out at the other, so the pipe is a shortcut right through the maze. No brick fits on an end. One of three floors per run | the toy box stands in the middle. The second hole is at the bottom, so bugs come from both sides and the way has to wind around the box like a snail shell |
+| Mazing rule | a pipe with two ends. A bug that steps on one end comes out at the other, so the pipe is a shortcut right through the maze. No brick fits on an end. One of three floors per run. After waves 5, 11 and 15 the plug wanders and the far end opens somewhere else | the toy box stands in the middle. After waves 9 and 15 one hole closes and a trapdoor opens at another edge. The second hole is at the bottom, so bugs come from both sides and the way has to wind around the box like a snail shell |
 | Own bugs | silverfish, woodlouse | firefly, long-legs |
 | Boss | the centipede: six tail pieces follow it, and while one is left the head feels only 30% of the damage | the stag beetle: lowers its horns and charges; whoever holds it ends the charge |
 
@@ -203,17 +208,17 @@ opens the next one in that room, a win pays 2 extra stars per step.
 | --- | --- | --- |
 | 1 | bugs have more health | +8% |
 | 2 | 12 lives instead of 20 | +8% |
-| 3 | both holes are open from wave 3 | +12% |
-| 4 | cleared waves pay 30% fewer coins | +12% |
-| 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +15% |
-| 6 | bugs walk 8% faster | +15% |
-| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +18% |
-| 8 | the boss already visits in wave 10, with 15 to 50% of its health | +18% |
-| 9 | toys and upgrades cost 10% more | +18% |
-| 10 | two bosses come in wave 20, the second with 30 to 90% of the health | +18% |
+| 3 | both holes are open from wave 3 | +18% |
+| 4 | cleared waves pay 30% fewer coins | +18% |
+| 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +22% |
+| 6 | bugs walk 8% faster | +22% |
+| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +30% |
+| 8 | the boss already visits in wave 10, with 20 to 50% of its health | +30% |
+| 9 | toys and upgrades cost 10% more | +30% |
+| 10 | two bosses come in wave 20, the second with 30 to 90% of the health | +30% |
 
 The rules alone do not bite equally hard. The health column evens the steps out. The bedroom,
-the kitchen and the garden take about the number in the table, the attic 1.3 times as much and
+the kitchen and the garden take about the number in the table, the attic 0.6 of it and
 the bathroom almost nothing (`LadderCatalog.ROOM_SHARE`), because the rules hurt more where a
 pipe shortens every maze. The room select screen names the number of the chosen room, so
 nothing is hidden.
@@ -429,6 +434,7 @@ The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, 
 | Earwig | 46 | 1.05 | garden. Armor 1. Walks to the next place of the toy box and gets through there |
 | Caterpillar | 105 | 0.6 | garden. Costs 2 lives. A butterfly comes out where it pops |
 | Butterfly | 30 | 0.9 | flies straight to the toy box |
+| Woodworm | 200 | 0.85 | in waves 12, 15 and 18, in the last one two. Stops at the brick that costs it the most steps (8 or more), gnaws 7 s and goes through; a push makes it start anew. The brick comes back to the hand with its toys. Costs 2 lives |
 | Dung beetle (boss) | 1800 | 0.45 | armor 4, kicks the wagon at 70% and 40% health, costs 8 lives |
 
 Wide bugs (dust bunnies, beetles, snails, woodlice) walk in two lanes and keep their distance in each,
@@ -517,7 +523,8 @@ card continues it. The results screen offers the same next goal as its main butt
 The player is building within two inputs: the card, then drag the first brick. Tips appear in
 the lane of the tray only when they fit and never again once done: drag a brick, turn and
 place it, pick a toy, tap a brick, start the wave, build a longer path (wave 2), upgrade a
-toy (wave 3), the door opens (wave 8). The tray always says what the next step is and why
+toy (wave 3), lift a brick (wave 4, the one that does the least rattles), the room will move, the door opens
+(wave 8), the first woodworm (the brick it wants knocks and is marked). The tray always says what the next step is and why
 a placement is refused.
 
 ## Look and sound

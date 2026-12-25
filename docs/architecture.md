@@ -200,6 +200,11 @@ each other (`game_flow_test.gd` checks it).
 | `TdCombat`, `TdTower` | Toys: targeting, cooldowns, what each variant (bought, A1, A2, B1, B2) does, marbles and planes in one flat buffer. `refresh()` works out studs, stickers, drums and neighbours once, not per shot |
 | `RunStats` | Damage, pops and help per bought toy, for the statistics screen |
 | `TdEvents` | Flat list of what happened in a tick (fire, impact, died, leaked, wave cleared, a boss stepping in ...). The view reads it for effects and sound and clears it |
+| `TdLift`, `LyingBrick`, `TdUndo` | A brick that lies is picked up and laid somewhere else with its toys, the first one in a build phase for nothing, the first three when the room moved. Until it lies nothing in the sim has changed. `TdGrid.piece` says which cells are one brick, `LyingBrick` reads shape, turn and stud back from them; undo takes back the last act, new or lifted |
+| `LooseBrick`, `TdSim.loose` | A brick that a worm or the room took off the rug, with its toys and their seats. It is the first offer of the next build phase |
+| `TdWorm` | The woodworms: which brick costs each of them the most steps (`look`), the marks for the build phase, the gnawing |
+| `TdMoves`, `MoveCatalog` | When bricks can be lifted, when worms come, when ball, plug and trapdoor move and what falls out then. `ahead()` is the rug after the next move, for the view, the tips and the bot |
+| `TdRug` | A `TdGrid` as a whole: a copy to try something on, the save format, the cells of one brick |
 | `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; which stickers are owned. A sticker rule lives where it acts and asks `mods.has()` |
 | `SpawnQueue` | The bugs of the wave under way that are still behind the doors: when and where each one comes, and how many are left per door |
 | `WavePlan` | Who comes in which wave and what it pays: normal, with ladder rules, endless, with weekly twists or one puzzle wave. `TdSim.plan` is the only place that knows the mode |
@@ -207,7 +212,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdFlick` | The three flicks of the player in a wave: how many are left, when the next one comes back, what one does |
 | `TdLuggage` | Who carries what in this wave, and what the thing does when its bug pops |
 | `TdPuzzleSim` | A puzzle box: glued bricks, a fixed stock of pieces and toys, `retry()` and `clear_all()`, `apply_layout()` for solutions |
-| `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest. `TdBotLate` holds what it knows about a full rug of an endless run |
+| `TdBot` | Plays a run by itself in four styles: MAZER (longest way first), FOCUS (builds around its toys), NOVICE (short sighted, spends late), CARELESS (random bricks, soldiers only). Used by the balance test, the menu backdrop, the bench and the scripted playtest. `TdBotLate` holds what it knows about a full rug of an endless run, `TdBotMaze` what it does with bricks that lie (nothing, well, at random) and with the marks of the worm |
 | `TdJoin` | Endless run: which finished toys can be joined into one, and the limit of the rug |
 
 In the garden the grid has `stops`: the toy box stands on one of them, `TdGrid.ahead_dist` and
@@ -215,7 +220,8 @@ In the garden the grid has `stops`: the toy box stands on one of them, `TdGrid.a
 stop follows from the wave number (`WavePlan.box_moves`), so a saved run needs no extra field; a
 kick of the dung beetle moves it only until the end of the wave.
 
-Bricks can only be placed between waves, so only a kicked wagon changes the way while bugs walk. A piece
+Bricks can only be placed between waves, so only a kicked wagon and a woodworm change the way while bugs walk;
+both call `TdSim.floor_changed()`. A piece
 that would cut any active entry off from the toy box is refused by `TdGrid.check` and the
 view shows why.
 
@@ -225,7 +231,7 @@ view shows why.
 the ladder rules that change who comes, the full first waves of the steps 0 to 2; the endless run and
 the steps above ask `WaveTable.plain`), `CardCatalog` (the cards of an evening), `LuggageCatalog` (who carries what, by room and wave),
 `StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
-belts, pipes, stops of the wagon), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
+belts, pipes, stops of the wagon), `MoveCatalog` (what moves in the quiet rooms, and when), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
 unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
 per room, records, the endless lists, weekly bests, puzzle marks, the saved run, daily bests,
 seen hints inside the save dictionary), `EndlessTable`, `TwistCatalog` (weekly rules),
@@ -269,6 +275,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                smaller set for portrait in the two strips beside the rug
     WagonLayer                 the wagon of the garden, the ghost of its next stop, the trophy
     BeltLayer, PipeLayer       the conveyor belts, the pipe
+    MoveLayer                  the moving maze: `LiftView` (the brick in the hand with its toys, chalk where it
+                               came from), `WormMarks` (tooth marks, holes, sawdust, the knock), `RoomMover`
+                               (beach ball, plugs, trapdoors, chalk at the next place), bricks that rattle
+                               and bricks that break out. It also fills the `later` path. `Chalk` draws the dashes
     GroundLayer                lumps of clay, trains under way, rays and fire
     BrickLayer                 one MultiMesh of bricks and one per kind of stud, ghost piece, drop and
                                squash
@@ -346,7 +356,10 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
   TouchGuard                   drops the mouse motion that Windows sends for a resting pointer while a
                                finger is down (`InputHints.guard`); it used to cancel taps on buttons
   BuildInput (Node)            pointer, touch, keyboard and gamepad -> sim calls; a finger holds a
-                               brick by its lowest row above the finger, Sell at a loss asks twice
+                               brick by its lowest row above the finger, Sell at a loss asks twice.
+                               `BuildView` draws what it holds, `HeldPiece` says where a piece is held,
+                               `LiftHand` tells a tap from a drag on a brick that lies
+  MoveNews, MazeSounds         words and sounds of the moving maze
   WaveStrip taps               a tapped bug or sticker says what it does in the lane (GameHud.tell),
                                until the player does the next thing. A pad or the keys walk onto it
                                and read the same

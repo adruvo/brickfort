@@ -38,9 +38,9 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5r. Music and bets 0.17.0 | own music in layers for every room, dares and keepsakes, a calm tray, a real toy shelf, woven rugs, toys with outlines of their own | done |
 | 5s. A reason to go on 0.18.0 | the long night, dares that are bets, a crowd that can be read, toys with names, strings without noise | done |
 | 5t. Few and strong 0.19.0 | twelve toys in an endless run and finished ones that join, brick colors that can be told apart in a crowd, a phone screen that shows what is touched, frames as fast as in 0.17.0 | done |
-| 5u. The maze has to move | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | next |
+| 5u. The maze has to move 0.21.0 | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | done |
 | 5v. Tonight's cards 0.20.0 | waves 7 to 19 are dealt from cards, a choice of two before four of them, a guest in the middle of a run; the dares went into it | done |
-| 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | open |
+| 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | next |
 | 5x. A longer road | toys before the ending, a first win that opens less at once, deeds, a short night | open |
 | 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
@@ -283,6 +283,17 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.21.0
+
+- **Bricks can be lifted**, from wave 4 on, with the toys on them: dragged, clicked, by finger or pad. The first one of
+  a build phase is free, three when the room moved. All of it is in `docs/moving-maze.md`.
+- **The woodworm** gnaws the brick out of the wall that costs it the most steps. The build phase shows which one, and it
+  comes back to the hand.
+- **The quiet rooms move**: the beach ball, the plug of the pipe, the trapdoors, always announced a wave before.
+- **The health of the steps from 3 on** went up by what lifting is worth, and the attic got a little softer.
+- **Known weakness**: a bot that never lifts does not play like a person who does not know about it; how fast people
+  find the gesture nobody has seen yet.
 
 ## Done in 0.20.0
 

@@ -146,28 +146,7 @@ What the cards promise: they read `grid.entries`, `grid.goal`, `grid.stud` and `
 them and never keep a cell from one wave to the next. A thief whose brick is gone looks for another stud. New kinds
 of bugs and events go to the end of their lists: who lands second moves behind the other.
 
-### Where the moving maze meets the cards when it is rebased on 0.20.0
-
-Compared with branch `next/maze` at eff4ef4, 27 files are changed on both sides. What needs a decision:
-
-| File | What the cards did | What the maze has to do |
-|---|---|---|
-| `src/data/enemy_catalog.gd` | `Kind` 22 to 29 are DRUMMER to LAMP_MOTH, `COUNT` is 30 | WOODWORM becomes 30, `COUNT` 31; its value goes to the end of every table with one row per kind. `is_single(kind)` names the bugs that are never champions and carry nothing: add it there |
-| `src/game/enemy_models.gd`, `src/game/enemy_layer.gd`, `src/data/bug_counsel.gd` | Meshes, sizes, colors and words of the eight bugs; `MESH_KINDS` is the list of kinds with a mesh | The worm goes behind them, `BARE_SNAIL` and `ROLLED` move on by one |
-| `src/sim/td_events.gd` | DRUM to LAMP at the end | GNAW, BRICK_GONE, BRICK_BACK, FLOOR_MOVED behind LAMP |
-| `src/sim/td_grid.gd` | `is_floor`, `field_to`, `floor_near`, `tunnel`, `tunnel_open`, `tunnel_shut` | Keep one `is_floor` and one `floor_near`, those of the maze (they know the ball); `field_to` has to flood `wall` instead of `brick` |
-| `src/sim/td_sim.gd` | `cards` instead of `dares`; `floor_changed()`; nothing can be built or taken back while `cards.is_choosing(self)`; `cards.act.lay(self)` after a brick was laid or taken back | Keep one `floor_changed()`. A lift, a brick laid again and `TdUndo` ask `is_choosing` too and end with `cards.act.lay(self)`, or rings and tunnel stand on the old way |
-| `src/sim/spawn_queue.gd`, `src/game/ui/wave_strip.gd` | `left_by_kind()` | The same function is in both: keep one |
-| `src/sim/wave_plan.gd`, `src/sim/night_plan.gd` | `groups()` is `_groups()` with the card on top; the row of a wave comes from `_row()`, which the long night overrides | `TdMoves.worm_groups()` goes on top of `_groups()`, `table_wave()` stays beside `_row()`. Worms are not in the budget of a card |
-| `src/sim/td_combat.gd` | `dark`: reach of toys without light | Nothing, `carry()` stands beside it. `refresh()` after a ride brings the reach up to date |
-| `src/sim/td_bot.gd` | `cards: TdBotCards`, asked first in the build phase | `maze.lift()` comes after the card was picked |
-| `src/sim/run_save.gd` | Key `cards`, `dares` is not read any more | Its key `moving` stands beside it |
-| `src/game/game.gd`, `src/game/room_view.gd` | `is_choosing()`, `EveningPlay`, `CardLayer` | `MoveNews.after_wave` before the page with the cards opens; `MoveLayer` and `CardLayer` are both bound |
-| `src/game/ui/game_hud.gd` | No `dare`; `HoleButton` stands beside the start button | Hide it with `asking` like the start button |
-| `src/game/build_tips.gd` | Tips of cards come first | Then those of `MoveNews` |
-| `tools/balance.gd`, `tools/autoplay.gd` | Options `cards`, `table`, `judge`, `greedy`, `timid`, `novice`, `learning`, `guest-ID`; scenarios `evening`, `acts`, `cardpages` | Both lists stay |
-
-`DareCatalog`, `TdDares`, `DareCard` and their tests are gone; whatever still says `sim.dares` or `plan.dare` in a new
-file asks `sim.cards` or `plan.evening`. `locale/strings.csv`, `game_colors.gd`, `toy_room_sounds.gd` and the documents
-only have lines of both sides next to each other. After the merge measure the woodworm in a wave of the tunnel and of
-moving day, those two change the way in the wave as well.
+In a normal run a woodworm never comes in a wave with a choice or a guest, and no room moves right before a choice
+([moving-maze.md](moving-maze.md)), so the way is changed by one thing at a time. In endless runs and long nights they
+can meet: a worm uses the hole that is open, and a thief whose brick is gnawed out looks for another stud. Worms are not
+in the budget of a card.
