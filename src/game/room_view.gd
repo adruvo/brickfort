@@ -188,7 +188,7 @@ func bind(sim: TdSim) -> void:
 	pipes.sync(sim.grid)
 	bricks.sync(sim.grid, false)
 	toys.sync(sim.combat, false)
-	wagon.sync(sim.grid, sim.plan.box_stays(sim.wave) == 1, false)
+	wagon.sync(sim.grid, TdMoves.wagon_stays(sim.plan, sim.wave) == 1, false)
 	cards.sync(sim)
 	show_current_path()
 	if not _bound:
@@ -212,7 +212,7 @@ func refresh() -> Vector2i:
 		fx.burst(RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT + 0.3), GameColors.GOLD, 8, 2.6)
 	for cell: Vector2i in toys.upgraded:
 		moments.upgraded(cell)
-	wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
+	wagon.sync(_sim.grid, TdMoves.wagon_stays(_sim.plan, _sim.wave) == 1)
 	cards.sync(_sim)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
@@ -333,7 +333,7 @@ func play_event(events: TdEvents, index: int) -> void:
 			fx.number(RoomSpace.world(x, y, 2.4), "!", Color("bd4e42"), true)
 			fx.burst(wagon.middle(), Color("dfd5c0"), 16, 3.2)
 		TdEvents.Kind.ROLLED:
-			wagon.sync(_sim.grid, _sim.plan.box_stays(_sim.wave) == 1)
+			wagon.sync(_sim.grid, TdMoves.wagon_stays(_sim.plan, _sim.wave) == 1)
 			show_current_path()
 			fx.ring(RoomSpace.world(x, y, 0.08), EnemyCatalog.WAGON_RADIUS, Color("d4a64b"), 0.7)
 		TdEvents.Kind.SPLAT:

@@ -60,6 +60,11 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 	return evening
 
 
+## Is this a room that was never won? Then it is dealt more gently, and it moves only once.
+func eases() -> bool:
+	return _eases
+
+
 ## The two cards before this wave, empty when there is no choice.
 func table(wave: int) -> Array[WaveCard]:
 	if not _tables.has(wave):

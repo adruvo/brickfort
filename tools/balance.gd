@@ -11,7 +11,8 @@ extends SceneTree
 ## judge | greedy | timid (how the bot picks a card, a coin by default),
 ## cards (what became of every card, over all cells of the call),
 ## guest-CARD (every run has this guest, all else the same: guest-weaver),
-## with-KEEPSAKE,
+## with-KEEPSAKE, still (nothing in the maze moves, as before 0.21.0), never-lifts, random-lifts,
+## ignores-worms, maze (how much of the way changed from wave 10 to 20, lifts and worms),
 ## night-N (the whole long night N, five rooms with a suitcase between them),
 ## endless (with the spread of the cleared waves), twist-ID (a rule of the weekly run),
 ## twists (a line for every rule), favor-TOY (the bot buys that toy every second time),
@@ -179,6 +180,8 @@ func _play(room: int, rung: int, bot: String) -> void:
 	)
 	if _options.has("cards"):
 		_cards.count(_results)
+	if _options.has("maze"):
+		_print_maze()
 	if _options.has("stickers"):
 		_print_stickers(wins)
 	if _options.has("toys"):
@@ -227,6 +230,7 @@ func _run_night(index: int) -> void:
 	var sim: TdSim = NightRun.start(_number("seed-", 1000) + index, night, _setup())
 	var bot: TdBot = TdBot.new(77 + index, _style)
 	bot.cards.taste = _taste()
+	_teach(bot)
 	var line: PackedStringArray = PackedStringArray()
 	while true:
 		bot.run(sim, sim.ticks + 200000)
@@ -246,6 +250,7 @@ func _run(index: int) -> void:
 	var plan: WavePlan = WavePlan.create(_room, _rung)
 	plan.endless = _options.has("endless")
 	plan.twists = _twists
+	plan.moving = not _options.has("still")
 	var sim: TdSim = TdSim.new(_number("seed-", 1000) + index, _setup(), _room, _rung, plan)
 	var bot: TdBot = TdBot.new(77 + index, _style)
 	bot.favorite = _favorite
@@ -253,6 +258,7 @@ func _run(index: int) -> void:
 	bot.flicks = _options.has("flicks")
 	bot.cards.taste = _taste()
 	_invite(sim)
+	_teach(bot)
 	bot.run(sim)
 	var variants: Dictionary[String, Vector2] = {}
 	for tower: TdTower in sim.combat.towers:
@@ -265,6 +271,7 @@ func _run(index: int) -> void:
 		"lives": sim.lives,
 		"cards": bot.cards,
 		"after": bot.lives_after_wave,
+		"maze": _maze_of(bot, sim),
 		"minutes": float(sim.ticks) / 1800.0,
 		"variants": variants,
 		"stickers": bot.taken,
@@ -287,6 +294,49 @@ func _run(index: int) -> void:
 			+ CardCount.words(sim, bot.cards)
 		),
 	}
+
+
+func _teach(bot: TdBot) -> void:
+	if _options.has("never-lifts"):
+		bot.maze.hand = TdBotMaze.Hand.NEVER
+	elif _options.has("random-lifts"):
+		bot.maze.hand = TdBotMaze.Hand.RANDOM
+	if _options.has("ignores-worms"):
+		bot.maze.answers = false
+
+
+## Share of the way that changed from wave 10 to 20 (-1 when the run did not get there), lifts,
+## coins paid for them, worms that came, bricks they got and the way at the end.
+func _maze_of(bot: TdBot, sim: TdSim) -> PackedFloat32Array:
+	var there: bool = bot.maze.ways.has(20)
+	return PackedFloat32Array(
+		[
+			bot.maze.moved(10, 20) if there else -1.0,
+			bot.maze.lifts,
+			bot.maze.paid,
+			sim.worms.came,
+			sim.worms.eaten,
+			sim.grid.shortest_path(),
+		]
+	)
+
+
+func _print_maze() -> void:
+	var sums: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	var there: int = 0
+	var little: int = 0
+	for result: Dictionary in _results:
+		var maze: PackedFloat32Array = result["maze"]
+		for index: int in range(1, sums.size()):
+			sums[index] += maze[index] / float(_runs)
+		if maze[0] >= 0.0:
+			there += 1
+			sums[0] += maze[0]
+			little += int(maze[0] < 0.3)
+	var changed: int = roundi(100.0 * sums[0] / maxf(there, 1.0))
+	print("    maze: way changed 10 to 20 %d%% (little: %d of %d)" % [changed, little, there])
+	print("    maze: lifts %.1f for %.0f coins, worms %.1f" % [sums[1], sums[2], sums[3]])
+	print("    maze: bricks gnawed %.1f, way at the end %.0f" % [sums[4], sums[5]])
 
 
 ## Puts the guest that is measured in the place of the one that was dealt.

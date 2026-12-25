@@ -66,6 +66,8 @@ const _ANSWERS: Dictionary[int, Array] = {
 	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.TRAIN, ToyCatalog.Toy.MARBLE],
 	EnemyCatalog.Kind.LAMP_MOTH:
 	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.FROG, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS],
+	EnemyCatalog.Kind.WOODWORM:
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.JACK, ToyCatalog.Toy.TOP, ToyCatalog.Toy.MARBLE],
 }
 
 

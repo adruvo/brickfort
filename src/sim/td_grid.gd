@@ -31,6 +31,12 @@ var open_entries: Array[int] = [0, 1]
 
 ## 0 = floor, otherwise brick color + 1.
 var brick: PackedByteArray = PackedByteArray()
+## Which cells are one brick: the same number above 0, and 0 for the floor.
+var piece: PackedInt32Array = PackedInt32Array()
+## 1 where nobody can walk: the bricks and the beach ball. Follows from them in rebuild().
+var wall: PackedByteArray = PackedByteArray()
+## The cells under the beach ball of the bedroom, empty without it.
+var ball: Array[Vector2i] = []
 ## BrickCatalog.Stud of a brick cell.
 var stud: PackedByteArray = PackedByteArray()
 ## Steps to the toy box for every floor cell, -1 when walled in or a brick.
@@ -56,6 +62,7 @@ var has_pipe: bool = false
 var tunnel: Vector2i = NO_TUNNEL
 
 var _queue: PackedInt32Array = PackedInt32Array()
+## The number of the brick laid last.
 
 
 func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
@@ -63,6 +70,7 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	entries = RoomCatalog.entries(room)
 	belt.resize(SIZE)
 	brick.resize(SIZE)
+	piece.resize(SIZE)
 	stud.resize(SIZE)
 	slow_zone.resize(SIZE)
 	for index: int in SIZE:
@@ -104,6 +112,15 @@ func set_stops(places: Array[Vector2i], at: int) -> void:
 	rebuild()
 
 
+## Where the bugs come in and where the beach ball lies now (TdMoves).
+func set_room(holes: Array[Vector2i], under_ball: Array[Vector2i]) -> void:
+	if holes == entries and under_ball == ball:
+		return
+	entries = holes
+	ball = under_ball
+	rebuild()
+
+
 func next_stop() -> Vector2i:
 	return goal if stops.is_empty() else stops[(stop + 1) % stops.size()]
 
@@ -115,8 +132,8 @@ func walk_ahead() -> int:
 
 ## Distance fields to every place of the toy box with the given extra bricks, the current one
 ## first. One field when it stands still.
-func fields_with(extra: Array[Vector2i]) -> Array[PackedInt32Array]:
-	var blocked: PackedByteArray = _blocked_with(extra)
+func fields_with(extra: Array[Vector2i], without: int = 0) -> Array[PackedInt32Array]:
+	var blocked: PackedByteArray = _blocked_with(extra, without)
 	var result: Array[PackedInt32Array] = [_flood(blocked, goal)]
 	for offset: int in range(1, stops.size()):
 		result.append(_flood(blocked, stops[(stop + offset) % stops.size()]))
@@ -179,28 +196,9 @@ func tunnel_shut() -> void:
 	rebuild()
 
 
-## Can a bug stand here?
-func is_floor(cell: Vector2i) -> bool:
-	return in_bounds(cell) and brick[index_of(cell)] == 0
-
-
 ## Steps from every cell to this one, for a bug that does not walk to the toy box.
 func field_to(cell: Vector2i) -> PackedInt32Array:
-	return _flood(brick, cell)
-
-
-## The floor cell with a way to the toy box that is closest to a point.
-func floor_near(x: float, y: float) -> int:
-	var best: int = index_of(goal)
-	var least: float = INF
-	for index: int in SIZE:
-		if dist[index] < 0 or brick[index] != 0:
-			continue
-		var away: float = Vector2(middle_x[index] - x, middle_y[index] - y).length_squared()
-		if away < least:
-			least = away
-			best = index
-	return best
+	return _flood(wall, cell)
 
 
 ## How much faster or slower a walker gets on this cell when it moves by (dx, dy).
@@ -220,6 +218,25 @@ func belt_factor(index: int, dx: float, dy: float) -> float:
 	return RoomCatalog.BELT_AGAINST if flow < -0.01 else 1.0
 
 
+## Can a bug stand here?
+func is_floor(cell: Vector2i) -> bool:
+	return in_bounds(cell) and wall[index_of(cell)] == 0
+
+
+## The floor cell with a way to the toy box that is closest to a point.
+func floor_near(x: float, y: float) -> int:
+	var best: int = index_of(goal)
+	var least: float = INF
+	for index: int in SIZE:
+		if dist[index] < 0:
+			continue
+		var away: float = Vector2(middle_x[index] - x, middle_y[index] - y).length_squared()
+		if away < least:
+			least = away
+			best = index
+	return best
+
+
 func is_brick(cell: Vector2i) -> bool:
 	return in_bounds(cell) and brick[index_of(cell)] != 0
 
@@ -232,18 +249,29 @@ func brick_count() -> int:
 	return total
 
 
-## Distance field with the given extra cells treated as bricks.
-func field_with(extra: Array[Vector2i]) -> PackedInt32Array:
-	return _flood(_blocked_with(extra), goal)
+## Distance field with the given extra cells treated as bricks, and without one brick that lies.
+func field_with(extra: Array[Vector2i], without: int = 0) -> PackedInt32Array:
+	return _flood(_blocked_with(extra, without), goal)
 
 
-## May a piece with these cells be placed?
-func check(cells: Array[Vector2i]) -> Check:
+## Is there a way from every hole in use to every place of the toy box?
+func is_open(field: PackedInt32Array = dist) -> bool:
+	for entry: int in open_entries:
+		if field[index_of(entries[entry])] < 0:
+			return false
+	for place_of_box: Vector2i in stops:
+		if field[index_of(place_of_box)] < 0:
+			return false
+	return true
+
+
+## May a piece with these cells be placed? without: a brick that is lifted off for it.
+func check(cells: Array[Vector2i], without: int = 0) -> Check:
 	for cell: Vector2i in cells:
 		if not in_bounds(cell):
 			return Check.OUT_OF_BOUNDS
 	for cell: Vector2i in cells:
-		if brick[index_of(cell)] != 0:
+		if wall[index_of(cell)] != 0 and (without == 0 or piece[index_of(cell)] != without):
 			return Check.OCCUPIED
 	for cell: Vector2i in cells:
 		if is_reserved(cell):
@@ -252,39 +280,43 @@ func check(cells: Array[Vector2i]) -> Check:
 			return Check.BELT
 		if pipe[index_of(cell)] >= 0:
 			return Check.PIPE
-	var field: PackedInt32Array = field_with(cells)
-	for entry: int in open_entries:
-		if field[index_of(entries[entry])] < 0:
-			return Check.BLOCKS_PATH
-	for place_of_box: Vector2i in stops:
-		if field[index_of(place_of_box)] < 0:
-			return Check.BLOCKS_PATH
-	return Check.OK
+	return Check.OK if is_open(field_with(cells, without)) else Check.BLOCKS_PATH
 
 
-## Places the cells without checking. stud_index is the cell that carries the stud.
-func place(cells: Array[Vector2i], color: int, stud_index: int, stud_kind: int) -> void:
+## Places the cells without checking. stud_index is the cell that carries the stud. id: the number
+## of a brick that lay before, 0 for a new one.
+func place(
+	cells: Array[Vector2i], color: int, stud_index: int, stud_kind: int, id: int = 0
+) -> void:
+	var number: int = id
+	if number == 0:
+		for other: int in piece:
+			number = maxi(number, other)
+		number += 1
 	for index: int in cells.size():
 		var at: int = index_of(cells[index])
 		brick[at] = color + 1
+		piece[at] = number
 		stud[at] = stud_kind if index == stud_index else BrickCatalog.Stud.NONE
 	rebuild()
 
 
-## Takes bricks away again (undo).
+## Takes bricks away again.
 func clear_cells(cells: Array[Vector2i]) -> void:
 	for cell: Vector2i in cells:
 		brick[index_of(cell)] = 0
+		piece[index_of(cell)] = 0
 		stud[index_of(cell)] = BrickCatalog.Stud.NONE
 	rebuild()
 
 
 func rebuild() -> void:
-	dist = _flood(brick, goal)
+	wall = _blocked_with([])
+	dist = _flood(wall, goal)
 	for index: int in SIZE:
 		flow[index] = next_cell(index)
 	if not stops.is_empty():
-		ahead_dist = _flood(brick, next_stop())
+		ahead_dist = _flood(wall, next_stop())
 		for index: int in SIZE:
 			ahead_flow[index] = next_cell(index, ahead_dist)
 	slow_zone.fill(0)
@@ -369,8 +401,14 @@ func path_cells(entry: int, field: PackedInt32Array = dist) -> PackedInt32Array:
 	return result
 
 
-func _blocked_with(extra: Array[Vector2i]) -> PackedByteArray:
+func _blocked_with(extra: Array[Vector2i], without: int = 0) -> PackedByteArray:
 	var blocked: PackedByteArray = brick.duplicate()
+	if without > 0:
+		for index: int in SIZE:
+			if piece[index] == without:
+				blocked[index] = 0
+	for cell: Vector2i in ball:
+		blocked[index_of(cell)] = 1
 	for cell: Vector2i in extra:
 		if in_bounds(cell):
 			blocked[index_of(cell)] = 1
@@ -414,32 +452,6 @@ func _flood(blocked: PackedByteArray, to: Vector2i) -> PackedInt32Array:
 			_queue[tail] = pipe[at]
 			tail += 1
 	return field
-
-
-func to_dict() -> Dictionary:
-	return {"brick": Array(brick), "stud": Array(stud)}
-
-
-## Restores the bricks. Returns false when the data does not describe a valid rug.
-func load_dict(data: Dictionary) -> bool:
-	var bricks: PackedInt32Array = SimJson.packed_ints(data.get("brick"))
-	var studs: PackedInt32Array = SimJson.packed_ints(data.get("stud"))
-	if bricks.size() != SIZE or studs.size() != SIZE:
-		return false
-	for index: int in SIZE:
-		brick[index] = clampi(bricks[index], 0, BrickCatalog.COLOR_COUNT)
-		stud[index] = clampi(studs[index], 0, 3) if brick[index] != 0 else 0
-	for reserved: Vector2i in [goal, entries[0], entries[1]] + stops:
-		if brick[index_of(reserved)] != 0:
-			return false
-	for index: int in SIZE:
-		if pipe[index] >= 0 and brick[index] != 0:
-			return false
-	rebuild()
-	for place_of_box: Vector2i in stops:
-		if dist[index_of(place_of_box)] < 0:
-			return false
-	return path_length(0) >= 0 and path_length(1) >= 0
 
 
 ## The neighbour of a cell one step farther from the toy box that is closest to a point:

@@ -103,6 +103,8 @@ var style: Style = Style.MAZER
 ## has to hold for somebody who never touches a bug.
 var flicks: bool = false
 var bought: int = 0
+## What it does with bricks that lie, and with the woodworm.
+var maze: TdBotMaze = TdBotMaze.new()
 ## Picks between the two cards on the table and counts what came of it.
 var cards: TdBotCards
 ## For the balance report: a toy this bot buys every second time (-1 for none), and
@@ -117,22 +119,27 @@ var passed: Array[int] = []
 ## Lives left after each fought wave, for the balance report.
 var lives_after_wave: PackedInt32Array = PackedInt32Array()
 
-var _rng: SimRng
+var rng: SimRng
 
 
 func _init(seed_value: int = 1, play_style: Style = Style.MAZER) -> void:
-	_rng = SimRng.new(seed_value)
+	rng = SimRng.new(seed_value)
 	style = play_style
 	cards = TdBotCards.new(seed_value)
+	if style == Style.NOVICE or style == Style.CARELESS:
+		maze.hand = TdBotMaze.Hand.NEVER
+		maze.answers = false
 
 
 ## A bot that will do the same from here on, for a look at what would be.
 func twin() -> TdBot:
 	var other: TdBot = TdBot.new(1, style)
-	other._rng.set_state(_rng.get_state())
+	other.rng.set_state(rng.get_state())
 	other.flicks = flicks
 	other.bought = bought
 	other.favorite = favorite
+	other.maze.hand = maze.hand
+	other.maze.answers = maze.answers
 	return other
 
 
@@ -187,6 +194,7 @@ func play_build(sim: TdSim) -> void:
 	while sim.can_place_bricks():
 		if not _place_brick(sim):
 			sim.skip_brick()
+	maze.lift(self, sim)
 	_unpack(sim)
 	if style == Style.MAZER or style == Style.FOCUS:
 		TdBotLate.join_toys(self, sim)
@@ -203,7 +211,7 @@ func play_build(sim: TdSim) -> void:
 
 func _pick_sticker(sim: TdSim) -> int:
 	if style == Style.NOVICE or random_stickers:
-		return _rng.pick_index(sim.sticker_offer.size())
+		return rng.pick_index(sim.sticker_offer.size())
 	if style == Style.CARELESS:
 		return 0
 	for wanted: int in FOCUS_STICKERS if style == Style.FOCUS else STICKER_ORDER:
@@ -217,15 +225,16 @@ func _place_brick(sim: TdSim) -> bool:
 	var careless: bool = style == Style.CARELESS
 	var best_score: float = -1.0
 	var best: Vector4i = Vector4i.ZERO
-	var before: float = _maze_score(sim, sim.grid.fields_with(NO_CELLS))
+	maze.look_ahead(sim)
+	var before: float = maze_score(sim, NO_CELLS)
 	for attempt: int in CANDIDATES[style] * sim.brick_offer.size():
 		var offer: int = attempt % sim.brick_offer.size()
-		var rotation: int = _rng.range_int(0, 3)
+		var rotation: int = rng.range_int(0, 3)
 		var origin: Vector2i = Vector2i(
-			_rng.range_int(0, TdGrid.WIDTH - 1), _rng.range_int(0, TdGrid.HEIGHT - 1)
+			rng.range_int(0, TdGrid.WIDTH - 1), rng.range_int(0, TdGrid.HEIGHT - 1)
 		)
 		if careless:
-			offer = _rng.pick_index(sim.brick_offer.size())
+			offer = rng.pick_index(sim.brick_offer.size())
 		else:
 			origin = _origin_on_path(sim, offer, rotation)
 		var cells: Array[Vector2i] = sim.brick_offer[offer].cells_at(rotation, origin)
@@ -233,7 +242,7 @@ func _place_brick(sim: TdSim) -> bool:
 			continue
 		var score: float = 0.0
 		if not careless:
-			score = _maze_score(sim, sim.grid.fields_with(cells))
+			score = maze_score(sim, cells)
 		if score > best_score:
 			best_score = score
 			best = Vector4i(offer, rotation, origin.x, origin.y)
@@ -245,26 +254,30 @@ func _place_brick(sim: TdSim) -> bool:
 
 
 ## How good a maze is in the eyes of this bot. Where the toy box moves, the ways to its later
-## places count half.
-func _maze_score(sim: TdSim, fields: Array[PackedInt32Array]) -> float:
-	var score: float = _field_score(sim, fields[0])
+## places count half, and so does the way after the room itself has moved. cells: a brick laid
+## there, without: a brick that is lifted off for it.
+func maze_score(sim: TdSim, cells: Array[Vector2i], without: int = 0) -> float:
+	var fields: Array[PackedInt32Array] = sim.grid.fields_with(cells, without)
+	var score: float = field_score(sim.grid, fields[0])
+	if style != Style.NOVICE:
+		score += LATER_SHARE * maze.score_ahead(self, cells, without)
 	if style == Style.NOVICE or fields.size() == 1:
 		return score
 	for index: int in range(1, fields.size()):
-		score += LATER_SHARE * _field_score(sim, fields[index])
+		score += LATER_SHARE * field_score(sim.grid, fields[index])
 	return score
 
 
-func _field_score(sim: TdSim, field: PackedInt32Array) -> float:
-	var walk: float = float(sim.grid.shortest_walk(field))
+func field_score(grid: TdGrid, field: PackedInt32Array) -> float:
+	var walk: float = float(grid.shortest_walk(field))
 	if style == Style.NOVICE:
 		return walk
 	if style != Style.FOCUS:
-		return walk + float(sim.grid.walk_cost(0, field)) * 0.25
+		return walk + float(grid.walk_cost(0, field)) * 0.25
 	var near: int = 0
 	var middle: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * 0.5
 	for entry: int in TdGrid.ENTRY_COUNT:
-		for index: int in sim.grid.path_cells(entry, field):
+		for index: int in grid.path_cells(entry, field):
 			var at: Vector2 = Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5)
 			near += 1 if at.distance_to(middle) <= FOCUS_RADIUS else 0
 	return walk + float(near) * 0.5
@@ -273,12 +286,12 @@ func _field_score(sim: TdSim, field: PackedInt32Array) -> float:
 ## An origin that puts one cell of the piece on the current path: only those placements
 ## can make the path longer.
 func _origin_on_path(sim: TdSim, offer: int, rotation: int) -> Vector2i:
-	var path: PackedInt32Array = sim.grid.path_cells(_rng.range_int(0, 1))
+	var path: PackedInt32Array = sim.grid.path_cells(rng.range_int(0, 1))
 	if path.size() < 3:
 		return Vector2i.ZERO
-	var on_path: Vector2i = TdGrid.cell_of(path[_rng.range_int(1, path.size() - 2)])
+	var on_path: Vector2i = TdGrid.cell_of(path[rng.range_int(1, path.size() - 2)])
 	var shape: Array[Vector2i] = BrickCatalog.cells(sim.brick_offer[offer].shape, rotation)
-	return on_path - shape[_rng.pick_index(shape.size())]
+	return on_path - shape[rng.pick_index(shape.size())]
 
 
 ## The toys a long night brought along cost nothing and come first.
@@ -324,9 +337,9 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 30:
 		var did: bool = false
-		if sim.combat.towers.size() > 2 and _rng.chance(NOVICE_UPGRADE_CHANCE):
-			var tower: TdTower = sim.combat.towers[_rng.pick_index(sim.combat.towers.size())]
-			did = sim.upgrade_toy(tower.cell, _rng.range_int(1, 2))
+		if sim.combat.towers.size() > 2 and rng.chance(NOVICE_UPGRADE_CHANCE):
+			var tower: TdTower = sim.combat.towers[rng.pick_index(sim.combat.towers.size())]
+			did = sim.upgrade_toy(tower.cell, rng.range_int(1, 2))
 		if not did:
 			var choice: Array[int] = []
 			for toy: int in ToyCatalog.COUNT:
@@ -334,16 +347,16 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 					choice.append(toy)
 			if choice.is_empty():
 				break
-			var wanted: int = choice[_rng.pick_index(choice.size())]
+			var wanted: int = choice[rng.pick_index(choice.size())]
 			if sim.combat.towers.size() < NOVICE_TIP_TOYS:
 				wanted = choice[0]
 			var spots: Array[Vector2i] = []
 			for cell: Vector2i in _free_bricks(sim):
-				if _coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3:
+				if coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3:
 					spots.append(cell)
 			if spots.is_empty():
 				break
-			sim.buy_toy(wanted, spots[_rng.pick_index(spots.size())])
+			sim.buy_toy(wanted, spots[rng.pick_index(spots.size())])
 
 
 func _spend_carelessly(sim: TdSim) -> void:
@@ -354,11 +367,11 @@ func _spend_carelessly(sim: TdSim) -> void:
 		var path: Array[Vector2] = path_points(sim)
 		var bricks: Array[Vector2i] = []
 		for cell: Vector2i in _free_bricks(sim):
-			if _coverage(cell, path, 2.0) > 0:
+			if coverage(cell, path, 2.0) > 0:
 				bricks.append(cell)
 		if bricks.is_empty():
 			return
-		sim.buy_toy(ToyCatalog.Toy.SOLDIER, bricks[_rng.pick_index(bricks.size())])
+		sim.buy_toy(ToyCatalog.Toy.SOLDIER, bricks[rng.pick_index(bricks.size())])
 
 
 func buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
@@ -453,6 +466,7 @@ func path_points(sim: TdSim) -> Array[Vector2]:
 		var to: Vector2 = Vector2(sim.grid.goal) + Vector2(0.5, 0.5)
 		for step: int in range(2, 10, 2):
 			points.append(from.lerp(to, float(step) / 10.0))
+	maze.watch_worms(sim, points)
 	return points
 
 
@@ -465,7 +479,7 @@ func _free_bricks(sim: TdSim) -> Array[Vector2i]:
 	return cells
 
 
-func _coverage(cell: Vector2i, path: Array[Vector2], reach: float) -> int:
+func coverage(cell: Vector2i, path: Array[Vector2], reach: float) -> int:
 	var center: Vector2 = Vector2(cell) + Vector2(0.5, 0.5)
 	var seen: int = 0
 	for point: Vector2 in path:
@@ -488,13 +502,13 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 		var here: float = reach
 		if not dark.is_empty() and dark[TdGrid.index_of(cell)] != 0:
 			here = minf(reach, TdCombat.DARK_REACH)
-		var seen: int = _coverage(cell, path, here) * 2
+		var seen: int = coverage(cell, path, here) * 2
 		if sim.grid.stud[TdGrid.index_of(cell)] == BrickCatalog.Stud.BOOST:
 			seen += 5
 		if support:
 			seen = _toys_nearby(sim, cell, reach) * 6
 		elif guards_box:
-			seen += _coverage(cell, box_lanes, reach) * BOX_GUARD
+			seen += coverage(cell, box_lanes, reach) * BOX_GUARD
 		elif style == Style.FOCUS:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
 		if seen > best_seen:
@@ -537,7 +551,7 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 		if price <= 0 or price > sim.coins:
 			continue
 		# A branch that was started is finished before the next one begins.
-		var seen: int = _coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
+		var seen: int = coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
 		if tower.level >= ToyCatalog.MAX_LEVEL:
 			# Winding a finished toy comes after everything else, also after saving for a twin.
 			if TdJoin.is_full(sim) and sim.coins < price + TdBotLate.SAVE_FOR_TWIN:

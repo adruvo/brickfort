@@ -40,7 +40,7 @@ const WARM_UP_HP: float = 0.4
 const WARM_UP_HP_LADDER: float = 0.65
 
 ## Health factor of a room over the bedroom.
-const ROOM_HP: PackedFloat32Array = [1.06, 1.03, 1.19, 0.89, 0.95]
+const ROOM_HP: PackedFloat32Array = [1.06, 1.03, 1.16, 0.86, 0.95]
 
 const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.2, 0.0, 0]],

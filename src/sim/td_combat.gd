@@ -113,6 +113,17 @@ func add(tower: TdTower) -> void:
 	refresh()
 
 
+## Toys that ride on a lifted brick: where each of them stands now.
+func carry(riders: Dictionary[TdTower, Vector2i]) -> void:
+	for tower: TdTower in riders:
+		_by_cell.erase(TdGrid.index_of(tower.cell))
+	for tower: TdTower in riders:
+		tower.cell = riders[tower]
+		tower.aim = tower.center() + Vector2(0.0, -1.0)
+		_by_cell[TdGrid.index_of(tower.cell)] = tower
+	refresh()
+
+
 func remove(tower: TdTower) -> void:
 	towers.erase(tower)
 	_by_cell.erase(TdGrid.index_of(tower.cell))

@@ -28,13 +28,13 @@ func test_the_wagon_rolls_on_after_every_third_wave() -> void:
 	var plan: WavePlan = WavePlan.create(GARDEN, 0)
 	var moved: Array[int] = []
 	for wave: int in range(1, WaveTable.COUNT + 1):
-		if plan.box_just_moved(wave):
+		if TdMoves.wagon_rolled(plan, wave):
 			moved.append(wave)
 	assert_array(moved).is_equal([4, 7, 10, 13, 16, 19])
-	assert_int(plan.box_stays(1)).is_equal(3)
-	assert_int(plan.box_stays(3)).is_equal(1)
-	assert_int(WavePlan.create(RoomCatalog.Room.ATTIC, 0).box_stays(3)).is_equal(0)
-	assert_bool(WavePlan.create(RoomCatalog.Room.ATTIC, 0).box_just_moved(4)).is_false()
+	assert_int(TdMoves.wagon_stays(plan, 1)).is_equal(3)
+	assert_int(TdMoves.wagon_stays(plan, 3)).is_equal(1)
+	assert_int(TdMoves.wagon_stays(WavePlan.create(RoomCatalog.Room.ATTIC, 0), 3)).is_equal(0)
+	assert_bool(TdMoves.wagon_rolled(WavePlan.create(RoomCatalog.Room.ATTIC, 0), 4)).is_false()
 
 
 func test_every_floor_has_three_stops_that_no_wall_may_cut_off() -> void:

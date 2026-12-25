@@ -4,6 +4,8 @@ extends RefCounted
 ## Pure rules: no nodes, no engine time, randomness only through SimRng.
 
 enum Phase { BUILD, WAVE, WON, LOST }
+## Why a brick left the rug: the player lifted it, a woodworm gnawed it out, the room pushed it out.
+enum Gone { LIFTED, GNAWED, PUSHED }
 
 const TICKS_PER_SECOND: int = 30
 const START_COINS: int = 190
@@ -29,6 +31,12 @@ var enemies: TdEnemies
 var combat: TdCombat
 ## The toys a long night brought along.
 var suitcase: TdSuitcase = TdSuitcase.new()
+## The maze that moves: the hand on a brick that lies, the woodworms, and the bricks that came off
+## the rug with their toys (the first ones of the next build phase).
+var lift: TdLift = TdLift.new()
+var worms: TdWorm = TdWorm.new()
+var loose: Array[LooseBrick] = []
+var undo: TdUndo = TdUndo.new()
 ## Which bugs come when: the normal run, the endless one, the weekly twists, a night or a puzzle.
 var plan: WavePlan
 
@@ -57,10 +65,6 @@ var _leaked: bool = false
 ## The blanket sticker saved the toy box once.
 var _blanket_used: bool = false
 var _bosses: int = 0
-## The last placed brick, its offer and the random state before it, for undo.
-var _undo_cells: Array[Vector2i] = []
-var _undo_offer: Array[BrickPiece] = []
-var _undo_rng: int = 0
 var _wave_ticks: int = 0
 ## Ticks until a kicked wagon arrives at its next stop, 0 when it stands.
 var _wagon_ticks: int = 0
@@ -171,45 +175,34 @@ func place_brick(offer: int, rotation: int, origin: Vector2i) -> bool:
 		return false
 	var piece: BrickPiece = brick_offer[offer]
 	var cells: Array[Vector2i] = piece.cells_at(rotation, origin)
-	_undo_cells = cells
-	_undo_offer = brick_offer.duplicate()
-	_undo_rng = rng.get_state()
+	var back: LooseBrick = loose.pop_front()
+	undo.placed(self, cells, back)
 	grid.place(cells, piece.color, piece.stud_cell, piece.stud)
+	if back != null:
+		back.seat(self, cells)
 	_use_pick()
 	cards.act.lay(self)
 	return true
 
 
-## The last brick of this build phase can be taken back while no toy stands on it.
+## The last act of this build phase can be taken back (TdUndo).
 func can_undo_brick() -> bool:
-	if phase != Phase.BUILD or cards.is_choosing(self) or _undo_cells.is_empty():
-		return false
-	for cell: Vector2i in _undo_cells:
-		if combat.tower_at(cell) != null:
-			return false
-	return true
+	return undo.is_open(self)
 
 
-## Takes the last brick back: the same three pieces are offered again and the random
-## state is restored, so undo cannot be used to reroll.
 func undo_brick() -> bool:
-	if not can_undo_brick():
-		return false
-	grid.clear_cells(_undo_cells)
-	brick_offer = _undo_offer.duplicate()
-	brick_picks += 1
-	rng.set_state(_undo_rng)
-	_undo_cells.clear()
-	cards.act.lay(self)
-	return true
+	return undo.back(self)
 
 
 ## Passes on the offered bricks for a few coins.
 func skip_brick() -> bool:
 	if not can_place_bricks():
 		return false
-	_undo_cells.clear()
+	undo.forget()
 	_earn(mods.skip_coins())
+	if not loose.is_empty():
+		var left: LooseBrick = loose.pop_front()
+		coins += left.worth()
 	_use_pick()
 	return true
 
@@ -354,6 +347,7 @@ func start_wave() -> bool:
 	_bosses = 0
 	cards.failed = false
 	cards.act.start(self)
+	worms.start(self)
 	phase = Phase.WAVE
 	events.push(TdEvents.Kind.WAVE_STARTED, float(wave))
 	return true
@@ -378,6 +372,7 @@ func step() -> void:
 	combat.step()
 	enemies.step()
 	cards.act.step(self)
+	worms.step(self)
 	if enemies.wagon_kicks > 0:
 		_roll_wagon()
 	if enemies.pending_bounty > 0:
@@ -460,6 +455,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 	var slot: int = enemies.spawn_at_entry(kind, entry)
 	enemies.loads.give(enemies, grid, slot, order)
 	cards.spawned(self, slot)
+	worms.spawned(self, slot, entry)
 	var every: int = plan.champion_every()
 	if EnemyCatalog.is_boss(kind):
 		if plan.boss_is_guest(wave):
@@ -478,7 +474,7 @@ func _spawn(kind: int, entry: int, order: int) -> void:
 func _leave_bricks() -> void:
 	while brick_picks > 0:
 		skip_brick()
-	_undo_cells.clear()
+	undo.forget()
 
 
 func _use_pick() -> void:
@@ -490,6 +486,9 @@ func _use_pick() -> void:
 
 func _roll_bricks() -> void:
 	brick_offer.clear()
+	if not loose.is_empty():
+		brick_offer.append(loose[0].piece)
+		return
 	for index: int in _offer_size():
 		var shape: int = setup.shapes[rng.pick_index(setup.shapes.size())]
 		var color: int = rng.range_int(0, BrickCatalog.COLOR_COUNT - 1)
@@ -548,6 +547,9 @@ func _clear_wave() -> void:
 	cards.pay(self)
 	wave += 1
 	_tag_used = false
+	lift.used = 0
+	TdMoves.move(self)
+	brick_picks += loose.size()
 	_lay_floor()
 	cards.lay(self)
 	_roll_bricks()
@@ -575,6 +577,7 @@ func _earn(amount: int) -> void:
 func _lay_floor() -> void:
 	grid.set_belts(RoomCatalog.belts(room, run_seed, plan.belts_turned(wave)))
 	grid.set_stops(RoomCatalog.stops(room, run_seed), plan.box_moves(wave))
+	TdMoves.lay(grid, plan, run_seed, wave)
 
 
 func _offer_size() -> int:

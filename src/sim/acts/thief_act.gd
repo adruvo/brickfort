@@ -77,7 +77,10 @@ func _act(sim: TdSim, job: Job) -> bool:
 				job.ticks = int(PULL_SECONDS / DT)
 		Doing.PULLING:
 			job.ticks -= 1 if far > 0.0 else 0
-			if job.ticks <= 0:
+			if grid.stud[job.brick] == BrickCatalog.Stud.NONE:
+				# A woodworm was faster: the brick is out of the wall.
+				job.doing = Doing.GOING
+			elif job.ticks <= 0:
 				_take(sim, job)
 		Doing.LEAVING:
 			if enemies.target_cell[slot] < 0:

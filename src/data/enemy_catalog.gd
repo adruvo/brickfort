@@ -34,9 +34,10 @@ enum Kind {
 	WEAVER,
 	TWIN,
 	LAMP_MOTH,
+	WOODWORM,
 }
 
-const COUNT: int = 30
+const COUNT: int = 31
 const IDS: PackedStringArray = [
 	"ant",
 	"spider",
@@ -68,6 +69,7 @@ const IDS: PackedStringArray = [
 	"weaver",
 	"twin",
 	"lamp_moth",
+	"woodworm",
 ]
 const HP: PackedFloat32Array = [
 	18.0,
@@ -99,7 +101,8 @@ const HP: PackedFloat32Array = [
 	400.0,
 	420.0,
 	210.0,
-	300.0
+	300.0,
+	200.0
 ]
 const SPEED: PackedFloat32Array = [
 	1.1,
@@ -131,7 +134,8 @@ const SPEED: PackedFloat32Array = [
 	1.0,
 	0.4,
 	0.7,
-	1.4
+	1.4,
+	0.85
 ]
 const BOUNTY: PackedInt32Array = [
 	2,
@@ -163,7 +167,8 @@ const BOUNTY: PackedInt32Array = [
 	60,
 	60,
 	30,
-	60
+	60,
+	14
 ]
 const ARMOR: PackedFloat32Array = [
 	0.0,
@@ -195,11 +200,12 @@ const ARMOR: PackedFloat32Array = [
 	3.0,
 	0.0,
 	1.0,
+	0.0,
 	0.0
 ]
 ## Toys stolen from the toy box when this enemy reaches it.
 const LIVES: PackedInt32Array = [
-	1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8, 1, 1, 1, 2, 4, 4, 2, 4
+	1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8, 1, 1, 1, 2, 4, 4, 2, 4, 2
 ]
 const FLYING: Array[bool] = [
 	false,
@@ -231,7 +237,8 @@ const FLYING: Array[bool] = [
 	false,
 	false,
 	false,
-	true
+	true,
+	false
 ]
 ## The daddy long-legs and the weaver step over every brick and walk straight to the toy box. They
 ## are on the ground for the toys.
@@ -271,13 +278,14 @@ const WIDE: Array[bool] = [
 	false,
 	false,
 	false,
+	false,
 	false
 ]
 ## Cells a wide bug keeps behind the one in front of it.
 const WIDE_GAP: float = 0.5
 ## Hits the shell swallows before the snail can be hurt, however strong they are.
 const SHELL: PackedInt32Array = [
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 ]
 ## Dust bunnies fall apart into this many dustlings.
 const SPLIT_COUNT: int = 2
@@ -324,6 +332,10 @@ const KICK_LOOK_SECONDS: float = 0.3
 const WAGON_SECONDS: float = 1.6
 const WAGON_RADIUS: float = 1.6
 const WAGON_PUSH: float = 3.0
+## The woodworm stops at the brick that costs it the most steps, at least so many, and gnaws it out
+## of the wall (TdWorm).
+const GNAW_SECONDS: float = 7.0
+const GNAW_WORTH: int = 8
 const _BOSSES: Array[int] = [
 	Kind.QUEEN, Kind.ROACH_KING, Kind.CENTIPEDE, Kind.STAG, Kind.DUNG_BEETLE
 ]
@@ -363,7 +375,7 @@ static func is_guest(kind: int) -> bool:
 
 ## Bugs that come one by one, whatever multiplies the others.
 static func is_single(kind: int) -> bool:
-	return _BOSSES.has(kind) or _GUESTS.has(kind) or _ACTORS.has(kind)
+	return is_boss(kind) or is_guest(kind) or _ACTORS.has(kind) or kind == Kind.WOODWORM
 
 
 ## How much one bug of a kind counts in the budget of a wave: its health and what makes it harder

@@ -43,6 +43,10 @@ enum Kind {
 	TWIN_BACK,  ## b c = position
 	GUEST_IN,  ## a = CardCatalog.Card, b c = where the guest steps in
 	LAMP,  ## a = the half that is dark, 0 or 1, -1 when the light is back, b c = the moth
+	BRICK_GONE,  ## a brick left the rug: a = TdSim.Gone, b c = cell, d = color
+	BRICK_BACK,  ## it is on the rug again: b c = cell, d = color
+	GNAW,  ## a woodworm bites: a = share of the brick that is through, b c = the worm
+	FLOOR_MOVED,  ## the room moved after a wave: a = TdMoves.stage
 }
 
 const STRIDE: int = 5

@@ -18,6 +18,8 @@ var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
 ## The cards of this run. An empty one leaves the table as it stands.
 var evening: Evening = Evening.new()
+## Bricks can be lifted, worms come and the room moves. Off in runs saved before all that.
+var moving: bool = true
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -62,7 +64,12 @@ func last_wave() -> int:
 func groups(wave: int) -> Array:
 	if is_puzzle():
 		return puzzle_groups if wave == 1 else []
-	return _groups(wave)
+	return _groups(wave) + TdMoves.worm_groups(self, wave)
+
+
+## The wave of a normal run that this one stands for.
+func table_wave(wave: int) -> int:
+	return wave
 
 
 func summary(wave: int) -> Array[Vector2i]:
@@ -212,21 +219,6 @@ func box_moves(wave: int) -> int:
 	return 0 if is_puzzle() else RoomCatalog.box_moves(wave)
 
 
-## Did the wagon roll on since the wave before this one?
-func box_just_moved(wave: int) -> bool:
-	return room == RoomCatalog.Room.GARDEN and wave > 1 and box_moves(wave) != box_moves(wave - 1)
-
-
-## Waves until the wagon rolls on, this one included. 0 where the box stands still.
-func box_stays(wave: int) -> int:
-	if room != RoomCatalog.Room.GARDEN or is_puzzle():
-		return 0
-	var left: int = 1
-	while box_moves(wave + left) == box_moves(wave):
-		left += 1
-	return left
-
-
 ## Does a bug of this wave walk to the next stop of the toy box?
 func somebody_walks_ahead(wave: int) -> bool:
 	for group: Array in groups(wave):
@@ -236,11 +228,12 @@ func somebody_walks_ahead(wave: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"endless": endless, "twists": twists.duplicate(), "gifts": gifts}
+	return {"endless": endless, "twists": twists.duplicate(), "gifts": gifts, "moving": moving}
 
 
 func load_dict(data: Dictionary) -> void:
 	endless = is_same(data.get("endless"), true)
+	moving = is_same(data.get("moving"), true)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
 

@@ -10,6 +10,9 @@ static func to_dict(sim: TdSim) -> Dictionary:
 	var offer_list: Array[Dictionary] = []
 	for piece: BrickPiece in sim.brick_offer:
 		offer_list.append(piece.to_dict())
+	var loose_list: Array[Dictionary] = []
+	for loose: LooseBrick in sim.loose:
+		loose_list.append(loose.to_dict())
 	return {
 		"seed": str(sim.run_seed),
 		"room": RoomCatalog.IDS[sim.room],
@@ -30,10 +33,12 @@ static func to_dict(sim: TdSim) -> Dictionary:
 		"coins_earned": sim.coins_earned,
 		"leaked": Array(sim.enemies.leaked),
 		"brick_picks": sim.brick_picks,
+		"lifts": sim.lift.used,
+		"loose": loose_list,
 		"brick_offer": offer_list,
 		"sticker_offer": sim.sticker_offer.duplicate(),
 		"stickers": Array(sim.stickers),
-		"grid": sim.grid.to_dict(),
+		"grid": TdRug.to_dict(sim.grid),
 		"towers": tower_list,
 		"suitcase": sim.suitcase.to_list(),
 		"setup": sim.setup.to_dict(),
@@ -60,7 +65,7 @@ static func load(data: Dictionary) -> TdSim:
 		return null
 	sim.waves_cleared = sim.wave - 1
 	sim._lay_floor()
-	if not sim.grid.load_dict(SimJson.dict_of(data.get("grid"))):
+	if not TdRug.load_dict(sim.grid, SimJson.dict_of(data.get("grid"))):
 		return null
 	sim._tag_used = is_same(data.get("tag_used"), true)
 	sim._blanket_used = is_same(data.get("blanket_used"), true)
@@ -76,10 +81,13 @@ static func load(data: Dictionary) -> TdSim:
 		sim.enemies.leaked[kind] = maxi(leaks[kind], 0)
 	sim.coins_earned = maxi(SimJson.int_of(data.get("coins_earned")), 0)
 	sim.brick_picks = clampi(SimJson.int_of(data.get("brick_picks")), 0, 9)
+	sim.lift.used = maxi(SimJson.int_of(data.get("lifts")), 0)
+	for raw: Variant in SimJson.array_of(data.get("loose")):
+		sim.loose.append(LooseBrick.from_dict(SimJson.dict_of(raw)))
 	sim.brick_offer.clear()
 	for raw: Variant in SimJson.array_of(data.get("brick_offer")):
 		sim.brick_offer.append(BrickPiece.from_dict(SimJson.dict_of(raw)))
-	if sim.brick_picks > 0 and sim.brick_offer.is_empty():
+	if sim.brick_picks > 0 and (sim.brick_offer.is_empty() or not sim.loose.is_empty()):
 		sim._roll_bricks()
 	sim.sticker_offer = SimJson.int_list(data.get("sticker_offer"), 0, StickerCatalog.COUNT - 1)
 	for sticker: int in SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1):

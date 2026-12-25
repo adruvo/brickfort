@@ -13,8 +13,12 @@ static func most(sim: TdSim) -> int:
 	return EndlessTable.MOST_TOYS if sim.plan.endless else 0
 
 
+## The toys that wait on a brick a worm gnawed out count too: they come back with it.
 static func is_full(sim: TdSim) -> bool:
-	return most(sim) > 0 and sim.combat.towers.size() >= most(sim)
+	var toys: int = sim.combat.towers.size()
+	for brick: LooseBrick in sim.loose:
+		toys += brick.toys.size()
+	return most(sim) > 0 and toys >= most(sim)
 
 
 ## Is this a toy that can take in another one at all?

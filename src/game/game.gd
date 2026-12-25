@@ -368,7 +368,7 @@ func _after_wave() -> void:
 	if sim.belts_just_turned():
 		hud.banner(tr("TOAST_BELTS"), 3.5)
 		GameSfx.play(&"belts", 0.0)
-	if sim.plan.box_just_moved(sim.wave):
+	if TdMoves.wagon_rolled(sim.plan, sim.wave):
 		hud.banner(tr("TOAST_WAGON"), 4.5)
 		GameSfx.play(&"wagon", 0.0)
 	evening.announce()

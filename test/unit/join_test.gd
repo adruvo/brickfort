@@ -108,6 +108,7 @@ func test_the_rug_of_an_endless_run_holds_twelve_toys() -> void:
 ## A run saved before the limit keeps all of its toys, it only gets no more.
 func test_an_old_run_with_a_full_rug_goes_on() -> void:
 	var sim: TdSim = _endless()
+	sim.plan.moving = false
 	for index: int in EndlessTable.MOST_TOYS + 6:
 		_put(sim, SOLDIER, _spot(index), 0)
 	sim.wave = 14

@@ -194,7 +194,7 @@ func test_same_seed_gives_the_same_run() -> void:
 			bot.play_build(sim)
 			_play_wave(sim)
 		results.append(JSON.stringify([sim.coins, sim.lives, sim.ticks, sim.enemies.kills]))
-		results.append(JSON.stringify(sim.grid.to_dict()))
+		results.append(JSON.stringify(TdRug.to_dict(sim.grid)))
 	assert_str(results[0]).is_equal(results[2])
 	assert_str(results[1]).is_equal(results[3])
 	var other: TdSim = _sim(4243)

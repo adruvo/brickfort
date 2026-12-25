@@ -33,20 +33,25 @@ func last_wave() -> int:
 	return NightCatalog.WAVES
 
 
+## The wave of a normal run that comes as this one.
+func table_wave(wave: int) -> int:
+	return NightCatalog.FROM_WAVE[leg] + wave - 1
+
+
 func hp_scale(wave: int) -> float:
-	return super(_source(wave)) * NightCatalog.health(night, leg)
+	return super(table_wave(wave)) * NightCatalog.health(night, leg)
 
 
 func clear_bonus(wave: int) -> float:
-	return super(_source(wave))
+	return super(table_wave(wave))
 
 
 func boss_bounty(wave: int) -> int:
-	return super(_source(wave))
+	return super(table_wave(wave))
 
 
 func boss_is_guest(wave: int) -> bool:
-	return super(_source(wave))
+	return super(table_wave(wave))
 
 
 func gives_sticker(wave: int) -> bool:
@@ -77,9 +82,4 @@ func to_dict() -> Dictionary:
 
 
 func _row(wave: int) -> Array:
-	return super(_source(wave))
-
-
-## The wave of a normal run that comes as this one.
-func _source(wave: int) -> int:
-	return NightCatalog.FROM_WAVE[leg] + wave - 1
+	return super(table_wave(wave))

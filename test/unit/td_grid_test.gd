@@ -72,17 +72,17 @@ func test_slow_stud_marks_the_floor_around_it() -> void:
 func test_grid_save_round_trip_and_bad_data() -> void:
 	var grid: TdGrid = TdGrid.new()
 	grid.place([Vector2i(1, 1), Vector2i(2, 1)], 3, 1, BrickCatalog.Stud.COIN)
-	var json: Variant = JSON.parse_string(JSON.stringify(grid.to_dict()))
+	var json: Variant = JSON.parse_string(JSON.stringify(TdRug.to_dict(grid)))
 	var loaded: TdGrid = TdGrid.new()
-	assert_bool(loaded.load_dict(SimJson.dict_of(json))).is_true()
+	assert_bool(TdRug.load_dict(loaded, SimJson.dict_of(json))).is_true()
 	assert_array(Array(loaded.brick)).is_equal(Array(grid.brick))
 	assert_array(Array(loaded.stud)).is_equal(Array(grid.stud))
 	assert_array(Array(loaded.dist)).is_equal(Array(grid.dist))
-	assert_bool(TdGrid.new().load_dict({})).is_false()
-	var blocked: Dictionary = grid.to_dict()
+	assert_bool(TdRug.load_dict(TdGrid.new(), {})).is_false()
+	var blocked: Dictionary = TdRug.to_dict(grid)
 	var bricks: Array = blocked["brick"]
 	bricks[TdGrid.index_of(grid.goal)] = 1
-	assert_bool(TdGrid.new().load_dict(blocked)).is_false()
+	assert_bool(TdRug.load_dict(TdGrid.new(), blocked)).is_false()
 
 
 func test_shapes_have_four_distinct_rotations_at_origin() -> void:
