@@ -31,6 +31,9 @@ const GRAIN: Texture2D = preload("res://assets/textures/grain.png")
 const NO_ROOM: int = -1
 ## How much closer toys count when a bug overlaps them (nearer in surface.gdshader).
 const TOY_LEAD: float = 0.5
+const PALE_LINE: Color = Color("fff4d6")
+## How dark the pale bugs are in every room (RoomCatalog.Room), after how pale its floor is.
+const DUSK: PackedFloat32Array = [0.6, 0.6, 1.0, 0.85, 0.4]
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
 static var _room: int = NO_ROOM
@@ -101,16 +104,26 @@ static func icon() -> ShaderMaterial:
 
 
 ## The bugs with a thin dark line around them. Bosses are built big, so their line is thinner.
-static func bug(boss: bool = false) -> ShaderMaterial:
+## above: who walks over the bricks is seen before dark ones as well as before the pale rug, so it
+## is dark with a pale line.
+static func bug(boss: bool = false, above: bool = false) -> ShaderMaterial:
 	var look: Dictionary = {
 		"wrap": 0.3,
 		"lift": 0.1,
-		"edge_light": 0.62,
+		"edge_light": 0.62 if boss else 0.85,
+		"plain": 0.0 if boss else 0.65,
+		"dusk": DUSK[maxi(_room, 0)],
 		"pair": 0.0 if boss else 0.14,
 		"reach": 3.0 if boss else 0.95,
 	}
-	var material: ShaderMaterial = shared("boss" if boss else "bug", BUG, look)
-	if material.next_pass == null:
+	if above:
+		look.merge({"dusk": 1.0, "edge_light": 0.2}, true)
+	var line: String = "above" if above else "bug"
+	var material: ShaderMaterial = shared("boss" if boss else line, BUG, look)
+	if material.next_pass == null and above:
+		var pale: Dictionary = {"width": 0.013, "limb": 0.7, "ink": PALE_LINE}
+		material.next_pass = shared("above_ink", INK, pale)
+	elif material.next_pass == null:
 		material.next_pass = shared("bug_ink", INK, {"width": 0.011, "limb": 0.25})
 	return material
 

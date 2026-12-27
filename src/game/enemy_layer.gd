@@ -168,7 +168,8 @@ func _ready() -> void:
 	for kind: int in MESH_KINDS:
 		var boss: bool = EnemyCatalog.is_boss(kind)
 		var few: bool = boss or EnemyCatalog.is_single(kind)
-		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if few else CAPACITY)
+		var above: bool = EnemyCatalog.STRAIGHT.has(kind)
+		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if few else CAPACITY, above)
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
 	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
 	_used.resize(_multis.size())
@@ -556,7 +557,7 @@ func turn(slot: int) -> float:
 	return _yaw[slot] if slot < _yaw.size() else 0.0
 
 
-func _add_model(mesh: ArrayMesh, capacity: int) -> void:
+func _add_model(mesh: ArrayMesh, capacity: int, above: bool = false) -> void:
 	var multi: MultiMesh = MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_custom_data = true
@@ -571,7 +572,7 @@ func _add_model(mesh: ArrayMesh, capacity: int) -> void:
 	_multis.append(multi)
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = GameMaterials.bug(capacity == BOSS_CAPACITY)
+	instance.material_override = GameMaterials.bug(capacity == BOSS_CAPACITY, above)
 	instance.custom_aabb = AABB(Vector3(-12.0, -1.0, -12.0), Vector3(24.0, 6.0, 24.0))
 	add_child(instance)
 	# The same bugs once more, only where something hides them.

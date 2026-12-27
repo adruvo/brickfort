@@ -14,7 +14,7 @@ const GREY_TOUGH: float = 4.0
 const BODY: float = 0.02
 ## Bodies closer than this to the ground behind them are hard to see, and so much of them may be.
 const CLOSE: float = 0.08
-const MOST_CLOSE: float = 0.4
+const MOST_CLOSE: float = 0.35
 
 
 func _grey() -> void:
@@ -54,19 +54,19 @@ func _grey_room(room: int) -> void:
 	await _shot("full_%s" % label)
 	get_tree().paused = true
 	var full: Image = await _seen()
+	_only_shadows(game.room.enemies)
+	var shaded: Image = await _seen()
 	game.room.enemies.visible = false
 	var bare: Image = await _seen()
-	game.room.enemies.visible = true
 	get_tree().paused = false
 	var body: int = 0
 	var close: int = 0
 	for y: int in range(0, full.get_height(), 2):
 		for x: int in range(0, full.get_width(), 2):
+			if not _is_body(full, shaded, x, y):
+				continue
 			var here: Color = full.get_pixel(x, y)
 			var under: Color = bare.get_pixel(x, y)
-			var off: Color = here - under
-			if maxf(absf(off.r), maxf(absf(off.g), absf(off.b))) < BODY:
-				continue
 			body += 1
 			close += int(absf(here.get_luminance() - under.get_luminance()) < CLOSE)
 	var share: float = float(close) / float(maxi(body, 1))
@@ -76,6 +76,30 @@ func _grey_room(room: int) -> void:
 	_shot_index += 1
 	var file: String = "%s/%02d_grey_%s.png" % [OUT_DIR, _shot_index, label]
 	full.save_png(ProjectSettings.globalize_path(file))
+
+
+## Is this pixel inside of a bug? Hairs, thin legs and soft edges are no body: nobody finds a bug by
+## them, and they are half floor by themselves.
+func _is_body(full: Image, without: Image, x: int, y: int) -> bool:
+	for way: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var at: Vector2i = Vector2i(x, y) + way * 2
+		if not Rect2i(Vector2i.ZERO, full.get_size()).has_point(at):
+			return false
+		var off: Color = full.get_pixelv(at) - without.get_pixelv(at)
+		if maxf(absf(off.r), maxf(absf(off.g), absf(off.b))) < BODY:
+			return false
+	return true
+
+
+## Hides the bugs but not their shadows: a soft shadow is no part of a body, and it is no ground
+## that hides one either.
+func _only_shadows(layer: Node3D) -> void:
+	for part: Node in layer.get_children():
+		var body: GeometryInstance3D = part as GeometryInstance3D
+		if body != null and body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif part is Node3D:
+			(part as Node3D).visible = false
 
 
 ## The picture as it is on the screen now.

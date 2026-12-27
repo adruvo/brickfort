@@ -19,6 +19,10 @@ uniform float still = 0.0;
 // The edge of light: strong enough that every bug of a crowd is a shape of its own.
 uniform vec3 edge_tint = vec3(0.62, 0.68, 0.74);
 uniform float edge_light = 0.0;
+// How dark pale and colorless bugs get, so that they stand out from a pale floor.
+uniform float dusk = 0.0;
+// How much of stains and mirror is left out: in a crowd a body has to be one calm shape.
+uniform float plain = 0.0;
 // How far the thing goes from its middle.
 uniform float reach = 0.85;
 
@@ -67,7 +71,12 @@ void fragment() {
 	}
 	vec3 base = lin(COLOR.rgb) * tone;
 	int kind = int(COLOR.a * 10.0 + 0.5);
-	vec4 worn = texture(grain, UV2 * 3.1);
+	float high = max(base.r, max(base.g, base.b));
+	float grey = 1.0 - (high - min(base.r, min(base.g, base.b))) / max(high, 0.001);
+	base *= 1.0 - 0.72 * dusk * smoothstep(0.03, 0.2, high) * smoothstep(0.3, 0.75, grey);
+	// Legs step back behind the bodies.
+	base = mix(base, vec3(0.16, 0.12, 0.09), 0.4 * plain * limb);
+	vec4 worn = mix(texture(grain, UV2 * 3.1), vec4(0.6), plain);
 	float big = worn.r;
 	float fine = worn.g;
 	float rough = 0.3 + 0.3 * big;
@@ -103,6 +112,7 @@ void fragment() {
 	base = mix(base, base * vec3(2.0, 1.5, 0.7) + vec3(0.06, 0.04, 0.0), champion);
 	float blot = spot.y * 3.4 + 0.12 * sin(spot.x * 21.0 + 1.0) * sin(spot.z * 17.0) - length(spot.xz) * 0.8;
 	base = mix(base, vec3(0.03, 0.15, 0.125), painted * smoothstep(0.42, 0.5, blot));
+	gloss *= 1.0 - 0.7 * plain;
 	vec3 way = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	vec3 ray = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
 	float e = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
