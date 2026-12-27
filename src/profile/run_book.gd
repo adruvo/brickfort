@@ -11,6 +11,7 @@ var endless: bool = false
 ## Which night it was (0 the short one), -1 for every other run, and how many rooms were held.
 var night: int = -1
 var rooms: int = 0
+var rooms_all: int = 0
 ## Name of the leaderboard this run counts for, "" for none.
 var board: String = ""
 var daily_key: String = ""
@@ -47,7 +48,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	book.endless = sim.plan.endless
 	var open_before: PackedStringArray = _open_things(data, full_game)
 	var home_before: bool = MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0
-	var golden_before: int = MetaProgress.golden_rooms(data)
+	var golden_before: Array[int] = _golden(data)
 	var keys_before: int = Road.keys(data)
 	var event: bool = not start.daily_key.is_empty() or not start.week.is_empty()
 	if book.endless:
@@ -61,8 +62,13 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		var plan: NightPlan = NightRun.plan_of(sim)
 		book.night = plan.night
 		book.rooms = NightRun.rooms_held(sim)
+		book.rooms_all = plan.rooms()
+		for leg: int in plan.leg + 1:
+			var held: int = NightCatalog.WAVES if leg < plan.leg else sim.waves_cleared
+			MetaProgress.add_waves(data, plan.route[leg], held)
 		book.waves += plan.waves_before
-		book.stars = MetaProgress.record_night(data, book.night, book.rooms, book.score)
+		var whole: bool = book.rooms == book.rooms_all
+		book.stars = MetaProgress.record_night(data, book.night, book.rooms, book.score, whole)
 	else:
 		# A daily or weekly run has no step (-1): it opens nothing on the ladder.
 		book.stars = MetaProgress.record_run(
@@ -82,12 +88,12 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.ending = not home_before
 	if TdDeed.is_done(sim) and MetaProgress.mark_deed(data, sim.plan.deed):
 		book.deed = sim.plan.deed
-	if MetaProgress.golden_rooms(data) > golden_before:
-		book.golden = sim.room
+	for room: int in _golden(data):
+		book.golden = room if not golden_before.has(room) else book.golden
 	if book.won and not event and book.night < 0:
 		MetaProgress.mark_keepsake(data, sim.room, sim.setup.keepsake)
 	var place: String = RoomCatalog.IDS[sim.room] if book.night < 0 else Road.NIGHT_PLACE
-	Road.walk(data, place, book.waves, keys_before)
+	Road.walk(data, place, book.waves, keys_before, book.won)
 	Road.book(data, sim)
 	book._tell_keys(data, keys_before, full_game)
 	book.toy = ToyGifts.earn(data, book.waves, full_game, 2 if book.ending else 1)
@@ -107,6 +113,14 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	data["dry"] = Road.dry(data) + 1 if book.news.is_empty() else 0
 	book.achievements = AchievementBook.collect(data)
 	return book
+
+
+static func _golden(data: Dictionary) -> Array[int]:
+	var shining: Array[int] = []
+	for room: int in RoomCatalog.COUNT:
+		if MetaProgress.is_golden(data, room):
+			shining.append(room)
+	return shining
 
 
 ## A key or a half one, while there is a door to open with it.

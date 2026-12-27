@@ -9,6 +9,8 @@ const ENDLESS_ROWS: int = 8
 ## Marks of a solved puzzle box, also the stars it paid.
 const PUZZLE_HINTED: int = 1
 const PUZZLE_CLEAN: int = 2
+## So many waves held in a room, won or lost, turn its window golden: four wins, or seven evenings.
+const STEADY: int = 80
 
 
 static func stars(data: Dictionary) -> int:
@@ -96,8 +98,24 @@ static func mark_deed(data: Dictionary, deed: int) -> bool:
 	return true
 
 
-## The window of a room shines golden for a high step of the ladder or for all of its deeds.
+## Waves held in a room, won or lost. Saves from before 0.26.0 count their wins.
+static func room_waves(data: Dictionary, room: int) -> int:
+	return SimJson.int_of(_room(data, room).get("waves"), room_wins(data, room) * WaveTable.COUNT)
+
+
+static func add_waves(data: Dictionary, room: int, many: int) -> void:
+	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
+	var fresh: Dictionary = _room(data, room).duplicate()
+	fresh["waves"] = room_waves(data, room) + maxi(many, 0)
+	rooms[RoomCatalog.IDS[room]] = fresh
+	data["rooms"] = rooms
+
+
+## The window of a room shines golden for a high step of the ladder, for all of its promises or for
+## many waves held there.
 static func is_golden(data: Dictionary, room: int) -> bool:
+	if room_waves(data, room) >= STEADY and room_wins(data, room) > 0:
+		return true
 	if room_rung(data, room) >= LadderCatalog.GOLD:
 		return true
 	return deeds_done(data, room).size() == DeedCatalog.PER_ROOM
@@ -198,6 +216,7 @@ static func record_run(
 	# A daily run has no step (-1): it opens nothing on the ladder.
 	fresh["rung"] = maxi(room_rung(data, room), rung if won else -1)
 	fresh["losses"] = losses
+	fresh["waves"] = room_waves(data, room) + waves_cleared
 	rooms[RoomCatalog.IDS[room]] = fresh
 	data["rooms"] = rooms
 	SaveProfile.record_run(data, score, 0)
@@ -304,14 +323,18 @@ static func record_endless_stars(data: Dictionary, waves: int, score: int) -> in
 
 ## Books a long night and gives its stars. The record counts the rooms held in all nights, the
 ## short one has a record of its own.
-static func record_night(data: Dictionary, night: int, rooms: int, score: int) -> int:
+## whole: every room of this night was held, also of a soft one with fewer rooms.
+static func record_night(
+	data: Dictionary, night: int, rooms: int, score: int, whole: bool = false
+) -> int:
 	SaveProfile.record_run(data, score, 0)
 	var earned: int = rooms * NightCatalog.STARS_ROOM
 	if night == NightCatalog.SHORT_NIGHT:
-		raise_record(data, NightCatalog.SHORT_RECORD, rooms)
+		raise_record(data, NightCatalog.SHORT_RECORD, NightCatalog.SHORT if whole else rooms)
 	else:
-		raise_record(data, NightCatalog.RECORD, (night - 1) * NightCatalog.ROOMS + rooms)
-		earned += NightCatalog.STARS_NIGHT if rooms == NightCatalog.ROOMS else 0
+		var all: int = NightCatalog.ROOMS if whole else rooms
+		raise_record(data, NightCatalog.RECORD, (night - 1) * NightCatalog.ROOMS + all)
+		earned += NightCatalog.STARS_NIGHT if all == NightCatalog.ROOMS else 0
 	_set_profile(data, "stars", stars(data) + earned)
 	return earned
 

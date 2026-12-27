@@ -16,13 +16,14 @@ var thing: int = StairsCatalog.Thing.NONE
 var first_row: int = 0
 
 
-static func of(for_seed: int, for_night: int, for_leg: int) -> NightPlan:
+static func of(for_seed: int, for_night: int, for_leg: int, how_soft: int = 0) -> NightPlan:
 	var plan: NightPlan = NightPlan.new()
+	plan.soft = how_soft
 	plan.night_seed = for_seed
 	plan.night = maxi(for_night, NightCatalog.SHORT_NIGHT)
 	plan.leg = clampi(for_leg, 0, plan.rooms() - 1)
 	plan.waves_before = plan.leg * NightCatalog.WAVES
-	plan.take(NightCatalog.route(for_seed, plan.night))
+	plan.take(NightCatalog.route(for_seed, plan.night, plan.rooms()))
 	return plan
 
 
@@ -39,7 +40,12 @@ func is_short() -> bool:
 
 
 func rooms() -> int:
-	return NightCatalog.rooms_of(night)
+	return SoftCatalog.NIGHT_ROOMS if soft > 0 else NightCatalog.rooms_of(night)
+
+
+## The place of this room in the tables of the night.
+func step() -> int:
+	return NightCatalog.step(night, leg, rooms())
 
 
 ## Toys that fit into the suitcase.
@@ -57,11 +63,11 @@ func last_wave() -> int:
 
 ## The wave of a normal run that comes as this one.
 func table_wave(wave: int) -> int:
-	return NightCatalog.from_wave(night, leg) + wave - 1
+	return NightCatalog.from_wave(night, step()) + wave - 1
 
 
 func hp_scale(wave: int) -> float:
-	return super(table_wave(wave)) * NightCatalog.health(night, leg)
+	return super(table_wave(wave)) * NightCatalog.health(night, step())
 
 
 func clear_bonus(wave: int) -> float:
@@ -106,11 +112,11 @@ func bricks_after(_wave: int) -> int:
 
 
 func start_coins() -> int:
-	return NightCatalog.coins(night, leg)
+	return NightCatalog.coins(night, step())
 
 
 func start_bricks() -> int:
-	return NightCatalog.bricks(night, leg)
+	return NightCatalog.bricks(night, step())
 
 
 func to_dict() -> Dictionary:

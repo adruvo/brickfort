@@ -732,7 +732,7 @@ STICKER_SWAP_BOX_TEXT,Skipping a brick pays 45 coins instead of 12.,Za vynechan�
 ACH_GARDEN_WIN_NAME,Home again,Zase doma
 ACH_GARDEN_WIN_TEXT,Win the garden.,Vyhraj záhradu.
 ACH_GOLDEN_1_NAME,Golden window,Zlaté okno
-ACH_GOLDEN_1_TEXT,Win step 5 in a room or keep its three promises: its window turns golden.,Vyhraj stupeň 5 v miestnosti alebo dodrž jej tri sľuby: jej okno sa rozžiari na zlato.
+ACH_GOLDEN_1_TEXT,"Turn the window of a room golden: hold 80 waves there, win step 5 or keep its three promises.","Rozžiar okno miestnosti na zlato: preži v nej 80 vĺn, vyhraj stupeň 5 alebo dodrž jej tri sľuby."
 ACH_DEED_1_NAME,A promise kept,Dodržaný sľub
 ACH_DEED_1_TEXT,Win a run and keep its promise.,Vyhraj hru a dodrž jej sľub.
 ACH_DEED_ALL_NAME,True to every word,Slovo platí
@@ -743,11 +743,12 @@ NEXT_CLIMB_GOLD,{room}: win step {step} and its window in the house turns golden
 HOUSE_CONTINUE,Continue,Ďalej
 HOUSE_END_1,The last bug is gone. The garden is quiet again.,Posledný chrobák je preč. V záhrade je znova ticho.
 HOUSE_END_2,The wagon rolls home and all the toys are in it.,Vozík sa vezie domov a sú v ňom všetky hračky.
-HOUSE_END_3,"Two things are left. The long night: all rooms in one go, with one suitcase. And step 5, or three promises kept, turns the window of a room golden.","Dve veci ešte ostávajú. Dlhá noc: všetky miestnosti naraz, s jedným kufrom. A stupeň 5 alebo tri dodržané sľuby rozžiaria okno miestnosti na zlato."
+HOUSE_END_3,"Two things are left. The long night: all rooms in one go, with one suitcase. And the golden windows: hold {waves} waves in a room, win step 5 or keep its three promises.","Dve veci ešte ostávajú. Dlhá noc: všetky miestnosti naraz, s jedným kufrom. A zlaté okná: preži v miestnosti {waves} vĺn, vyhraj stupeň 5 alebo dodrž jej tri sľuby."
 HOUSE_GOLD_1,{room}: step {step} won. Its window turns golden.,{room}: stupeň {step} je za tebou. Jej okno sa rozžiarilo na zlato.
 HOUSE_GOLD_2,Golden windows: {have} of {need},Zlaté okná: {have} z {need}
 HOUSE_GOLD_ALL,All five windows are golden. A golden star stands at your toy box from now on.,Všetkých päť okien je zlatých. Pri debni odteraz stojí zlatá hviezda.
 ROOMS_GOLD,Golden window,Zlaté okno
+ROOMS_STEADY,Waves: {have}/{need},Vlny: {have}/{need}
 PUZZLE_WOLF_SPIDERS_NAME,Sisters,Sestričky
 PUZZLE_WOLF_SPIDERS_TEXT,"The little sisters hit two bugs at once, but never a third.","Malé sestričky trafia naraz dvoch, tretieho už nie."
 PUZZLE_WOLF_SPIDERS_HINT,Spiders run in a crowd. Slow them where the sisters can see two lanes.,"Pavúky bežia v hlúčiku. Spomaľ ich tam, kde sestričky vidia dve chodby."
@@ -891,7 +892,7 @@ CARDS_TITLE,Two cards for wave {wave},Dve karty na vlnu {wave}
 CARDS_HINT,Pick who comes. No bug gets in and the gift is yours.,"Vyber, kto príde. Keď nikto neprejde, darček je tvoj."
 CARDS_LOOK,Look at the room,Pozrieť izbu
 CARDS_BACK,Back to the cards,Späť ku kartám
-CARDS_HARD,"Twice as tough, twice the gift","Dvakrát odolnejší, dvojitý darček"
+CARDS_HARD,"Twice as tough, three times the gift","Dvakrát odolnejší, trojnásobný darček"
 CARDS_NO_GIFT,No gift,Bez darčeka
 CARD_KEPT,Nobody got in: {gift},Nikto neprešiel: {gift}
 CARD_LOST,"Somebody got in, the gift is gone.","Niekto prešiel, darček je preč."
@@ -990,8 +991,8 @@ TOAST_PLUG_SOON,After the next wave the pipe ends somewhere else.,Po ďalšej vl
 TOAST_HATCH_SOON,After the next wave another trapdoor opens.,Po ďalšej vlne sa otvorí iný poklop.
 TOAST_GNAWED,Gnawed out of the wall: {count}. You get to lay it again.,Vyhryzené zo steny: {count}. Môžeš to položiť znova.
 TOAST_PUSHED,Pushed out of the wall: {count}. You get to lay it again.,Vytlačené zo steny: {count}. Môžeš to položiť znova.
-DEED_NONE,No deed,Bez sľubu
-DEED_NONE_TEXT,A deed is a promise about your maze. Pick one and keep it to the end of the run.,Sľub o bludisku. Vyber si jeden a dodrž ho až do konca hry.
+DEED_NONE,No promise,Bez sľubu
+DEED_NONE_TEXT,Give your word about the maze or the toys and start with {gifts}.,Daj slovo o bludisku alebo hračkách a začneš s darčekmi: {gifts}.
 DEED_SHORT_WAY,Short and sharp,Krátko a ostro
 DEED_SHORT_WAY_TEXT,The way never has more than 30 steps.,Cesta nemá nikdy viac ako 30 krokov.
 DEED_ISLANDS,Islands,Ostrovy
@@ -1010,8 +1011,8 @@ DEED_TWO_EACH,In twos,Po dvoch
 DEED_TWO_EACH_TEXT,No more than two toys of a kind.,Z každej hračky najviac dve.
 DEED_TUB,Beside the tub,Vedľa vane
 DEED_TUB_TEXT,The marked side beside the tub stays free of bricks.,Označená strana vedľa vane ostane bez kociek.
-DEED_SCALES,The scales,Váhy
-DEED_SCALES_TEXT,"From wave 6 on both ways are equally long, give or take 3 steps.","Od vlny 6 sú obe cesty rovnako dlhé, najviac o 3 kroky inak."
+DEED_OFF_DUTY,Soldiers off duty,Vojaci majú voľno
+DEED_OFF_DUTY_TEXT,No tin soldier stands on the bricks.,Na kockách nestojí žiadny cínový vojačik.
 DEED_FOUR_KINDS,Four old friends,Štyria starí známi
 DEED_FOUR_KINDS_TEXT,Only 4 kinds of toys stand on the bricks.,Na kockách stoja len 4 druhy hračiek.
 DEED_HALF,Under the skylight,Pod strešným oknom
@@ -1030,6 +1031,8 @@ GIFT_TEXT_LAST,The last two. Both are yours now.,Posledné dve. Obe sú odteraz 
 GIFT_TEXT_ONE,This one belongs to you now.,Táto je odteraz tvoja.
 GIFT_LATER,Decide later,Rozhodnem sa neskôr
 NEXT_GIFT,A toy is waiting for you.,Čaká na teba hračka.
+NEXT_SOFT,"Milder this time: a head start, hearts +{hearts}, weaker bugs.","Tentoraz miernejšie: náskok, srdcia +{hearts}, slabšie chrobáky."
+NEXT_SOFT_NIGHT,"Milder this time: only two rooms, hearts +{hearts}, weaker bugs.","Tentoraz miernejšie: len dve miestnosti, srdcia +{hearts}, slabšie chrobáky."
 NEXT_DEED,"{room}, a promise: {rule}","{room}, sľub: {rule}"
 NEXT_SHORT_NIGHT,"Three rooms in one night, with two toys in a suitcase.","Tri miestnosti za jednu noc, s dvomi hračkami v kufri."
 NIGHT_SHORT,A short night,Krátka noc
@@ -1042,8 +1045,9 @@ RESULT_SHORT_NIGHT_OPEN,A short night is open. You find it under Challenges.,Kr�
 RESULT_DEED,Promise kept: {thing},Dodržaný sľub: {thing}
 RESULT_KEYS,A key! {room}: {have} of {need},Kľúč! {room}: {have} z {need}
 RESULT_HALF_KEY,Half a key. One more like it makes a whole one.,Pol kľúča. Ešte jedna polovica a máš celý.
-ROOMS_LOCK_KEYS,"Keys: {have} of {need}. A first win, a promise kept and the short night each give one.","Kľúče: {have} z {need}. Jeden dá prvá výhra, dodržaný sľub aj krátka noc."
+ROOMS_LOCK_KEYS,"Keys: {have} of {need}. Every win gives one, a lost run past wave 8 half of one.","Kľúče: {have} z {need}. Každá výhra dá jeden, prehra za vlnou 8 polovicu."
 SHELF_GIFT,Toys are not for sale: after a run you choose one of two.,Hračky sa nekupujú: po hre si vyberieš jednu z dvoch.
+HOUSE_GOLD_STEADY,{room}: {waves} waves held. Its window turns golden.,{room}: prežil si tu {waves} vĺn. Jej okno sa rozžiarilo na zlato.
 HOUSE_GOLD_DEEDS,{room}: all three promises kept. Its window turns golden.,{room}: všetky tri sľuby sú dodržané. Jej okno sa rozžiarilo na zlato.
 GOAL_DOOR,"This evening: {room}, keys {have} of {need}","Dnes večer: {room}, kľúče {have} z {need}"
 GOAL_GARDEN,This evening: win every room once,Dnes večer: vyhrať raz v každej miestnosti
@@ -1061,16 +1065,22 @@ PAIR_WHIP,The whip,Rozbeh
 PAIR_WHIP_TEXT,"A marble that lands by a spinning top rolls on along the way, around every corner.","Guľôčka, ktorá dopadne pri vĺčiku, sa kotúľa ďalej po ceste, za každý roh."
 PAIR_CATCH,The catch,Chyť ho
 PAIR_CATCH_TEXT,"A bug the surprise box throws past a frog is caught in flight, however strong it is.","Chrobáka, ktorého čertík hodí okolo žaby, chytí žaba v lete, nech je akokoľvek silný."
-KIT_TITLE,Six toys go along,Šesť hračiek ide s tebou
+KIT_TITLE,six toys go along,šesť hračiek ide s tebou
 KIT_LONG_WAY,The long way,Dlhá cesta
-KIT_LONG_WAY_TEXT,"Build the longest maze you can.","Postav čo najdlhšie bludisko."
+KIT_LONG_WAY_TEXT,"The longest maze you can build. Water and beam make sparks along it.","Čo najdlhšie bludisko. Voda a lúč po ňom iskria."
 KIT_CORNER,The killing corner,Horúci roh
-KIT_CORNER_TEXT,"Wind the way around one spot.","Omotaj cestu okolo jedného miesta."
+KIT_CORNER_TEXT,"Wind the way around one spot. The top whips the marbles around the corner.","Omotaj cestu okolo jedného miesta. Vĺčik šľahá guľky za roh."
 KIT_WALL,The wall,Hrádza
-KIT_WALL_TEXT,"Stop them on one long lane.","Zastav ich v jednej dlhej uličke."
+KIT_WALL_TEXT,"Stop them in one long lane. The magnifier burns clay into a pot that shuts it.","Zastav ich v jednej dlhej uličke. Lupa vypáli z plastelíny hrniec a zavrie ju."
 KIT_HUNTERS,The hunters,Lovci
-KIT_HUNTERS_TEXT,"Throw them back and catch them.","Hádž ich späť a chytaj ich."
+KIT_HUNTERS_TEXT,"Throw them back. The frog catches what the box throws past it.","Hádž ich späť. Žaba chytí, čo čertík prehodí okolo nej."
 KIT_GO,Off we go,Ideme na to
+KIT_NEED_EARLY,cheap start,lacný začiatok
+KIT_NEED_SLOW,slowing,spomalenie
+KIT_NEED_FLYERS,flyers,letci
+KIT_NEED_CROWD,crowds,davy
+KIT_NEED_SHELLS,hard shells,tvrdé krovky
+KIT_LACKS,"Missing: {need}. {toy} would help.","Chýba: {need}. Pomôže {toy}."
 KIT_FLAW_SIZE,"Pick {count} toys.","Vyber {count} hračiek."
 KIT_FLAW_FLYERS,"Nothing here reaches the flyers.","Na letcov tu nič nedočiahne."
 KIT_FLAW_HURT,"Too few of them hurt a bug.","Primálo z nich chrobákom ublíži."

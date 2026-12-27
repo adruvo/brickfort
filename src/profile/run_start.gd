@@ -20,6 +20,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	var keepsake: int = RunRequest.keepsake
 	var deed: int = RunRequest.deed
 	var box: int = RunRequest.puzzle
+	var soft: int = RunRequest.soft
 	var run_seed: int = RunRequest.forced_seed if RunRequest.forced_seed != 0 else entropy
 	RunRequest.reset()
 	match mode:
@@ -42,6 +43,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	setup.cards = true
 	setup.picks_kit = not RunRequest.all_toys
 	setup.knows_room = MetaProgress.room_wins(data, room) > 0
+	setup.saw_room = MetaProgress.room_best_wave(data, room) > 0
 	if mode == RunRequest.Mode.ENDLESS and MetaCatalog.endless_open(data, room, full_game):
 		var plan: WavePlan = WavePlan.create(room, 0)
 		plan.endless = true
@@ -49,16 +51,17 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		MetaProgress.set_last_choice(data, room, MetaProgress.last_choice(data).y)
 		return start
 	if mode == RunRequest.Mode.NIGHT and NightBook.is_open(data, full_game):
-		start.sim = NightRun.start(run_seed, NightBook.next(data), setup)
+		start.sim = NightRun.start(run_seed, NightBook.next(data), setup, soft)
 		return start
 	if mode == RunRequest.Mode.SHORT_NIGHT and Road.short_night_open(data, full_game):
-		start.sim = NightRun.start(run_seed, NightCatalog.SHORT_NIGHT, setup)
+		start.sim = NightRun.start(run_seed, NightCatalog.SHORT_NIGHT, setup, soft)
 		return start
 	if Road.has_keepsake(data, keepsake):
 		setup.keepsake = keepsake
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))
 	MetaProgress.set_last_choice(data, room, rung)
 	var normal: WavePlan = WavePlan.create(room, rung)
+	normal.soft = soft
 	normal.gifts = MetaProgress.parcel(data, room) if rung == 0 else 0
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) == room:
 		if Road.deeds_open(data, room, full_game):

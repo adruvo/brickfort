@@ -40,6 +40,9 @@ class Player:
 	var last_new: float = 0.0
 	## Bugs, special waves and guests met so far.
 	var met: Dictionary[String, bool] = {}
+	## Goals by kind: tried and reached, before the ending and after it, and the most lost in a row.
+	var goals: Dictionary[String, PackedInt32Array] = {}
+	var losing: Dictionary[String, int] = {}
 	var lines: PackedStringArray = PackedStringArray()
 
 
@@ -102,6 +105,7 @@ func _run(player: Player, step: NextStep, run_seed: int) -> void:
 			break
 		start.sim = _next_room(player, start.sim)
 	_first_time(player, start.sim)
+	_count_goal(player, start.sim)
 	_meet(player, start.sim)
 	var book: RunBook = RunBook.finish(player.data, start, true, DAY * player.runs)
 	player.minutes += float(start.sim.ticks) / 1800.0 + BUILDING * float(book.waves + 1)
@@ -137,6 +141,23 @@ func _run(player: Player, step: NextStep, run_seed: int) -> void:
 	_note(player, words, fresh)
 	if book.ending:
 		player.toys_at_ending = _toys(player)
+
+
+## Books how the goal of this run ended, and how often this kind was lost since it was last reached.
+func _count_goal(player: Player, sim: TdSim) -> void:
+	var kind: String = Falls.kind_of(sim)
+	if kind.is_empty():
+		return
+	var reached: bool = sim.phase == TdSim.Phase.WON
+	if kind == Falls.PROMISE:
+		reached = TdDeed.is_done(sim)
+	var row: PackedInt32Array = player.goals.get(kind, PackedInt32Array([0, 0, 0, 0, 0]))
+	var late: int = 2 * int(player.ending > 0)
+	row[late] += 1
+	row[late + 1] += int(reached)
+	player.losing[kind] = 0 if reached else player.losing.get(kind, 0) + 1
+	row[4] = maxi(row[4], player.losing[kind])
+	player.goals[kind] = row
 
 
 ## A rule nobody told this player before is new when the run begins: a step of the ladder, a deed,
@@ -240,11 +261,39 @@ func _report() -> int:
 		)
 		if _options.has("each") or (_options.has("one") and index == 0):
 			print("\n".join(player.lines))
+	_report_goals()
 	endings.sort()
 	@warning_ignore("integer_division")
 	var middle: int = endings[_players / 2]
 	print("runs to the ending: %s, middle %d" % [str(endings), middle])
 	return 1 if bad else 0
+
+
+## Every kind of goal over all players, and the share of goals reached after the ending.
+func _report_goals() -> void:
+	var tried: int = 0
+	var reached: int = 0
+	for kind: String in [Falls.ROOM, Falls.STEP, Falls.PROMISE, Falls.NIGHT, Falls.SHORT_NIGHT]:
+		var sum: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0])
+		for player: Player in _rows:
+			var row: PackedInt32Array = player.goals.get(kind, sum)
+			for index: int in 4 if player.goals.has(kind) else 0:
+				sum[index] += row[index]
+			sum[4] = maxi(sum[4], row[4])
+		tried += sum[2]
+		reached += sum[3]
+		print(
+			(
+				"%-11s  before %d/%d  after %d/%d  lost in a row %d"
+				% [kind, sum[1], sum[0], sum[3], sum[2], sum[4]]
+			)
+		)
+	print(
+		(
+			"after the ending: %d of %d goals reached (%d%%)"
+			% [reached, tried, roundi(100.0 * float(reached) / float(maxi(tried, 1)))]
+		)
+	)
 
 
 ## The stairs of a long night: another door and another thing in every run. What was never seen

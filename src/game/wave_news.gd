@@ -5,8 +5,9 @@ extends RefCounted
 
 ## How long one piece of news stays.
 const SECONDS: float = 4.5
-## The flick is told in the first waves of a run only: who does not want it hears of it three times.
+## The flick is told in the first waves of a run, twice in all: who does not want it has peace then.
 const FLICK_WAVES: int = 3
+const FLICK_TOLD: Array[String] = ["flick_told_1", "flick_told_2"]
 
 
 ## Collects the news of the wave that begins and remembers what was told.
@@ -20,8 +21,10 @@ static func of(sim: TdSim) -> PackedStringArray:
 		if not BuildTips.seen(id):
 			BuildTips.mark(id)
 			news.append(_tr(LuggageCatalog.text_key(thing.x)))
-	var untold: bool = sim.wave <= FLICK_WAVES and not BuildTips.seen("flick")
+	var next: int = FLICK_TOLD.find_custom(func(id: String) -> bool: return not BuildTips.seen(id))
+	var untold: bool = sim.wave <= FLICK_WAVES and not BuildTips.seen("flick") and next >= 0
 	if TdFlick.allowed(sim.plan) and untold:
+		BuildTips.mark(FLICK_TOLD[next])
 		var pad: bool = InputHints.device == InputGlyphs.Device.GAMEPAD
 		news.insert(mini(1, news.size()), _tr(BuildTips.worded("TIP_FLICK", pad)))
 	return news

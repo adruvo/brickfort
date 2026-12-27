@@ -156,7 +156,7 @@ func test_next_step_leads_from_the_first_start_to_the_ending() -> void:
 					"SHORT_NIGHT bedroom",
 					"WIN_ROOM attic",
 					"DEED kitchen",
-					"DEED bathroom",
+					"CLIMB bedroom",
 					"WIN_ROOM garden",
 				]
 			)
@@ -168,17 +168,17 @@ func test_next_step_leads_from_the_first_start_to_the_ending() -> void:
 	MetaProgress.record_night(data, 1, 2, 0)
 	data["profile"]["stars"] = 0
 	MetaProgress.add_record(data, "runs", 1 - MetaProgress.record(data, "runs") % 2)
+	# The first step was won on the way: now the endless run is worth a look.
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.TRY_ENDLESS)
+	MetaProgress.record_endless(data, BEDROOM, 11, 1200, "x")
 	var climb: NextStep = NextStep.of(data, true)
 	assert_int(climb.kind).is_equal(NextStep.Kind.CLIMB)
-	assert_int(climb.rung).is_equal(1)
-	# Every other time a box, and after the box a deed.
+	assert_int(climb.rung).is_equal(2)
+	# Every other time a box, and after the box the climb goes on.
 	MetaProgress.add_record(data, "runs", 1)
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.PUZZLE)
 	Road.rest(data)
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.DEED)
-	for room: String in RoomCatalog.IDS:
-		data["rooms"][room]["rung"] = 1
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.TRY_ENDLESS)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.CLIMB)
 
 
 ## Books the requested run as won, takes the toy and leaves the stars.
@@ -323,10 +323,10 @@ func test_the_books_of_the_first_three_wins_open_one_thing_after_the_other() -> 
 	assert_array(_news(book)).contains(["RESULT_ROOM", "RESULT_KEYS"])
 	assert_array(_news(book)).not_contains(["RESULT_KEEPSAKE", "RESULT_ENDLESS"])
 	var second: RunBook = _finish(data, _start(data, RunRequest.Mode.NEW), 20, true)
-	assert_array(_news(second)).contains(["RESULT_KEEPSAKE", "RESULT_HALF_KEY"])
-	assert_array(_news(second)).not_contains(["RESULT_ENDLESS", "RESULT_NEXT_STEP"])
+	assert_array(_news(second)).contains(["RESULT_KEEPSAKE", "RESULT_KEYS", "RESULT_NEXT_STEP"])
+	assert_array(_news(second)).not_contains(["RESULT_ENDLESS"])
 	var third: RunBook = _finish(data, _start(data, RunRequest.Mode.NEW), 20, true)
-	assert_array(_news(third)).contains(["RESULT_NEXT_STEP", "RESULT_ENDLESS"])
+	assert_array(_news(third)).contains(["RESULT_KEYS", "RESULT_ENDLESS"])
 	assert_array(Array(book.achievements)).contains(["first_win", "kitchen_open", "clean_win"])
 	assert_int(MetaProgress.record(data, "runs")).is_equal(3)
 	assert_str(book.board).is_empty()

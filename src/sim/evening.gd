@@ -25,6 +25,8 @@ const NIGHT_CHOICE: int = 5
 const ENDLESS_EVERY: int = 4
 ## Early waves of a room that was won come from next door this often.
 const CHANGED_LESSON: float = 0.5
+## In a room that was begun but never won so many of them do, and never the same ones as before.
+const SECOND_START: int = 3
 ## In a room that was never won a run has one hard card, before one of these waves. All other tables
 ## have two plain ones.
 const FIRST_HARD: PackedInt32Array = [14, 17]
@@ -46,8 +48,11 @@ var _dealt: Dictionary[int, WaveCard] = {}
 var _tables: Dictionary[int, Array] = {}
 
 
-## knows_room: the lessons of the room were learned, so the first waves may change too.
-static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
+## knows_room: the lessons of the room were learned, so the first waves may change too. saw_room:
+## they were at least seen once.
+static func deal(
+	plan: WavePlan, run_seed: int, knows_room: bool, saw_room: bool = false
+) -> Evening:
 	var evening: Evening = Evening.new()
 	if plan.is_puzzle():
 		return evening
@@ -56,7 +61,7 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 	if night != null:
 		evening.mode = Mode.NIGHT
 		evening._seed = night.night_seed
-		evening._leg = night.leg
+		evening._leg = night.step()
 		evening._night = night.night
 	elif plan.endless:
 		evening.mode = Mode.ENDLESS
@@ -64,6 +69,8 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 		evening._eases = not knows_room
 		evening._ease = 1.0 if knows_room else NEW_ROOM[plan.room]
 		evening._deal_run(plan, knows_room)
+		if saw_room and not knows_room:
+			evening._second_start(plan.room)
 	return evening
 
 
@@ -178,6 +185,16 @@ func _deal_run(plan: WavePlan, knows_room: bool) -> void:
 	for wave: int in range(2, FIRST_WAVE):
 		if rng.chance(CHANGED_LESSON):
 			_dealt[wave] = WaveCard.crowd(next_door(room), wave)
+
+
+## Whoever lost a room does not sit through the same six waves again: bugs from next door come.
+func _second_start(room: int) -> void:
+	var rng: SimRng = SimRng.new(SimRng.seed_from_string("second-%d" % _seed))
+	var waves: Array[int] = []
+	waves.assign(range(2, FIRST_WAVE))
+	rng.shuffle(waves)
+	for wave: int in waves.slice(0, SECOND_START):
+		_dealt[wave] = WaveCard.crowd(next_door(room), wave)
 
 
 ## Two cards with different gifts for a wave.

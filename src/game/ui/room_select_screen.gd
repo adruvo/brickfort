@@ -364,7 +364,7 @@ func _refresh_endless() -> void:
 	_endless_tab.theme_type_variation = &"PrimaryButton" if endless else &""
 	_endless_tab.modulate.a = 1.0 if open else 0.55
 	# Before the first win here there is nothing to choose: only the rooms and the button.
-	_tab_row.visible = open or MetaProgress.wins(Save.data) >= Road.LADDER_WINS
+	_tab_row.visible = open or MetaProgress.wins(Save.data) >= Road.ENDLESS_WINS
 	var steps: bool = _open_rung() > 0
 	for part: Control in _ladder_parts:
 		part.visible = steps

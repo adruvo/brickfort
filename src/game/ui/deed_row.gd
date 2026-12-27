@@ -44,6 +44,7 @@ func _init() -> void:
 	_title.theme_type_variation = &"SmallBoldLabel"
 	words.add_child(_title)
 	_text.theme_type_variation = &"DimLabel"
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size.y = 64.0
 	words.add_child(_text)
@@ -56,7 +57,9 @@ func refresh(data: Dictionary, room: int, free: bool, full_game: bool) -> void:
 	if not visible or DeedCatalog.room_of(deed) != room:
 		deed = DeedCatalog.NONE
 	_title.text = DeedCatalog.name_key(deed)
-	_text.text = DeedCatalog.text_key(deed)
+	_text.text = tr(DeedCatalog.text_key(deed)).format(
+		{"gifts": HelpParcel.line(DeedCatalog.GIFTS, tr)}
+	)
 	for place: Button in _places:
 		place.queue_redraw()
 

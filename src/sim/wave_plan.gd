@@ -30,6 +30,11 @@ var keepsake: int = KeepsakeCatalog.NONE:
 	set(value):
 		keepsake = value
 		_rules = null
+## How soft a goal comes that was lost twice (SoftCatalog), 0 for the usual one.
+var soft: int = 0:
+	set(value):
+		soft = value
+		_rules = null
 ## The wave of a puzzle box, empty for every other run.
 var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
@@ -40,7 +45,10 @@ var moving: bool = true
 ## Drains of the bathroom that take turns.
 var drains: int = MoveCatalog.DRAINS
 ## DeedCatalog.Deed of this run, NONE for none, and the wave whose start broke it, 0 while it holds.
-var deed: int = DeedCatalog.NONE
+var deed: int = DeedCatalog.NONE:
+	set(value):
+		deed = value
+		_rules = null
 var deed_lost: int = 0
 ## Toys the bugs know: they bounce off a bottle cap (NightPlan).
 var known: Array[int] = []
@@ -62,7 +70,10 @@ static func restore(plan_room: int, plan_rung: int, data: Dictionary) -> WavePla
 	if not night.is_empty():
 		var number: int = SimJson.int_of(night.get("number"))
 		plan = NightPlan.of(
-			SimJson.int_of(night.get("seed")), number, SimJson.int_of(night.get("leg"))
+			SimJson.int_of(night.get("seed")),
+			number,
+			SimJson.int_of(night.get("leg")),
+			clampi(SimJson.int_of(data.get("soft")), 0, SoftCatalog.MOST)
 		)
 	plan.load_dict(data)
 	return plan
@@ -71,6 +82,8 @@ static func restore(plan_room: int, plan_rung: int, data: Dictionary) -> WavePla
 ## Everything that bends this run before the first sticker, as lists of the same rules.
 func rule_lists() -> Array[Array]:
 	var lists: Array[Array] = [HelpParcel.rules(gifts), KeepsakeCatalog.rules(keepsake)]
+	lists.append(DeedCatalog.rules(deed))
+	lists.append(SoftCatalog.rules(soft))
 	if not endless:
 		lists.append(LadderCatalog.rules(rung, room))
 		for twist: int in twists:
@@ -219,7 +232,7 @@ func start_coins() -> int:
 
 func start_lives() -> int:
 	var lives: int = TdSim.START_LIVES + rules().number(Rule.Kind.LIVES)
-	return rules().at_most(Rule.Kind.MOST_LIVES, lives)
+	return rules().at_most(Rule.Kind.MOST_LIVES, lives) + SoftCatalog.hearts(soft)
 
 
 func start_bricks() -> int:
@@ -254,6 +267,7 @@ func to_dict() -> Dictionary:
 		"endless": endless,
 		"twists": twists.duplicate(),
 		"gifts": gifts,
+		"soft": soft,
 		"moving": moving,
 		"drains": drains,
 		"deed": DeedCatalog.IDS[deed] if DeedCatalog.is_valid(deed) else "",
@@ -271,6 +285,7 @@ func load_dict(data: Dictionary) -> void:
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) != room:
 		deed = DeedCatalog.NONE
 	deed_lost = maxi(SimJson.int_of(data.get("deed_lost")), 0)
+	soft = clampi(SimJson.int_of(data.get("soft")), 0, SoftCatalog.MOST)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
 

@@ -12,6 +12,8 @@ static var rung: int = 0
 static var keepsake: int = KeepsakeCatalog.NONE
 ## DeedCatalog.Deed of a normal run, NONE for none.
 static var deed: int = DeedCatalog.NONE
+## How soft the goal of the menu comes (SoftCatalog). Who picks a run alone gets the usual one.
+static var soft: int = 0
 ## Index of the puzzle box in PuzzleCatalog.
 static var puzzle: int = 0
 ## Fixed seed for tests and the scripted playtest, 0 = pick one.
@@ -27,5 +29,6 @@ static func reset() -> void:
 	rung = 0
 	keepsake = KeepsakeCatalog.NONE
 	deed = DeedCatalog.NONE
+	soft = 0
 	puzzle = 0
 	forced_seed = 0

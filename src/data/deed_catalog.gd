@@ -13,7 +13,7 @@ enum Deed {
 	HALF_WOUND,
 	TWO_EACH,
 	TUB,
-	SCALES,
+	OFF_DUTY,
 	FOUR_KINDS,
 	HALF,
 	PARKING,
@@ -34,7 +34,7 @@ const IDS: PackedStringArray = [
 	"half_wound",
 	"two_each",
 	"tub",
-	"scales",
+	"off_duty",
 	"four_kinds",
 	"half",
 	"parking",
@@ -42,30 +42,35 @@ const IDS: PackedStringArray = [
 	"patch",
 ]
 ## The most that keeps the promise.
-const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 3, 4, 0, 0, 0, 0]
+const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0]
 ## The first wave it counts in: before it nobody has the bricks for it.
-const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1]
+const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ## Promises about the toys, whatever the maze looks like.
-const ABOUT_TOYS: Array[int] = [Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.FOUR_KINDS]
-## Deeds up to 0.23.0 whose place another one took. Who did the old one has done the new one.
+const ABOUT_TOYS: Array[int] = [
+	Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.OFF_DUTY, Deed.FOUR_KINDS
+]
+## Deeds up to 0.25.0 whose place another one took. Who did the old one has done the new one.
 const _BEFORE: Dictionary[String, int] = {
 	"open_middle": Deed.HANDFUL,
 	"all_pipe": Deed.HALF_WOUND,
 	"wet_strip": Deed.TWO_EACH,
 	"beam": Deed.FOUR_KINDS,
+	"scales": Deed.OFF_DUTY,
 }
 ## Cells that stay free of bricks.
 const _AREAS: Dictionary[int, Array] = {
 	Deed.PANTRY: [Rect2i(7, 0, 4, 15)],
 	Deed.CLEAN_EDGE:
-	[Rect2i(0, 0, 2, 15), Rect2i(9, 0, 2, 15), Rect2i(0, 0, 11, 1), Rect2i(0, 14, 11, 1)],
+	[Rect2i(0, 0, 1, 15), Rect2i(10, 0, 1, 15), Rect2i(0, 0, 11, 1), Rect2i(0, 14, 11, 1)],
 	Deed.TUB: [Rect2i(0, 0, 4, 12)],
-	Deed.HALF: [Rect2i(0, 9, 11, 6)],
+	Deed.HALF: [Rect2i(0, 11, 11, 4)],
 	Deed.TERRACE: [Rect2i(0, 10, 11, 5)],
-	Deed.PATCH: [Rect2i(7, 3, 4, 9)],
+	Deed.PATCH: [Rect2i(8, 4, 3, 7)],
 }
 ## No brick lies so many cells or less beside a place of the wagon.
 const PARKING_FAR: int = 2
+## A word given is paid in advance: the first gifts of a parcel (HelpParcel) at the start.
+const GIFTS: int = 3
 
 
 static func is_valid(deed: int) -> bool:
@@ -74,6 +79,11 @@ static func is_valid(deed: int) -> bool:
 
 static func deed_of(id: String) -> int:
 	return IDS.find(id)
+
+
+## The rules a promise brings along (Rule).
+static func rules(deed: int) -> Array:
+	return HelpParcel.rules(GIFTS) if is_valid(deed) else []
 
 
 ## A deed out of the list of the ones that are done, which may be from before 0.24.0.

@@ -35,7 +35,12 @@ static func night_line(plan: Dictionary, translate: Callable) -> String:
 	var values: Dictionary[String, int] = {
 		"night": number,
 		"room": SimJson.int_of(night.get("leg")) + 1,
-		"rooms": NightCatalog.rooms_of(number),
+		"rooms":
+		(
+			SoftCatalog.NIGHT_ROOMS
+			if SimJson.int_of(plan.get("soft")) > 0
+			else NightCatalog.rooms_of(number)
+		),
 	}
 	var key: String = "NIGHT_WHERE"
 	if number == NightCatalog.SHORT_NIGHT:

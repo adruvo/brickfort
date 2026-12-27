@@ -52,18 +52,22 @@ static func rooms_of(night: int) -> int:
 	return SHORT if night == SHORT_NIGHT else ROOMS
 
 
+## The place in the tables of a room of a night: one of two rooms goes from the first to the last.
+static func step(night: int, leg: int, rooms: int) -> int:
+	return leg if leg == 0 or leg < rooms - 1 else rooms_of(night) - 1
+
+
 static func pack_of(night: int) -> int:
 	return SHORT_PACK if night == SHORT_NIGHT else PACK
 
 
 ## The rooms in the order of this night.
-static func route(night_seed: int, night: int = 1) -> Array[int]:
+static func route(night_seed: int, night: int = 1, many: int = ROOMS) -> Array[int]:
 	var rooms: Array[int] = []
 	rooms.assign(range(rooms_of(night)))
-	if night == SHORT_NIGHT:
-		return rooms
-	SimRng.new(SimRng.seed_from_string("night-route-%d" % night_seed)).shuffle(rooms)
-	return rooms
+	if night != SHORT_NIGHT:
+		SimRng.new(SimRng.seed_from_string("night-route-%d" % night_seed)).shuffle(rooms)
+	return rooms.slice(0, many)
 
 
 ## The rule that bends every room (RoomCatalog.Room), -1 for none.

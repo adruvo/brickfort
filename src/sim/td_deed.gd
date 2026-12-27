@@ -57,6 +57,8 @@ static func count_toys(deed: int, towers: Array[TdTower]) -> int:
 			return towers.size()
 		DeedCatalog.Deed.FOUR_KINDS:
 			return kinds.size()
+		DeedCatalog.Deed.OFF_DUTY:
+			return kinds.get(ToyCatalog.Toy.SOLDIER, 0)
 		DeedCatalog.Deed.TWO_EACH:
 			return 0 if kinds.is_empty() else kinds.values().max()
 	return many
@@ -74,9 +76,6 @@ static func count_on(
 	var counts: Array[int] = []
 	for entry: int in grid.open_entries:
 		counts.append(_of_way(deed, grid, grid.path_cells(entry, field)))
-	match deed:
-		DeedCatalog.Deed.SCALES:
-			return absi(counts[0] - counts[-1])
 	return counts.max()
 
 

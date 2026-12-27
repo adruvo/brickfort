@@ -55,15 +55,25 @@ func test_two_good_runs_without_a_key_open_a_door_too() -> void:
 	assert_int(SimJson.array_of(data["trail"]).size()).is_equal(Road.TRAIL)
 
 
+func test_every_win_is_a_key_whatever_it_was_about() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	_win(data, BEDROOM)
+	Road.walk(data, "bedroom", WaveTable.COUNT, 0, true)
+	assert_int(Road.keys(data)).is_equal(1)
+	Road.walk(data, "bedroom", WaveTable.COUNT, 1, true)
+	assert_int(Road.keys(data)).is_equal(2)
+
+
 func test_the_first_wins_open_one_thing_after_the_other() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	_win(data, BEDROOM)
 	assert_bool(Road.door_open(data, KITCHEN)).is_true()
 	assert_bool(Road.has_keepsake(data, BEDROOM)).is_false()
+	assert_int(MetaCatalog.open_rung(data, BEDROOM, true)).is_equal(0)
 	_win(data, KITCHEN)
 	assert_bool(Road.has_keepsake(data, BEDROOM)).is_true()
 	assert_bool(MetaCatalog.endless_open(data, BEDROOM, true)).is_false()
-	assert_int(MetaCatalog.open_rung(data, BEDROOM, true)).is_equal(0)
+	assert_int(MetaCatalog.open_rung(data, BEDROOM, true)).is_equal(1)
 	_win(data, BEDROOM)
 	assert_bool(MetaCatalog.endless_open(data, BEDROOM, true)).is_true()
 	assert_int(MetaCatalog.open_rung(data, BEDROOM, true)).is_equal(1)
@@ -181,8 +191,10 @@ func test_the_climb_goes_through_the_house_and_eases_after_a_loss() -> void:
 	for loss: int in 9:
 		Road.book(data, sim)
 	assert_int(NextStep._climb(data, true).rung).is_equal(1)
+	# A win halves the losses: the way back up is no jump into the next wall.
 	sim.phase = TdSim.Phase.WON
-	Road.book(data, sim)
+	for win: int in 4:
+		Road.book(data, sim)
 	assert_int(NextStep._climb(data, true).rung).is_equal(4)
 
 
@@ -198,11 +210,12 @@ func test_a_run_that_brought_nothing_is_followed_by_a_box() -> void:
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.PUZZLE)
 	Road.rest(data)
 	assert_int(NextStep.of(data, true).kind).is_not_equal(NextStep.Kind.PUZZLE)
-	# Then a promise and a climb take turns until something new comes.
+	# Steps are the way, every third time there is a promise beside it.
 	MetaProgress.record_endless(data, BEDROOM, 11, 1200, "x")
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.DEED)
-	data["dry"] = 2
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.CLIMB)
+	data["dry"] = 0
+	MetaProgress.add_record(data, "runs", 4)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.DEED)
 
 
 func test_a_box_is_a_rest_and_no_run() -> void:

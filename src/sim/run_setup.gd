@@ -12,6 +12,8 @@ var stickers: Array[int] = StickerCatalog.BASE.duplicate()
 var cards: bool = false
 ## The room was won once, so its first waves need not be the lessons any more.
 var knows_room: bool = false
+## It was at least begun before: the first waves are not the same ones again.
+var saw_room: bool = false
 ## Six toys have to be chosen before the first wave (TdKit).
 var picks_kit: bool = false
 ## Owned toys that stayed on the shelf when the kit was chosen.
@@ -48,6 +50,7 @@ func to_dict() -> Dictionary:
 		"stickers": stickers,
 		"cards": cards,
 		"knows_room": knows_room,
+		"saw_room": saw_room,
 		"picks_kit": picks_kit,
 		"shelf": shelf,
 		"keepsake": KeepsakeCatalog.IDS[keepsake] if KeepsakeCatalog.is_valid(keepsake) else "",
@@ -70,6 +73,7 @@ static func from_dict(data: Dictionary) -> RunSetup:
 	setup.picks_kit = is_same(data.get("picks_kit"), true)
 	setup.shelf = SimJson.int_list(data.get("shelf"), 0, ToyCatalog.COUNT - 1)
 	setup.knows_room = is_same(data.get("knows_room"), true)
+	setup.saw_room = is_same(data.get("saw_room"), true)
 	setup.keepsake = KeepsakeCatalog.index_of(str(data.get("keepsake", "")))
 	if setup.shapes.is_empty():
 		setup.shapes = BrickCatalog.BASE_SHAPES.duplicate()

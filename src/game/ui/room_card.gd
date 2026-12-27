@@ -80,6 +80,12 @@ func _ready() -> void:
 	if MetaProgress.is_golden(Save.data, id):
 		progress.text += "  -  " + tr("ROOMS_GOLD")
 		progress.add_theme_color_override("font_color", Palette.STAR)
+	elif MetaProgress.room_wins(Save.data, id) > 0:
+		# On the way to the golden window.
+		var waves: Dictionary[String, int] = {
+			"have": MetaProgress.room_waves(Save.data, id), "need": MetaProgress.STEADY
+		}
+		progress.text += "  -  " + tr("ROOMS_STEADY").format(waves)
 	var text: Label = _text
 	text.theme_type_variation = &"DimLabel"
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

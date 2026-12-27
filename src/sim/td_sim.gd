@@ -94,7 +94,7 @@ func _init(
 	if plan.rules().on(Rule.Kind.NO_WATER):
 		setup.toys[ToyCatalog.Toy.WATER] = false
 	if setup.cards:
-		plan.evening = Evening.deal(plan, run_seed, setup.knows_room)
+		plan.evening = Evening.deal(plan, run_seed, setup.knows_room, setup.saw_room)
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
 	_use_rules()

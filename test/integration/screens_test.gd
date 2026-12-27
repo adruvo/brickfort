@@ -276,10 +276,10 @@ func test_room_select_offers_the_endless_run_after_the_third_win() -> void:
 	if not Platform.entitlements.is_full_game():
 		return
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 3, "rung": 0}}
-	Save.data["profile"]["wins"] = Road.LADDER_WINS - 1
+	Save.data["profile"]["wins"] = Road.ENDLESS_WINS - 1
 	rooms.endless_button().pressed.emit()
 	assert_bool(rooms.endless).is_false()
-	Save.data["profile"]["wins"] = Road.LADDER_WINS
+	Save.data["profile"]["wins"] = Road.ENDLESS_WINS
 	rooms.endless_button().pressed.emit()
 	assert_bool(rooms.endless).is_true()
 	rooms.close()

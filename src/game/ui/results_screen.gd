@@ -101,7 +101,7 @@ func _ready() -> void:
 		var night: Dictionary[String, int] = {
 			"night": book.night,
 			"rooms": book.rooms,
-			"all": NightCatalog.rooms_of(book.night),
+			"all": book.rooms_all,
 			"waves": book.waves,
 		}
 		var which: String = "SHORT" if book.night == NightCatalog.SHORT_NIGHT else "NIGHT"

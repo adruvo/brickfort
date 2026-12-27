@@ -4,8 +4,8 @@ extends RefCounted
 ## with what goes along (docs/night.md).
 
 
-static func start(night_seed: int, night: int, setup: RunSetup) -> TdSim:
-	return TdSim.new(night_seed, setup, 0, 0, NightPlan.of(night_seed, night, 0))
+static func start(night_seed: int, night: int, setup: RunSetup, soft: int = 0) -> TdSim:
+	return TdSim.new(night_seed, setup, 0, 0, NightPlan.of(night_seed, night, 0, soft))
 
 
 static func plan_of(sim: TdSim) -> NightPlan:
@@ -33,7 +33,7 @@ static func doors(sim: TdSim) -> Array[int]:
 ## The room behind a door, as it will be when it is taken. The other one comes after it.
 static func behind(sim: TdSim, door: int = 0) -> NightPlan:
 	var plan: NightPlan = plan_of(sim)
-	var onward: NightPlan = NightPlan.of(plan.night_seed, plan.night, plan.leg + 1)
+	var onward: NightPlan = NightPlan.of(plan.night_seed, plan.night, plan.leg + 1, plan.soft)
 	var way: Array[int] = plan.route.duplicate()
 	way.insert(onward.leg, way.pop_at(onward.leg + clampi(door, 0, doors(sim).size() - 1)))
 	onward.take(way)

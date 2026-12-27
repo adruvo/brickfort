@@ -289,7 +289,7 @@ func test_a_finished_run_offers_its_statistics() -> void:
 
 func _open_all() -> void:
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
-	Save.data["profile"]["wins"] = Road.LADDER_WINS
+	Save.data["profile"]["wins"] = Road.ENDLESS_WINS
 
 
 func test_endless_run_is_booked_on_the_local_list_and_the_board() -> void:

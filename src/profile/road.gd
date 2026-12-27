@@ -1,17 +1,17 @@
 class_name Road
 extends RefCounted
-## The way through the house (docs/road.md). Every new thing done gives a key: the first win in a
-## room, a deed, the short night. A run that brought nothing new but got far leaves half a key, so
-## nobody is stuck. The keys open the doors, and never lock one again.
+## The way through the house (docs/road.md). Every win gives a key, whatever it was about, and a
+## lost run that got far half a one, so nobody is stuck. The keys open the doors for good.
 
 ## Keys for the door of every room, and for the short night.
 const DOORS: PackedInt32Array = [0, 1, 3, 5, 8]
 const NIGHT_KEYS: int = 4
-## A run past this many waves is worth half a key when it brought no whole one.
+## A lost run past this many waves is worth half a key.
 const HALF_FROM: int = 8
 ## Wins in any room until more ways to play open.
 const KEEPSAKE_WINS: int = 2
-const LADDER_WINS: int = 3
+const LADDER_WINS: int = 2
+const ENDLESS_WINS: int = 3
 ## Places kept to know where the player has just been, and how often in a row is enough.
 const TRAIL: int = 6
 const ENOUGH: int = 2
@@ -61,7 +61,7 @@ static func ladder_open(data: Dictionary) -> bool:
 
 
 static func endless_open(data: Dictionary) -> bool:
-	return MetaProgress.wins(data) >= LADDER_WINS or was_open(data, "endless")
+	return MetaProgress.wins(data) >= ENDLESS_WINS or was_open(data, "endless")
 
 
 ## After the bathroom, and with the keys for it.
@@ -91,18 +91,22 @@ static func has_half(data: Dictionary) -> bool:
 
 
 ## Books where a run was played and what it left. keys_before: what keys() said before the run.
-static func walk(data: Dictionary, place: String, waves: int, keys_before: int) -> void:
+static func walk(
+	data: Dictionary, place: String, waves: int, keys_before: int, won: bool = false
+) -> void:
 	_note(data, "trail", place, TRAIL)
-	if keys(data) == keys_before and waves >= HALF_FROM:
-		data["halves"] = halves(data) + 1
+	if keys(data) == keys_before and (won or waves >= HALF_FROM):
+		data["halves"] = halves(data) + (2 if won else 1)
 
 
-## Books the promise and the step of a run. Every lost climb makes the next one offered easier.
+## Books the goal of a run. Every lost climb makes the next one offered easier.
 static func book(data: Dictionary, sim: TdSim) -> void:
 	if DeedCatalog.is_valid(sim.plan.deed):
 		_note(data, "tried", DeedCatalog.IDS[sim.plan.deed], TRIED)
-	elif sim.rung > 0:
-		data["fell"] = 0 if sim.phase == TdSim.Phase.WON else fell(data) + 1
+	var reached: bool = sim.phase == TdSim.Phase.WON
+	if DeedCatalog.is_valid(sim.plan.deed):
+		reached = TdDeed.is_done(sim)
+	Falls.book(data, Falls.kind_of(sim), reached)
 
 
 ## A solved puzzle box is a stop on the way, too.
@@ -118,11 +122,6 @@ static func is_rested(data: Dictionary) -> bool:
 ## Runs in a row that brought nothing new. Then something else comes before the next one.
 static func dry(data: Dictionary) -> int:
 	return maxi(SimJson.int_of(data.get("dry")), 0)
-
-
-## Climbs lost since the last one that was won.
-static func fell(data: Dictionary) -> int:
-	return maxi(SimJson.int_of(data.get("fell")), 0)
 
 
 static func _note(data: Dictionary, list: String, word: String, most: int) -> void:

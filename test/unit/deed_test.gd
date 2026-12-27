@@ -14,6 +14,8 @@ func _sim(deed: int, wave: int = 1) -> TdSim:
 	plan.deed = deed
 	var sim: TdSim = TdSim.new(5, RunSetup.everything(), 0, 0, plan)
 	sim.wave = wave
+	# The promise is paid in advance.
+	assert_bool(sim.choose_sticker(0)).is_true()
 	return sim
 
 
@@ -98,9 +100,6 @@ func test_the_ways_are_read_from_the_rug() -> void:
 	var bedroom: TdSim = _sim(DEED.SHORT_WAY)
 	var ways: Array[int] = [bedroom.grid.path_length(0), bedroom.grid.path_length(1)]
 	assert_int(TdDeed.count(bedroom)).is_equal(ways.max())
-	var attic: TdSim = _sim(DEED.SCALES, 8)
-	var apart: int = absi(attic.grid.path_length(0) - attic.grid.path_length(1))
-	assert_int(TdDeed.count(attic)).is_equal(apart)
 	var kitchen: TdSim = _sim(DEED.DRY_FEET, 8)
 	kitchen.grid.belt.fill(RoomCatalog.Belt.NONE + 1)
 	ways = [kitchen.grid.path_length(0), kitchen.grid.path_length(1)]
@@ -111,7 +110,7 @@ func test_it_is_judged_when_a_wave_starts_and_only_from_its_wave_on() -> void:
 	var sim: TdSim = _sim(DEED.TUB)
 	sim.start_wave()
 	assert_int(sim.plan.deed_lost).is_equal(0)
-	var late: TdSim = _sim(DEED.SCALES, 3)
+	var late: TdSim = _sim(DEED.DRY_FEET, 3)
 	assert_bool(TdDeed.counts_now(late)).is_false()
 	assert_bool(TdDeed.would_break(late)).is_false()
 	var broken: TdSim = _sim(DEED.TUB)
@@ -195,6 +194,7 @@ func test_the_promises_about_toys_count_toys() -> void:
 	assert_int(TdDeed.count_toys(DEED.FOUR_KINDS, towers)).is_equal(4)
 	assert_int(TdDeed.count_toys(DEED.TWO_EACH, towers)).is_equal(4)
 	assert_int(TdDeed.count_toys(DEED.HALF_WOUND, towers)).is_equal(0)
+	assert_int(TdDeed.count_toys(DEED.OFF_DUTY, towers)).is_equal(4)
 	towers[0].level = ToyCatalog.MAX_LEVEL
 	assert_int(TdDeed.count_toys(DEED.HALF_WOUND, towers)).is_equal(1)
 	assert_int(TdDeed.count_toys(DEED.TWO_EACH, [])).is_equal(0)

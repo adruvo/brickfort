@@ -309,11 +309,15 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 		var did: bool = false
 		if sim.combat.towers.size() > 2 and rng.chance(NOVICE_UPGRADE_CHANCE):
 			var tower: TdTower = sim.combat.towers[rng.pick_index(sim.combat.towers.size())]
-			did = sim.upgrade_toy(tower.cell, rng.range_int(1, 2))
+			if TdBotDeed.may_wind(sim, tower):
+				did = sim.upgrade_toy(tower.cell, rng.range_int(1, 2))
 		if not did:
 			var choice: Array[int] = []
 			for toy: int in ToyCatalog.COUNT:
-				if sim.setup.allows_toy(toy) and sim.coins >= sim.toy_price(toy):
+				if not sim.setup.allows_toy(toy) or sim.coins < sim.toy_price(toy):
+					continue
+				# A new player reads the promise, too.
+				if TdBotDeed.toy_for(sim, toy) == toy:
 					choice.append(toy)
 			if choice.is_empty():
 				break

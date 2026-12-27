@@ -77,7 +77,8 @@ static func after_wave(game: Game, again: bool = false) -> bool:
 		if not again:
 			GameSfx.play(&"wagon", 0.0)
 		lines.append(_tr("TOAST_WAGON"))
-	elif TdMoves.soon(sim.plan, sim.wave):
+	elif TdMoves.soon(sim.plan, sim.wave) and MetaProgress.room_best_wave(Save.data, sim.room) == 0:
+		# In the first run of a room only: later the chalk on the rug says enough.
 		lines.append(_tr("TOAST_%s_SOON" % _ID[sim.room]))
 	if TdLift.gifts(sim) > 1:
 		lines.append(_tr("TOAST_FREE_LIFTS").format({"count": TdLift.gifts(sim)}))

@@ -14,7 +14,8 @@ extends RefCounted
 ##     puzzles: {id: 1 solved with a hint, 2 without}, achievements: [ids]; a run has "weekly"
 ## v7: a room has "losses" (normal runs lost since its last win), help_off: no gifts for them
 ## v8: opened: what was open before the doors had keys (Road), halves: half keys, trail: the places
-##     of the last runs, tried: the last deeds, fell: climbs lost in a row,
+##     of the last runs, tried: the last deeds,
+##     falls: goals lost by kind, fall_row: {kind, times} the last ones in a row (Falls),
 ##     dry: runs in a row that brought nothing new,
 ##     gifts: {waiting, line} (ToyGifts); a room can have "deeds": [ids]
 
@@ -42,7 +43,8 @@ static func defaults() -> Dictionary:
 		"halves": 0,
 		"trail": [],
 		"tried": [],
-		"fell": 0,
+		"falls": {},
+		"fall_row": {},
 		"dry": 0,
 		"gifts": {},
 	}
