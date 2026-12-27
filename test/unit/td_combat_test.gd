@@ -12,7 +12,7 @@ func before_test() -> void:
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
 	_combat = TdCombat.new(_enemies, _events, _grid)
-	_combat.adopt(RunMods.new(), RunStats.new())
+	_combat.adopt(RunRules.new(), RunStats.new())
 
 
 func _tower(toy: int, cell: Vector2i, level: int = 0) -> TdTower:
@@ -246,16 +246,10 @@ func test_boost_stud_and_stickers_change_damage_reach_and_rate() -> void:
 	tower.boosted = true
 	_combat.refresh()
 	assert_float(_combat.damage_of(tower)).is_equal_approx(base * ToyCatalog.BOOST_DAMAGE, 0.001)
-	_combat.mods.apply(StickerCatalog.Sticker.RUBBER_BAND)
-	_combat.mods.apply(StickerCatalog.Sticker.WIND_UP_KEY)
+	_combat.rules.add([[Rule.Kind.REACH, 0.5], [Rule.Kind.RATE, 2.0]])
 	_combat.refresh()
-	assert_float(_combat.reach_of(tower)).is_equal_approx(
-		ToyCatalog.reach(0, 0) + StickerCatalog.RUBBER_BAND_CELLS, 0.001
-	)
+	assert_float(_combat.reach_of(tower)).is_equal_approx(ToyCatalog.reach(0, 0) + 0.5, 0.001)
 	assert_int(_combat.cooldown_ticks(tower)).is_equal(roundi(float(ticks) / 2.0))
-	# The key runs down after its seconds.
-	_combat.wave_ticks = int(StickerCatalog.WIND_UP_SECONDS * 30.0)
-	assert_int(_combat.cooldown_ticks(tower)).is_equal(ticks)
 
 
 func test_tower_save_round_trip() -> void:

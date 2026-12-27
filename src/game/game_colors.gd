@@ -34,40 +34,6 @@ const TOYS: Array[Color] = [
 ]
 const INK: Color = Color("1a1719")
 const GOLD: Color = Color("f0c46a")
-## What a bug is made of: the bits that fly when it pops.
-const BUGS: Dictionary[int, Color] = {
-	EnemyCatalog.Kind.ANT: Color("4a1a10"),
-	EnemyCatalog.Kind.SPIDER: Color("3a3138"),
-	EnemyCatalog.Kind.BUNNY: Color("8d877d"),
-	EnemyCatalog.Kind.DUSTLING: Color("8d877d"),
-	EnemyCatalog.Kind.BEETLE: Color("1f4a46"),
-	EnemyCatalog.Kind.WASP: Color("c49433"),
-	EnemyCatalog.Kind.QUEEN: Color("5a1f1a"),
-	EnemyCatalog.Kind.ROACH: Color("7a4423"),
-	EnemyCatalog.Kind.FRUIT_FLY: Color("a06a2c"),
-	EnemyCatalog.Kind.SNAIL: Color("8f7f63"),
-	EnemyCatalog.Kind.ROACH_KING: Color("5a2c18"),
-	EnemyCatalog.Kind.SILVERFISH: Color("8d99a6"),
-	EnemyCatalog.Kind.WOODLOUSE: Color("5d6672"),
-	EnemyCatalog.Kind.CENTIPEDE: Color("8a3a20"),
-	EnemyCatalog.Kind.CENTI_PART: Color("8a3a20"),
-	EnemyCatalog.Kind.FIREFLY: Color("a9c84a"),
-	EnemyCatalog.Kind.LONGLEGS: Color("8f7f63"),
-	EnemyCatalog.Kind.STAG: Color("5a2a20"),
-	EnemyCatalog.Kind.EARWIG: Color("7a3a20"),
-	EnemyCatalog.Kind.CATERPILLAR: Color("66704a"),
-	EnemyCatalog.Kind.BUTTERFLY: Color("8a7355"),
-	EnemyCatalog.Kind.DUNG_BEETLE: Color("2f4468"),
-	EnemyCatalog.Kind.DRUMMER: Color("7a2620"),
-	EnemyCatalog.Kind.THIEF: Color("b2541c"),
-	EnemyCatalog.Kind.MOTH: Color("b7a57c"),
-	EnemyCatalog.Kind.MOLE: Color("5a4230"),
-	EnemyCatalog.Kind.LOCKSMITH: Color("39434c"),
-	EnemyCatalog.Kind.WEAVER: Color("6e4a2c"),
-	EnemyCatalog.Kind.TWIN: Color("9c2a1c"),
-	EnemyCatalog.Kind.LAMP_MOTH: Color("a87a32"),
-	EnemyCatalog.Kind.WOODWORM: Color("cbb891"),
-}
 
 
 static func stud(kind: int) -> Color:
@@ -87,4 +53,4 @@ static func brick(color_index: int) -> Color:
 
 ## Main color of a bug: its bits when it pops. A little brighter than the bug, they are small.
 static func bug(kind: int) -> Color:
-	return BUGS[kind].lightened(0.12)
+	return BugLooks.BITS[kind].lightened(0.12)

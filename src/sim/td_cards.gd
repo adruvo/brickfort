@@ -99,17 +99,14 @@ func shut(sim: TdSim, hole: int) -> bool:
 static func amount(sim: TdSim, card: WaveCard) -> int:
 	@warning_ignore("integer_division")
 	var many: int = card.many if card.shut < 0 else maxi(card.many / 2, mini(card.many, 1))
-	if sim.setup.keepsake == KeepsakeCatalog.Keepsake.KEY:
-		return many * KeepsakeCatalog.KEY_GIFTS
-	return many
+	return many * sim.rules.number(Rule.Kind.CARD_GIFTS)
 
 
 ## What a wave without a gift costs: only the skeleton key asks for it.
 static func fee(sim: TdSim) -> int:
-	if sim.setup.keepsake != KeepsakeCatalog.Keepsake.KEY:
-		return 0
 	var played: WaveCard = sim.plan.evening.card(sim.wave)
-	return KeepsakeCatalog.KEY_FEE if played == null or played.many == 0 else 0
+	var empty: bool = played == null or played.many == 0
+	return sim.rules.number(Rule.Kind.EMPTY_WAVE_FEE) if empty else 0
 
 
 ## Pays the gift of the wave that was cleared, or says that it was lost.

@@ -76,7 +76,7 @@ const CROWD: PackedFloat32Array = [
 	1.0, 0.0, 0.9, 0.0, 0.9, 0.0, 1.0, 0.9, 0.75, 0.65, 0.65, 0.65, 0.65
 ]
 ## The hard card of a choice: this much more health and this many times the gift.
-const HARD_HEALTH: float = 2.0
+const HARD: Array = [[Rule.Kind.BUG_HP, 2.0]]
 const HARD_GIFT: int = 3
 ## What each card gives. A crowd gives what the other card does not.
 const GIFTS: PackedInt32Array = [
@@ -102,6 +102,11 @@ const BRICKS: int = 1
 
 static func is_valid(card: int) -> bool:
 	return card >= 0 and card < COUNT
+
+
+## What a card changes in its wave (Rule).
+static func rules(card: int) -> Array:
+	return [[Rule.Kind.BUG_HP, HEALTH[card]]]
 
 
 static func is_guest(card: int) -> bool:

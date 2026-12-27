@@ -5,15 +5,15 @@ extends RefCounted
 
 enum Step {
 	NORMAL,
-	TOUGH,
+	NO_PLAIN_CARDS,
 	FRAGILE,
 	OPEN_DOORS,
 	THRIFT,
 	CHAMPIONS,
-	HURRY,
+	BOLD_GIFTS,
 	SHORT_OFFER,
 	EARLY_BOSS,
-	PRICES,
+	TWO_GUESTS,
 	TWO_BOSSES,
 }
 
@@ -24,16 +24,15 @@ const MAX: int = 10
 const FREE_MAX: int = 2
 ## Health of the bugs per step. The rules alone do not bite equally hard, this evens the
 ## steps out; the room select screen shows the number.
-const HP: PackedFloat32Array = [1.0, 1.08, 1.08, 1.18, 1.18, 1.22, 1.22, 1.3, 1.3, 1.3, 1.3]
+const HP: PackedFloat32Array = [1.0, 1.08, 1.08, 1.18, 1.18, 1.22, 1.3, 1.38, 1.38, 1.48, 1.48]
 ## How much of that extra health counts in a room. The rules bite harder in the bathroom,
 ## where the pipe shortens every maze, than in the bedroom.
-const ROOM_SHARE: PackedFloat32Array = [1.0, 0.95, 0.05, 0.6, 0.9]
+const ROOM_SHARE: PackedFloat32Array = [1.0, 0.95, 0.25, 0.2, 0.9]
 const FRAGILE_LIVES: int = 12
 const OPEN_DOORS_FROM: int = 3
 const THRIFT_BONUS: float = 0.7
 const CHAMPION_EVERY: int = 10
 const CHAMPION_HP: float = 3.0
-const HURRY_SPEED: float = 1.08
 const SHORT_OFFER_SIZE: int = 2
 ## With the short offer the last sticker choice is gone too.
 const SHORT_OFFER_LAST_STICKER: int = 14
@@ -42,13 +41,34 @@ const EARLY_BOSS_WAVE: int = 10
 ## knocks toys over. Below it the share for the twin in wave 20.
 const GUEST_BOSS_HP: PackedFloat32Array = [0.5, 0.2, 0.22, 0.26, 0.25]
 const TWIN_BOSS_HP: PackedFloat32Array = [0.9, 0.3, 0.65, 0.9, 0.6]
-const PRICES_MULT: float = 1.1
 ## Extra stars for a win per step.
 const STARS_PER_STEP: int = 2
+## What every step adds (Rule).
+const _RULES: Array[Array] = [
+	[],
+	[[Rule.Kind.ONLY_SPECIAL_CARDS, 1.0]],
+	[[Rule.Kind.MOST_LIVES, FRAGILE_LIVES]],
+	[[Rule.Kind.OPEN_DOORS_FROM, OPEN_DOORS_FROM], [Rule.Kind.NO_WARM_UP, 1.0]],
+	[[Rule.Kind.WAVE_COINS, THRIFT_BONUS]],
+	[[Rule.Kind.CHAMPION_EVERY, CHAMPION_EVERY]],
+	[[Rule.Kind.PLAIN_CARDS_GIVE_NOTHING, 1.0]],
+	[[Rule.Kind.OFFER, SHORT_OFFER_SIZE], [Rule.Kind.LAST_STICKER, SHORT_OFFER_LAST_STICKER]],
+	[[Rule.Kind.BOSS_IN_WAVE, EARLY_BOSS_WAVE]],
+	[[Rule.Kind.SECOND_GUEST, 1.0]],
+	[[Rule.Kind.TWO_BOSSES, 1.0]],
+]
 
 
 static func is_valid(rung: int) -> bool:
 	return rung >= 0 and rung <= MAX
+
+
+## The rules of a step and of all the steps below it.
+static func rules(rung: int, room: int) -> Array:
+	var result: Array = [[Rule.Kind.BUG_HP, hp_mult(rung, room)]]
+	for step: int in range(1, clampi(rung, 0, MAX) + 1):
+		result.append_array(_RULES[step])
+	return result
 
 
 static func hp_mult(rung: int, room: int) -> float:

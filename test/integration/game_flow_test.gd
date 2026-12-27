@@ -165,7 +165,7 @@ func test_wave_strip_shows_bugs_and_stickers() -> void:
 	# The rows of the table, without the cards of this seed.
 	game.sim.plan.evening = Evening.new()
 	game.sim.wave = 10
-	game.sim.stickers.append(StickerCatalog.Sticker.GLITTER)
+	game.sim.stickers.append(StickerCatalog.Sticker.DOMINO)
 	game.build.update_view()
 	assert_int(game.hud.strip.kind_count()).is_equal(3)
 	assert_int(game.hud.strip.sticker_count()).is_equal(1)
@@ -416,7 +416,7 @@ func test_hud_fits_portrait_and_landscape() -> void:
 func test_a_tap_on_a_sticker_or_bug_tells_what_it_does() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)
-	game.sim.stickers.append(StickerCatalog.Sticker.GOLD_STAR)
+	game.sim.stickers.append(StickerCatalog.Sticker.RULER)
 	game.build.update_view()
 	var badge: Node = game.hud.strip.find_children("*", "StickerBadge", true, false)[0]
 	assert_object(badge).is_instanceof(StickerBadge)
@@ -424,10 +424,10 @@ func test_a_tap_on_a_sticker_or_bug_tells_what_it_does() -> void:
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
 	badge.emit_signal(&"gui_input", press)
-	assert_str(game.hud.tip_key()).contains(tr("STICKER_GOLD_STAR_TEXT"))
+	assert_str(game.hud.tip_key()).contains(tr("STICKER_RULER_TEXT"))
 	# The next thing the player does has the lane again.
 	game.build.pick_piece(0)
-	assert_str(game.hud.tip_key()).not_contains(tr("STICKER_GOLD_STAR_TEXT"))
+	assert_str(game.hud.tip_key()).not_contains(tr("STICKER_RULER_TEXT"))
 
 
 func test_a_jittering_tap_turns_the_ghost_and_never_moves_it() -> void:

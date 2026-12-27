@@ -138,7 +138,7 @@ func test_fruit_flies_come_in_swarms_and_fly() -> void:
 
 func test_roach_king_knocks_toys_over_for_a_while() -> void:
 	var combat: TdCombat = TdCombat.new(_enemies, _events, _grid)
-	combat.adopt(RunMods.new(), RunStats.new())
+	combat.adopt(RunRules.new(), RunStats.new())
 	var towers: Array[TdTower] = []
 	for cell: Vector2i in [Vector2i(6, 3), Vector2i(1, 12)]:
 		var tower: TdTower = TdTower.new()

@@ -27,19 +27,6 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "toy_paint", "cost": GIFT, "full": true},
 	{"id": "stickers_e", "cost": 80, "full": true},
 ]
-const _TOY_UNLOCKS: Dictionary[int, String] = {
-	ToyCatalog.Toy.ROBOT: "toy_robot",
-	ToyCatalog.Toy.PLANE: "toy_plane",
-	ToyCatalog.Toy.TOP: "toy_top",
-	ToyCatalog.Toy.DRUM: "toy_drum",
-	ToyCatalog.Toy.JACK: "toy_jack",
-	ToyCatalog.Toy.CLAY: "toy_clay",
-	ToyCatalog.Toy.LENS: "toy_lens",
-	ToyCatalog.Toy.TRAIN: "toy_train",
-	ToyCatalog.Toy.PAINT: "toy_paint",
-	ToyCatalog.Toy.DOLL: "toy_doll",
-	ToyCatalog.Toy.FROG: "toy_frog",
-}
 const _STUD_UNLOCKS: Dictionary[String, int] = {
 	"stud_coin": BrickCatalog.Stud.COIN,
 	"stud_slow": BrickCatalog.Stud.SLOW,
@@ -83,8 +70,8 @@ static func text_key(id: String) -> String:
 ## The run setup for a profile. Full game items count only when the game is owned.
 static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 	var setup: RunSetup = RunSetup.new()
-	for toy: int in _TOY_UNLOCKS:
-		if _has(unlocked, _TOY_UNLOCKS[toy], full_game):
+	for toy: int in ToyFacts.UNLOCKS:
+		if _has(unlocked, ToyFacts.UNLOCKS[toy], full_game):
 			setup.toys[toy] = true
 	for id: String in _STUD_UNLOCKS:
 		if _has(unlocked, id, full_game):
@@ -99,12 +86,12 @@ static func setup_for(unlocked: Array, full_game: bool) -> RunSetup:
 
 ## The unlock that gives a toy, "" for the toys every profile has.
 static func unlock_of_toy(toy: int) -> String:
-	return _TOY_UNLOCKS.get(toy, "")
+	return ToyFacts.UNLOCKS.get(toy, "")
 
 
 ## The toy an unlock gives, -1 when it gives something else.
 static func toy_of(id: String) -> int:
-	var toy: Variant = _TOY_UNLOCKS.find_key(id)
+	var toy: Variant = ToyFacts.UNLOCKS.find_key(id)
 	return -1 if toy == null else int(str(toy))
 
 

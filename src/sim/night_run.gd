@@ -179,9 +179,8 @@ static func _carry_brick(sim: TdSim, after: TdSim) -> Array[TdTower]:
 static func _hand_on(sim: TdSim, after: TdSim) -> void:
 	after.lives = sim.lives + NightCatalog.LIVES
 	after.stickers = sim.stickers.duplicate()
-	after._blanket_used = sim._blanket_used
-	after._use_mods(RunMods.from_stickers(after.stickers))
-	after.combat.adopt(after.mods, sim.combat.stats)
+	after._use_rules()
+	after.combat.adopt(after.rules, sim.combat.stats)
 	after.enemies.kills = sim.enemies.kills
 	after.enemies.boss_kills = sim.enemies.boss_kills
 	after.coins_earned = sim.coins_earned

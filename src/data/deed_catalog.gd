@@ -127,8 +127,8 @@ static func marks(deed: int, stops: Array[Vector2i]) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if not is_valid(deed):
 		return cells
-	for index: int in TdGrid.SIZE:
-		var cell: Vector2i = TdGrid.cell_of(index)
+	for index: int in RugSize.SIZE:
+		var cell: Vector2i = RugSize.cell_of(index)
 		if bars_brick(deed, cell, stops):
 			cells.append(cell)
 	return cells

@@ -6,21 +6,6 @@ extends RefCounted
 
 ## A run has to get past this many waves.
 const FROM_WAVES: int = 5
-## What comes when nothing was refused: first the answers to the rooms ahead and the partners of
-## the toys everybody has, then whole pairs.
-const ORDER: Array[int] = [
-	ToyCatalog.Toy.TOP,
-	ToyCatalog.Toy.ROBOT,
-	ToyCatalog.Toy.PLANE,
-	ToyCatalog.Toy.JACK,
-	ToyCatalog.Toy.CLAY,
-	ToyCatalog.Toy.LENS,
-	ToyCatalog.Toy.FROG,
-	ToyCatalog.Toy.DRUM,
-	ToyCatalog.Toy.TRAIN,
-	ToyCatalog.Toy.DOLL,
-	ToyCatalog.Toy.PAINT,
-]
 ## A refused toy lets so many others go first.
 const BACK: int = 2
 
@@ -30,9 +15,9 @@ static func line(data: Dictionary, full_game: bool) -> Array[int]:
 	var order: Array[int] = []
 	for raw: Variant in SimJson.array_of(_state(data).get("line")):
 		var toy: int = ToyCatalog.IDS.find(str(raw))
-		if ORDER.has(toy) and not order.has(toy):
+		if ToyFacts.GIFT_ORDER.has(toy) and not order.has(toy):
 			order.append(toy)
-	for toy: int in ORDER:
+	for toy: int in ToyFacts.GIFT_ORDER:
 		if not order.has(toy):
 			order.append(toy)
 	return order.filter(func(toy: int) -> bool: return _is_missing(data, toy, full_game))

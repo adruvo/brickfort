@@ -9,7 +9,7 @@ func test_every_early_wave_of_every_room_has_a_carrier_for_all_its_luggage() -> 
 	for room: int in RoomCatalog.COUNT:
 		for wave: int in range(1, LuggageCatalog.LAST_WAVE + 1):
 			var sim: TdSim = _sim(room)
-			var things: Array[Vector2i] = LuggageCatalog.of_plan(sim.plan, wave)
+			var things: Array[Vector2i] = sim.plan.luggage(wave)
 			assert_array(things).is_not_empty()
 			var queue: SpawnQueue = SpawnQueue.new()
 			queue.fill(sim.plan.groups(wave), TdSim.TICKS_PER_SECOND)
@@ -36,12 +36,12 @@ func test_every_early_wave_of_every_room_has_a_carrier_for_all_its_luggage() -> 
 func test_puzzles_the_endless_run_and_the_upper_ladder_have_no_luggage() -> void:
 	var endless: WavePlan = WavePlan.create(0, 0)
 	endless.endless = true
-	assert_array(LuggageCatalog.of_plan(endless, 1)).is_empty()
+	assert_array(endless.luggage(1)).is_empty()
 	var puzzle: WavePlan = WavePlan.create(0, 0)
 	puzzle.puzzle_groups = [[ANT, 1, 1.0, 0.0, 0]]
-	assert_array(LuggageCatalog.of_plan(puzzle, 1)).is_empty()
+	assert_array(puzzle.luggage(1)).is_empty()
 	var climber: WavePlan = WavePlan.create(0, LadderCatalog.Step.OPEN_DOORS)
-	assert_array(LuggageCatalog.of_plan(climber, 1)).is_empty()
+	assert_array(climber.luggage(1)).is_empty()
 	assert_bool(TdFlick.allowed(puzzle)).is_false()
 	assert_bool(TdFlick.allowed(endless)).is_true()
 

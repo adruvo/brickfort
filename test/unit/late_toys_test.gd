@@ -10,7 +10,7 @@ var _grid: TdGrid
 var _events: TdEvents
 var _enemies: TdEnemies
 var _combat: TdCombat
-var _mods: RunMods
+var _rules: RunRules
 
 
 func before_test() -> void:
@@ -18,8 +18,8 @@ func before_test() -> void:
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
 	_combat = TdCombat.new(_enemies, _events, _grid)
-	_mods = RunMods.new()
-	_combat.adopt(_mods, RunStats.new())
+	_rules = RunRules.new()
+	_combat.adopt(_rules, RunStats.new())
 	_combat.start_wave()
 
 
@@ -62,7 +62,7 @@ func test_clay_lays_lumps_only_on_the_way_and_stops_at_its_number() -> void:
 func test_a_lump_holds_who_steps_in_and_is_used_up() -> void:
 	var lumps: TdLumps = _combat.lumps
 	var tower: TdTower = _tower(ToyCatalog.Toy.CLAY)
-	lumps.lay(TdGrid.index_of(Vector2i(5, 3)), tower, 20.0, 1.0)
+	lumps.lay(TdGrid.index_of(Vector2i(5, 3)), tower, 20.0)
 	var bug: int = _dummy(Vector2(5.5, 3.5))
 	var flyer: int = _enemies.spawn(EnemyCatalog.Kind.WASP, 5.5, 3.5, -1)
 	var healthy: float = _enemies.hp[flyer]
@@ -75,7 +75,7 @@ func test_a_lump_holds_who_steps_in_and_is_used_up() -> void:
 
 func test_cracker_clay_hurts_the_group_and_holds_nobody() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.CLAY, 2, B)
-	_combat.lumps.lay(TdGrid.index_of(Vector2i(5, 3)), tower, 50.0, 1.0)
+	_combat.lumps.lay(TdGrid.index_of(Vector2i(5, 3)), tower, 50.0)
 	var bug: int = _dummy(Vector2(5.5, 3.5))
 	var near: int = _dummy(Vector2(5.5, 4.4))
 	_combat.lumps.step(_enemies, _events)
@@ -149,31 +149,6 @@ func test_the_train_waits_for_bugs_and_rams_each_once() -> void:
 	assert_float(_enemies.push_left[bug]).is_greater(0.0)
 
 
-func test_the_blanket_saves_the_box_once() -> void:
-	var setup: RunSetup = RunSetup.everything()
-	var sim: TdSim = TdSim.new(4, setup)
-	sim.stickers.append(StickerCatalog.Sticker.BLANKET)
-	var loaded: TdSim = TdSim.from_dict(sim.to_dict())
-	loaded.lives = 1
-	var rescues: int = 0
-	loaded.start_wave()
-	while loaded.phase == TdSim.Phase.WAVE:
-		loaded.step()
-		for index: int in loaded.events.count():
-			rescues += 1 if loaded.events.kind_at(index) == TdEvents.Kind.RESCUE else 0
-		loaded.events.clear()
-	assert_int(rescues).is_equal(1)
-
-
-func test_coupon_makes_upgrades_cheaper() -> void:
-	var plain: TdSim = TdSim.new(4, RunSetup.everything())
-	var tower: TdTower = TdTower.new()
-	tower.toy = ToyCatalog.Toy.SOLDIER
-	var full: int = plain.upgrade_price(tower)
-	plain.mods.apply(StickerCatalog.Sticker.COUPON)
-	assert_int(plain.upgrade_price(tower)).is_less(full)
-
-
 func test_rate_and_damage_stickers_change_the_toys() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.SOLDIER, 2, A)
 	var twin: TdTower = _tower(ToyCatalog.Toy.SOLDIER, 0, 0, Vector2i(3, 7))
@@ -182,35 +157,22 @@ func test_rate_and_damage_stickers_change_the_toys() -> void:
 	var rate: float = tower.rate_mult
 	var damage: float = tower.damage_mult
 	for sticker: int in [StickerCatalog.Sticker.PARTY_HAT, StickerCatalog.Sticker.TWINS]:
-		_mods.apply(sticker)
+		_rules.add_sticker(sticker)
 	_combat.refresh()
-	assert_float(tower.rate_mult / rate).is_equal_approx(
-		StickerCatalog.PARTY_HAT_RATE * StickerCatalog.TWINS_RATE, 0.01
-	)
-	assert_float(twin.rate_mult).is_equal_approx(StickerCatalog.TWINS_RATE, 0.01)
-	_mods.apply(StickerCatalog.Sticker.SHINY_STUD)
+	assert_float(tower.rate_mult / rate).is_equal_approx(1.25 * 1.35, 0.01)
+	assert_float(twin.rate_mult).is_equal_approx(1.35, 0.01)
+	_rules.add_sticker(StickerCatalog.Sticker.SHINY_STUD)
 	_combat.refresh()
 	assert_float(tower.damage_mult).is_greater(damage)
 
 
-func test_snowball_hourglass_and_yarn() -> void:
-	var tower: TdTower = _tower(ToyCatalog.Toy.SOLDIER)
-	var before: float = _combat.damage_of(tower)
-	_mods.apply(StickerCatalog.Sticker.SNOWBALL)
-	for index: int in 10:
-		_enemies.damage(_dummy(Vector2(1.5, 1.5), ANT, 1.0), 10.0, true)
-	assert_float(_combat.damage_of(tower)).is_equal_approx(
-		before * (1.0 + 10.0 * StickerCatalog.SNOWBALL_STEP), 0.01
-	)
-	_mods.apply(StickerCatalog.Sticker.HOURGLASS)
+func test_yarn_hurts_who_is_held() -> void:
 	var far: int = _dummy(Vector2(0.5, 13.5))
-	_combat.wave_ticks = int(StickerCatalog.HOURGLASS_EVERY * 30.0) - 1
-	_combat.step()
-	assert_int(_enemies.stun_ticks[far]).is_greater(0)
-	_mods.apply(StickerCatalog.Sticker.YARN)
-	_enemies.mods = _mods
+	_enemies.stun(far, 1.0)
+	_rules.add_sticker(StickerCatalog.Sticker.YARN)
+	_enemies.rules = _rules
 	_enemies.damage(far, 10.0, true)
-	assert_float(_lost(far)).is_equal_approx(10.0 * StickerCatalog.YARN_MULT, 0.01)
+	assert_float(_lost(far)).is_equal_approx(10.0 * 2.0, 0.01)
 
 
 func test_late_puzzles_continue_the_catalog() -> void:

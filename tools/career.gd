@@ -96,7 +96,7 @@ func _note(sim: TdSim) -> String:
 func _start(data: Dictionary, full: bool, run_seed: int) -> RunStart:
 	var start: RunStart = RunStart.new()
 	var plan: WavePlan = WavePlan.create(_room, 0)
-	plan.gifts = HelpParcel.size(data, _room)
+	plan.gifts = MetaProgress.parcel(data, _room)
 	var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(data), full)
 	start.sim = TdSim.new(run_seed, setup, 0, 0, plan)
 	return start

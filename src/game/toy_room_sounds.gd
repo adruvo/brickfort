@@ -8,51 +8,15 @@ const SOFT: float = 0.16
 const NORMAL: float = 0.28
 const LOUD: float = 0.45
 
-## The sound a bug makes when it pops, by family.
+## The sound a bug makes when it pops, by BugLooks.Pop.
 const POPS: Array[StringName] = [
 	&"pop_pip", &"pop_tick", &"pop_puff", &"pop_crack", &"pop_buzz", &"pop_squish", &"pop_zip"
 ]
-const _PIP: int = 0
-const _TICK: int = 1
-const _PUFF: int = 2
-const _CRACK: int = 3
-const _BUZZ: int = 4
-const _SQUISH: int = 5
-const _ZIP: int = 6
-const _FAMILY: Dictionary[int, int] = {
-	EnemyCatalog.Kind.ANT: _PIP,
-	EnemyCatalog.Kind.QUEEN: _PIP,
-	EnemyCatalog.Kind.SPIDER: _TICK,
-	EnemyCatalog.Kind.LONGLEGS: _TICK,
-	EnemyCatalog.Kind.BUNNY: _PUFF,
-	EnemyCatalog.Kind.DUSTLING: _PUFF,
-	EnemyCatalog.Kind.BEETLE: _CRACK,
-	EnemyCatalog.Kind.ROACH: _CRACK,
-	EnemyCatalog.Kind.WOODLOUSE: _CRACK,
-	EnemyCatalog.Kind.EARWIG: _CRACK,
-	EnemyCatalog.Kind.WASP: _BUZZ,
-	EnemyCatalog.Kind.FRUIT_FLY: _BUZZ,
-	EnemyCatalog.Kind.FIREFLY: _BUZZ,
-	EnemyCatalog.Kind.BUTTERFLY: _BUZZ,
-	EnemyCatalog.Kind.SNAIL: _SQUISH,
-	EnemyCatalog.Kind.CATERPILLAR: _SQUISH,
-	EnemyCatalog.Kind.WOODWORM: _SQUISH,
-	EnemyCatalog.Kind.SILVERFISH: _ZIP,
-	EnemyCatalog.Kind.CENTI_PART: _ZIP,
-	EnemyCatalog.Kind.DRUMMER: _CRACK,
-	EnemyCatalog.Kind.THIEF: _CRACK,
-	EnemyCatalog.Kind.MOTH: _PUFF,
-	EnemyCatalog.Kind.MOLE: _SQUISH,
-	EnemyCatalog.Kind.LOCKSMITH: _CRACK,
-	EnemyCatalog.Kind.WEAVER: _TICK,
-	EnemyCatalog.Kind.TWIN: _CRACK,
-	EnemyCatalog.Kind.LAMP_MOTH: _PUFF,
-}
 
 
 ## The sound of a bug that pops.
 static func pop_of(kind: int) -> StringName:
-	return &"boss_pop" if EnemyCatalog.is_boss(kind) else POPS[_FAMILY.get(kind, _PIP)]
+	return &"boss_pop" if EnemyCatalog.is_boss(kind) else POPS[BugLooks.POPS.get(kind, 0)]
 
 
 ## The call of a boss when its wave starts.

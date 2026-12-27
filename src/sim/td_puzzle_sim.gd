@@ -25,7 +25,7 @@ func _init(def: PuzzleDef) -> void:
 	allowed.stickers.clear()
 	super(def.floor_seed, allowed, def.room, 0, box)
 	grid.open_entries = def.entries_used()
-	def.build(grid)
+	lay(def, grid)
 	stock.resize(ToyCatalog.COUNT)
 	_columns.resize(ToyCatalog.COUNT)
 	for entry: Vector2i in def.toys:
@@ -198,3 +198,13 @@ func _roll_bricks() -> void:
 
 func _earn(_amount: int) -> void:
 	pass
+
+
+## Puts the glued bricks of the map on the floor.
+static func lay(def: PuzzleDef, on: TdGrid) -> void:
+	for y: int in mini(def.map.size(), TdGrid.HEIGHT):
+		for x: int in mini(def.map[y].length(), TdGrid.WIDTH):
+			var letter: String = def.map[y][x]
+			var color: int = PuzzleDef.color_of(letter)
+			if color >= 0:
+				on.place([Vector2i(x, y)], color, 0, PuzzleDef.stud_of(letter))

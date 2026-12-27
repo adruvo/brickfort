@@ -40,7 +40,7 @@ func test_list_bucket_and_marble_bend_the_run() -> void:
 
 func test_the_photograph_gives_two_stickers_and_few_lives() -> void:
 	var sim: TdSim = _sim(7, KeepsakeCatalog.Keepsake.PHOTO)
-	assert_int(sim.lives).is_equal(KeepsakeCatalog.PHOTO_LIVES)
+	assert_int(sim.lives).is_equal(6)
 	sim.sticker_offer = [0, 1, 2]
 	assert_bool(sim.choose_sticker(1)).is_true()
 	assert_bool(sim.needs_sticker()).is_true()
@@ -51,11 +51,11 @@ func test_the_photograph_gives_two_stickers_and_few_lives() -> void:
 
 func test_the_second_win_gives_the_keepsakes_and_a_win_with_it_a_star() -> void:
 	var data: Dictionary = {}
-	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
+	assert_bool(Road.has_keepsake(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
 	MetaProgress.record_run(data, WaveTable.COUNT, true, 9, 100, RoomCatalog.Room.KITCHEN)
-	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
+	assert_bool(Road.has_keepsake(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
 	MetaProgress.record_run(data, WaveTable.COUNT, true, 9, 100, RoomCatalog.Room.BEDROOM)
-	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_true()
+	assert_bool(Road.has_keepsake(data, KeepsakeCatalog.Keepsake.LIST)).is_true()
 	var room: int = RoomCatalog.Room.KITCHEN
 	MetaProgress.mark_keepsake(data, room, KeepsakeCatalog.Keepsake.LIST)
 	# Later runs keep the mark.

@@ -91,9 +91,9 @@ func _add_weekly(now: int) -> void:
 func _add_night() -> void:
 	var data: Dictionary = Save.data
 	var full_game: bool = Platform.entitlements.is_full_game()
-	var long: bool = NightCatalog.is_open(data, full_game)
+	var long: bool = NightBook.is_open(data, full_game)
 	var short: bool = Road.short_night_open(data, full_game) and not long
-	var night: int = NightCatalog.SHORT_NIGHT if short else NightCatalog.next(data)
+	var night: int = NightCatalog.SHORT_NIGHT if short else NightBook.next(data)
 	var values: Dictionary[String, int] = {
 		"most": NightCatalog.pack_of(night),
 		"night": night,
@@ -116,7 +116,7 @@ func _add_night() -> void:
 		data, NightCatalog.SHORT_RECORD if short else NightCatalog.RECORD
 	)
 	values["all"] = values["rooms"]
-	values["rooms"] = held if short else NightCatalog.rooms_in_next(data)
+	values["rooms"] = held if short else NightBook.rooms_in_next(data)
 	var best: String = tr("NIGHT_SHORT_BEST" if short else "NIGHT_BEST").format(values)
 	_finish_card(column, night_button, "Night", best if held > 0 else "")
 	var mode: RunRequest.Mode = RunRequest.Mode.SHORT_NIGHT if short else RunRequest.Mode.NIGHT

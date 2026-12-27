@@ -28,7 +28,7 @@ func test_goal_suggests_an_unused_toy_and_an_untaken_sticker() -> void:
 	assert_bool(sim.setup.allows_toy(goal.toy)).is_true()
 	assert_bool(ToyCatalog.is_support(goal.toy)).is_false()
 	assert_bool(sim.setup.stickers.has(goal.sticker)).is_true()
-	assert_bool(sim.mods.has(goal.sticker)).is_false()
+	assert_bool(sim.stickers.has(goal.sticker)).is_false()
 
 
 func test_with_every_toy_used_the_weakest_one_is_suggested() -> void:

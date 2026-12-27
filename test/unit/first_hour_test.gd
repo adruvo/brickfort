@@ -20,20 +20,20 @@ func _plain(key: String) -> String:
 
 func test_every_lost_run_adds_a_gift_until_the_first_win() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
-	assert_int(HelpParcel.size(data, BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(0)
 	for gifts: int in range(1, HelpParcel.MAX + 2):
 		_lose(data, 1)
-		assert_int(HelpParcel.size(data, BEDROOM)).is_equal(mini(gifts, HelpParcel.MAX))
-	assert_int(HelpParcel.size(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
+		assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(mini(gifts, HelpParcel.MAX))
+	assert_int(MetaProgress.parcel(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
 	MetaProgress.set_help_off(data, true)
-	assert_int(HelpParcel.size(data, BEDROOM)).is_equal(0)
-	assert_int(HelpParcel.waiting(data, BEDROOM)).is_equal(HelpParcel.MAX)
+	assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.parcel_waiting(data, BEDROOM)).is_equal(HelpParcel.MAX)
 	MetaProgress.set_help_off(data, false)
 	MetaProgress.record_run(data, 20, true, 5, 2000, BEDROOM, 0)
-	assert_int(HelpParcel.size(data, BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(0)
 	# A lost run after the win brings nothing back.
 	_lose(data, 2)
-	assert_int(HelpParcel.size(data, BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(0)
 
 
 func test_a_lost_daily_run_is_not_a_lost_try() -> void:

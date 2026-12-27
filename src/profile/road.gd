@@ -214,3 +214,10 @@ static func next_deed(data: Dictionary, full_game: bool) -> int:
 ## Deeds wait in every room that was won.
 static func deeds_open(data: Dictionary, room: int, full_game: bool) -> bool:
 	return MetaProgress.room_wins(data, room) > 0 and MetaCatalog.room_open(data, room, full_game)
+
+
+## Did the player find this keepsake, in the room that gives it?
+static func has_keepsake(data: Dictionary, keepsake: int) -> bool:
+	if not KeepsakeCatalog.is_valid(keepsake) or not keepsakes_open(data):
+		return false
+	return MetaProgress.room_wins(data, KeepsakeCatalog.room_of(keepsake)) > 0

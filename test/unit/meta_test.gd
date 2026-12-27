@@ -25,7 +25,7 @@ func test_unlocks_widen_the_setup_and_full_items_need_the_full_game() -> void:
 	assert_bool(full.toys.has(false)).is_false()
 	assert_int(full.toys.size()).is_equal(ToyCatalog.COUNT)
 	assert_int(full.shapes.size()).is_equal(BrickCatalog.SHAPE_COUNT)
-	assert_int(full.stickers.size()).is_equal(StickerCatalog.COUNT)
+	assert_int(full.stickers.size()).is_equal(StickerCatalog.all().size())
 	assert_int(full.studs.size()).is_equal(3)
 
 

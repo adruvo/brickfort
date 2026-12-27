@@ -288,14 +288,8 @@ func _play_events() -> void:
 				GameSfx.play(&"pipe", 0.15)
 			TdEvents.Kind.CHARGE:
 				GameSfx.play(&"stomp", 0.0)
-			TdEvents.Kind.RESCUE:
-				GameSfx.play(&"win", 0.0)
-				var left: int = int(events.value(index, 0))
-				hud.banner(tr("RESCUE_SHOUT").format({"lives": left}), 3.5)
 			TdEvents.Kind.UNPACKED:
 				GameSfx.play(ToyRoomSounds.load_of(int(events.value(index, 0))), 0.05)
-			TdEvents.Kind.GUARDED:
-				GameSfx.play(&"bark")
 			TdEvents.Kind.GULP:
 				GameSfx.play(&"gulp", 0.1)
 			TdEvents.Kind.KICK:
@@ -446,7 +440,7 @@ func _finish() -> void:
 		Platform.backend.submit_score(book.board, book.score)
 	Platform.backend.add_stat_int(GameConfig.STAT_RUNS, 1)
 	Platform.backend.add_stat_int(GameConfig.STAT_WAVES, sim.waves_cleared)
-	AchievementBook.sync(Save.data, Platform.backend)
+	AchievementSync.send(Save.data, Platform.backend)
 	Platform.backend.store_stats()
 	Save.save_game()
 	_end_run(book.won, _show_end.bind(book))
@@ -514,7 +508,7 @@ func _finish_puzzle() -> void:
 	var stars: int = MetaProgress.record_puzzle(Save.data, id, puzzle.hints_used > 0)
 	Road.rest(Save.data)
 	var fresh: PackedStringArray = AchievementBook.collect(Save.data)
-	AchievementBook.sync(Save.data, Platform.backend)
+	AchievementSync.send(Save.data, Platform.backend)
 	Save.save_game()
 	GameSfx.play(&"win", 0.0)
 	var done: PuzzleDoneScreen = PuzzleDoneScreen.create(

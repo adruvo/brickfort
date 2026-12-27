@@ -446,3 +446,15 @@ static func _set_profile(data: Dictionary, key: String, value: int) -> void:
 	var profile: Dictionary = SimJson.dict_of(data.get("profile")).duplicate()
 	profile[key] = value
 	data["profile"] = profile
+
+
+## Gifts of Teddy's parcel (HelpParcel) in the next normal run in the room on step 0 of the ladder.
+static func parcel(data: Dictionary, room: int) -> int:
+	return 0 if help_off(data) else parcel_waiting(data, room)
+
+
+## Gifts that lie ready for the room, also while the player wants none.
+static func parcel_waiting(data: Dictionary, room: int) -> int:
+	if room_wins(data, room) > 0:
+		return 0
+	return clampi(room_losses(data, room), 0, HelpParcel.MAX)

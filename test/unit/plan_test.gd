@@ -127,20 +127,20 @@ func test_every_twist_changes_its_number() -> void:
 	assert_int(giants.enemy_count(4)).is_less(normal.plan.enemy_count(4))
 	assert_int(giants.bounty_mult()).is_equal(2)
 	assert_float(_weekly([TwistCatalog.Twist.RUSH]).plan.speed_scale(1)).is_equal(1.2)
-	assert_int(_weekly([TwistCatalog.Twist.GLASS]).lives).is_equal(TwistCatalog.GLASS_LIVES)
+	assert_int(_weekly([TwistCatalog.Twist.GLASS]).lives).is_equal(5)
 	assert_float(_weekly([TwistCatalog.Twist.THRIFT]).plan.clear_bonus(5)).is_equal(
-		normal.plan.clear_bonus(5) * TwistCatalog.THRIFT_BONUS
+		normal.plan.clear_bonus(5) * 0.5
 	)
 	var dry: TdSim = _weekly([TwistCatalog.Twist.DRY])
 	assert_bool(dry.setup.allows_toy(ToyCatalog.Toy.WATER)).is_false()
 	assert_int(_weekly([TwistCatalog.Twist.CHAMPIONS]).plan.champion_every()).is_equal(8)
 	assert_int(_weekly([TwistCatalog.Twist.BRICK_RAIN]).plan.bricks_after(3)).is_equal(2)
-	assert_int(_weekly([TwistCatalog.Twist.RICH]).coins).is_equal(TwistCatalog.RICH_COINS)
+	assert_int(_weekly([TwistCatalog.Twist.RICH]).coins).is_equal(450)
 	assert_bool(_weekly([TwistCatalog.Twist.STICKERS]).plan.gives_sticker(4)).is_true()
 	assert_int(_weekly([TwistCatalog.Twist.SALE]).toy_price(0)).is_less(normal.toy_price(0))
 	var far: TdSim = _weekly([TwistCatalog.Twist.LONG_ARMS])
-	assert_float(far.mods.extra_reach).is_equal(TwistCatalog.LONG_ARMS_CELLS)
-	assert_float(normal.mods.extra_reach).is_equal(0.0)
+	assert_float(far.rules.of(Rule.Kind.REACH)).is_equal_approx(0.7, 0.001)
+	assert_float(normal.rules.of(Rule.Kind.REACH)).is_equal(0.0)
 
 
 func test_weekly_rules_survive_a_restart() -> void:

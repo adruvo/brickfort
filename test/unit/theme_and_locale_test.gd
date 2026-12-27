@@ -175,7 +175,7 @@ func test_catalog_built_keys_are_translated() -> void:
 	for id: String in MetaCatalog.ids():
 		assert_bool(keys.has(MetaCatalog.name_key(id))).override_failure_message(id).is_true()
 		assert_bool(keys.has(MetaCatalog.text_key(id))).override_failure_message(id).is_true()
-	for sticker: int in StickerCatalog.COUNT:
+	for sticker: int in StickerCatalog.all():
 		var name_key: String = StickerCatalog.name_key(sticker)
 		assert_bool(keys.has(name_key)).override_failure_message(name_key).is_true()
 		assert_bool(keys.has(StickerCatalog.text_key(sticker))).is_true()

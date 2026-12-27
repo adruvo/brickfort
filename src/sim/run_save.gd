@@ -18,8 +18,6 @@ static func to_dict(sim: TdSim) -> Dictionary:
 		"room": RoomCatalog.IDS[sim.room],
 		"rung": sim.rung,
 		"plan": sim.plan.to_dict(),
-		"tag_used": sim._tag_used,
-		"blanket_used": sim._blanket_used,
 		"picked_one": sim._picked_one,
 		"cards": sim.cards.to_dict(sim),
 		"stats": sim.combat.stats.to_dict(),
@@ -67,8 +65,6 @@ static func load(data: Dictionary) -> TdSim:
 	sim._lay_floor()
 	if not TdRug.load_dict(sim.grid, SimJson.dict_of(data.get("grid"))):
 		return null
-	sim._tag_used = is_same(data.get("tag_used"), true)
-	sim._blanket_used = is_same(data.get("blanket_used"), true)
 	sim._picked_one = is_same(data.get("picked_one"), true)
 	sim.rng.set_state(SimJson.int_of(data.get("rng")))
 	sim.coins = maxi(SimJson.int_of(data.get("coins")), 0)
@@ -89,11 +85,16 @@ static func load(data: Dictionary) -> TdSim:
 		sim.brick_offer.append(BrickPiece.from_dict(SimJson.dict_of(raw)))
 	if sim.brick_picks > 0 and (sim.brick_offer.is_empty() or not sim.loose.is_empty()):
 		sim._roll_bricks()
-	sim.sticker_offer = SimJson.int_list(data.get("sticker_offer"), 0, StickerCatalog.COUNT - 1)
+	for sticker: int in SimJson.int_list(data.get("sticker_offer"), 0, StickerCatalog.COUNT - 1):
+		if not StickerCatalog.RETIRED.has(sticker):
+			sim.sticker_offer.append(sticker)
 	for sticker: int in SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1):
-		sim.stickers.append(sticker)
-	sim._use_mods(RunMods.from_stickers(sim.stickers))
-	sim.combat.adopt(sim.mods, RunStats.from_dict(SimJson.dict_of(data.get("stats"))))
+		if StickerCatalog.RETIRED.has(sticker):
+			sim.coins += StickerCatalog.RETIRED_COINS
+		else:
+			sim.stickers.append(sticker)
+	sim._use_rules()
+	sim.combat.adopt(sim.rules, RunStats.from_dict(SimJson.dict_of(data.get("stats"))))
 	for raw: Variant in SimJson.array_of(data.get("towers")):
 		var tower: TdTower = TdTower.from_dict(SimJson.dict_of(raw))
 		var fits: bool = ToyCatalog.is_valid(tower.toy) and sim.grid.is_brick(tower.cell)

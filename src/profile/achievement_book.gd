@@ -27,14 +27,3 @@ static func count(data: Dictionary) -> int:
 	for id: String in AchievementCatalog.ids():
 		total += 1 if has(data, id) else 0
 	return total
-
-
-## Unlocks on the platform what the profile has and the platform does not know yet.
-static func sync(data: Dictionary, backend: PlatformBackend) -> void:
-	var changed: bool = false
-	for id: String in AchievementCatalog.ids():
-		var api_name: String = AchievementCatalog.api_name(id)
-		if has(data, id) and not backend.is_achievement_unlocked(api_name):
-			changed = backend.unlock_achievement(api_name) or changed
-	if changed:
-		backend.store_stats()

@@ -64,7 +64,7 @@ static func _damage_of(stats: RunStats, kind: int) -> int:
 static func _sticker_to_try(sim: TdSim) -> int:
 	var left: Array[int] = []
 	for id: int in sim.setup.stickers:
-		if not sim.mods.has(id):
+		if not sim.stickers.has(id):
 			left.append(id)
 	if left.is_empty():
 		return -1

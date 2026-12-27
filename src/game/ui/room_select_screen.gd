@@ -351,7 +351,7 @@ func _refresh() -> void:
 
 ## Teddy's parcel lies here while the room was lost and never won.
 func _refresh_parcel() -> void:
-	var gifts: int = HelpParcel.waiting(Save.data, room)
+	var gifts: int = MetaProgress.parcel_waiting(Save.data, room)
 	_parcel.visible = gifts > 0 and rung == 0
 	var key: String = "PARCEL_CLOSED" if MetaProgress.help_off(Save.data) else "PARCEL_OPEN"
 	_parcel.text = tr(key).format({"gifts": HelpParcel.line(gifts, tr)})

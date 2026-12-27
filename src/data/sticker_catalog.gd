@@ -100,137 +100,130 @@ const IDS: PackedStringArray = [
 	"sore_feet",
 	"swap_box",
 ]
-## Stickers every profile starts with. The rest come from the five sticker sheets.
-const BASE: Array[int] = [
+## Stickers up to 0.24.0 that only made everything stronger and asked for nothing. Nobody gets them
+## any more. Their places stay, because a saved run names its stickers by number.
+const RETIRED: Array[int] = [
 	Sticker.GOLD_STAR,
 	Sticker.SHARP_PENCIL,
 	Sticker.RUBBER_BAND,
 	Sticker.WIND_UP_KEY,
+	Sticker.STICKY_TAPE,
 	Sticker.BAND_AID,
+	Sticker.BIG_MARBLES,
+	Sticker.BUBBLE_GUM,
+	Sticker.GLITTER,
+	Sticker.PRICE_TAG,
+	Sticker.GUARD_DOG,
+	Sticker.BLANKET,
+	Sticker.COUPON,
+	Sticker.HOURGLASS,
+	Sticker.SNOWBALL,
+]
+## What a saved run gets for each of them.
+const RETIRED_COINS: int = 60
+## Stickers every profile starts with. The rest come from the five sticker sheets.
+const BASE: Array[int] = [
 	Sticker.SPARE_BRICKS,
 	Sticker.RED_CRAYON,
 	Sticker.BLUE_CRAYON,
 	Sticker.YELLOW_CRAYON,
-]
-const SHEET_A: Array[int] = [
-	Sticker.STICKY_TAPE,
-	Sticker.PIGGY_BANK,
-	Sticker.BIG_MARBLES,
 	Sticker.DOMINO,
 	Sticker.LONE_KNIGHT,
-	Sticker.BLANKET,
-	Sticker.COUPON,
-]
-const SHEET_B: Array[int] = [
-	Sticker.BUBBLE_GUM,
-	Sticker.GLITTER,
-	Sticker.PRICE_TAG,
-	Sticker.WET_PAINT,
 	Sticker.JAM_JAR,
-	Sticker.GUARD_DOG,
 	Sticker.TWINS,
 ]
-const SHEET_C: Array[int] = [
-	Sticker.FIRECRACKER,
+const SHEET_A: Array[int] = [
+	Sticker.PIGGY_BANK,
 	Sticker.NIGHT_LIGHT,
-	Sticker.FLY_PAPER,
-	Sticker.CAN_OPENER,
-	Sticker.MOVING_BOX,
 	Sticker.TREASURE_MAP,
 	Sticker.PARTY_HAT,
 ]
+const SHEET_B: Array[int] = [
+	Sticker.WET_PAINT,
+	Sticker.SKIRTING,
+	Sticker.FAVOURITE,
+	Sticker.SWAP_BOX,
+]
+const SHEET_C: Array[int] = [
+	Sticker.FIRECRACKER,
+	Sticker.FLY_PAPER,
+	Sticker.CAN_OPENER,
+	Sticker.MOVING_BOX,
+]
 const SHEET_D: Array[int] = [
 	Sticker.RULER,
-	Sticker.HOURGLASS,
-	Sticker.SNOWBALL,
 	Sticker.SHINY_STUD,
 	Sticker.YARN,
 	Sticker.GREEN_CRAYON,
 ]
-
 const SHEET_E: Array[int] = [
-	Sticker.SKIRTING,
 	Sticker.RAINBOW,
 	Sticker.BROOM,
 	Sticker.SCRAPED_KNEE,
 	Sticker.SLINGSHOT,
 	Sticker.ALBUM,
-	Sticker.FAVOURITE,
 	Sticker.SORE_FEET,
-	Sticker.SWAP_BOX,
 ]
 
-# The numbers of the rules.
-const GOLD_STAR_EVERY: int = 10
-const GOLD_STAR_COINS: int = 10
-const SHARP_PENCIL_MULT: float = 2.0
-const RUBBER_BAND_CELLS: float = 0.5
-const WIND_UP_SECONDS: float = 8.0
-const WIND_UP_RATE: float = 2.0
-const STICKY_TAPE_MULT: float = 3.0
-const PIGGY_BANK_SHARE: float = 0.1
+# What the conditions of the rules mean (Rule.When).
+const DOMINO_NEIGHBOURS: int = 2
+const NIGHT_LIGHT_CELLS: float = 4.0
+## Every step of the shortest way beyond this one counts.
+const RULER_FROM: int = 25
+const RAINBOW_COLORS: int = 4
+const SORE_FEET_SECONDS: float = 20.0
+## The broom: this many bugs left in a wave are the last ones.
+const BROOM_BUGS: int = 6
 const PIGGY_BANK_MAX: int = 40
-const BAND_AID_LIVES: int = 2
-const BIG_MARBLES_MULT: float = 1.6
-const BUBBLE_GUM_EVERY: int = 5
-const BUBBLE_GUM_KEEP: float = 0.5
-const GLITTER_EVERY: int = 6
-const GLITTER_MULT: float = 3.0
-const PRICE_TAG_MULT: float = 0.5
-const SPARE_BRICKS_PICKS: int = 2
-const JAM_JAR_EVERY: int = 3
-const FIRECRACKER_EVERY: int = 8
 const FIRECRACKER_RADIUS: float = 1.3
 const FIRECRACKER_SHARE: float = 0.8
-const DOMINO_NEIGHBOURS: int = 2
-const DOMINO_MULT: float = 1.25
-const LONE_KNIGHT_MULT: float = 1.6
-const WET_PAINT_MULT: float = 1.3
-const NIGHT_LIGHT_CELLS: float = 4.0
-const NIGHT_LIGHT_RATE: float = 1.6
-const FLY_PAPER_KEEP: float = 0.85
-const TREASURE_MAP_COINS: int = 1
-const RED_CRAYON_MULT: float = 1.5
-const BLUE_CRAYON_CELLS: float = 1.0
-const YELLOW_CRAYON_RATE: float = 1.4
 const GREEN_CRAYON_KEEP: float = 0.65
 const GREEN_CRAYON_TICKS: int = 30
-const BLANKET_LIVES: int = 5
-const COUPON_MULT: float = 0.8
-## Every step of the shortest way beyond RULER_FROM adds this much damage.
-const RULER_FROM: int = 25
-const RULER_STEP: float = 0.01
-const RULER_MAX: float = 0.4
-const HOURGLASS_EVERY: float = 15.0
-const HOURGLASS_SECONDS: float = 1.5
-const TWINS_RATE: float = 1.35
-## The snowball is the sticker for crowds: it fills up in a wave of many small bugs.
-const SNOWBALL_STEP: float = 0.01
-const SNOWBALL_MAX: float = 0.35
-const SHINY_STUD_DAMAGE: float = 2.2
-const YARN_MULT: float = 2.0
-const PARTY_HAT_RATE: float = 1.25
-const SKIRTING_MULT: float = 1.6
-const RAINBOW_COLORS: int = 4
-const RAINBOW_MULT: float = 1.4
-## The broom: this many bugs left in a wave walk at this share of their speed.
-const BROOM_BUGS: int = 6
-const BROOM_KEEP: float = 0.5
-const KNEE_STEP: float = 0.03
-const KNEE_MAX: float = 0.45
-## The slingshot is the sticker for big bugs: bosses and champions, and the wide ones.
-const SLINGSHOT_MULT: float = 2.0
-const SLINGSHOT_WIDE_MULT: float = 1.5
-const ALBUM_STEP: float = 0.05
-const FAVOURITE_RATE: float = 2.0
-const SORE_FEET_SECONDS: float = 20.0
-const SORE_FEET_MULT: float = 1.4
-const SWAP_BOX_COINS: int = 45
-## Brick color of each crayon, an index into GameColors.BRICKS.
-const RED_BRICK: int = 0
-const YELLOW_BRICK: int = 1
-const BLUE_BRICK: int = 2
-const GREEN_BRICK: int = 3
+## What each of them does (Rule).
+const _RULES: Dictionary[int, Array] = {
+	Sticker.SPARE_BRICKS: [[Rule.Kind.BRICKS, 2.0]],
+	Sticker.RED_CRAYON: [[Rule.Kind.DAMAGE, 1.5, Rule.When.ON_RED]],
+	Sticker.BLUE_CRAYON: [[Rule.Kind.REACH, 1.0, Rule.When.ON_BLUE]],
+	Sticker.YELLOW_CRAYON: [[Rule.Kind.RATE, 1.4, Rule.When.ON_YELLOW]],
+	Sticker.GREEN_CRAYON: [[Rule.Kind.CHILL, 1.0, Rule.When.ON_GREEN]],
+	Sticker.DOMINO: [[Rule.Kind.DAMAGE, 1.25, Rule.When.BESIDE_TWO]],
+	Sticker.LONE_KNIGHT: [[Rule.Kind.DAMAGE, 1.6, Rule.When.ALONE]],
+	Sticker.TWINS: [[Rule.Kind.RATE, 1.35, Rule.When.BESIDE_ITS_TWIN]],
+	Sticker.NIGHT_LIGHT: [[Rule.Kind.RATE, 1.6, Rule.When.NEAR_THE_BOX]],
+	Sticker.PARTY_HAT: [[Rule.Kind.RATE, 1.25, Rule.When.FULLY_WOUND]],
+	Sticker.SKIRTING: [[Rule.Kind.DAMAGE, 1.6, Rule.When.AT_THE_EDGE]],
+	Sticker.FAVOURITE: [[Rule.Kind.RATE, 2.0, Rule.When.THE_OLDEST]],
+	Sticker.RAINBOW: [[Rule.Kind.DAMAGE, 1.4, Rule.When.AMONG_COLORS]],
+	Sticker.SHINY_STUD: [[Rule.Kind.DAMAGE, 1.63, Rule.When.ON_BRASS]],
+	Sticker.RULER: [[Rule.Kind.DAMAGE, 1.01, Rule.When.PER_LONG_STEP]],
+	Sticker.SCRAPED_KNEE: [[Rule.Kind.DAMAGE, 1.03, Rule.When.PER_LOST_LIFE]],
+	Sticker.ALBUM: [[Rule.Kind.RATE, 1.05, Rule.When.PER_KIND]],
+	Sticker.WET_PAINT: [[Rule.Kind.HIT, 1.3, Rule.When.SLOWED]],
+	Sticker.YARN: [[Rule.Kind.HIT, 2.0, Rule.When.STUNNED]],
+	Sticker.SORE_FEET: [[Rule.Kind.HIT, 1.4, Rule.When.TIRED]],
+	Sticker.SLINGSHOT: [[Rule.Kind.HIT, 2.0, Rule.When.BIG], [Rule.Kind.HIT, 1.5, Rule.When.WIDE]],
+	Sticker.JAM_JAR: [[Rule.Kind.JAM_EVERY, 3.0]],
+	Sticker.FIRECRACKER: [[Rule.Kind.BANG_EVERY, 8.0]],
+	Sticker.PIGGY_BANK: [[Rule.Kind.INTEREST, 0.1]],
+	Sticker.TREASURE_MAP: [[Rule.Kind.STEP_COINS, 1.0]],
+	Sticker.SWAP_BOX: [[Rule.Kind.SKIP_COINS, 33.0]],
+	Sticker.MOVING_BOX: [[Rule.Kind.FULL_REFUND, 1.0]],
+	Sticker.CAN_OPENER: [[Rule.Kind.OPEN_SHELLS, 1.0]],
+	Sticker.FLY_PAPER: [[Rule.Kind.HIT_FLYERS, 1.0], [Rule.Kind.FLYER_SPEED, 0.85]],
+	Sticker.BROOM: [[Rule.Kind.LAST_SPEED, 0.5]],
+}
+
+
+static func rules(sticker: int) -> Array:
+	return _RULES.get(sticker, [])
+
+
+## All stickers a run can give, in the order of the sheets.
+static func all() -> Array[int]:
+	var result: Array[int] = []
+	for sheet: Array[int] in [BASE, SHEET_A, SHEET_B, SHEET_C, SHEET_D, SHEET_E]:
+		result.append_array(sheet)
+	return result
 
 
 static func is_valid(sticker: int) -> bool:

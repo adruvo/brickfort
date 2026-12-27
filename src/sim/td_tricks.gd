@@ -80,7 +80,7 @@ static func lay_clay(combat: TdCombat, events: TdEvents, index: int) -> bool:
 	var cell: int = combat.tracks.free_cell(tower.center(), reach, combat.lumps)
 	if cell < 0:
 		return false
-	combat.lumps.lay(cell, tower, combat.damage_of(tower), combat.mods.splash_mult())
+	combat.lumps.lay(cell, tower, combat.damage_of(tower))
 	tower.aim = Vector2(TdGrid.cell_of(cell)) + Vector2(0.5, 0.5)
 	events.push(TdEvents.Kind.FIRE, float(index), tower.aim.x, tower.aim.y)
 	return true
@@ -152,7 +152,7 @@ static func splash_paint(
 	var column: int = tower.variant()
 	var branch: int = tower.branch if tower.level > 0 else ToyCatalog.Branch.NONE
 	var at: Vector2 = Vector2(enemies.x[first], enemies.y[first])
-	var radius: float = ToyCatalog.PAINT_RADIUS * combat.mods.splash_mult()
+	var radius: float = ToyCatalog.PAINT_RADIUS
 	var more: float = ToyCatalog.special(tower.toy, column)
 	var pay: int = ToyCatalog.extra(tower.toy, column)
 	tower.aim = at

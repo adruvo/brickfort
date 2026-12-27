@@ -30,73 +30,32 @@ const FLICK_CLOSE: float = 5.0
 const FLICK_SPARE: float = 9.0
 const FLICK_FIRST: Array[int] = [EnemyCatalog.Kind.MOTH]
 const NO_CELLS: Array[Vector2i] = []
-const HELPERS: Array[int] = [ToyCatalog.Toy.DRUM, ToyCatalog.Toy.PAINT]
-const BUILD_ORDER: Array[int] = [
-	ToyCatalog.Toy.SOLDIER,
-	ToyCatalog.Toy.SOLDIER,
-	ToyCatalog.Toy.WATER,
-	ToyCatalog.Toy.MARBLE,
-	ToyCatalog.Toy.TOP,
-	ToyCatalog.Toy.SOLDIER,
-	ToyCatalog.Toy.ROBOT,
-	ToyCatalog.Toy.PLANE,
-	ToyCatalog.Toy.CLAY,
-	ToyCatalog.Toy.DOLL,
-	ToyCatalog.Toy.TRAIN,
-	ToyCatalog.Toy.DRUM,
-	ToyCatalog.Toy.FROG,
-	ToyCatalog.Toy.LENS,
-	ToyCatalog.Toy.MARBLE,
-	ToyCatalog.Toy.JACK,
-	ToyCatalog.Toy.PAINT,
-	ToyCatalog.Toy.WATER,
-	ToyCatalog.Toy.PLANE,
-	ToyCatalog.Toy.ROBOT,
-	ToyCatalog.Toy.SOLDIER,
-	ToyCatalog.Toy.TOP,
-	ToyCatalog.Toy.TRAIN,
-	ToyCatalog.Toy.LENS,
-	ToyCatalog.Toy.CLAY,
-]
 const STICKER_ORDER: Array[int] = [
-	StickerCatalog.Sticker.WIND_UP_KEY,
 	StickerCatalog.Sticker.DOMINO,
-	StickerCatalog.Sticker.GLITTER,
-	StickerCatalog.Sticker.RUBBER_BAND,
-	StickerCatalog.Sticker.SHARP_PENCIL,
+	StickerCatalog.Sticker.RULER,
+	StickerCatalog.Sticker.TWINS,
+	StickerCatalog.Sticker.ALBUM,
 	StickerCatalog.Sticker.CAN_OPENER,
 	StickerCatalog.Sticker.FIRECRACKER,
-	StickerCatalog.Sticker.GOLD_STAR,
 	StickerCatalog.Sticker.WET_PAINT,
-	StickerCatalog.Sticker.PRICE_TAG,
 	StickerCatalog.Sticker.RED_CRAYON,
 	StickerCatalog.Sticker.TREASURE_MAP,
 	StickerCatalog.Sticker.JAM_JAR,
-	StickerCatalog.Sticker.RULER,
-	StickerCatalog.Sticker.COUPON,
-	StickerCatalog.Sticker.SNOWBALL,
-	StickerCatalog.Sticker.HOURGLASS,
 	StickerCatalog.Sticker.PARTY_HAT,
-	StickerCatalog.Sticker.ALBUM,
 	StickerCatalog.Sticker.SORE_FEET,
+	StickerCatalog.Sticker.FAVOURITE,
+	StickerCatalog.Sticker.YELLOW_CRAYON,
 ]
 ## The focused bot looks at money and at rules that help a tight group of toys.
 const FOCUS_STICKERS: Array[int] = [
-	StickerCatalog.Sticker.GOLD_STAR,
 	StickerCatalog.Sticker.PIGGY_BANK,
 	StickerCatalog.Sticker.WET_PAINT,
 	StickerCatalog.Sticker.DOMINO,
-	StickerCatalog.Sticker.STICKY_TAPE,
 	StickerCatalog.Sticker.CAN_OPENER,
-	StickerCatalog.Sticker.BIG_MARBLES,
-	StickerCatalog.Sticker.GUARD_DOG,
-	StickerCatalog.Sticker.RUBBER_BAND,
-	StickerCatalog.Sticker.GLITTER,
-	StickerCatalog.Sticker.WIND_UP_KEY,
 	StickerCatalog.Sticker.PARTY_HAT,
-	StickerCatalog.Sticker.COUPON,
 	StickerCatalog.Sticker.TWINS,
-	StickerCatalog.Sticker.SNOWBALL,
+	StickerCatalog.Sticker.NIGHT_LIGHT,
+	StickerCatalog.Sticker.FAVOURITE,
 ]
 
 var style: Style = Style.MAZER
@@ -396,14 +355,14 @@ func buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
 
 
 func _next_toy(sim: TdSim) -> int:
-	var beat: int = 4 if favorite in HELPERS else 2
+	var beat: int = 4 if favorite in ToyFacts.HELPERS else 2
 	if favorite >= 0 and bought % beat == 1 and sim.setup.allows_toy(favorite):
 		return favorite
 	var packed: int = kit.next_toy(sim, bought)
 	if packed >= 0:
 		return packed
-	for offset: int in BUILD_ORDER.size():
-		var toy: int = BUILD_ORDER[(bought + offset) % BUILD_ORDER.size()]
+	for offset: int in ToyFacts.BUILD_ORDER.size():
+		var toy: int = ToyFacts.BUILD_ORDER[(bought + offset) % ToyFacts.BUILD_ORDER.size()]
 		if sim.setup.allows_toy(toy):
 			return toy
 	return -1
@@ -427,25 +386,18 @@ func _answer_to(sim: TdSim) -> int:
 			else:
 				small += weight
 	var total: float = maxf(flying + big + small, 1.0)
-	var wish: Dictionary[int, float] = {
-		ToyCatalog.Toy.SOLDIER: 0.9 + flying / total,
-		ToyCatalog.Toy.WATER: 0.75,
-		ToyCatalog.Toy.PLANE: 0.3 + 1.8 * flying / total,
-		ToyCatalog.Toy.MARBLE: 0.5 + small / total,
-		ToyCatalog.Toy.ROBOT: 0.5 + 0.7 * big / total,
-		ToyCatalog.Toy.TOP:
-		0.4 + 0.5 * small / total + 1.2 * armored / total + 0.3 * flying / total,
-		ToyCatalog.Toy.JACK: 0.7,
-		ToyCatalog.Toy.CLAY: 0.5 + 0.5 * small / total,
-		ToyCatalog.Toy.LENS: 0.4 + 0.9 * big / total,
-		ToyCatalog.Toy.TRAIN: 0.6 + 0.4 * big / total,
-		ToyCatalog.Toy.PAINT: 0.08 * float(mini(sim.combat.towers.size(), 9)),
-		ToyCatalog.Toy.DOLL: 0.85 - 0.04 * float(sim.wave) + 0.3 * small / total,
-		ToyCatalog.Toy.FROG: 0.35 + 0.6 * big / total + 0.8 * flying / total,
-		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
-	}
+	var toys: int = sim.combat.towers.size()
+	var wish: Dictionary[int, float] = {}
+	for toy: int in ToyFacts.WISHES.size():
+		var row: PackedFloat32Array = PackedFloat32Array(ToyFacts.WISHES[toy])
+		wish[toy] = (
+			row[0]
+			+ (row[1] * flying + row[2] * big + row[3] * small + row[4] * armored) / total
+			+ row[5] * minf(float(toys), row[6])
+			+ row[7] * float(sim.wave)
+		)
 	if favorite >= 0 and wish.has(favorite):
-		wish[favorite] += 0.4 if favorite in HELPERS else 1.0
+		wish[favorite] += 0.4 if favorite in ToyFacts.HELPERS else 1.0
 	for tower: TdTower in sim.combat.towers:
 		wish[tower.toy] *= 0.72
 	# With few toys on the rug the best one it can pay now beats a dream.

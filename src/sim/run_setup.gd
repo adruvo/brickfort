@@ -32,11 +32,7 @@ static func everything() -> RunSetup:
 	setup.toys.fill(true)
 	setup.shapes.append_array(BrickCatalog.FANCY_SHAPES)
 	setup.studs = [BrickCatalog.Stud.BOOST, BrickCatalog.Stud.SLOW, BrickCatalog.Stud.COIN]
-	setup.stickers.append_array(StickerCatalog.SHEET_A)
-	setup.stickers.append_array(StickerCatalog.SHEET_B)
-	setup.stickers.append_array(StickerCatalog.SHEET_C)
-	setup.stickers.append_array(StickerCatalog.SHEET_D)
-	setup.stickers.append_array(StickerCatalog.SHEET_E)
+	setup.stickers = StickerCatalog.all()
 	return setup
 
 
@@ -65,7 +61,11 @@ static func from_dict(data: Dictionary) -> RunSetup:
 		setup.toys[index] = is_same(raw_toys[index], true)
 	setup.shapes = SimJson.int_list(data.get("shapes"), 0, BrickCatalog.SHAPE_COUNT - 1)
 	setup.studs = SimJson.int_list(data.get("studs"), 1, 3)
-	setup.stickers = SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1)
+	setup.stickers.assign(
+		SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1).filter(
+			func(sticker: int) -> bool: return not StickerCatalog.RETIRED.has(sticker)
+		)
+	)
 	setup.cards = is_same(data.get("cards"), true)
 	setup.picks_kit = is_same(data.get("picks_kit"), true)
 	setup.shelf = SimJson.int_list(data.get("shelf"), 0, ToyCatalog.COUNT - 1)

@@ -8,24 +8,13 @@ const INK: Color = Color("e2c78f")
 
 static func draw(on: CanvasItem, sticker: int, c: Vector2, u: float, back: Color) -> void:
 	match sticker:
-		StickerCatalog.Sticker.BLANKET:
-			_blanket(on, c, u, back)
-		StickerCatalog.Sticker.COUPON:
-			_coupon(on, c, u, back)
 		StickerCatalog.Sticker.RULER:
 			_ruler(on, c, u, back)
-		StickerCatalog.Sticker.HOURGLASS:
-			_hourglass(on, c, u, back)
 		StickerCatalog.Sticker.TWINS:
 			for side: float in [-0.55, 0.55]:
 				_dot(on, c + Vector2(side, -0.5) * u, u * 0.36, INK)
 				_dot(on, c + Vector2(side, 0.3) * u, u * 0.46, INK)
 				on.draw_rect(Rect2(c + Vector2(side - 0.46, 0.3) * u, Vector2(0.92, 0.6) * u), INK)
-		StickerCatalog.Sticker.SNOWBALL:
-			_dot(on, c + Vector2(0.25, 0.2) * u, u * 0.78, INK)
-			_dot(on, c + Vector2(-0.72, -0.5) * u, u * 0.28, INK)
-			_dot(on, c + Vector2(-1.0, -0.95) * u, u * 0.14, INK)
-			on.draw_arc(c + Vector2(0.25, 0.2) * u, u * 0.5, 0.2, 1.5, 12, back, u * 0.14, true)
 		StickerCatalog.Sticker.SHINY_STUD:
 			_stud(on, c, u)
 		StickerCatalog.Sticker.YARN:
@@ -115,28 +104,6 @@ static func draw(on: CanvasItem, sticker: int, c: Vector2, u: float, back: Color
 			on.draw_rect(Rect2(c + Vector2(-0.28, -0.28) * u, Vector2(0.56, 0.56) * u), INK)
 
 
-## A folded blanket with a heart.
-static func _blanket(on: CanvasItem, c: Vector2, u: float, back: Color) -> void:
-	on.draw_rect(Rect2(c + Vector2(-0.95, -0.75) * u, Vector2(1.9, 1.55) * u), INK)
-	on.draw_line(c + Vector2(-0.95, -0.45) * u, c + Vector2(0.95, -0.45) * u, back, u * 0.1)
-	for side: float in [-0.19, 0.19]:
-		_dot(on, c + Vector2(side, 0.05) * u, u * 0.24, back)
-	var heart: PackedVector2Array = [
-		c + Vector2(-0.4, 0.15) * u, c + Vector2(0.4, 0.15) * u, c + Vector2(0.0, 0.58) * u
-	]
-	on.draw_colored_polygon(heart, back)
-
-
-## A ticket with notches and a percent sign.
-static func _coupon(on: CanvasItem, c: Vector2, u: float, back: Color) -> void:
-	on.draw_rect(Rect2(c + Vector2(-1.1, -0.62) * u, Vector2(2.2, 1.24) * u), INK)
-	for side: float in [-1.1, 1.1]:
-		_dot(on, c + Vector2(side, 0.0) * u, u * 0.26, back)
-	on.draw_line(c + Vector2(-0.32, 0.4) * u, c + Vector2(0.32, -0.4) * u, back, u * 0.16, true)
-	for dot: Vector2 in [Vector2(-0.38, -0.2), Vector2(0.38, 0.2)]:
-		_dot(on, c + dot * u, u * 0.17, back)
-
-
 static func _ruler(on: CanvasItem, c: Vector2, u: float, back: Color) -> void:
 	var way: Vector2 = Vector2(0.7071, -0.7071) * u
 	var side: Vector2 = Vector2(0.7071, 0.7071) * u
@@ -145,18 +112,6 @@ static func _ruler(on: CanvasItem, c: Vector2, u: float, back: Color) -> void:
 		var at: Vector2 = c + way * (-0.9 + float(mark) * 0.36) - side * 0.36
 		var long: float = 0.42 if mark % 2 == 0 else 0.25
 		on.draw_line(at, at + side * long, back, u * 0.1, true)
-
-
-static func _hourglass(on: CanvasItem, c: Vector2, u: float, back: Color) -> void:
-	for way: float in [-1.0, 1.0]:
-		var bulb: PackedVector2Array = [
-			c + Vector2(-0.65, way * 0.85) * u,
-			c + Vector2(0.65, way * 0.85) * u,
-			c + Vector2(0.0, way * -0.08) * u,
-		]
-		on.draw_colored_polygon(bulb, INK)
-		on.draw_rect(Rect2(c + Vector2(-0.82, way * 0.92 - 0.11) * u, Vector2(1.64, 0.22) * u), INK)
-	_dot(on, c + Vector2(0.0, 0.6) * u, u * 0.16, back)
 
 
 ## A brick with its stud and rays above it.

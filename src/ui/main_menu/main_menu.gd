@@ -31,7 +31,7 @@ func _ready() -> void:
 	# An old profile gets the achievements it already earned.
 	if not AchievementBook.collect(Save.data).is_empty():
 		Save.save_game()
-	AchievementBook.sync(Save.data, Platform.backend)
+	AchievementSync.send(Save.data, Platform.backend)
 	var last: int = MetaProgress.last_choice(Save.data).x
 	if MetaCatalog.room_open(Save.data, last, _full_game()):
 		_room.room.room = last
@@ -266,7 +266,7 @@ func _refresh() -> void:
 	_puzzles.show_detail("%d/%d" % [solved, PuzzleCatalog.count()], started and solved == 0)
 	var now: int = int(Time.get_unix_time_from_system())
 	var best: int = MetaProgress.daily_best(data, RunStart.date_key(now))
-	var long: bool = NightCatalog.is_open(data, full_game)
+	var long: bool = NightBook.is_open(data, full_game)
 	var record: String = NightCatalog.RECORD if long else NightCatalog.SHORT_RECORD
 	var untried: bool = (
 		(long or Road.short_night_open(data, full_game)) and MetaProgress.record(data, record) == 0

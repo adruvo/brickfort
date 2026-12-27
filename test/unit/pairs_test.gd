@@ -15,7 +15,7 @@ func before_test() -> void:
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
 	_combat = TdCombat.new(_enemies, _events, _grid)
-	_combat.adopt(RunMods.new(), RunStats.new())
+	_combat.adopt(RunRules.new(), RunStats.new())
 	_pairs = _combat.pairs
 
 
@@ -146,7 +146,7 @@ func test_a_real_train_paints_the_way_behind_it() -> void:
 
 func _lump(cell: Vector2i) -> int:
 	var clay: TdTower = _tower(ToyCatalog.Toy.CLAY, cell + Vector2i(-1, 0))
-	_combat.lumps.lay(TdGrid.index_of(cell), clay, 20.0, 0.5)
+	_combat.lumps.lay(TdGrid.index_of(cell), clay, 20.0)
 	return TdGrid.index_of(cell)
 
 

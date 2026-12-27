@@ -154,28 +154,8 @@ TIP_DOOR,Careful: bugs now also crawl in under the door.,Pozor: chrobáky už le
 TOAST_WAVE_CLEARED,Wave {wave} cleared. +{coins} coins,Vlna {wave} odrazená. +{coins} mincí
 STICKER_TITLE,Pick a sticker,Vyber si nálepku
 STICKER_HINT,It stays with you until the end of this run.,Zostane ti do konca tejto hry.
-STICKER_GOLD_STAR_NAME,Gold star,Zlatá hviezda
-STICKER_GOLD_STAR_TEXT,Every 10th beaten bug drops 10 extra coins.,Každý 10. chrobák prinesie 10 mincí navyše.
-STICKER_SHARP_PENCIL_NAME,Sharp pencil,Ostrá ceruzka
-STICKER_SHARP_PENCIL_TEXT,The first hit on an unhurt bug counts double.,Prvý zásah do zdravého chrobáka platí dvojnásobne.
-STICKER_RUBBER_BAND_NAME,Rubber band,Gumička
-STICKER_RUBBER_BAND_TEXT,All toys reach half a cell farther.,Všetky hračky majú dosah o pol políčka väčší.
-STICKER_WIND_UP_KEY_NAME,Wind-up key,Kľúčik na naťahovanie
-STICKER_WIND_UP_KEY_TEXT,"For the first 8 seconds of a wave, toys shoot twice as fast.",Prvých 8 sekúnd vlny strieľajú hračky dvakrát rýchlejšie.
-STICKER_STICKY_TAPE_NAME,Sticky tape,Lepiaca páska
-STICKER_STICKY_TAPE_TEXT,Wet bugs stay slow three times as long.,Mokré chrobáky ostanú pomalé trikrát dlhšie.
 STICKER_PIGGY_BANK_NAME,Piggy bank,Prasiatko
 STICKER_PIGGY_BANK_TEXT,"After every wave you get 10% of your coins on top, up to 40.","Po každej vlne dostaneš 10 % svojich mincí navyše, najviac 40."
-STICKER_BAND_AID_NAME,Plaster,Náplasť
-STICKER_BAND_AID_TEXT,+2 lives now and +1 after every wave without a leak.,"+2 životy hneď a +1 po každej vlne, keď nič neprejde."
-STICKER_BIG_MARBLES_NAME,Big marbles,Veľké guľôčky
-STICKER_BIG_MARBLES_TEXT,Every splash and blast is 60% wider.,Každý výbuch má o 60 % širší dosah.
-STICKER_BUBBLE_GUM_NAME,Bubble gum,Žuvačka
-STICKER_BUBBLE_GUM_TEXT,Every 5th bug has gum on its feet and walks at half speed.,Každý 5. chrobák má na nohách žuvačku a ide polovičnou rýchlosťou.
-STICKER_GLITTER_NAME,Glitter,Trblietky
-STICKER_GLITTER_TEXT,Every 6th shot of each toy hits three times as hard.,Každý 6. výstrel hračky je trikrát silnejší.
-STICKER_PRICE_TAG_NAME,Price tag,Cenovka
-STICKER_PRICE_TAG_TEXT,The first toy you buy before each wave costs half.,"Prvá hračka, ktorú kúpiš pred každou vlnou, stojí polovicu."
 STICKER_SPARE_BRICKS_NAME,Spare bricks,Náhradné kocky
 STICKER_SPARE_BRICKS_TEXT,Place 2 extra bricks right now.,Polož hneď 2 kocky navyše.
 SHELF_TITLE,Toy shelf,Polica s hračkami
@@ -306,8 +286,6 @@ STICKER_WET_PAINT_NAME,Wet paint,Čerstvá farba
 STICKER_WET_PAINT_TEXT,Slowed bugs take 30% more damage.,Spomalené chrobáky utrpia o 30 % väčšiu škodu.
 STICKER_NIGHT_LIGHT_NAME,Night light,Nočné svetielko
 STICKER_NIGHT_LIGHT_TEXT,Toys within 4 cells of the toy box shoot 60% faster.,Hračky do 4 políčok od debny strieľajú o 60 % rýchlejšie.
-STICKER_GUARD_DOG_NAME,Guard dog,Strážny pes
-STICKER_GUARD_DOG_TEXT,The first bug that gets through in each wave is thrown out.,"Prvého chrobáka, ktorý v každej vlne prejde, pes vyhodí."
 STICKER_FLY_PAPER_NAME,Fly paper,Mucholapka
 STICKER_FLY_PAPER_TEXT,Flying bugs are 15% slower and every toy can hit them.,Lietajúce chrobáky sú o 15 % pomalšie a trafí ich každá hračka.
 STICKER_CAN_OPENER_NAME,Can opener,Otvárač na konzervy
@@ -344,15 +322,15 @@ LADDER_PLUS,"And the steps below, bugs with {percent}% more health.",Platia aj n
 LADDER_NEXT,Win this step to open the next one.,Vyhraj tento stupeň a otvorí sa ďalší.
 LADDER_FULL,More steps are in the full game.,Ďalšie stupne sú v plnej hre.
 LADDER_0,The normal game. The first waves are gentle.,Obyčajná hra. Prvé vlny sú mierne.
-LADDER_1,Bugs have {percent}% more health.,Chrobáky majú o {percent} % viac zdravia.
+LADDER_1,"Every choice is between two special cards, never just a crowd.","Pri každom výbere sú obe karty zvláštne, nikdy nie obyčajný dav."
 LADDER_2,You start with 12 lives instead of 20.,Začínaš s 12 životmi namiesto 20.
 LADDER_3,"Both bug holes are open from wave 3, and the first waves are less gentle.",Obe diery sú otvorené už od vlny 3 a prvé vlny sú menej mierne.
 LADDER_4,Cleared waves pay 30% fewer coins.,Za odrazenú vlnu je o 30 % menej mincí.
 LADDER_5,Every 10th bug is a golden champion with 3 times the health.,Každý 10. chrobák je zlatý šampión s trojnásobným zdravím.
-LADDER_6,Bugs walk 8% faster.,Chrobáky idú o 8 % rýchlejšie.
+LADDER_6,Only the harder one of two cards still has a gift.,Darček má už len tá ťažšia z dvoch kariet.
 LADDER_7,"You choose from two bricks and two stickers, and the last sticker is gone.",Vyberáš z dvoch kociek a dvoch nálepiek a poslednú nálepku nedostaneš.
 LADDER_8,The boss already visits in wave 10.,Boss príde na návštevu už vo vlne 10.
-LADDER_9,Toys and upgrades cost 10% more.,Hračky a vylepšenia stoja o 10 % viac.
+LADDER_9,"A second guest comes, in wave 16.","Príde aj druhý hosť, vo vlne 16."
 LADDER_10,Two bosses come in the last wave.,V poslednej vlne prídu dvaja bossovia.
 RESULT_SHELF,Toy shelf,Polica
 RESULT_STATS,Statistics,Štatistika
@@ -636,18 +614,10 @@ UNLOCK_TOY_TRAIN_NAME,Toy train,Vláčik
 UNLOCK_TOY_TRAIN_TEXT,A new toy: rides through your maze against the bugs.,Nová hračka: jazdí tvojím bludiskom proti chrobákom.
 UNLOCK_STICKERS_D_NAME,Sticker sheet D,Hárok nálepiek D
 UNLOCK_STICKERS_D_TEXT,"Six new stickers: ruler, hourglass, snowball, shiny stud, ball of wool and green crayon.","Šesť nových nálepiek: pravítko, presýpacie hodiny, snehová guľa, lesklý výstupok, klbko vlny a zelená pastelka."
-STICKER_BLANKET_NAME,Blanket,Deka
-STICKER_BLANKET_TEXT,"Once in this run: when all lives are gone, you get 5 back.","Raz za hru: keď prídeš o všetky životy, 5 sa ti vráti."
-STICKER_COUPON_NAME,Coupon,Kupón
-STICKER_COUPON_TEXT,Upgrades cost 20% less.,Vylepšenia stoja o 20 % menej.
 STICKER_RULER_NAME,Ruler,Pravítko
 STICKER_RULER_TEXT,"Every step of the bug path over 25 makes all toys 1% stronger, up to 40%.","Každý krok cesty chrobákov nad 25 posilní všetky hračky o 1 %, najviac o 40 %."
-STICKER_HOURGLASS_NAME,Hourglass,Presýpacie hodiny
-STICKER_HOURGLASS_TEXT,Every 15 seconds all bugs stop for a moment.,Každých 15 sekúnd všetky chrobáky na chvíľu zastanú.
 STICKER_TWINS_NAME,Twins,Dvojičky
 STICKER_TWINS_TEXT,A toy right next to one of the same kind shoots 35% faster.,Hračka hneď vedľa rovnakej hračky strieľa o 35 % rýchlejšie.
-STICKER_SNOWBALL_NAME,Snowball,Snehová guľa
-STICKER_SNOWBALL_TEXT,"Every beaten bug makes all toys 1% stronger until the wave ends, up to 35%. Best against crowds.","Každý porazený chrobák posilní všetky hračky o 1 % do konca vlny, najviac o 35 %. Najlepšia proti davom."
 STICKER_SHINY_STUD_NAME,Shiny stud,Lesklý výstupok
 STICKER_SHINY_STUD_TEXT,Boost pads give 120% more damage instead of 35%.,Červené podložky pridajú 120 % sily namiesto 35 %.
 STICKER_YARN_NAME,Ball of wool,Klbko vlny
@@ -656,7 +626,6 @@ STICKER_PARTY_HAT_NAME,Party hat,Párty klobúk
 STICKER_PARTY_HAT_TEXT,Fully upgraded toys shoot 25% faster.,Naplno vylepšené hračky strieľajú o 25 % rýchlejšie.
 STICKER_GREEN_CRAYON_NAME,Green crayon,Zelená pastelka
 STICKER_GREEN_CRAYON_TEXT,Toys on green bricks slow whatever they hit.,"Hračky na zelených kockách spomaľujú každého, koho trafia."
-RESCUE_SHOUT,The blanket saved the toy box. Lives: {lives},Deka zachránila debnu. Životy: {lives}
 ACH_BATHROOM_WIN_NAME,Squeaky clean,Vydrhnuté
 ACH_BATHROOM_WIN_TEXT,Win the bathroom.,Vyhraj kúpeľňu.
 ACH_ATTIC_WIN_NAME,Top of the house,Až pod strechou
@@ -959,6 +928,7 @@ CARD_TWINS_TEXT,"When one falls, the other brings it back in 5 seconds. Beat the
 CARD_LAMP_MOTH,The lamp moth,Lišaj
 CARD_LAMP_MOTH_TEXT,"It darkens one half of the room, then the other. Toys there see 2 cells far.","Zatemní jednu polovicu izby, potom druhú. Hračky tam vidia na 2 políčka."
 TOAST_GUEST,A guest comes in wave {wave}: {name},Vo vlne {wave} príde hosť: {name}
+TOAST_HURRY,The bugs are losing their patience and walk faster.,Chrobáky strácajú trpezlivosť a zrýchľujú.
 TOAST_STUD_TAKEN,A thief has a stud. Stop him on his way out.,Zlodej má výstupok. Zastav ho cestou von.
 TOAST_LOCK_OPEN,The second hole is open.,Druhá diera je otvorená.
 TOAST_THREAD,The thread is torn.,Vlákno sa pretrhlo.

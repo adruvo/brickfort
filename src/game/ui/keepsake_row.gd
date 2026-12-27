@@ -55,11 +55,11 @@ func refresh(data: Dictionary, room: int, free: bool) -> void:
 	_room = room
 	var found: int = 0
 	for id: int in KeepsakeCatalog.COUNT:
-		var open: bool = KeepsakeCatalog.is_open(data, id)
+		var open: bool = Road.has_keepsake(data, id)
 		_places[id + 1].visible = open
 		found += 1 if open else 0
 	visible = free and found > 0
-	if not KeepsakeCatalog.is_open(data, keepsake):
+	if not Road.has_keepsake(data, keepsake):
 		keepsake = KeepsakeCatalog.NONE
 	_title.text = KeepsakeCatalog.name_key(keepsake)
 	_text.text = KeepsakeCatalog.text_key(keepsake)

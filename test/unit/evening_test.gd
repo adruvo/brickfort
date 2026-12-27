@@ -126,7 +126,7 @@ func test_every_card_stays_in_the_budget_of_its_wave() -> void:
 			var base: Array = WaveTable.row(wave, room)
 			var budget: float = WaveTable.weight(base)
 			for card: int in CardCatalog.COUNT:
-				var groups: Array = WaveCard.special(card, WaveCard.new(), 0).groups(base, 0)
+				var groups: Array = WaveCard.special(card, WaveCard.new(), 0).groups(base)
 				var bugs: int = 0
 				for one: Vector2i in WaveTable.summary_of(groups):
 					bugs += one.y
@@ -184,9 +184,7 @@ func test_a_hard_card_has_more_health_and_twice_the_gift() -> void:
 	var plain: TdSim = _with(WaveCard.new())
 	hard.start_wave()
 	plain.start_wave()
-	assert_float(hard.enemies.hp_mult / plain.enemies.hp_mult).is_equal_approx(
-		CardCatalog.HARD_HEALTH, 0.001
-	)
+	assert_float(hard.enemies.hp_mult / plain.enemies.hp_mult).is_equal_approx(2.0, 0.001)
 
 
 func test_the_key_doubles_the_gifts_and_asks_for_coins_without_one() -> void:
@@ -196,11 +194,11 @@ func test_the_key_doubles_the_gifts_and_asks_for_coins_without_one() -> void:
 	var sim: TdSim = _with(dealt)
 	assert_int(TdCards.amount(sim, dealt)).is_equal(50)
 	assert_int(TdCards.fee(sim)).is_equal(0)
-	sim.setup.keepsake = KeepsakeCatalog.Keepsake.KEY
-	assert_int(TdCards.amount(sim, dealt)).is_equal(50 * KeepsakeCatalog.KEY_GIFTS)
+	sim.rules.add(KeepsakeCatalog.rules(KeepsakeCatalog.Keepsake.KEY))
+	assert_int(TdCards.amount(sim, dealt)).is_equal(100)
 	assert_int(TdCards.fee(sim)).is_equal(0)
 	sim.wave = 3
-	assert_int(TdCards.fee(sim)).is_equal(KeepsakeCatalog.KEY_FEE)
+	assert_int(TdCards.fee(sim)).is_equal(12)
 
 
 func test_a_run_in_the_middle_of_its_cards_survives_saving() -> void:
@@ -225,7 +223,7 @@ func test_a_run_in_the_middle_of_its_cards_survives_saving() -> void:
 	back = TdSim.from_dict(data)
 	assert_int(back.plan.evening.mark(9)).is_equal(0)
 	assert_bool(back.cards.is_open(back)).is_false()
-	assert_array(back.plan.groups(11)).is_equal(WaveTable.groups(11))
+	assert_array(back.plan.groups(11)).is_equal(WaveTable.row(11))
 
 
 func test_a_long_night_has_one_choice_in_every_room() -> void:

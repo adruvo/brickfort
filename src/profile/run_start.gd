@@ -48,18 +48,18 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		start.sim = TdSim.new(run_seed, setup, 0, 0, plan)
 		MetaProgress.set_last_choice(data, room, MetaProgress.last_choice(data).y)
 		return start
-	if mode == RunRequest.Mode.NIGHT and NightCatalog.is_open(data, full_game):
-		start.sim = NightRun.start(run_seed, NightCatalog.next(data), setup)
+	if mode == RunRequest.Mode.NIGHT and NightBook.is_open(data, full_game):
+		start.sim = NightRun.start(run_seed, NightBook.next(data), setup)
 		return start
 	if mode == RunRequest.Mode.SHORT_NIGHT and Road.short_night_open(data, full_game):
 		start.sim = NightRun.start(run_seed, NightCatalog.SHORT_NIGHT, setup)
 		return start
-	if KeepsakeCatalog.is_open(data, keepsake):
+	if Road.has_keepsake(data, keepsake):
 		setup.keepsake = keepsake
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))
 	MetaProgress.set_last_choice(data, room, rung)
 	var normal: WavePlan = WavePlan.create(room, rung)
-	normal.gifts = HelpParcel.size(data, room) if rung == 0 else 0
+	normal.gifts = MetaProgress.parcel(data, room) if rung == 0 else 0
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) == room:
 		if Road.deeds_open(data, room, full_game):
 			normal.deed = deed

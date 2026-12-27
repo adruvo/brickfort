@@ -16,8 +16,8 @@ static func evening(data: Dictionary, full_game: bool, translate: Callable) -> S
 			"need": Road.DOORS[door],
 		}
 		return str(translate.call("GOAL_DOOR")).format(values)
-	if NightCatalog.is_open(data, full_game):
-		var night: Dictionary = {"night": NightCatalog.next(data)}
+	if NightBook.is_open(data, full_game):
+		var night: Dictionary = {"night": NightBook.next(data)}
 		return str(translate.call("GOAL_NIGHT")).format(night)
 	return str(translate.call("GOAL_GARDEN"))
 

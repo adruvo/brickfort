@@ -47,18 +47,11 @@ static func color_of(letter: String) -> int:
 	return 4 if letter == _CARPET else _COLORS.find(letter)
 
 
-## Puts the glued bricks of the map on the floor.
-func build(grid: TdGrid) -> void:
-	for y: int in mini(map.size(), TdGrid.HEIGHT):
-		for x: int in mini(map[y].length(), TdGrid.WIDTH):
-			var letter: String = map[y][x]
-			var cell: Array[Vector2i] = [Vector2i(x, y)]
-			if letter == _BOOST:
-				grid.place(cell, 1, 0, BrickCatalog.Stud.BOOST)
-			elif letter == _CARPET:
-				grid.place(cell, 4, 0, BrickCatalog.Stud.SLOW)
-			elif _COLORS.contains(letter):
-				grid.place(cell, _COLORS.find(letter), 0, BrickCatalog.Stud.NONE)
+## The stud on a glued brick of the map.
+static func stud_of(letter: String) -> int:
+	if letter == _BOOST:
+		return BrickCatalog.Stud.BOOST
+	return BrickCatalog.Stud.SLOW if letter == _CARPET else BrickCatalog.Stud.NONE
 
 
 ## Entries the bugs of the wave use, in order.

@@ -59,9 +59,9 @@ func test_the_first_wins_open_one_thing_after_the_other() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	_win(data, BEDROOM)
 	assert_bool(Road.door_open(data, KITCHEN)).is_true()
-	assert_bool(KeepsakeCatalog.is_open(data, BEDROOM)).is_false()
+	assert_bool(Road.has_keepsake(data, BEDROOM)).is_false()
 	_win(data, KITCHEN)
-	assert_bool(KeepsakeCatalog.is_open(data, BEDROOM)).is_true()
+	assert_bool(Road.has_keepsake(data, BEDROOM)).is_true()
 	assert_bool(MetaCatalog.endless_open(data, BEDROOM, true)).is_false()
 	assert_int(MetaCatalog.open_rung(data, BEDROOM, true)).is_equal(0)
 	_win(data, BEDROOM)
@@ -132,7 +132,7 @@ func test_every_toy_comes_and_then_no_gift_is_left() -> void:
 			if gifts > ToyCatalog.COUNT:
 				break
 		# The last two come together.
-		assert_int(gifts).is_equal(ToyGifts.ORDER.size() - 1 if full_game else 1)
+		assert_int(gifts).is_equal(ToyFacts.GIFT_ORDER.size() - 1 if full_game else 1)
 		assert_array(ToyGifts.line(data, full_game)).is_empty()
 		assert_int(ToyGifts.waiting(data, full_game)).is_equal(0)
 
@@ -141,8 +141,8 @@ func test_broken_gifts_in_a_save_do_no_harm() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	data["gifts"] = {"waiting": 99, "line": ["robot", 7, "robot", "marble"]}
 	assert_int(ToyGifts.line(data, true)[0]).is_equal(ToyCatalog.Toy.ROBOT)
-	assert_int(ToyGifts.line(data, true).size()).is_equal(ToyGifts.ORDER.size())
-	assert_int(ToyGifts.waiting(data, true)).is_equal(ToyGifts.ORDER.size())
+	assert_int(ToyGifts.line(data, true).size()).is_equal(ToyFacts.GIFT_ORDER.size())
+	assert_int(ToyGifts.waiting(data, true)).is_equal(ToyFacts.GIFT_ORDER.size())
 	data["gifts"] = "nope"
 	assert_int(ToyGifts.waiting(data, true)).is_equal(0)
 	data["trail"] = 5

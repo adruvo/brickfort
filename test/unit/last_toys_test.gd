@@ -10,7 +10,7 @@ var _grid: TdGrid
 var _events: TdEvents
 var _enemies: TdEnemies
 var _combat: TdCombat
-var _mods: RunMods
+var _rules: RunRules
 
 
 func before_test() -> void:
@@ -18,9 +18,9 @@ func before_test() -> void:
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
 	_combat = TdCombat.new(_enemies, _events, _grid)
-	_mods = RunMods.new()
-	_combat.adopt(_mods, RunStats.new())
-	_enemies.mods = _mods
+	_rules = RunRules.new()
+	_combat.adopt(_rules, RunStats.new())
+	_enemies.rules = _rules
 	_combat.start_wave()
 
 
@@ -127,36 +127,32 @@ func test_stickers_that_look_at_the_place_of_a_toy() -> void:
 	var tower: TdTower = _tower(ToyCatalog.Toy.SOLDIER, 0, 0, Vector2i(0, 7))
 	TdSpots.refresh(_combat, _grid, _enemies, tower)
 	assert_float(tower.damage_mult).is_equal(1.0)
-	_mods.apply(StickerCatalog.Sticker.SKIRTING)
+	_rules.add_sticker(StickerCatalog.Sticker.SKIRTING)
 	TdSpots.refresh(_combat, _grid, _enemies, tower)
-	assert_float(tower.damage_mult).is_equal_approx(StickerCatalog.SKIRTING_MULT, 0.001)
-	_mods.apply(StickerCatalog.Sticker.FAVOURITE)
+	assert_float(tower.damage_mult).is_equal_approx(1.6, 0.001)
+	_rules.add_sticker(StickerCatalog.Sticker.FAVOURITE)
 	TdSpots.refresh(_combat, _grid, _enemies, tower)
-	assert_float(tower.rate_mult).is_equal_approx(StickerCatalog.FAVOURITE_RATE, 0.001)
+	assert_float(tower.rate_mult).is_equal_approx(2.0, 0.001)
 	for color: int in 4:
 		_grid.brick[TdGrid.index_of(Vector2i(color % 2, 6 + color / 2))] = color + 1
-	_mods.apply(StickerCatalog.Sticker.RAINBOW)
+	_rules.add_sticker(StickerCatalog.Sticker.RAINBOW)
 	TdSpots.refresh(_combat, _grid, _enemies, tower)
-	var both: float = StickerCatalog.SKIRTING_MULT * StickerCatalog.RAINBOW_MULT
+	var both: float = 1.6 * 1.4
 	assert_float(tower.damage_mult).is_equal_approx(both, 0.001)
 
 
 func test_stickers_of_the_last_sheet_that_look_at_the_bugs() -> void:
 	var bug: int = _dummy(Vector2(5.5, 7.5))
-	_mods.apply(StickerCatalog.Sticker.SORE_FEET)
+	_rules.add_sticker(StickerCatalog.Sticker.SORE_FEET)
 	assert_float(TdHurt.dealt(_enemies, bug, 10.0, true)).is_equal_approx(10.0, 0.001)
 	_enemies.tick += int(StickerCatalog.SORE_FEET_SECONDS * 30.0) + 1
 	assert_float(TdHurt.dealt(_enemies, bug, 10.0, true)).is_equal_approx(14.0, 0.001)
 	var boss: int = _dummy(Vector2(5.5, 8.5), EnemyCatalog.Kind.QUEEN)
-	_mods.apply(StickerCatalog.Sticker.SLINGSHOT)
-	assert_float(TdHurt.dealt(_enemies, boss, 10.0, true)).is_equal_approx(
-		10.0 * StickerCatalog.SLINGSHOT_MULT, 0.001
-	)
+	_rules.add_sticker(StickerCatalog.Sticker.SLINGSHOT)
+	assert_float(TdHurt.dealt(_enemies, boss, 10.0, true)).is_equal_approx(10.0 * 2.0, 0.001)
 	# The big wide bugs take more, small ones nothing extra.
 	var beetle: int = _dummy(Vector2(4.5, 8.5), EnemyCatalog.Kind.BEETLE)
-	assert_float(TdHurt.dealt(_enemies, beetle, 10.0, true)).is_equal_approx(
-		10.0 * StickerCatalog.SLINGSHOT_WIDE_MULT, 0.001
-	)
-	assert_int(_mods.skip_coins()).is_equal(TdSim.SKIP_COINS)
-	_mods.apply(StickerCatalog.Sticker.SWAP_BOX)
-	assert_int(_mods.skip_coins()).is_equal(StickerCatalog.SWAP_BOX_COINS)
+	assert_float(TdHurt.dealt(_enemies, beetle, 10.0, true)).is_equal_approx(10.0 * 1.5, 0.001)
+	assert_int(_rules.skip_coins()).is_equal(TdSim.SKIP_COINS)
+	_rules.add_sticker(StickerCatalog.Sticker.SWAP_BOX)
+	assert_int(_rules.skip_coins()).is_equal(45)

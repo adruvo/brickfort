@@ -7,12 +7,29 @@ extends RefCounted
 const GUEST_BOUNTY: int = 20
 
 var room: int = RoomCatalog.Room.BEDROOM
-var rung: int = 0
-var endless: bool = false
+var rung: int = 0:
+	set(value):
+		rung = value
+		_rules = null
+var endless: bool = false:
+	set(value):
+		endless = value
+		_rules = null
 ## TwistCatalog.Twist of a weekly run.
-var twists: Array[int] = []
+var twists: Array[int] = []:
+	set(value):
+		twists = value
+		_rules = null
 ## Gifts of Teddy's parcel in this run (HelpParcel).
-var gifts: int = 0
+var gifts: int = 0:
+	set(value):
+		gifts = value
+		_rules = null
+## KeepsakeCatalog.Keepsake that was taken along. The sim says it (RunSetup).
+var keepsake: int = KeepsakeCatalog.NONE:
+	set(value):
+		keepsake = value
+		_rules = null
 ## The wave of a puzzle box, empty for every other run.
 var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
@@ -27,6 +44,8 @@ var deed: int = DeedCatalog.NONE
 var deed_lost: int = 0
 ## Toys the bugs know: they bounce off a bottle cap (NightPlan).
 var known: Array[int] = []
+
+var _rules: RunRules
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -49,12 +68,22 @@ static func restore(plan_room: int, plan_rung: int, data: Dictionary) -> WavePla
 	return plan
 
 
-func has(twist: TwistCatalog.Twist) -> bool:
-	return twists.has(twist)
+## Everything that bends this run before the first sticker, as lists of the same rules.
+func rule_lists() -> Array[Array]:
+	var lists: Array[Array] = [HelpParcel.rules(gifts), KeepsakeCatalog.rules(keepsake)]
+	if not endless:
+		lists.append(LadderCatalog.rules(rung, room))
+		for twist: int in twists:
+			lists.append(TwistCatalog.rules(twist))
+	return lists
 
 
-func has_gift(gift: HelpParcel.Gift) -> bool:
-	return HelpParcel.has(gifts, gift)
+func rules() -> RunRules:
+	if _rules == null:
+		_rules = RunRules.new()
+		for list: Array in rule_lists():
+			_rules.add(list)
+	return _rules
 
 
 func is_puzzle() -> bool:
@@ -68,9 +97,13 @@ func last_wave() -> int:
 	return 0 if endless else WaveTable.COUNT
 
 
-## What the bugs of a wave carry: Vector2i(LuggageCatalog.Item, how many).
+## What the bugs of a wave carry: Vector2i(LuggageCatalog.Item, how many). A puzzle box, the endless
+## run and the ladder from its third step on have no luggage: extra coins and bricks would make the
+## steps easier that others already climbed.
 func luggage(wave: int) -> Array[Vector2i]:
-	return LuggageCatalog.of_plan(self, wave)
+	if is_puzzle() or endless or rules().on(Rule.Kind.NO_WARM_UP):
+		return []
+	return LuggageCatalog.of(room, wave)
 
 
 func groups(wave: int) -> Array:
@@ -120,23 +153,14 @@ func hp_scale(wave: int) -> float:
 		return puzzle_hp
 	if endless:
 		return EndlessTable.hp_scale(wave, room)
-	var scale: float = WaveTable.hp_scale(wave, room, rung) * LadderCatalog.hp_mult(rung, room)
-	if has(TwistCatalog.Twist.SWARM):
-		scale *= TwistCatalog.SWARM_HP
-	if has(TwistCatalog.Twist.GIANTS):
-		scale *= TwistCatalog.GIANTS_HP
-	return scale
+	var full: bool = rules().on(Rule.Kind.NO_WARM_UP)
+	return WaveTable.hp_scale(wave, room, full) * rules().of(Rule.Kind.BUG_HP)
 
 
 func speed_scale(wave: int) -> float:
 	if endless:
 		return EndlessTable.speed_scale(wave)
-	var scale: float = 1.0
-	if rung >= LadderCatalog.Step.HURRY:
-		scale *= LadderCatalog.HURRY_SPEED
-	if has(TwistCatalog.Twist.RUSH):
-		scale *= TwistCatalog.RUSH_SPEED
-	return scale
+	return rules().of(Rule.Kind.BUG_SPEED)
 
 
 ## How well slows, stuns, pushes and the big fist work, 1 = fully.
@@ -146,25 +170,17 @@ func grip(wave: int) -> float:
 
 ## Every how many bugs a champion comes, 0 for never.
 func champion_every() -> int:
-	if has(TwistCatalog.Twist.CHAMPIONS):
-		return TwistCatalog.CHAMPION_EVERY
-	return LadderCatalog.CHAMPION_EVERY if rung >= LadderCatalog.Step.CHAMPIONS else 0
+	return rules().number(Rule.Kind.CHAMPION_EVERY)
 
 
 func clear_bonus(wave: int) -> float:
-	if endless:
-		return float(EndlessTable.clear_bonus(wave))
-	var bonus: float = float(WaveTable.clear_bonus(wave))
-	if rung >= LadderCatalog.Step.THRIFT:
-		bonus *= LadderCatalog.THRIFT_BONUS
-	if has(TwistCatalog.Twist.THRIFT):
-		bonus *= TwistCatalog.THRIFT_BONUS
-	return bonus
+	var usual: int = EndlessTable.clear_bonus(wave) if endless else WaveTable.clear_bonus(wave)
+	return float(usual) * rules().of(Rule.Kind.WAVE_COINS)
 
 
-## A bug pays this many times its coins: half as many giants pay the same together.
+## A bug pays this many times its coins.
 func bounty_mult() -> int:
-	return 2 if has(TwistCatalog.Twist.GIANTS) else 1
+	return rules().number(Rule.Kind.BUG_COINS)
 
 
 ## A boss that visits early pays little: it comes to hurt, not to help.
@@ -181,45 +197,39 @@ func boss_is_guest(wave: int) -> bool:
 func gives_sticker(wave: int) -> bool:
 	if endless:
 		return wave % EndlessTable.STICKER_EVERY == 0
-	if has(TwistCatalog.Twist.STICKERS):
-		return wave % 2 == 0 and wave < WaveTable.COUNT
-	if rung >= LadderCatalog.Step.SHORT_OFFER and wave > LadderCatalog.SHORT_OFFER_LAST_STICKER:
-		return false
-	return WaveTable.gives_sticker(wave)
+	var often: int = rules().number(Rule.Kind.STICKER_EVERY)
+	if often > 0:
+		return wave % often == 0 and wave < WaveTable.COUNT
+	return (
+		WaveTable.gives_sticker(wave)
+		and wave <= rules().at_most(Rule.Kind.LAST_STICKER, WaveTable.COUNT)
+	)
 
 
 ## Bricks to place in the build phase after a cleared wave.
 func bricks_after(wave: int) -> int:
-	if endless:
-		return EndlessTable.bricks_after(wave)
-	return TwistCatalog.BRICK_RAIN_PICKS if has(TwistCatalog.Twist.BRICK_RAIN) else 1
+	var usual: int = EndlessTable.bricks_after(wave) if endless else 1
+	return usual + rules().number(Rule.Kind.WAVE_BRICKS)
 
 
 func start_coins() -> int:
-	if endless:
-		return EndlessTable.START_COINS
-	if has(TwistCatalog.Twist.RICH):
-		return TwistCatalog.RICH_COINS
-	return TdSim.START_COINS + (HelpParcel.COINS if has_gift(HelpParcel.Gift.COINS) else 0)
+	var usual: int = EndlessTable.START_COINS if endless else TdSim.START_COINS
+	return usual + rules().number(Rule.Kind.COINS)
 
 
 func start_lives() -> int:
-	if has(TwistCatalog.Twist.GLASS):
-		return TwistCatalog.GLASS_LIVES
-	if not endless and rung >= LadderCatalog.Step.FRAGILE:
-		return LadderCatalog.FRAGILE_LIVES
-	return TdSim.START_LIVES + (HelpParcel.LIVES if has_gift(HelpParcel.Gift.LIVES) else 0)
+	var lives: int = TdSim.START_LIVES + rules().number(Rule.Kind.LIVES)
+	return rules().at_most(Rule.Kind.MOST_LIVES, lives)
 
 
 func start_bricks() -> int:
-	if endless:
-		return EndlessTable.START_BRICK_PICKS
-	return TdSim.START_BRICK_PICKS + (HelpParcel.BRICKS if has_gift(HelpParcel.Gift.BRICK) else 0)
+	var usual: int = EndlessTable.START_BRICK_PICKS if endless else TdSim.START_BRICK_PICKS
+	return usual + rules().number(Rule.Kind.BRICKS)
 
 
 ## Does the run begin with a sticker?
 func starts_with_sticker() -> bool:
-	return endless or has_gift(HelpParcel.Gift.STICKER)
+	return endless or rules().on(Rule.Kind.STICKER_FIRST)
 
 
 func belts_turned(wave: int) -> bool:
@@ -269,20 +279,31 @@ func load_dict(data: Dictionary) -> void:
 func _row(wave: int) -> Array:
 	if endless:
 		return EndlessTable.groups(wave, room)
-	return WaveTable.row(wave, room, rung)
+	return WaveTable.row(wave, room, rules().on(Rule.Kind.NO_WARM_UP))
 
 
 func _groups(wave: int) -> Array:
 	var base: Array = _row(wave)
 	var played: WaveCard = evening.card(wave)
 	if played != null:
-		base = played.groups(base, rung)
+		base = played.groups(base, rules().on(Rule.Kind.NO_WARM_UP))
 	if endless:
 		return base
 	if played == null or played.may_split():
-		base = WaveTable.with_steps(base, wave, room, rung)
-	if has(TwistCatalog.Twist.SWARM):
-		return WaveTable.scaled(base, TwistCatalog.SWARM_COUNT)
-	if has(TwistCatalog.Twist.GIANTS):
-		return WaveTable.scaled(base, TwistCatalog.GIANTS_COUNT)
-	return base
+		base = _with_rules(base, wave)
+	var many: float = rules().of(Rule.Kind.BUG_COUNT)
+	return base if many == 1.0 else WaveTable.scaled(base, many)
+
+
+## The rules that change from where they come and who comes as well.
+func _with_rules(base: Array, wave: int) -> Array:
+	if base.is_empty():
+		return base
+	var both: int = rules().number(Rule.Kind.OPEN_DOORS_FROM)
+	var result: Array = WaveTable.through_both_doors(base) if both > 0 and wave >= both else base
+	var boss: int = WaveTable.boss_of(room)
+	if wave == rules().number(Rule.Kind.BOSS_IN_WAVE):
+		result = result + [[boss, 1, 1.0, 5.0, 0]]
+	if wave == WaveTable.COUNT and rules().on(Rule.Kind.TWO_BOSSES):
+		result = result + [[boss, 1, 1.0, 8.0, 1]]
+	return result

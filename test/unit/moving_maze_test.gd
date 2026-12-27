@@ -156,7 +156,7 @@ func test_the_worm_gnaws_the_brick_out_and_it_comes_back_with_its_toy() -> void:
 		assert_int(run.loose.size()).is_equal(1)
 		var coins: int = run.coins
 		assert_bool(run.skip_brick()).is_true()
-		assert_int(run.coins).is_equal(coins + run.mods.skip_coins() + 90)
+		assert_int(run.coins).is_equal(coins + run.rules.skip_coins() + 90)
 		assert_int(run.brick_offer.size()).is_equal(3)
 
 

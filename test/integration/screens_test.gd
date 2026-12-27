@@ -63,8 +63,8 @@ func test_shelf_marks_full_game_items_by_ownership() -> void:
 
 func test_sticker_picker_reports_the_choice_and_closes() -> void:
 	var offer: Array[int] = [
-		StickerCatalog.Sticker.GOLD_STAR,
-		StickerCatalog.Sticker.BAND_AID,
+		StickerCatalog.Sticker.RULER,
+		StickerCatalog.Sticker.TWINS,
 		StickerCatalog.Sticker.SPARE_BRICKS,
 	]
 	var picker: StickerPicker = StickerPicker.create(offer)

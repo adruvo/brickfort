@@ -80,6 +80,9 @@ func test_hit_between_the_end_of_a_stop_and_the_next_frame_does_not_stay_slow() 
 	while HitStop.is_active():
 		OS.delay_msec(1)
 	HitStop.trigger(get_tree(), 0.02, 0.1)
-	await get_tree().create_timer(0.2, true, false, true).timeout
+	# By the clock and not by a timer: after a long frame on a busy PC a timer is over at once.
+	var start: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 200:
+		await get_tree().process_frame
 	assert_bool(HitStop.is_active()).is_false()
 	assert_float(Engine.time_scale).is_equal(1.0)

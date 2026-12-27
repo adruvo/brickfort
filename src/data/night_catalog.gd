@@ -98,23 +98,3 @@ static func coins(night: int, leg: int) -> int:
 
 static func bricks(night: int, leg: int) -> int:
 	return SHORT_BRICKS[leg] if night == SHORT_NIGHT else START_BRICKS[leg]
-
-
-static func is_open(data: Dictionary, full_game: bool) -> bool:
-	return full_game and MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0
-
-
-## Nights held from the first room to the last.
-static func held(data: Dictionary) -> int:
-	@warning_ignore("integer_division")
-	return MetaProgress.record(data, RECORD) / ROOMS
-
-
-## The night to play next.
-static func next(data: Dictionary) -> int:
-	return held(data) + 1
-
-
-## Rooms held in the next night so far.
-static func rooms_in_next(data: Dictionary) -> int:
-	return MetaProgress.record(data, RECORD) % ROOMS

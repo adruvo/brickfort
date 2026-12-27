@@ -75,8 +75,8 @@ func test_fixture_v6_loads_and_migrates() -> void:
 	assert_int(store.last_status).is_equal(SaveStore.Status.MIGRATED)
 	assert_int(MetaProgress.puzzle_mark(data, "long_way")).is_equal(2)
 	# Nobody knows in which of two rooms the old runs were lost: no parcel.
-	assert_int(HelpParcel.waiting(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
-	assert_int(HelpParcel.waiting(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
+	assert_int(MetaProgress.parcel_waiting(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+	assert_int(MetaProgress.parcel_waiting(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
 	assert_bool(MetaProgress.help_off(data)).is_false()
 
 

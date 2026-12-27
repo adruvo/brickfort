@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Every sticker and its rule: RunMods, TdPopRules, TdPuddles and the sim around them.
+## Every sticker and its rule: RunRules, TdPopRules, TdPuddles and the sim around them.
 
 const CELL: Vector2i = Vector2i(4, 5)
 const BOX: int = StickerCatalog.Sticker.MOVING_BOX
@@ -33,68 +33,42 @@ func _pop(times: int, at: Vector2 = Vector2(5.5, 5.5)) -> void:
 		_sim.enemies.damage(_bug(EnemyCatalog.Kind.ANT, at), 999.0)
 
 
+## The first number of the rules of a sticker.
+func _value(sticker: int) -> float:
+	var first: Array = StickerCatalog.rules(sticker)[0]
+	var value: float = first[1]
+	return value
+
+
 func test_every_sticker_is_in_one_sheet_and_has_texts() -> void:
 	var seen: Dictionary[int, bool] = {}
-	for list: Array[int] in [
-		StickerCatalog.BASE,
-		StickerCatalog.SHEET_A,
-		StickerCatalog.SHEET_B,
-		StickerCatalog.SHEET_C,
-		StickerCatalog.SHEET_D,
-		StickerCatalog.SHEET_E
-	]:
-		for sticker: int in list:
-			assert_bool(seen.has(sticker)).is_false()
-			seen[sticker] = true
+	for sticker: int in StickerCatalog.all() + StickerCatalog.RETIRED:
+		assert_bool(seen.has(sticker)).is_false()
+		seen[sticker] = true
 	assert_int(seen.size()).is_equal(StickerCatalog.COUNT)
 	assert_int(StickerCatalog.IDS.size()).is_equal(StickerCatalog.COUNT)
-	for sticker: int in StickerCatalog.COUNT:
+	for sticker: int in StickerCatalog.all():
 		assert_str(StickerCatalog.name_key(sticker)).starts_with("STICKER_")
 		assert_str(StickerCatalog.text_key(sticker)).ends_with("_TEXT")
-		var mods: RunMods = RunMods.new()
-		assert_bool(mods.has(sticker)).is_false()
-		mods.apply(sticker)
-		assert_bool(mods.has(sticker)).is_true()
+		assert_array(StickerCatalog.rules(sticker)).is_not_empty()
 	assert_str(StickerCatalog.name_key(99)).is_empty()
-	assert_int(RunMods.new().price(1)).is_equal(1)
 
 
-func test_gifts_are_handed_out_once() -> void:
-	_take(StickerCatalog.Sticker.BAND_AID)
-	assert_int(_sim.lives).is_equal(TdSim.START_LIVES + StickerCatalog.BAND_AID_LIVES)
+func test_spare_bricks_are_handed_out_once() -> void:
 	_take(StickerCatalog.Sticker.SPARE_BRICKS)
-	assert_int(_sim.brick_picks).is_equal(
-		TdSim.START_BRICK_PICKS + StickerCatalog.SPARE_BRICKS_PICKS
-	)
-	_take(StickerCatalog.Sticker.GLITTER)
-	assert_int(_sim.lives).is_equal(TdSim.START_LIVES + StickerCatalog.BAND_AID_LIVES)
-	var rebuilt: RunMods = RunMods.from_stickers(_sim.stickers)
-	assert_int(rebuilt.gift_lives).is_equal(0)
-	assert_int(rebuilt.gift_brick_picks).is_equal(0)
-	assert_bool(rebuilt.has(StickerCatalog.Sticker.GLITTER)).is_true()
+	assert_int(_sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS + 2)
+	_take(StickerCatalog.Sticker.RULER)
+	assert_int(_sim.brick_picks).is_equal(TdSim.START_BRICK_PICKS + 2)
+	assert_int(TdSim.from_dict(_sim.to_dict()).brick_picks).is_equal(_sim.brick_picks)
 
 
-func test_band_aid_heals_after_a_clean_wave() -> void:
-	_take(StickerCatalog.Sticker.BAND_AID)
-	for cell: Vector2i in [Vector2i(4, 5), Vector2i(4, 6), Vector2i(6, 5)]:
-		_toy(cell)
-	var lives: int = _sim.lives
-	_sim.start_wave()
-	while _sim.phase == TdSim.Phase.WAVE:
-		_sim.step()
-	assert_int(_sim.lives).is_equal(lives + 1)
-
-
-func test_price_tag_halves_the_first_toy_of_a_build_phase() -> void:
-	_take(StickerCatalog.Sticker.PRICE_TAG)
-	var full: int = ToyCatalog.cost(0)
-	assert_bool(_sim.has_tag_discount()).is_true()
-	@warning_ignore("integer_division")
-	assert_int(_sim.toy_price(0)).is_equal(full / 2)
-	_toy()
-	assert_int(_sim.toy_price(0)).is_equal(full)
-	var loaded: TdSim = TdSim.from_dict(_sim.to_dict())
-	assert_bool(loaded.has_tag_discount()).is_false()
+func test_a_retired_sticker_of_a_saved_run_turns_into_coins() -> void:
+	_take(StickerCatalog.Sticker.DOMINO)
+	var data: Dictionary = _sim.to_dict()
+	data["stickers"] = [StickerCatalog.Sticker.GLITTER, StickerCatalog.Sticker.DOMINO]
+	var back: TdSim = TdSim.from_dict(data)
+	assert_array(back.stickers).is_equal([StickerCatalog.Sticker.DOMINO])
+	assert_int(back.coins).is_equal(_sim.coins + StickerCatalog.RETIRED_COINS)
 
 
 func test_moving_box_sells_for_the_full_price() -> void:
@@ -106,9 +80,9 @@ func test_moving_box_sells_for_the_full_price() -> void:
 
 
 func test_crayons_reward_toys_on_their_color() -> void:
-	var red: TdTower = _toy(Vector2i(2, 5), StickerCatalog.RED_BRICK)
-	var yellow: TdTower = _toy(Vector2i(4, 5), StickerCatalog.YELLOW_BRICK)
-	var blue: TdTower = _toy(Vector2i(6, 5), StickerCatalog.BLUE_BRICK)
+	var red: TdTower = _toy(Vector2i(2, 5), 0)
+	var yellow: TdTower = _toy(Vector2i(4, 5), 1)
+	var blue: TdTower = _toy(Vector2i(6, 5), 2)
 	var green: TdTower = _toy(Vector2i(8, 5), 3)
 	for sticker: int in [
 		StickerCatalog.Sticker.RED_CRAYON,
@@ -116,9 +90,9 @@ func test_crayons_reward_toys_on_their_color() -> void:
 		StickerCatalog.Sticker.BLUE_CRAYON
 	]:
 		_take(sticker)
-	assert_float(red.damage_mult).is_equal(StickerCatalog.RED_CRAYON_MULT)
-	assert_float(yellow.rate_mult).is_equal(StickerCatalog.YELLOW_CRAYON_RATE)
-	assert_float(blue.reach_bonus).is_equal(StickerCatalog.BLUE_CRAYON_CELLS)
+	assert_float(red.damage_mult).is_equal(1.5)
+	assert_float(yellow.rate_mult).is_equal(1.4)
+	assert_float(blue.reach_bonus).is_equal(1.0)
 	assert_float(green.damage_mult * green.rate_mult).is_equal(1.0)
 	assert_float(green.reach_bonus).is_equal(0.0)
 
@@ -132,33 +106,20 @@ func test_domino_lone_knight_and_night_light_look_at_the_place() -> void:
 	_take(StickerCatalog.Sticker.DOMINO)
 	_take(StickerCatalog.Sticker.LONE_KNIGHT)
 	_take(StickerCatalog.Sticker.NIGHT_LIGHT)
-	assert_float(middle.damage_mult).is_equal(StickerCatalog.DOMINO_MULT)
-	assert_float(alone.damage_mult).is_equal(StickerCatalog.LONE_KNIGHT_MULT)
+	assert_float(middle.damage_mult).is_equal(_value(StickerCatalog.Sticker.DOMINO))
+	assert_float(alone.damage_mult).is_equal(_value(StickerCatalog.Sticker.LONE_KNIGHT))
 	assert_float(alone.rate_mult).is_equal(1.0)
-	assert_float(guard.rate_mult).is_equal(StickerCatalog.NIGHT_LIGHT_RATE)
+	assert_float(guard.rate_mult).is_equal(_value(StickerCatalog.Sticker.NIGHT_LIGHT))
 
 
-func test_sharp_pencil_and_wet_paint_change_hits() -> void:
-	_take(StickerCatalog.Sticker.SHARP_PENCIL)
+func test_wet_paint_changes_hits() -> void:
 	_take(StickerCatalog.Sticker.WET_PAINT)
 	var bunny: int = _bug(EnemyCatalog.Kind.BUNNY)
 	_sim.enemies.damage(bunny, 10.0)
-	assert_float(_sim.enemies.hp[bunny]).is_equal(65.0)
-	_sim.enemies.damage(bunny, 10.0)
-	assert_float(_sim.enemies.hp[bunny]).is_equal(55.0)
+	assert_float(_sim.enemies.hp[bunny]).is_equal(75.0)
 	_sim.enemies.slow(bunny, 0.5, 30)
 	_sim.enemies.damage(bunny, 10.0)
-	assert_float(_sim.enemies.hp[bunny]).is_equal_approx(42.0, 0.001)
-
-
-func test_glitter_makes_every_sixth_shot_special() -> void:
-	_take(StickerCatalog.Sticker.GLITTER)
-	var tower: TdTower = _toy()
-	tower.shots = StickerCatalog.GLITTER_EVERY - 1
-	var bunny: int = _bug(EnemyCatalog.Kind.BUNNY)
-	tower.cooldown = 0
-	_sim.combat.step()
-	assert_float(_sim.enemies.hp[bunny]).is_equal(85.0 - 8.0 * StickerCatalog.GLITTER_MULT)
+	assert_float(_sim.enemies.hp[bunny]).is_equal_approx(62.0, 0.001)
 
 
 func test_can_opener_ignores_armor_and_shells() -> void:
@@ -171,22 +132,8 @@ func test_can_opener_ignores_armor_and_shells() -> void:
 	assert_float(_sim.enemies.hp[snail]).is_equal(85.0)
 
 
-func test_bubble_gum_slows_every_fifth_bug_for_good() -> void:
-	_take(StickerCatalog.Sticker.BUBBLE_GUM)
-	var sticky: int = 0
-	for index: int in 10:
-		var slot: int = _bug()
-		if _sim.enemies.slow_ticks[slot] > 1000:
-			sticky += 1
-	assert_int(sticky).is_equal(2)
-
-
-func test_gold_star_jam_jar_and_firecracker_follow_the_pops() -> void:
-	_take(StickerCatalog.Sticker.GOLD_STAR)
-	_pop(StickerCatalog.GOLD_STAR_EVERY)
-	assert_int(_sim.enemies.pending_bounty).is_equal(
-		StickerCatalog.GOLD_STAR_EVERY * 2 + StickerCatalog.GOLD_STAR_COINS
-	)
+func test_jam_jar_and_firecracker_follow_the_pops() -> void:
+	_pop(10)
 	_take(StickerCatalog.Sticker.JAM_JAR)
 	_take(StickerCatalog.Sticker.FIRECRACKER)
 	var close: int = _bug(EnemyCatalog.Kind.BUNNY, Vector2(5.9, 5.5))
@@ -203,25 +150,10 @@ func test_gold_star_jam_jar_and_firecracker_follow_the_pops() -> void:
 func test_pop_rules_forget_their_bangs_with_the_wave() -> void:
 	var rules: TdPopRules = _sim.enemies.pops
 	_take(StickerCatalog.Sticker.FIRECRACKER)
-	_pop(StickerCatalog.FIRECRACKER_EVERY)
+	_pop(8)
 	rules.clear()
 	rules.explode(_sim.enemies, _sim.events)
 	assert_bool(_sim.events.has_kind(TdEvents.Kind.BANG)).is_false()
-
-
-func test_guard_dog_throws_out_one_bug_per_wave_but_no_boss() -> void:
-	_take(StickerCatalog.Sticker.GUARD_DOG)
-	_sim.start_wave()
-	assert_int(_sim.enemies.guard_left).is_equal(1)
-	var goal: Vector2 = Vector2(_sim.grid.goal) + Vector2(0.5, 0.49)
-	_bug(EnemyCatalog.Kind.QUEEN, goal)
-	_sim.enemies.step()
-	assert_int(_sim.enemies.pending_lives).is_equal(8)
-	_bug(EnemyCatalog.Kind.ANT, goal)
-	_bug(EnemyCatalog.Kind.ANT, goal)
-	_sim.enemies.step()
-	assert_int(_sim.enemies.pending_lives).is_equal(9)
-	assert_bool(_sim.events.has_kind(TdEvents.Kind.GUARDED)).is_true()
 
 
 func test_fly_paper_slows_flyers_and_lets_marbles_reach_them() -> void:
@@ -230,18 +162,8 @@ func test_fly_paper_slows_flyers_and_lets_marbles_reach_them() -> void:
 	assert_bool(_sim.combat.hits_flying(ToyCatalog.Toy.MARBLE)).is_true()
 	var wasp: int = _bug(EnemyCatalog.Kind.WASP, Vector2(5.5, 2.5))
 	_sim.enemies.step()
-	var moved: float = EnemyCatalog.SPEED[EnemyCatalog.Kind.WASP] * StickerCatalog.FLY_PAPER_KEEP
+	var moved: float = EnemyCatalog.SPEED[EnemyCatalog.Kind.WASP] * 0.85
 	assert_float(_sim.enemies.y[wasp] - 2.5).is_equal_approx(moved / 30.0, 0.0001)
-
-
-func test_tape_and_marbles_widen_the_numbers() -> void:
-	var mods: RunMods = RunMods.new()
-	assert_float(mods.splash_mult()).is_equal(1.0)
-	assert_float(mods.slow_time_mult()).is_equal(1.0)
-	mods.apply(StickerCatalog.Sticker.BIG_MARBLES)
-	mods.apply(StickerCatalog.Sticker.STICKY_TAPE)
-	assert_float(mods.splash_mult()).is_equal(StickerCatalog.BIG_MARBLES_MULT)
-	assert_float(mods.slow_time_mult()).is_equal(StickerCatalog.STICKY_TAPE_MULT)
 
 
 func test_piggy_bank_and_treasure_map_pay_after_the_wave() -> void:

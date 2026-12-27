@@ -42,5 +42,5 @@ func refresh(sim: TdSim) -> void:
 		card.visible = index < sim.brick_offer.size()
 		if card.visible:
 			card.show_piece(sim.brick_offer[index])
-	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), sim.mods.skip_coins()]
+	skip_button.text = "%s\n+%d" % [tr("HUD_SKIP"), sim.rules.skip_coins()]
 	skip_button.visible = not sim.plan.is_puzzle()

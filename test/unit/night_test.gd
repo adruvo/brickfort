@@ -119,9 +119,9 @@ func test_a_night_survives_the_save_file() -> void:
 
 
 func test_the_garden_opens_the_night() -> void:
-	assert_bool(NightCatalog.is_open({}, true)).is_false()
-	assert_bool(NightCatalog.is_open(_winner(), false)).is_false()
-	assert_bool(NightCatalog.is_open(_winner(), true)).is_true()
+	assert_bool(NightBook.is_open({}, true)).is_false()
+	assert_bool(NightBook.is_open(_winner(), false)).is_false()
+	assert_bool(NightBook.is_open(_winner(), true)).is_true()
 	RunRequest.mode = RunRequest.Mode.NIGHT
 	assert_object(NightRun.plan_of(RunStart.create({}, true, 1000, 5).sim)).is_null()
 	RunRequest.mode = RunRequest.Mode.NIGHT
@@ -143,13 +143,13 @@ func test_the_first_win_in_the_garden_tells_of_the_night() -> void:
 
 func test_the_record_counts_rooms_through_the_nights() -> void:
 	var data: Dictionary = _winner()
-	assert_int(NightCatalog.next(data)).is_equal(1)
+	assert_int(NightBook.next(data)).is_equal(1)
 	MetaProgress.record_night(data, 1, 3, 10)
-	assert_int(NightCatalog.next(data)).is_equal(1)
-	assert_int(NightCatalog.rooms_in_next(data)).is_equal(3)
+	assert_int(NightBook.next(data)).is_equal(1)
+	assert_int(NightBook.rooms_in_next(data)).is_equal(3)
 	var whole: int = MetaProgress.record_night(data, 1, 5, 10)
 	assert_int(whole).is_equal(5 * NightCatalog.STARS_ROOM + NightCatalog.STARS_NIGHT)
-	assert_int(NightCatalog.next(data)).is_equal(2)
+	assert_int(NightBook.next(data)).is_equal(2)
 	assert_bool(AchievementCatalog.is_earned(data, "night_1")).is_true()
 	assert_bool(AchievementCatalog.is_earned(data, "night_3")).is_false()
 

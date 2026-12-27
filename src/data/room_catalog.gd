@@ -81,7 +81,7 @@ static func entries(room: int) -> Array[Vector2i]:
 static func outside(entry: Vector2i) -> Vector2i:
 	if entry.y == 0:
 		return Vector2i.UP
-	if entry.y == TdGrid.HEIGHT - 1:
+	if entry.y == RugSize.HEIGHT - 1:
 		return Vector2i.DOWN
 	return Vector2i.LEFT if entry.x == 0 else Vector2i.RIGHT
 

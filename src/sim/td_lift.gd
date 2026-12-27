@@ -11,7 +11,7 @@ var used: int = 0
 ## What the next one costs.
 func price(sim: TdSim) -> int:
 	var beyond: int = used + 1 - gifts(sim)
-	return sim.mods.price(beyond * MoveCatalog.LIFT_STEP) if beyond > 0 else 0
+	return beyond * MoveCatalog.LIFT_STEP if beyond > 0 else 0
 
 
 ## How many of this build phase cost nothing: more when the room moved just now.

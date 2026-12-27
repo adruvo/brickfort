@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## TdSim: phases, economy, offers, stickers, save and determinism. Also RunMods,
+## TdSim: phases, economy, offers, stickers, save and determinism. Also RunRules,
 ## RunSetup, WaveTable and StickerCatalog.
 
 
@@ -272,14 +272,14 @@ func test_winning_the_last_wave() -> void:
 
 
 func test_wave_table_is_complete() -> void:
-	assert_array(WaveTable.groups(0)).is_empty()
-	assert_array(WaveTable.groups(21)).is_empty()
+	assert_array(WaveTable.row(0)).is_empty()
+	assert_array(WaveTable.row(21)).is_empty()
 	var previous: float = 0.0
 	for wave: int in range(1, WaveTable.COUNT + 1):
 		assert_int(WavePlan.create(0, 0).enemy_count(wave)).is_greater(0)
 		assert_float(WaveTable.hp_scale(wave)).is_greater(previous)
 		previous = WaveTable.hp_scale(wave)
-		for group: Array in WaveTable.groups(wave):
+		for group: Array in WaveTable.row(wave):
 			assert_int(group.size()).is_equal(5)
 			var kind: int = group[0]
 			var entry: int = group[4]
@@ -289,7 +289,7 @@ func test_wave_table_is_complete() -> void:
 	assert_bool(WavePlan.create(0, 0).uses_entry(1, 1)).is_false()
 	assert_bool(WaveTable.gives_sticker(2)).is_true()
 	assert_bool(WaveTable.gives_sticker(3)).is_false()
-	var last: Array = WaveTable.groups(WaveTable.COUNT)
+	var last: Array = WaveTable.row(WaveTable.COUNT)
 	var boss: Array = last[0]
 	assert_int(boss[0]).is_equal(EnemyCatalog.Kind.QUEEN)
 
@@ -301,7 +301,7 @@ func test_run_setup_defaults_everything_and_save() -> void:
 	assert_bool(basic.allows_toy(-1)).is_false()
 	var all: RunSetup = RunSetup.everything()
 	assert_int(all.shapes.size()).is_equal(BrickCatalog.SHAPE_COUNT)
-	assert_int(all.stickers.size()).is_equal(StickerCatalog.COUNT)
+	assert_int(all.stickers.size()).is_equal(StickerCatalog.all().size())
 	var json: Variant = JSON.parse_string(JSON.stringify(all.to_dict()))
 	var loaded: RunSetup = RunSetup.from_dict(SimJson.dict_of(json))
 	assert_array(loaded.toys).is_equal(all.toys)
@@ -381,3 +381,22 @@ func test_remaining_by_kind_counts_waiting_and_walking_bugs() -> void:
 		sim.step()
 	assert_int(sim.enemies.alive_count).is_greater(0)
 	assert_int(sim.queue.left_by_kind(sim.enemies)[EnemyCatalog.Kind.ANT]).is_equal(ants)
+
+
+func test_the_last_bugs_lose_their_patience() -> void:
+	var sim: TdSim = TdSim.new(5)
+	sim.start_wave()
+	sim.queue.fill([], TdSim.TICKS_PER_SECOND)
+	var slot: int = sim.enemies.spawn_at_entry(EnemyCatalog.Kind.QUEEN, 0)
+	var calm: float = sim.enemies.speed_mult
+	sim.lives = 9999
+	sim.enemies.pace[slot] = 0.0
+	var told: int = 0
+	for tick: int in 400 * TdSim.TICKS_PER_SECOND:
+		sim.step()
+		told += int(sim.events.has_kind(TdEvents.Kind.HURRY))
+		sim.events.clear()
+		if tick == (TdSim.PATIENCE - 1) * TdSim.TICKS_PER_SECOND:
+			assert_float(sim.enemies.speed_mult).is_equal(calm)
+	assert_int(told).is_equal(1)
+	assert_float(sim.enemies.speed_mult).is_equal_approx(calm * TdSim.MOST_HURRY, 0.001)

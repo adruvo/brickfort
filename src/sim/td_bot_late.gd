@@ -44,7 +44,7 @@ static func join_toys(bot: TdBot, sim: TdSim) -> void:
 static func _can_pay(sim: TdSim, toy: int) -> bool:
 	var price: int = sim.toy_price(toy)
 	for level: int in ToyCatalog.MAX_LEVEL:
-		price += sim.mods.price(ToyCatalog.upgrade_cost(toy, level))
+		price += ToyCatalog.upgrade_cost(toy, level)
 	return sim.coins >= price
 
 

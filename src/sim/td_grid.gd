@@ -5,9 +5,9 @@ extends RefCounted
 
 enum Check { OK, OUT_OF_BOUNDS, OCCUPIED, RESERVED, BLOCKS_PATH, BELT, PIPE }
 
-const WIDTH: int = 11
-const HEIGHT: int = 15
-const SIZE: int = WIDTH * HEIGHT
+const WIDTH: int = RugSize.WIDTH
+const HEIGHT: int = RugSize.HEIGHT
+const SIZE: int = RugSize.SIZE
 const ENTRY_COUNT: int = 2
 ## Neighbour order decides ties, so it is part of the rules: down, left, right, up.
 const NEIGHBOURS: Array[Vector2i] = [

@@ -15,6 +15,11 @@ const OFFER_SIZE: int = 3
 const SKIP_COINS: int = 12
 const STUD_CHANCE: float = 0.35
 const COIN_STUD_PAYOUT: int = 6
+## So long after the last bug came out those that are left lose their patience: they walk 1% faster
+## with every second. A boss that was held for ten minutes was nobody's idea of a finale.
+const PATIENCE: int = 80
+const HURRY: float = 0.01
+const MOST_HURRY: float = 2.5
 
 var grid: TdGrid
 var events: TdEvents = TdEvents.new()
@@ -26,7 +31,7 @@ var cards: TdCards = TdCards.new()
 var flicks: TdFlick = TdFlick.new()
 var rng: SimRng
 var setup: RunSetup
-var mods: RunMods = RunMods.new()
+var rules: RunRules = RunRules.new()
 var enemies: TdEnemies
 var combat: TdCombat
 ## The toys a long night brought along.
@@ -57,15 +62,12 @@ var brick_offer: Array[BrickPiece] = []
 var sticker_offer: Array[int] = []
 var stickers: PackedInt32Array = PackedInt32Array()
 
-## The price tag sticker was used in this build phase.
-var _tag_used: bool = false
 ## The first of the two stickers the photograph gives was picked.
 var _picked_one: bool = false
-var _leaked: bool = false
-## The blanket sticker saved the toy box once.
-var _blanket_used: bool = false
 var _bosses: int = 0
 var _wave_ticks: int = 0
+## When the last bug came out.
+var _last_out: int = 0
 ## Ticks until a kicked wagon arrives at its next stop, 0 when it stands.
 var _wagon_ticks: int = 0
 
@@ -88,25 +90,21 @@ func _init(
 	_lay_floor()
 	rng = SimRng.new(seed_value)
 	setup = run_setup if run_setup != null else RunSetup.new()
-	if plan.has(TwistCatalog.Twist.DRY):
+	plan.keepsake = setup.keepsake
+	if plan.rules().on(Rule.Kind.NO_WATER):
 		setup.toys[ToyCatalog.Toy.WATER] = false
 	if setup.cards:
 		plan.evening = Evening.deal(plan, run_seed, setup.knows_room)
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
-	_use_mods(mods)
-	lives = KeepsakeCatalog.lives(setup.keepsake, plan.start_lives())
+	_use_rules()
+	lives = plan.start_lives()
 	coins = plan.start_coins()
 	brick_picks = plan.start_bricks()
 	_roll_bricks()
 	if plan.starts_with_sticker():
 		_roll_stickers()
 	cards.lay(self)
-
-
-## Is this rule of the difficulty ladder on?
-func has_rule(rule: LadderCatalog.Step) -> bool:
-	return rung >= rule
 
 
 ## Did the belts turn around since the wave before this one?
@@ -139,12 +137,11 @@ func choose_sticker(index: int) -> bool:
 		return false
 	var sticker: int = sticker_offer[index]
 	stickers.append(sticker)
-	mods.apply(sticker)
+	rules.add_sticker(sticker)
 	combat.refresh()
-	lives += mods.gift_lives
-	brick_picks += mods.gift_brick_picks
+	brick_picks += RunRules.of_list(StickerCatalog.rules(sticker)).number(Rule.Kind.BRICKS)
 	sticker_offer.remove_at(index)
-	_picked_one = setup.keepsake == KeepsakeCatalog.Keepsake.PHOTO and not _picked_one
+	_picked_one = rules.on(Rule.Kind.STICKERS_TAKEN) and not _picked_one
 	if not _picked_one:
 		sticker_offer.clear()
 	if brick_picks > 0 and brick_offer.is_empty():
@@ -199,7 +196,7 @@ func skip_brick() -> bool:
 	if not can_place_bricks():
 		return false
 	undo.forget()
-	_earn(mods.skip_coins())
+	_earn(rules.skip_coins())
 	if not loose.is_empty():
 		var left: LooseBrick = loose.pop_front()
 		coins += left.worth()
@@ -210,10 +207,7 @@ func skip_brick() -> bool:
 func toy_price(toy: int) -> int:
 	if suitcase.count(toy) > 0:
 		return 0
-	var base: float = float(ToyCatalog.cost(toy)) * mods.toy_mult
-	if has_tag_discount():
-		base *= StickerCatalog.PRICE_TAG_MULT
-	return mods.price(roundi(base))
+	return roundi(float(ToyCatalog.cost(toy)) * rules.of(Rule.Kind.TOY_PRICE))
 
 
 ## Can one more of this toy be had now? With the glass marble only two of a kind may stand, in an
@@ -222,24 +216,17 @@ func can_afford(toy: int) -> bool:
 	return coins >= toy_price(toy) and not combat.kind_is_full(toy) and not TdJoin.is_full(self)
 
 
-## The price tag sticker halves the first toy of every build phase.
-func has_tag_discount() -> bool:
-	return phase == Phase.BUILD and not _tag_used and mods.has(StickerCatalog.Sticker.PRICE_TAG)
-
-
 func upgrade_price(tower: TdTower) -> int:
 	var base: float = float(ToyCatalog.upgrade_cost(tower.toy, tower.level))
 	if plan.endless and tower.level >= ToyCatalog.MAX_LEVEL:
 		# A drum only sets the pace of others, there is nothing in it to wind.
 		base = 0.0 if ToyCatalog.is_support(tower.toy) else EndlessTable.turn_cost(tower.turns)
-	base *= mods.upgrade_mult
-	if mods.has(StickerCatalog.Sticker.COUPON):
-		base *= StickerCatalog.COUPON_MULT
-	return mods.price(roundi(base)) if base > 0.0 else 0
+	base *= rules.of(Rule.Kind.UPGRADE_PRICE)
+	return roundi(base)
 
 
 func sell_value(tower: TdTower) -> int:
-	if tower.fresh or mods.has(StickerCatalog.Sticker.MOVING_BOX):
+	if tower.fresh or rules.on(Rule.Kind.FULL_REFUND):
 		return tower.spent
 	return int(float(tower.spent) * ToyCatalog.SELL_FACTOR)
 
@@ -257,7 +244,6 @@ func buy_toy(toy: int, cell: Vector2i) -> bool:
 	if tower == null:
 		tower = TdTower.new()
 		tower.spent = toy_price(toy)
-		_tag_used = _tag_used or phase == Phase.BUILD
 	tower.toy = toy
 	tower.cell = cell
 	tower.fresh = phase == Phase.BUILD
@@ -328,10 +314,7 @@ func start_wave() -> bool:
 	coins = maxi(coins - TdCards.fee(self), 0)
 	for tower: TdTower in combat.towers:
 		tower.fresh = false
-	if mods.has(StickerCatalog.Sticker.SCRAPED_KNEE):
-		var first: int = KeepsakeCatalog.lives(setup.keepsake, plan.start_lives())
-		var lost: float = float(maxi(first - lives, 0)) * StickerCatalog.KNEE_STEP
-		mods.courage = minf(lost, StickerCatalog.KNEE_MAX)
+	rules.lost_lives = maxi(plan.start_lives() - lives, 0)
 	_wagon_ticks = 0
 	enemies.wagon_kicks = 0
 	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
@@ -340,13 +323,12 @@ func start_wave() -> bool:
 	enemies.loads.pack(plan.luggage(wave), queue.waiting())
 	flicks.start_wave()
 	_wave_ticks = 0
+	_last_out = 0
 	enemies.hp_mult = plan.hp_scale(wave) * plan.evening.health(wave)
 	enemies.speed_mult = plan.speed_scale(wave)
 	enemies.grip = plan.grip(wave)
 	enemies.bounty_mult = plan.bounty_mult()
 	enemies.boss_bounty = plan.boss_bounty(wave)
-	enemies.guard_left = 1 if mods.has(StickerCatalog.Sticker.GUARD_DOG) else 0
-	_leaked = false
 	_bosses = 0
 	cards.failed = false
 	cards.act.start(self)
@@ -370,6 +352,8 @@ func step() -> void:
 		var order: int = queue.next
 		var bug: Vector2i = queue.take()
 		_spawn(bug.x, bug.y, order)
+		_last_out = _wave_ticks
+	_lose_patience()
 	enemies.last_few = enemies_waiting() == 0 and enemies.alive_count <= StickerCatalog.BROOM_BUGS
 	flicks.step()
 	combat.step()
@@ -386,18 +370,23 @@ func step() -> void:
 		enemies.pending_bounty = 0
 	if enemies.pending_lives > 0:
 		lives = maxi(lives - enemies.pending_lives, 0)
-		_leaked = true
 		cards.failed = true
 		enemies.pending_lives = 0
-		if lives <= 0 and not _blanket_used and mods.has(StickerCatalog.Sticker.BLANKET):
-			_blanket_used = true
-			lives = StickerCatalog.BLANKET_LIVES
-			events.push(TdEvents.Kind.RESCUE, float(lives))
 	if lives <= 0:
 		phase = Phase.LOST
 		events.push(TdEvents.Kind.LOST)
 	elif enemies_waiting() == 0 and enemies.alive_count == 0:
 		_clear_wave()
+
+
+func _lose_patience() -> void:
+	var late: int = _wave_ticks - _last_out - PATIENCE * TICKS_PER_SECOND
+	if late <= 0 or enemies_waiting() > 0:
+		return
+	if late == 1:
+		events.push(TdEvents.Kind.HURRY)
+	var hurry: float = minf(1.0 + HURRY * float(late) / TICKS_PER_SECOND, MOST_HURRY)
+	enemies.speed_mult = plan.speed_scale(wave) * hurry
 
 
 ## Points for the leaderboard: progress first, then how cleanly it was done.
@@ -417,16 +406,14 @@ static func from_dict(data: Dictionary) -> TdSim:
 	return RunSave.load(data)
 
 
-func _use_mods(run_mods: RunMods) -> void:
-	mods = run_mods
-	if has_rule(LadderCatalog.Step.PRICES):
-		mods.cost_mult = LadderCatalog.PRICES_MULT
-	if plan.has(TwistCatalog.Twist.SALE):
-		mods.toy_mult = TwistCatalog.SALE_MULT
-	if plan.has(TwistCatalog.Twist.LONG_ARMS):
-		mods.extra_reach = TwistCatalog.LONG_ARMS_CELLS
-	mods.carry(setup.keepsake)
-	combat.adopt(mods, combat.stats)
+## Puts the rules of the run together again, after its stickers changed.
+func _use_rules() -> void:
+	rules = RunRules.new()
+	for list: Array in plan.rule_lists():
+		rules.add(list)
+	for sticker: int in stickers:
+		rules.add_sticker(sticker)
+	combat.adopt(rules, combat.stats)
 
 
 ## Holes the bugs of this wave come out of.
@@ -525,8 +512,6 @@ func _clear_wave() -> void:
 	combat.grow_up()
 	var bonus: int = _wave_bonus()
 	_earn(bonus)
-	if not _leaked and mods.has(StickerCatalog.Sticker.BAND_AID):
-		lives += 1
 	events.push(TdEvents.Kind.WAVE_CLEARED, float(wave), 0.0, 0.0, float(bonus))
 	for index: int in TdGrid.SIZE:
 		if grid.brick[index] != 0 and grid.stud[index] == BrickCatalog.Stud.COIN:
@@ -547,12 +532,9 @@ func _clear_wave() -> void:
 	if plan.gives_sticker(wave):
 		_roll_stickers()
 	brick_picks = plan.bricks_after(wave) + enemies.loads.bricks
-	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
-		brick_picks += KeepsakeCatalog.BUCKET_BRICKS
 	enemies.loads.bricks = 0
 	cards.pay(self)
 	wave += 1
-	_tag_used = false
 	lift.used = 0
 	TdMoves.move(self)
 	brick_picks += loose.size()
@@ -564,13 +546,9 @@ func _clear_wave() -> void:
 ## Coins for a cleared wave, with the stickers that pay per wave.
 func _wave_bonus() -> int:
 	var bonus: float = plan.clear_bonus(wave)
-	if setup.keepsake == KeepsakeCatalog.Keepsake.BUCKET:
-		bonus *= KeepsakeCatalog.BUCKET_BONUS
-	if mods.has(StickerCatalog.Sticker.PIGGY_BANK):
-		var interest: float = float(coins) * StickerCatalog.PIGGY_BANK_SHARE
-		bonus += minf(interest, float(StickerCatalog.PIGGY_BANK_MAX))
-	if mods.has(StickerCatalog.Sticker.TREASURE_MAP):
-		bonus += float(grid.shortest_path() * StickerCatalog.TREASURE_MAP_COINS)
+	var interest: float = float(coins) * rules.of(Rule.Kind.INTEREST)
+	bonus += minf(interest, float(StickerCatalog.PIGGY_BANK_MAX))
+	bonus += float(grid.shortest_path()) * rules.of(Rule.Kind.STEP_COINS)
 	return int(bonus)
 
 
@@ -587,6 +565,4 @@ func _lay_floor() -> void:
 
 
 func _offer_size() -> int:
-	return (
-		LadderCatalog.SHORT_OFFER_SIZE if has_rule(LadderCatalog.Step.SHORT_OFFER) else OFFER_SIZE
-	)
+	return rules.at_most(Rule.Kind.OFFER, OFFER_SIZE)

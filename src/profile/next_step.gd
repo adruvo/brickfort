@@ -81,7 +81,7 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 	var box: int = Road.fitting_box(data, full_game)
 	if MetaProgress.puzzles_solved(data).is_empty() and box >= 0:
 		return _with_puzzle(_make(Kind.FIRST_PUZZLE), box)
-	var nights: bool = NightCatalog.is_open(data, full_game)
+	var nights: bool = NightBook.is_open(data, full_game)
 	if nights and MetaProgress.record(data, NightCatalog.RECORD) == 0:
 		return _make(Kind.TRY_NIGHT)
 	var climb: NextStep = _climb(data, full_game)
@@ -93,7 +93,7 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 	if box >= 0 and pause and not Road.is_rested(data):
 		return _with_puzzle(_make(Kind.PUZZLE), box)
 	if nights and runs % NIGHT_EVERY == 0 and Road.in_a_row(data, Road.NIGHT_PLACE) == 0:
-		return _make(Kind.BEAT_NIGHT, 0, 0, NightCatalog.held(data), NightCatalog.next(data))
+		return _make(Kind.BEAT_NIGHT, 0, 0, NightBook.held(data), NightBook.next(data))
 	var deed: int = Road.next_deed(data, full_game)
 	# After a lost climb a promise, after a broken one a climb.
 	var turn: int = Road.dry(data) + 1 if Road.dry(data) > 0 else runs
@@ -107,7 +107,7 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 		return _make(Kind.FULL_GAME)
 	# At the end the two goals without an end take turns.
 	if nights and runs % 2 == 0:
-		return _make(Kind.BEAT_NIGHT, 0, 0, NightCatalog.held(data), NightCatalog.next(data))
+		return _make(Kind.BEAT_NIGHT, 0, 0, NightBook.held(data), NightBook.next(data))
 	var goal: int = MetaProgress.endless_best_wave(data) + 1
 	return _make(Kind.BEAT_ENDLESS, MetaProgress.last_choice(data).x, 0, 0, goal)
 

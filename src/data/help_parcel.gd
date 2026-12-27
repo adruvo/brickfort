@@ -15,22 +15,20 @@ const LIVES: int = 5
 const _IDS: PackedStringArray = ["BRICK", "COINS", "STICKER", "LIVES"]
 
 
-## Gifts of the next normal run in the room on step 0 of the ladder.
-static func size(data: Dictionary, room: int) -> int:
-	if MetaProgress.help_off(data):
-		return 0
-	return waiting(data, room)
-
-
-## Gifts that lie ready for the room, also while the player wants none.
-static func waiting(data: Dictionary, room: int) -> int:
-	if MetaProgress.room_wins(data, room) > 0:
-		return 0
-	return clampi(MetaProgress.room_losses(data, room), 0, MAX)
-
-
-static func has(count: int, gift: Gift) -> bool:
-	return ORDER.find(gift) < count
+## The rules of the first count gifts (Rule).
+static func rules(count: int) -> Array:
+	var result: Array = []
+	for index: int in clampi(count, 0, MAX):
+		match ORDER[index]:
+			Gift.BRICK:
+				result.append([Rule.Kind.BRICKS, BRICKS])
+			Gift.COINS:
+				result.append([Rule.Kind.COINS, COINS])
+			Gift.STICKER:
+				result.append([Rule.Kind.STICKER_FIRST, 1.0])
+			Gift.LIVES:
+				result.append([Rule.Kind.LIVES, LIVES])
+	return result
 
 
 ## Key of the short name of a gift, for example "+2 bricks".

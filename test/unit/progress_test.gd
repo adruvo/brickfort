@@ -128,7 +128,7 @@ func test_sync_tells_the_platform_what_it_does_not_know() -> void:
 	backend.initialize()
 	var data: Dictionary = _data(20, 1, 0)
 	AchievementBook.collect(data)
-	AchievementBook.sync(data, backend)
+	AchievementSync.send(data, backend)
 	assert_bool(backend.is_achievement_unlocked("ACH_FIRST_WIN")).is_true()
 	assert_bool(backend.is_achievement_unlocked("ACH_LADDER_5")).is_false()
 	assert_bool(backend.has_online_boards()).is_false()

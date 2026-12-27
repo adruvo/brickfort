@@ -17,7 +17,7 @@ func before_test() -> void:
 	_events = TdEvents.new()
 	_enemies = TdEnemies.new(_grid, _events)
 	_combat = TdCombat.new(_enemies, _events, _grid)
-	_combat.adopt(RunMods.new(), RunStats.new())
+	_combat.adopt(RunRules.new(), RunStats.new())
 
 
 func _tower(toy: int, branch: int, cell: Vector2i = Vector2i(4, 5), level: int = 1) -> TdTower:

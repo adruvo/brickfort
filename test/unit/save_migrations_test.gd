@@ -171,7 +171,7 @@ func test_v7_keeps_everything_that_was_open() -> void:
 	for room: int in 4:
 		assert_bool(MetaCatalog.room_open(data, room, true)).is_true()
 	assert_bool(MetaCatalog.room_open(data, RoomCatalog.Room.GARDEN, true)).is_false()
-	assert_bool(KeepsakeCatalog.is_open(data, RoomCatalog.Room.KITCHEN)).is_true()
+	assert_bool(Road.has_keepsake(data, RoomCatalog.Room.KITCHEN)).is_true()
 	assert_bool(MetaCatalog.endless_open(data, RoomCatalog.Room.BEDROOM, true)).is_true()
 	assert_int(MetaCatalog.open_rung(data, RoomCatalog.Room.BEDROOM, true)).is_equal(6)
 	assert_bool(MetaProgress.is_golden(data, RoomCatalog.Room.BEDROOM)).is_true()

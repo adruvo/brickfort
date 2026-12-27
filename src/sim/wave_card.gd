@@ -28,7 +28,8 @@ var shut: int = -1
 
 ## The rows once they are made: the HUD asks for them in every frame.
 var _rows: Array = []
-var _rows_rung: int = -1
+## 1 with full first waves, 0 without, -1 when they have to be made.
+var _rows_full: int = -1
 
 
 static func crowd(from_room: int, from_row: int) -> WaveCard:
@@ -48,14 +49,16 @@ static func special(of: int, base: WaveCard, from_door: int) -> WaveCard:
 ## Everybody comes out of the other hole then. -1 opens both again.
 func shut_hole(hole: int) -> void:
 	shut = hole
-	_rows_rung = -1
+	_rows_full = -1
 
 
-func health() -> float:
-	return CardCatalog.HEALTH[card] * (CardCatalog.HARD_HEALTH if hard else 1.0)
+## What the card changes in its wave (Rule).
+func rules() -> Array:
+	var result: Array = CardCatalog.rules(card)
+	return result + CardCatalog.HARD if hard else result
 
 
-## Does the ladder open the second hole for this card too (LadderCatalog.Step.OPEN_DOORS)?
+## Does the ladder open the second hole for this card too (Rule.Kind.OPEN_DOORS_FROM)?
 func may_split() -> bool:
 	return (
 		shut < 0
@@ -72,16 +75,17 @@ func may_split() -> bool:
 
 
 ## Who comes, as rows of WaveTable. base: the row this card stands for, its weight is the budget.
-func groups(base: Array, rung: int) -> Array:
-	if _rows_rung != rung:
-		_rows = _made(base, rung)
-		_rows_rung = rung
+## full: see WaveTable.row().
+func groups(base: Array, full: bool = false) -> Array:
+	if _rows_full != int(full):
+		_rows = _made(base, full)
+		_rows_full = int(full)
 	return _rows
 
 
-func _made(base: Array, rung: int) -> Array:
+func _made(base: Array, full: bool) -> Array:
 	var budget: float = WaveTable.weight(base)
-	var others: Array = base if row == 0 else WaveTable.row(row, room, rung)
+	var others: Array = base if row == 0 else WaveTable.row(row, room, full)
 	var share: float = budget * CardCatalog.CROWD[card] / maxf(WaveTable.weight(others), 1.0)
 	others = WaveTable.scaled(others, share)
 	var rows: Array = others

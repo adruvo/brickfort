@@ -35,13 +35,13 @@ func count_of(toy_row: int) -> int:
 	return total
 
 
-func lay(cell: int, tower: TdTower, amount: float, splash: float) -> void:
+func lay(cell: int, tower: TdTower, amount: float) -> void:
 	var column: int = tower.variant()
 	var cracker: bool = tower.level > 0 and tower.branch == ToyCatalog.Branch.B
 	var size: float = ToyCatalog.special(tower.toy, column)
 	row[cell] = tower.row
 	damage[cell] = amount
-	radius[cell] = (size if cracker else ToyCatalog.LUMP_SPLASH) * splash
+	radius[cell] = size if cracker else ToyCatalog.LUMP_SPLASH
 	hold[cell] = 0.0 if cracker else size
 	branch[cell] = ToyCatalog.Branch.B if cracker else ToyCatalog.Branch.A
 	cells.append(cell)

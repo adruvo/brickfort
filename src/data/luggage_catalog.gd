@@ -73,14 +73,6 @@ static func of(room: int, wave: int) -> Array[Vector2i]:
 	return result
 
 
-## The same for a run: a puzzle box, the endless run and the ladder from its third step on have no
-## luggage. Extra coins and bricks would make the steps easier that others already climbed.
-static func of_plan(plan: WavePlan, wave: int) -> Array[Vector2i]:
-	if plan.is_puzzle() or plan.endless or plan.rung > WaveTable.WARM_UP_MAX_RUNG:
-		return []
-	return of(plan.room, wave)
-
-
 ## Can this kind of bug carry the thing? Bosses carry nothing, and only a bug that walks the maze
 ## gets something from a balloon.
 static func fits(item: int, kind: int) -> bool:

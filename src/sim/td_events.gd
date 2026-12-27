@@ -16,7 +16,6 @@ enum Kind {
 	SHELL_BROKE,  ## a = enemy kind, b c = position
 	STOMP,  ## b c = position, d = radius in which toys fell over
 	BANG,  ## b c = position, d = radius of a firecracker
-	GUARDED,  ## a = enemy kind, b c = position of a bug the guard dog threw out
 	BOING,  ## a = tower index, b c = the surprise box, d = how far around it bugs fly
 	PIPE,  ## b c = the end of the pipe where a bug came out
 	LUMP,  ## a = branch, b c = position, d = radius of the clay that went off
@@ -24,7 +23,6 @@ enum Kind {
 	CHARGE,  ## b c = position of the stag beetle that starts to run
 	CURL,  ## b c = position of a woodlouse that rolled up
 	RAM,  ## b c = position of a bug the train hit
-	RESCUE,  ## a = lives the blanket gave back
 	KICK,  ## b c = position of the dung beetle that kicked the wagon
 	ROLLED,  ## b c = the cell center the wagon with the toy box rolled to in a wave
 	GULP,  ## a = tower index, b c = position of a bug the frog swallowed, d = enemy kind
@@ -51,6 +49,7 @@ enum Kind {
 	SPARK,  ## a b = from, c d = to: one jump of the spark between two wet bugs
 	ROLL,  ## a b = from, c d = to: a whipped marble rolled on by one cell
 	POT,  ## b c = a fired pot that burst, d = how far the shards fly
+	HURRY,  ## the bugs that are left lose their patience
 }
 
 const STRIDE: int = 5

@@ -18,38 +18,69 @@ func test_lookups_and_what_is_open() -> void:
 
 
 func test_steps_stack() -> void:
-	var sim: TdSim = _sim(LadderCatalog.Step.THRIFT)
-	assert_bool(sim.has_rule(LadderCatalog.Step.TOUGH)).is_true()
-	assert_bool(sim.has_rule(LadderCatalog.Step.THRIFT)).is_true()
-	assert_bool(sim.has_rule(LadderCatalog.Step.CHAMPIONS)).is_false()
+	var rules: RunRules = _sim(LadderCatalog.Step.THRIFT).rules
+	assert_bool(rules.on(Rule.Kind.ONLY_SPECIAL_CARDS)).is_true()
+	assert_float(rules.of(Rule.Kind.WAVE_COINS)).is_equal_approx(LadderCatalog.THRIFT_BONUS, 0.001)
+	assert_bool(rules.on(Rule.Kind.CHAMPION_EVERY)).is_false()
+	for step: int in range(1, LadderCatalog.MAX + 1):
+		var more: int = (
+			LadderCatalog.rules(step, 0).size() - LadderCatalog.rules(step - 1, 0).size()
+		)
+		assert_int(more).is_greater(0)
 
 
-func test_tough_fragile_and_hurry() -> void:
+func test_steps_have_more_health_and_few_lives() -> void:
 	var normal: TdSim = _sim(0)
 	normal.start_wave()
 	assert_float(normal.enemies.hp_mult).is_equal_approx(
 		WaveTable.WARM_UP_HP * WaveTable.ROOM_HP[0], 0.0001
 	)
 	assert_int(normal.lives).is_equal(TdSim.START_LIVES)
-	var tough: TdSim = _sim(LadderCatalog.Step.TOUGH)
-	tough.start_wave()
-	assert_float(tough.enemies.hp_mult / normal.enemies.hp_mult).is_equal_approx(
+	var first: TdSim = _sim(1)
+	first.start_wave()
+	assert_float(first.enemies.hp_mult / normal.enemies.hp_mult).is_equal_approx(
 		LadderCatalog.hp_mult(1, 0), 0.0001
 	)
 	assert_int(_sim(LadderCatalog.Step.FRAGILE).lives).is_equal(LadderCatalog.FRAGILE_LIVES)
-	var hurry: TdSim = _sim(LadderCatalog.Step.HURRY)
-	hurry.start_wave()
-	assert_float(hurry.enemies.speed_mult).is_equal(LadderCatalog.HURRY_SPEED)
+
+
+## Steps 1, 6 and 9 are about the cards of the evening.
+func test_steps_that_change_the_cards() -> void:
+	var setup: RunSetup = RunSetup.everything()
+	setup.cards = true
+	setup.knows_room = true
+	for run_seed: int in range(20, 32):
+		for step: int in [0, 1, 6, 9]:
+			var sim: TdSim = TdSim.new(run_seed, setup, RoomCatalog.Room.KITCHEN, step)
+			var evening: Evening = sim.plan.evening
+			var crowds: int = 0
+			for wave: int in Evening.CHOICES:
+				var cards: Array[WaveCard] = evening.table(wave)
+				assert_int(cards[0].card).is_not_equal(cards[1].card)
+				assert_int(cards[0].gift).is_not_equal(cards[1].gift)
+				for card: WaveCard in cards:
+					crowds += int(card.card == CardCatalog.Card.CROWD)
+					if step >= LadderCatalog.Step.BOLD_GIFTS:
+						assert_bool(card.many > 0).is_equal(card.hard)
+			if step == 0:
+				assert_int(crowds).is_greater(0)
+			else:
+				assert_int(crowds).is_equal(0)
+			var guests: Array[int] = []
+			for wave: int in range(1, WaveTable.COUNT):
+				var played: WaveCard = evening.card(wave)
+				if played != null and CardCatalog.is_guest(played.card):
+					guests.append(played.card)
+			assert_int(guests.size()).is_equal(2 if step == 9 else 1)
+			assert_bool(guests.size() == 2 and guests[0] == guests[1]).is_false()
 
 
 func test_the_first_waves_are_gentle_most_of_all_on_the_low_steps() -> void:
 	assert_float(WaveTable.warm_up(1)).is_equal(WaveTable.WARM_UP_HP)
 	assert_float(WaveTable.warm_up(5)).is_between(WaveTable.WARM_UP_HP, 1.0)
 	assert_float(WaveTable.warm_up(int(WaveTable.WARM_UP_WAVES))).is_equal(1.0)
-	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.FRAGILE)).is_less(1.0)
-	assert_float(WaveTable.warm_up(1, LadderCatalog.Step.OPEN_DOORS)).is_equal(
-		WaveTable.WARM_UP_HP_LADDER
-	)
+	assert_float(WaveTable.warm_up(1)).is_less(1.0)
+	assert_float(WaveTable.warm_up(1, true)).is_equal(WaveTable.WARM_UP_HP_LADDER)
 
 
 func test_open_doors_uses_both_entries_from_wave_three() -> void:
@@ -66,7 +97,7 @@ func test_open_doors_uses_both_entries_from_wave_three() -> void:
 		assert_int(WavePlan.create(0, 3).enemy_count(wave)).is_equal(bugs)
 
 
-func test_thrift_and_prices_cost_coins() -> void:
+func test_thrift_costs_coins() -> void:
 	var earned: Array[int] = []
 	for rung: int in [LadderCatalog.Step.OPEN_DOORS, LadderCatalog.Step.THRIFT]:
 		var sim: TdSim = _sim(rung)
@@ -76,11 +107,6 @@ func test_thrift_and_prices_cost_coins() -> void:
 			sim.step()
 		earned.append(sim.coins)
 	assert_int(earned[0] - earned[1]).is_equal(34 - int(34.0 * LadderCatalog.THRIFT_BONUS))
-	assert_int(_sim(LadderCatalog.Step.EARLY_BOSS).toy_price(0)).is_equal(50)
-	var dear: TdSim = _sim(LadderCatalog.Step.PRICES)
-	assert_int(dear.toy_price(0)).is_equal(55)
-	# The price rule survives a restart.
-	assert_int(TdSim.from_dict(dear.to_dict()).toy_price(0)).is_equal(55)
 
 
 func test_every_tenth_bug_is_a_champion() -> void:
@@ -112,7 +138,7 @@ func test_champions_have_more_health_and_pay_as_usual() -> void:
 
 
 func test_short_offer_gives_two_to_choose_from() -> void:
-	assert_int(_sim(LadderCatalog.Step.HURRY).brick_offer.size()).is_equal(3)
+	assert_int(_sim(LadderCatalog.Step.BOLD_GIFTS).brick_offer.size()).is_equal(3)
 	var sim: TdSim = _sim(LadderCatalog.Step.SHORT_OFFER)
 	assert_int(sim.brick_offer.size()).is_equal(2)
 	sim.lives = 9999

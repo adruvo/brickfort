@@ -273,7 +273,7 @@ func play_event(events: TdEvents, index: int) -> void:
 	var full: float = calm()
 	match events.kind_at(index):
 		TdEvents.Kind.FIRE:
-			ToyShots.play(self, _sim, int(a), Vector2(x, y), d > 0.5)
+			ToyShots.play(self, _sim, int(a), Vector2(x, y))
 		TdEvents.Kind.IMPACT:
 			var shot: int = int(a)
 			var marble: bool = shot == TdCombat.Shot.MARBLE or shot == TdCombat.Shot.JAM
@@ -331,9 +331,6 @@ func play_event(events: TdEvents, index: int) -> void:
 			if _shouted != _sim.wave:
 				_shouted = _sim.wave
 				fx.number(RoomSpace.world(x, y, 2.0), tr("BOING_SHOUT"), Color("d4a64b"))
-		TdEvents.Kind.GUARDED:
-			fx.ring(RoomSpace.world(x, y, 0.7), 1.2, Color("5c929d"), 0.45)
-			fx.burst(RoomSpace.world(x, y, 0.8), Color("5c929d"), 10, 3.0)
 		TdEvents.Kind.KICK:
 			wagon.kick()
 			fx.number(RoomSpace.world(x, y, 2.4), "!", Color("bd4e42"), true)

@@ -110,6 +110,8 @@ func play_event(events: TdEvents, index: int) -> void:
 				GameSfx.play(&"drum_stop", 0.0)
 		TdEvents.Kind.STUD_TAKEN:
 			_say(&"stud_out", "TOAST_STUD_TAKEN")
+		TdEvents.Kind.HURRY:
+			_say(&"drum_march", "TOAST_HURRY")
 		TdEvents.Kind.STUD_BACK:
 			GameSfx.play(&"stud_back", 0.05)
 		TdEvents.Kind.TOY_SLEEPS:

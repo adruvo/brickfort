@@ -11,21 +11,23 @@ const COUNT: int = 5
 const NONE: int = -1
 const IDS: PackedStringArray = ["key", "list", "bucket", "photo", "marble"]
 
-# The numbers of the rules.
-## The skeleton key: a kept dare pays double, one that is left costs coins.
-const KEY_GIFTS: int = 2
-const KEY_FEE: int = 12
-## The shopping list: many cheap toys, dear upgrades.
-const LIST_TOYS: float = 0.7
-const LIST_UPGRADES: float = 1.35
-## The bucket: one more brick after every wave, less money.
-const BUCKET_BRICKS: int = 1
-const BUCKET_BONUS: float = 0.5
-## The photograph: two stickers instead of one, few lives.
-const PHOTO_LIVES: int = 6
-## The glass marble: few toys of a kind, and all of them stronger.
-const MARBLE_LIMIT: int = 2
-const MARBLE_DAMAGE: float = 0.3
+## What each of them does (Rule).
+const _RULES: Array[Array] = [
+	# The skeleton key: a gift of a card pays double, a wave without one costs coins.
+	[[Rule.Kind.CARD_GIFTS, 2.0], [Rule.Kind.EMPTY_WAVE_FEE, 12.0]],
+	# The shopping list: many cheap toys, dear upgrades.
+	[[Rule.Kind.TOY_PRICE, 0.7], [Rule.Kind.UPGRADE_PRICE, 1.35]],
+	# The bucket: one more brick after every wave, less money.
+	[[Rule.Kind.WAVE_BRICKS, 1.0], [Rule.Kind.WAVE_COINS, 0.5]],
+	# The photograph: two stickers instead of one, few lives.
+	[[Rule.Kind.STICKERS_TAKEN, 1.0], [Rule.Kind.MOST_LIVES, 6.0]],
+	# The glass marble: few toys of a kind, and all of them stronger.
+	[[Rule.Kind.SAME_TOYS, 2.0], [Rule.Kind.DAMAGE, 1.3]],
+]
+
+
+static func rules(keepsake: int) -> Array:
+	return _RULES[keepsake] if is_valid(keepsake) else []
 
 
 static func is_valid(keepsake: int) -> bool:
@@ -39,17 +41,6 @@ static func index_of(id: String) -> int:
 ## The room whose first win gives it.
 static func room_of(keepsake: int) -> int:
 	return keepsake
-
-
-static func is_open(data: Dictionary, keepsake: int) -> bool:
-	if not is_valid(keepsake) or not Road.keepsakes_open(data):
-		return false
-	return MetaProgress.room_wins(data, room_of(keepsake)) > 0
-
-
-## The lives a run with this keepsake starts with.
-static func lives(keepsake: int, usual: int) -> int:
-	return mini(usual, PHOTO_LIVES) if keepsake == Keepsake.PHOTO else usual
 
 
 static func name_key(keepsake: int) -> String:

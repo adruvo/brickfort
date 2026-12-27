@@ -20,19 +20,14 @@ func clear() -> void:
 func popped(enemies: TdEnemies, slot: int) -> int:
 	var x: float = enemies.x[slot]
 	var y: float = enemies.y[slot]
-	var mods: RunMods = enemies.mods
 	var kills: int = enemies.kills
-	if mods.has(StickerCatalog.Sticker.JAM_JAR) and kills % StickerCatalog.JAM_JAR_EVERY == 0:
+	if enemies.rules.every(Rule.Kind.JAM_EVERY, kills):
 		if enemies.air[slot] == 0:
 			enemies.puddles.add(x, y, JAM_RADIUS, ToyCatalog.JAM_SECONDS, 0.0, -1)
-	if mods.has(StickerCatalog.Sticker.FIRECRACKER):
-		if kills % StickerCatalog.FIRECRACKER_EVERY == 0:
-			var power: float = minf(enemies.max_hp[slot], MAX_BANG)
-			bang(x, y, power * StickerCatalog.FIRECRACKER_SHARE)
-	var coins: int = _coins_nearby(x, y)
-	if mods.has(StickerCatalog.Sticker.GOLD_STAR) and kills % StickerCatalog.GOLD_STAR_EVERY == 0:
-		coins += StickerCatalog.GOLD_STAR_COINS
-	return coins
+	if enemies.rules.every(Rule.Kind.BANG_EVERY, kills):
+		var power: float = minf(enemies.max_hp[slot], MAX_BANG)
+		bang(x, y, power * StickerCatalog.FIRECRACKER_SHARE)
+	return _coins_nearby(x, y)
 
 
 ## A firecracker goes off here in the next tick.

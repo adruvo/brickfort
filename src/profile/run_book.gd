@@ -103,7 +103,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	if not book.won and not book.endless:
 		book.review = RunReview.of(sim)
 		if not event and sim.rung == 0 and book.night < 0:
-			book.gifts = HelpParcel.size(data, sim.room)
+			book.gifts = MetaProgress.parcel(data, sim.room)
 	data["dry"] = Road.dry(data) + 1 if book.news.is_empty() else 0
 	book.achievements = AchievementBook.collect(data)
 	return book
@@ -159,9 +159,9 @@ static func _open_things(data: Dictionary, full_game: bool) -> PackedStringArray
 				result.append("step:%d" % step)
 		if MetaCatalog.endless_open(data, room, full_game):
 			result.append("endless")
-		if KeepsakeCatalog.is_open(data, room):
+		if Road.has_keepsake(data, room):
 			result.append("keepsake:%s" % KeepsakeCatalog.IDS[room])
-	if NightCatalog.is_open(data, full_game):
+	if NightBook.is_open(data, full_game):
 		result.append("night")
 	if Road.short_night_open(data, full_game):
 		result.append("short_night")

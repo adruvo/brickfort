@@ -7,40 +7,7 @@ extends Node3D
 const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
 const BAR_CAPACITY: int = 190
-## The kinds with a model of their own (dustlings are small dust bunnies).
-const MESH_KINDS: Array[int] = [
-	EnemyCatalog.Kind.ANT,
-	EnemyCatalog.Kind.SPIDER,
-	EnemyCatalog.Kind.BUNNY,
-	EnemyCatalog.Kind.BEETLE,
-	EnemyCatalog.Kind.WASP,
-	EnemyCatalog.Kind.QUEEN,
-	EnemyCatalog.Kind.ROACH,
-	EnemyCatalog.Kind.FRUIT_FLY,
-	EnemyCatalog.Kind.SNAIL,
-	EnemyCatalog.Kind.ROACH_KING,
-	EnemyCatalog.Kind.SILVERFISH,
-	EnemyCatalog.Kind.WOODLOUSE,
-	EnemyCatalog.Kind.CENTIPEDE,
-	EnemyCatalog.Kind.CENTI_PART,
-	EnemyCatalog.Kind.FIREFLY,
-	EnemyCatalog.Kind.LONGLEGS,
-	EnemyCatalog.Kind.STAG,
-	EnemyCatalog.Kind.EARWIG,
-	EnemyCatalog.Kind.CATERPILLAR,
-	EnemyCatalog.Kind.BUTTERFLY,
-	EnemyCatalog.Kind.DUNG_BEETLE,
-	EnemyCatalog.Kind.DRUMMER,
-	EnemyCatalog.Kind.THIEF,
-	EnemyCatalog.Kind.MOTH,
-	EnemyCatalog.Kind.MOLE,
-	EnemyCatalog.Kind.LOCKSMITH,
-	EnemyCatalog.Kind.WEAVER,
-	EnemyCatalog.Kind.TWIN,
-	EnemyCatalog.Kind.LAMP_MOTH,
-	EnemyCatalog.Kind.WOODWORM,
-]
-## The models after the last of MESH_KINDS: a snail whose shell broke, a rolled woodlouse.
+## The models after the last of BugLooks.models(): a snail whose shell broke, a rolled woodlouse.
 const BARE_SNAIL: int = 30
 const ROLLED: int = 31
 const ROLL_SPEED: float = 0.35
@@ -69,20 +36,12 @@ const LANE_OFFSET: float = 0.22
 ## tone of the one beside it or before it. Only the picture changes,
 ## the sim keeps its own distances.
 const CROWD_SIZE: float = 0.76
-## Ants and roaches come in the thickest rows and get smaller, or their bodies would touch. So do
-## long-legs, or their legs would close to one dark net.
+## The ones in the thickest rows (BugLooks.THICK).
 const CROWD_SMALL: float = 0.6
-const THICK: Array[int] = [
-	EnemyCatalog.Kind.ANT, EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.LONGLEGS
-]
 const FILE_OFFSET: float = 0.23
-## Share of the offset without a crowd. Bugs that come in long rows keep their files always, or
-## one would hide the next.
+## Share of the offset without a crowd, and for BugLooks.SWARM.
 const FILE_LOOSE: float = 0.45
 const FILE_SWARM: float = 0.95
-const SWARM: Array[int] = [
-	EnemyCatalog.Kind.ROACH, EnemyCatalog.Kind.SILVERFISH, EnemyCatalog.Kind.EARWIG
-]
 ## Long-legs step over the bricks, so they have the room beside the way too: four files instead of
 ## two, the far ones this many times farther out.
 const STRIDE_FILES: Array[float] = [1.9, 1.9, 0.65, 0.65]
@@ -157,15 +116,16 @@ var _seen_at: PackedVector3Array = PackedVector3Array()
 
 
 func _ready() -> void:
+	var models: Array[int] = BugLooks.models()
 	if _loose_of_kind.is_empty():
 		for kind: int in EnemyCatalog.COUNT:
 			var dust: bool = kind == EnemyCatalog.Kind.DUSTLING
-			_mesh_of_kind.append(MESH_KINDS.find(EnemyCatalog.Kind.BUNNY if dust else kind))
-			_loose_of_kind.append(FILE_SWARM if SWARM.has(kind) else FILE_LOOSE)
-			var small: float = CROWD_SMALL if THICK.has(kind) else CROWD_SIZE
+			_mesh_of_kind.append(models.find(EnemyCatalog.Kind.BUNNY if dust else kind))
+			_loose_of_kind.append(FILE_SWARM if BugLooks.SWARM.has(kind) else FILE_LOOSE)
+			var small: float = CROWD_SMALL if BugLooks.THICK.has(kind) else CROWD_SIZE
 			_small_of_kind.append(1.0 if EnemyCatalog.is_single(kind) else small)
 			_boss_of_kind.append(int(EnemyCatalog.is_boss(kind)))
-	for kind: int in MESH_KINDS:
+	for kind: int in models:
 		var boss: bool = EnemyCatalog.is_boss(kind)
 		var few: bool = boss or EnemyCatalog.is_single(kind)
 		var above: bool = EnemyCatalog.STRAIGHT.has(kind)

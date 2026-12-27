@@ -8,7 +8,7 @@ extends RefCounted
 const TOP_RINGS: int = 4
 
 
-static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2, special: bool) -> void:
+static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2) -> void:
 	if tower_index < 0 or tower_index >= sim.combat.towers.size():
 		return
 	var tower: TdTower = sim.combat.towers[tower_index]
@@ -24,8 +24,6 @@ static func play(view: RoomView, sim: TdSim, tower_index: int, at: Vector2, spec
 	var muzzle: Vector3 = from + (to - from).normalized() * 0.45
 	var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
 	var floor_at: Vector3 = Vector3(from.x, RoomSpace.BRICK_HEIGHT + 0.12, from.z)
-	if special:
-		fx.hit(muzzle, 0.6, Color("d4a64b"), FxLayer.Hit.STAR, 0.22)
 	match tower.toy:
 		ToyCatalog.Toy.SOLDIER:
 			if first:

@@ -12,6 +12,8 @@ const LAST_WAVE: int = 19
 ## Before these waves two cards lie on the table.
 const CHOICES: PackedInt32Array = [8, 11, 14, 17]
 const GUEST_WAVES: PackedInt32Array = [10, 13]
+## Where a second one comes on the high steps of the ladder.
+const SECOND_GUEST_WAVE: int = 16
 ## Rows of the room next door among the crowds of a run.
 const FROM_NEXT_DOOR: int = 4
 ## A crowd is played at most this many waves before or after its own place: early rows have one or
@@ -61,7 +63,7 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 	else:
 		evening._eases = not knows_room
 		evening._ease = 1.0 if knows_room else NEW_ROOM[plan.room]
-		evening._deal_run(plan.room, plan.rung, knows_room)
+		evening._deal_run(plan, knows_room)
 	return evening
 
 
@@ -101,7 +103,7 @@ func health(wave: int) -> float:
 	var played: WaveCard = card(wave)
 	if played == null:
 		return 1.0
-	return played.health() * _ease
+	return RunRules.of_list(played.rules()).of(Rule.Kind.BUG_HP) * _ease
 
 
 ## A number that changes when another card is played in this wave, 0 without one: for views that
@@ -128,27 +130,39 @@ func guest() -> Vector2i:
 	return Vector2i(-1, 0)
 
 
-func _deal_run(room: int, rung: int, knows_room: bool) -> void:
-	var text: String = "evening-%d-%s-%d" % [_seed, RoomCatalog.IDS[room], rung]
+func _deal_run(plan: WavePlan, knows_room: bool) -> void:
+	var room: int = plan.room
+	var rules: RunRules = plan.rules()
+	var text: String = "evening-%d-%s-%d" % [_seed, RoomCatalog.IDS[room], plan.rung]
 	var rng: SimRng = SimRng.new(SimRng.seed_from_string(text))
 	var guest_card: int = CardCatalog.GUESTS[rng.pick_index(CardCatalog.GUESTS.size())]
 	var guest_wave: int = GUEST_WAVES[rng.pick_index(GUEST_WAVES.size())]
-	if rung >= LadderCatalog.Step.EARLY_BOSS:
+	if rules.on(Rule.Kind.BOSS_IN_WAVE):
 		guest_wave = GUEST_WAVES[-1]
 	var crowds: Array[WaveCard] = _crowds(room, rng)
 	var specials: Array[int] = CardCatalog.SPECIALS.duplicate()
-	if guest_card == CardCatalog.Card.LAMP_MOTH:
+	var second: int = SECOND_GUEST_WAVE if rules.on(Rule.Kind.SECOND_GUEST) else 0
+	var other: int = CardCatalog.GUESTS[(guest_card - CardCatalog.GUESTS[0] + 1) % 4]
+	var moth: int = CardCatalog.Card.LAMP_MOTH
+	if guest_card == moth or (second > 0 and other == moth):
 		specials.erase(CardCatalog.Card.LIGHTS_OUT)
 	rng.shuffle(specials)
 	# Two tables with two special cards, two where one of them is only a crowd.
 	var plain: Array[int] = [0, 0, 1, 1]
 	rng.shuffle(plain)
+	if rules.on(Rule.Kind.ONLY_SPECIAL_CARDS):
+		plain.fill(0)
+		# One short without the lights: the first one comes back on the last table.
+		if specials.size() < 2 * CHOICES.size():
+			specials.append(specials[0])
 	var only_hard: int = 0 if knows_room else FIRST_HARD[rng.pick_index(FIRST_HARD.size())]
 	for index: int in CHOICES.size():
 		var wave: int = CHOICES[index]
 		var cards: Array[WaveCard] = _lay(specials, plain[index] != 0, crowds, wave, room, rng)
 		var hard: int = rng.range_int(0, 1)
 		_give_gifts(cards, wave, hard if only_hard in [0, wave] else -1, rng)
+		if rules.on(Rule.Kind.PLAIN_CARDS_GIVE_NOTHING):
+			cards[1 - hard].many = 0
 		_tables[wave] = _in_order(cards)
 	for wave: int in range(FIRST_WAVE, LAST_WAVE + 1):
 		if CHOICES.has(wave):
@@ -156,6 +170,8 @@ func _deal_run(room: int, rung: int, knows_room: bool) -> void:
 		var crowd: WaveCard = _take(crowds, wave, room)
 		if wave == guest_wave:
 			crowd = WaveCard.special(guest_card, crowd, rng.range_int(0, 1))
+		elif wave == second:
+			crowd = WaveCard.special(other, crowd, rng.range_int(0, 1))
 		_dealt[wave] = crowd
 	if not knows_room:
 		return
@@ -179,6 +195,7 @@ func _lay(
 	]
 	var second: int = CardCatalog.Card.CROWD
 	if not with_crowd:
+		second = specials[0]
 		for special: int in specials:
 			if CardCatalog.GIFTS[special] != CardCatalog.GIFTS[first]:
 				second = special
@@ -203,7 +220,7 @@ func _give_gifts(cards: Array[WaveCard], wave: int, hard: int, rng: SimRng) -> v
 		var dealt: WaveCard = cards[index]
 		dealt.hard = index == hard
 		dealt.gift = CardCatalog.GIFTS[dealt.card]
-		if dealt.gift == CardCatalog.Gift.NONE:
+		if dealt.gift == CardCatalog.Gift.NONE or (index == 1 and dealt.gift == cards[0].gift):
 			var others: Array[int] = [
 				CardCatalog.Gift.COINS, CardCatalog.Gift.BRICKS, CardCatalog.Gift.LIVES
 			]

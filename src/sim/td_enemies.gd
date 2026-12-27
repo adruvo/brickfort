@@ -10,12 +10,11 @@ const BOSS_STUN_SHARE: float = 0.35
 ## Ticks of a slow that never ends (bubble gum).
 const FOREVER: int = 1 << 24
 
-var mods: RunMods = RunMods.new()
+var rules: RunRules = RunRules.new()
 var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
 var pops: TdPopRules = TdPopRules.new()
 ## Bugs the guard dog still throws out in this wave.
-var guard_left: int = 0
 ## Where a boss stamped in the last step: x and y per stamp. TdCombat reads and clears it.
 var stomps: PackedFloat32Array = PackedFloat32Array()
 
@@ -207,10 +206,6 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 		_wide_spawned += 1
 		lane[slot] = _wide_spawned % 2
 	_spawned += 1
-	if mods.has(StickerCatalog.Sticker.BUBBLE_GUM) and not EnemyCatalog.is_boss(enemy_kind):
-		if _spawned % StickerCatalog.BUBBLE_GUM_EVERY == 0:
-			slow_factor[slot] = StickerCatalog.BUBBLE_GUM_KEEP
-			slow_ticks[slot] = FOREVER
 	progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot], ahead[slot] != 0)
 	alive_count += 1
 	return slot
@@ -223,9 +218,9 @@ func step() -> void:
 	var next_goal: int = TdGrid.index_of(_grid.next_stop())
 	var goal_x: float = float(_grid.goal.x) + 0.5
 	var goal_y: float = float(_grid.goal.y) + 0.5
-	var sticky: bool = mods.has(StickerCatalog.Sticker.FLY_PAPER)
+	var flyer_speed: float = rules.of(Rule.Kind.FLYER_SPEED)
 	var belts: bool = _grid.has_belts
-	var broom: bool = last_few and mods.has(StickerCatalog.Sticker.BROOM)
+	var broom: float = rules.of(Rule.Kind.LAST_SPEED) if last_few else 1.0
 	pops.explode(self, _events)
 	_queue.line_up(self)
 	# The same arrays under local names: this loop runs for every bug, and members are slow.
@@ -282,15 +277,15 @@ func step() -> void:
 		if slowed[slot] > 0:
 			slowed[slot] -= 1
 			speed *= slow_factor[slot]
-		if broom and not EnemyCatalog.is_boss(kind[slot]):
-			speed *= StickerCatalog.BROOM_KEEP
+		if broom != 1.0 and not EnemyCatalog.is_boss(kind[slot]):
+			speed *= broom
 		if dashes[slot] != 0:
 			speed *= TdHabits.dash(self, slot)
 		if habits[slot] != 0:
 			TdHabits.turn(self, _events, slot)
 		var target: int = targets[slot]
 		if target < 0:
-			speed *= StickerCatalog.FLY_PAPER_KEEP if sticky and air[slot] != 0 else 1.0
+			speed *= flyer_speed if air[slot] != 0 else 1.0
 			_fly(slot, speed * DT, goal_x, goal_y)
 			continue
 		var target_x: float = middle_x[target]
@@ -325,7 +320,7 @@ func step() -> void:
 func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	if slot < 0 or slot >= count or alive[slot] == 0:
 		return false
-	var open: bool = mods.has(StickerCatalog.Sticker.CAN_OPENER) or paint.eats_armor(self, slot)
+	var open: bool = rules.on(Rule.Kind.OPEN_SHELLS) or paint.eats_armor(self, slot)
 	hit_tick[slot] = tick
 	if loads.carry[slot] != 0 and loads.stops(self, _grid, _events, slot):
 		return false
@@ -558,11 +553,6 @@ func _remove(slot: int) -> void:
 
 
 func _leak(slot: int) -> void:
-	if guard_left > 0 and not EnemyCatalog.is_boss(kind[slot]):
-		guard_left -= 1
-		_events.push(TdEvents.Kind.GUARDED, float(kind[slot]), x[slot], y[slot])
-		_remove(slot)
-		return
 	var lives: int = EnemyCatalog.LIVES[kind[slot]]
 	pending_lives += lives
 	leaked[kind[slot]] += 1

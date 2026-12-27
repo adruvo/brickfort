@@ -9,64 +9,6 @@ enum Flaw { NONE, SIZE, FLYERS, HURT, CHEAP }
 const SIZE: int = 6
 const COUNT: int = 4
 const IDS: PackedStringArray = ["long_way", "corner", "wall", "hunters"]
-const KITS: Array[Array] = [
-	[
-		ToyCatalog.Toy.SOLDIER,
-		ToyCatalog.Toy.WATER,
-		ToyCatalog.Toy.ROBOT,
-		ToyCatalog.Toy.MARBLE,
-		ToyCatalog.Toy.LENS,
-		ToyCatalog.Toy.PLANE,
-	],
-	[
-		ToyCatalog.Toy.SOLDIER,
-		ToyCatalog.Toy.TOP,
-		ToyCatalog.Toy.MARBLE,
-		ToyCatalog.Toy.WATER,
-		ToyCatalog.Toy.TRAIN,
-		ToyCatalog.Toy.PAINT,
-	],
-	[
-		ToyCatalog.Toy.SOLDIER,
-		ToyCatalog.Toy.PLANE,
-		ToyCatalog.Toy.CLAY,
-		ToyCatalog.Toy.LENS,
-		ToyCatalog.Toy.WATER,
-		ToyCatalog.Toy.TRAIN,
-	],
-	[
-		ToyCatalog.Toy.SOLDIER,
-		ToyCatalog.Toy.FROG,
-		ToyCatalog.Toy.JACK,
-		ToyCatalog.Toy.PLANE,
-		ToyCatalog.Toy.DOLL,
-		ToyCatalog.Toy.DRUM,
-	],
-]
-## Fills a suggestion whose toys are not all owned.
-const FILL: Array[int] = [
-	ToyCatalog.Toy.SOLDIER,
-	ToyCatalog.Toy.PLANE,
-	ToyCatalog.Toy.MARBLE,
-	ToyCatalog.Toy.WATER,
-	ToyCatalog.Toy.TOP,
-	ToyCatalog.Toy.ROBOT,
-	ToyCatalog.Toy.LENS,
-	ToyCatalog.Toy.DOLL,
-	ToyCatalog.Toy.CLAY,
-	ToyCatalog.Toy.TRAIN,
-	ToyCatalog.Toy.FROG,
-	ToyCatalog.Toy.JACK,
-	ToyCatalog.Toy.PAINT,
-	ToyCatalog.Toy.DRUM,
-]
-## Toys that hurt flyers of any size, and toys that hurt at all.
-const REACH_UP: Array[int] = [
-	ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PLANE, ToyCatalog.Toy.LENS
-]
-const HARMLESS: Array[int] = [
-	ToyCatalog.Toy.WATER, ToyCatalog.Toy.DRUM, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.FROG
-]
 const LEAST_HURT: int = 3
 ## Half of the coins of the first wave: two of them can stand before anybody comes.
 const CHEAP: int = 95
@@ -88,8 +30,8 @@ static func flaw(kit: Array[int], owned: Array[int]) -> Flaw:
 	var hurt: int = 0
 	var cheap: int = 0
 	for toy: int in kit:
-		up += int(REACH_UP.has(toy))
-		if not HARMLESS.has(toy):
+		up += int(ToyFacts.REACH_UP.has(toy))
+		if not ToyFacts.HARMLESS.has(toy):
 			hurt += 1
 			cheap += int(ToyCatalog.cost(toy) <= CHEAP)
 	if up == 0:
@@ -106,15 +48,15 @@ static func flaw_key(what: Flaw) -> String:
 ## The kit of a build out of the toys that are owned. Always whole when they allow it.
 static func suggest(build: int, owned: Array[int]) -> Array[int]:
 	var kit: Array[int] = []
-	for toy: int in KITS[build] + FILL:
+	for toy: int in ToyFacts.KITS[build] + ToyFacts.KIT_FILL:
 		if kit.size() < SIZE and owned.has(toy) and not kit.has(toy):
 			kit.append(toy)
 	# Out of few toys a build may have become all help and no teeth: teeth take the last places.
-	for toy: int in FILL:
-		var soft: int = kit.rfind_custom(HARMLESS.has)
+	for toy: int in ToyFacts.KIT_FILL:
+		var soft: int = kit.rfind_custom(ToyFacts.HARMLESS.has)
 		if flaw(kit, owned) != Flaw.HURT or soft < 0:
 			break
-		if owned.has(toy) and not kit.has(toy) and not HARMLESS.has(toy):
+		if owned.has(toy) and not kit.has(toy) and not ToyFacts.HARMLESS.has(toy):
 			kit[soft] = toy
 	return kit
 
