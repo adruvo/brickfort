@@ -21,9 +21,9 @@ env:
 
 jobs:
   check:
-    name: Lint, tests, export
+    name: Lint, export
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -57,11 +57,6 @@ jobs:
 
       - name: Type check (compile every script, unsafe code is an error)
         run: godot --headless --path . -s res://tools/check_scripts.gd
-
-      - name: Tests
-        run: >
-          godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
-          $GDUNIT -a res://test -c --ignoreHeadlessMode
 
       - name: Coverage report (every non-view class has a test)
         run: godot --headless --path . -s res://tools/coverage_report.gd
@@ -100,20 +95,56 @@ jobs:
           grep -q "Platform: null" linux_steam_run.log
           ! grep -q "SCRIPT ERROR" linux_steam_run.log
 
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports
-          path: reports/
-          if-no-files-found: ignore
-
       - name: Upload builds
         uses: actions/upload-artifact@v4
         with:
           name: builds
           path: build/
           retention-days: 14
+
+  # The tests of every folder in test/ run side by side: the played runs of balance/ alone take as long
+  # as everything else together.
+  tests:
+    name: Tests (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unit, integration, balance]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No folder of tests is left out
+        run: test "$(ls test | sort | xargs)" = "balance integration unit"
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: false
+
+      - name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
+        run: sh tools/fetch_godotsteam.sh
+
+      - name: Import project
+        run: |
+          godot --headless --path . --import || true
+          godot --headless --path . --import
+
+      - name: Tests
+        run: >
+          godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0
+          $GDUNIT -a res://test/${{ matrix.part }} -c --ignoreHeadlessMode
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.part }}
+          path: reports/
+          if-no-files-found: ignore
 
   visual:
     name: Visual smoke playtest (screenshots)
