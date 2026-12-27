@@ -43,10 +43,12 @@ func _night_room(leg: int) -> void:
 	game.time_boost = 6
 	var page: NightStairsScreen = null
 	var left: float = 400.0
+	var seen: bool = false
 	while page == null and left > 0.0 and not _failed:
 		await _wait(0.2)
 		left -= 0.2
-		if leg == 1 and game.sim.wave == 5 and game.sim.enemies.alive_count > 14:
+		if leg == 1 and not seen and game.sim.wave > 2 and game.sim.enemies.alive_count > 14:
+			seen = true
 			await _shot("night_wave")
 		page = get_tree().root.find_child("NightStairsScreen", true, false) as NightStairsScreen
 	_expect(page != null, "a held room leads to the stairs")

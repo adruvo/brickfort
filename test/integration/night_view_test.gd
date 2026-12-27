@@ -79,3 +79,28 @@ func test_the_card_on_the_challenges_page_opens_with_the_garden() -> void:
 		add_child(page)
 		await get_tree().process_frame
 		assert_bool(page.night_button.disabled).is_equal(not open)
+
+
+func test_a_door_with_many_words_grows_with_them() -> void:
+	var words: String = "Every 8th bug is a golden champion and takes twice as long. "
+	var one: StairsChoice = StairsChoice.create(null, "Door", PackedStringArray(["A plain rug."]))
+	var many: StairsChoice = StairsChoice.create(null, "Door", PackedStringArray([words.repeat(5)]))
+	var row: HBoxContainer = auto_free(HBoxContainer.new())
+	row.size = Vector2(1100.0, 100.0)
+	add_child(row)
+	for choice: StairsChoice in [one, many]:
+		choice.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(choice)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(one.size.y).is_equal(StairsChoice.TALL)
+	assert_float(many.size.y).is_greater(StairsChoice.TALL)
+	var inner: Control = many.get_child(0)
+	assert_float(inner.get_combined_minimum_size().y).is_less_equal(many.size.y)
+
+
+func test_who_walks_over_the_bricks_has_a_pale_line() -> void:
+	var above: ShaderMaterial = GameMaterials.bug(false, true)
+	var line: ShaderMaterial = above.next_pass
+	assert_object(line).is_not_same(GameMaterials.bug().next_pass)
+	assert_object(line.get_shader_parameter("ink")).is_equal(GameMaterials.PALE_LINE)

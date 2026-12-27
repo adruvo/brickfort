@@ -46,6 +46,8 @@ static func create(
 		words.add_child(MenuPage.label(line, &"SmallBoldLabel", false))
 	for part: Node in words.get_children():
 		(part as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A door with a rule of its own has more to say than one line: the card grows with its words.
+	row.minimum_size_changed.connect(choice._grow.bind(row))
 	return choice
 
 
@@ -55,6 +57,10 @@ func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for sent: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
 		sent.connect(queue_redraw)
+
+
+func _grow(row: Control) -> void:
+	custom_minimum_size.y = maxf(TALL, row.get_combined_minimum_size().y + 32.0)
 
 
 func _draw() -> void:
