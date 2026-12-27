@@ -332,6 +332,7 @@ tools\autoplay.cmd 1920x1080 gallery  21 fixed moments for before and after pict
 tools\autoplay.cmd 1920x1080 galleryrooms  only the ten moments in the rooms
 tools\autoplay.cmd 390x844 gallerylife     every room with all toys: wave 1, offers, a fight, its loss; a boss and a win
 tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can it be told apart?
+tools\autoplay.cmd 390x844 heaps           the thickest piles before wave 20 in every room: is each bug to be seen?
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 390x844 evening         the two cards before a wave: dealt, pushed aside, picked (also evening-sk)
 tools\autoplay.cmd 390x844 cardpages-sk    the eight special cards as pages, and the shut hole (also without -sk)
@@ -368,6 +369,12 @@ is wider than its box, so cut text is found by numbers as well as by eye.
   Only bodies count: no shadow, and no hair or leg thinner than five pixels. In 0.24.0 between 17 and 27%
   were hard to see, by room and at both sizes, and 0.23.0 measured the same way has 17 to 28%: the darker bugs and pale
   lines of 0.24.0 are a matter of taste and did not move this number.
+- `heaps` (`tools/playtest_heaps.gd`): the worst ticks of waves 12 and 17 with a kit of six in every room. It paints the
+  bodies alone to know exactly which pixels are bug, and fails when 12% or more of a body lie within 8% of the
+  lightness of what is behind it. This is not the measure of `grey`: that one also counts floor beside a
+  bug whose shadow changed, so its numbers are higher for the same picture.
+- `tools/quiet.gd -- [runs] [call]` (headless) plays whole runs and prints the longest stretches of a wave in which nothing
+  falls, at its start, middle and end; with `call` the player calls the bugs as soon as they may.
 - The walks `gallery`, `galleryrooms`, `gallerylife`, `gallerycrowd`, `late` and `grey` take the kit of six that lies there, so
   their pictures show what a run looks like. `first` stops with a failure when a page stays open before a wave.
 - `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey

@@ -123,6 +123,8 @@ func _build_rows() -> void:
 		scales.append("%d%%" % roundi(scale_option * 100.0))
 	_cycle("SETTINGS_UI_SCALE", scales, _nearest_scale(data.ui_scale), _on_ui_scale)
 
+	_section("SETTINGS_PLAY")
+	_switch("SETTINGS_AUTO_START", data.auto_start, Settings.set_auto_start)
 	_section("SETTINGS_ACCESSIBILITY")
 	var language: int = maxi(LANGUAGE_CODES.find(data.language), 0)
 	_cycle("SETTINGS_LANGUAGE", LANGUAGE_NAMES, language, _on_language)

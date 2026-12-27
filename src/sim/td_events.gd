@@ -57,6 +57,7 @@ enum Kind {
 	SPLIT,  ## b c = the bed bug that is two now
 	CREAK,  ## b c = the longhorn, everybody runs
 	DUG,  ## b c = where the mole cricket went under the ground
+	CALLED,  ## a = coins of a call (TdCall), d = how many bugs come back with the next wave
 }
 
 const STRIDE: int = 5

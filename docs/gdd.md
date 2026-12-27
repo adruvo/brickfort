@@ -82,10 +82,17 @@ build phase                               wave
   `docs/moving-maze.md`.
 - The last brick, new or lifted, can be taken back (Undo) until the next one is placed, a toy stands on it or
   the wave starts. The same three pieces come back, so undo is not a reroll.
+- **Nobody waits long in a wave** (`TdCall`, the button beside the speed). While others still wait behind the
+  door they can all be called in at once; when only a few are left and far away the next wave comes now and they
+  return, healthy, as its first bugs; else everybody can be driven on, 35% faster each time, at most three times and nine seconds apart. A call pays 1 to
+  12 coins. In no wave pass more than 12 seconds without a bug that falls or something to call; long fights with a
+  boss stay long. The setting "Waves start by themselves" (off at first) starts the next wave six seconds after
+  the last choice, and any press gives the time back.
 - The tray shows which bugs come next and how many. A bug met for the first time is
   introduced with one sentence about how to fight it.
 - News, tips, refusals and the health of a boss share one lane on top of the tray, so nothing
-  ever covers the rug (`TrayBoard`). The length of the bugs' way stands on the tray next
+  ever covers the rug (`TrayBoard`). A message stays as long as it takes to read, about five words a second
+  (`Letters.reading`). The length of the bugs' way stands on the tray next
   to three arrows, and shows the change while a brick is held: it is what a maze is about.
 - The tray is read in one look: the next wave, the toys as pictures with their price, the button. While a
   wave runs only the bugs that are left are shown. The words are on the card of a toy or a bug.
@@ -577,7 +584,9 @@ a placement is refused.
   A bug in a crowd has no health bar (champions and bosses always have theirs), and effects get
   smaller and fainter the more bugs are on the rug.
 - **A heap is a number.** Where five or more bugs of a kind walk in one cell they are drawn as one
-  bigger bug with a badge that counts them (`BugGangs`), three of nine legs are not to be told apart.
+  bigger bug with a badge that counts them (`BugGangs`), three of nine legs are not to be told apart. One body
+  stands for up to 24, the number grows with the count. In a heap the backs are one even dark, every body has a
+  pale line around it, and the floor under the heap is softly lit (`HeapLight`), so a pile reads as single bugs.
   When the leader pops the next one leads. Only the picture: the sim knows every bug by itself.
 - **No bug walks unseen.** A bug behind a toy or a brick shines through it as a flat sticker with a
   dark edge (`xray.gdshader`). Over every door stands how many bugs still come through it, before a

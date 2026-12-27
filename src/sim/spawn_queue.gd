@@ -8,6 +8,7 @@ var next: int = 0
 
 ## Tick and place in the lists below, in one number so that they sort.
 var _keys: Array[int] = []
+var _tps: int = 30
 var _kind: PackedInt32Array = PackedInt32Array()
 var _entry: PackedInt32Array = PackedInt32Array()
 
@@ -18,6 +19,7 @@ func fill(groups: Array, ticks_per_second: int) -> void:
 	_kind.clear()
 	_entry.clear()
 	next = 0
+	_tps = ticks_per_second
 	for group: Array in groups:
 		var kind: int = group[0]
 		var count: int = group[1]
@@ -38,6 +40,39 @@ func waiting() -> int:
 
 func is_due(tick: int) -> bool:
 	return next < _keys.size() and _keys[next] >> 12 <= tick
+
+
+## How many seconds sooner the last one comes when the rest hurries.
+func seconds_to_save(now: float) -> float:
+	if waiting() == 0:
+		return 0.0
+	var first: int = _keys[next] >> 12
+	var last: int = _keys[_keys.size() - 1] >> 12
+	@warning_ignore("integer_division")
+	var sooner: int = last - (int(now * float(_tps)) + 1 + (last - first) / 2)
+	return maxf(float(sooner) / float(_tps), 0.0)
+
+
+## The rest comes at once, twice as close behind each other.
+func hurry(now: float) -> void:
+	if waiting() == 0:
+		return
+	var first: int = _keys[next] >> 12
+	var start: int = int(now * float(_tps)) + 1
+	for index: int in range(next, _keys.size()):
+		@warning_ignore("integer_division")
+		var at: int = start + ((_keys[index] >> 12) - first) / 2
+		_keys[index] = (at << 12) | (_keys[index] & 4095)
+
+
+## These come before everybody else, so many seconds apart. For a wave that did not start yet.
+func put_first(kinds: PackedInt32Array, door: int, apart: float) -> void:
+	for index: int in kinds.size():
+		var at: int = 1 + int(float(index) * apart * float(_tps))
+		_keys.append((at << 12) | _kind.size())
+		_kind.append(kinds[index])
+		_entry.append(door)
+	_keys.sort()
 
 
 ## The next bug, as kind and door.

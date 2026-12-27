@@ -127,6 +127,11 @@ func set_color_safe_palette(enabled: bool) -> void:
 	_changed(&"color_safe_palette")
 
 
+func set_auto_start(on: bool) -> void:
+	data.auto_start = on
+	_changed(&"auto_start")
+
+
 func set_flashes(on: bool) -> void:
 	data.flashes = on
 	_apply_colors()

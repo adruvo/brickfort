@@ -24,6 +24,8 @@ var reduced_motion: bool = false
 var color_safe_palette: bool = false
 ## White hit flashes on the bugs. Off keeps a faint flash only.
 var flashes: bool = true
+## The next wave starts by itself once there is nothing left to choose (WaveCalls).
+var auto_start: bool = false
 ## Phones only.
 var haptics: bool = true
 ## Phones only: 30 frames per second instead of 60.
@@ -46,6 +48,7 @@ func reset() -> void:
 	reduced_motion = fresh.reduced_motion
 	color_safe_palette = fresh.color_safe_palette
 	flashes = fresh.flashes
+	auto_start = fresh.auto_start
 	haptics = fresh.haptics
 	battery_saver = fresh.battery_saver
 	high_quality = fresh.high_quality
@@ -81,6 +84,7 @@ func read_config(config: ConfigFile) -> void:
 	reduced_motion = _bool(config.get_value(SECTION_GAME, "reduced_motion", false), false)
 	color_safe_palette = _bool(config.get_value(SECTION_GAME, "color_safe_palette", false), false)
 	flashes = _bool(config.get_value(SECTION_GAME, "flashes", true), true)
+	auto_start = _bool(config.get_value(SECTION_GAME, "auto_start", false), false)
 	haptics = _bool(config.get_value(SECTION_GAME, "haptics", haptics), true)
 	battery_saver = _bool(config.get_value(SECTION_VIDEO, "battery_saver", false), false)
 	high_quality = _bool(
@@ -106,6 +110,7 @@ func to_config() -> ConfigFile:
 	config.set_value(SECTION_GAME, "reduced_motion", reduced_motion)
 	config.set_value(SECTION_GAME, "color_safe_palette", color_safe_palette)
 	config.set_value(SECTION_GAME, "flashes", flashes)
+	config.set_value(SECTION_GAME, "auto_start", auto_start)
 	config.set_value(SECTION_GAME, "haptics", haptics)
 	config.set_value(SECTION_VIDEO, "battery_saver", battery_saver)
 	config.set_value(SECTION_VIDEO, "high_quality", high_quality)

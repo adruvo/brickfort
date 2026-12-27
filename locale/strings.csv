@@ -1167,3 +1167,11 @@ BUG_DIVER,Diving beetle,Potápnik
 BUG_DIVER_TEXT,Under water it hardly feels a hit and swims fast. Get it where it is dry.,Pod vodou zásahy takmer necíti a pláva rýchlo. Zasiahni ho na suchu.
 BUG_DIVER_SHORT,Boss. Armored in water.,Boss. Vo vode chránený.
 KIT_WHO_STOPS,"Who comes, and who stops them","Kto príde a kto ho zastaví"
+SETTINGS_PLAY,Play,Hra
+SETTINGS_AUTO_START,Start waves by itself,Spúšťať vlny samo
+CALL_NEXT,Next wave now,Ďalšia vlna hneď
+CALL_REST,All of them now,Nech prídu všetky
+CALL_DRIVE,Drive them on,Popohnať ich
+CALL_TOLD_NEXT,The last ones come back first in the next wave. +{coins},Posledné sa vrátia ako prvé v ďalšej vlne. +{coins}
+CALL_TOLD_REST,Everybody comes at once. +{coins},Idú všetky naraz. +{coins}
+CALL_TOLD_DRIVE,The bugs walk faster now. +{coins},Chrobáky teraz idú rýchlejšie. +{coins}

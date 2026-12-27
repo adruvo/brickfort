@@ -42,6 +42,7 @@ var lift: TdLift = TdLift.new()
 var worms: TdWorm = TdWorm.new()
 var loose: Array[LooseBrick] = []
 var undo: TdUndo = TdUndo.new()
+var calls: TdCall = TdCall.new()
 ## Which bugs come when: the normal run, the endless one, the weekly twists, a night or a puzzle.
 var plan: WavePlan
 
@@ -319,6 +320,7 @@ func start_wave() -> bool:
 	enemies.wagon_kicks = 0
 	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
 	queue.fill(plan.groups(wave), TICKS_PER_SECOND)
+	calls.bring_back(self, _holes()[0])
 	enemies.loads.known = plan.known
 	enemies.loads.pack(plan.luggage(wave), queue.waiting())
 	flicks.start_wave()
@@ -341,6 +343,20 @@ func start_wave() -> bool:
 ## Enemies of the current wave that have not entered the rug yet.
 func enemies_waiting() -> int:
 	return queue.waiting()
+
+
+## How long the wave runs.
+func wave_seconds() -> float:
+	return float(_wave_ticks) / TICKS_PER_SECOND
+
+
+## Next wave now (TdCall). Returns the coins it paid.
+func call_now() -> int:
+	var paid: int = calls.take(self)
+	if paid > 0:
+		_earn(paid)
+		events.push(TdEvents.Kind.CALLED, float(paid), 0.0, 0.0, float(calls.late.size()))
+	return paid
 
 
 func step() -> void:
@@ -386,7 +402,7 @@ func _lose_patience() -> void:
 	if late == 1:
 		events.push(TdEvents.Kind.HURRY)
 	var hurry: float = minf(1.0 + HURRY * float(late) / TICKS_PER_SECOND, MOST_HURRY)
-	enemies.speed_mult = plan.speed_scale(wave) * hurry
+	enemies.speed_mult = plan.speed_scale(wave) * hurry * calls.pace()
 
 
 ## Points for the leaderboard: progress first, then how cleanly it was done.

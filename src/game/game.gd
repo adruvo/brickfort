@@ -28,6 +28,7 @@ var puzzle: PuzzlePlay
 ## Extra speed for the scripted playtest and the tests.
 var time_boost: int = 1
 var evening: EveningPlay = EveningPlay.new()
+var calls: WaveCalls = WaveCalls.new()
 var watch: WindowWatch = WindowWatch.new()
 var deed: DeedPlay = DeedPlay.new()
 ## Set by the scripted playtest: plays the build phases.
@@ -61,9 +62,11 @@ func _ready() -> void:
 	add_child(hud)
 	add_child(build)
 	add_child(evening)
+	add_child(calls)
 	add_child(watch)
 	watch.gone.connect(open_pause)
 	evening.bind(self)
+	calls.bind(self)
 	add_child(deed)
 	hud.furnish(sim.room)
 	hud.tray_changed.connect(_reframe)
