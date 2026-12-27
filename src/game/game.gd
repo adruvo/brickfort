@@ -28,6 +28,7 @@ var puzzle: PuzzlePlay
 ## Extra speed for the scripted playtest and the tests.
 var time_boost: int = 1
 var evening: EveningPlay = EveningPlay.new()
+var watch: WindowWatch = WindowWatch.new()
 ## Set by the scripted playtest: plays the build phases.
 var bot: TdBot
 
@@ -59,6 +60,8 @@ func _ready() -> void:
 	add_child(hud)
 	add_child(build)
 	add_child(evening)
+	add_child(watch)
+	watch.gone.connect(open_pause)
 	evening.bind(self)
 	hud.furnish(sim.room)
 	hud.tray_changed.connect(_reframe)
@@ -132,14 +135,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_speed()
 		return
 	build.handle_room_input(event)
-
-
-func _notification(what: int) -> void:
-	# Pause when the window loses focus or the app goes to the background.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
-		if is_node_ready() and not DevTools.is_automated():
-			# Deferred: the tree cannot take the menu while it passes the notification on.
-			open_pause.call_deferred()
 
 
 func is_pause_open() -> bool:

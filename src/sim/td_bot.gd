@@ -459,7 +459,11 @@ func path_points(sim: TdSim) -> Array[Vector2]:
 		# A hole counts when somebody comes out of it in this wave or the next two.
 		if sim.wave <= 3 and not sim.plan.uses_entry(sim.wave + 2, entry):
 			continue
-		for index: int in sim.grid.path_cells(entry):
+		var way: PackedInt32Array = sim.grid.path_cells(entry)
+		# A tight group on the way nobody takes yet loses the run in its first wave.
+		if style == Style.FOCUS and sim.wave <= 3 and sim.plan.uses_entry(sim.wave, entry):
+			way += way
+		for index: int in way:
 			points.append(Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5))
 		# Wasps fly straight from the entry to the toy box: watch that lane too.
 		var from: Vector2 = Vector2(sim.grid.entries[entry]) + Vector2(0.5, 0.5)

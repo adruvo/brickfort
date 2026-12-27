@@ -19,6 +19,8 @@ static func worms(plan: WavePlan, wave: int) -> Array[int]:
 	var holes: Array[int] = []
 	var at: int = plan.table_wave(wave)
 	var since: int = at - MoveCatalog.WORM_FROM
+	if plan.endless:
+		since = at - MoveCatalog.WORM_FROM_ENDLESS
 	var pause: int = MoveCatalog.WORM_EVERY * (2 if plan.evening.eases() else 1)
 	if not plan.moving or plan.is_puzzle() or since < 0 or since % pause != 0:
 		return holes
@@ -48,7 +50,10 @@ static func stage(plan: WavePlan, wave: int) -> int:
 	if plan.evening.eases():
 		# Late and only once for somebody who still learns the room.
 		return int(MoveCatalog.stage(plan.room, wave, false) > 1)
-	return MoveCatalog.stage(plan.room, wave, plan.endless)
+	var at: int = MoveCatalog.stage(plan.room, wave, plan.endless)
+	if plan.drains < MoveCatalog.DRAINS and not plan.endless:
+		at = mini(at, plan.drains)
+	return at
 
 
 ## Does the room move after this wave?
@@ -89,7 +94,7 @@ static func lay(on: TdGrid, plan: WavePlan, run_seed: int, wave: int) -> void:
 	var at: int = stage(plan, wave)
 	var ball: Array[Vector2i] = MoveCatalog.ball(plan.room, run_seed, at)
 	on.set_room(MoveCatalog.entries(plan.room, run_seed, at), ball)
-	var ends: Array[Vector2i] = MoveCatalog.pipe(plan.room, run_seed, at)
+	var ends: Array[Vector2i] = MoveCatalog.pipe(plan.room, run_seed, at, plan.drains)
 	if ends.size() == 2 and on.pipe[TdGrid.index_of(ends[0])] != TdGrid.index_of(ends[1]):
 		on.set_pipe(ends)
 

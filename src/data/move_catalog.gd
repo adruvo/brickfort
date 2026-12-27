@@ -12,14 +12,22 @@ const FREE_AFTER_MOVE: int = 3
 ## The woodworm: the wave it comes in first and every how many waves again. From WORMS_TWO
 ## on there are two of them.
 const WORM_FROM: int = 12
+## In an endless run: its wave 12 is the heaviest of the first ones already.
+const WORM_FROM_ENDLESS: int = 13
 const WORM_EVERY: int = 3
 const WORMS_TWO: int = 17
 const WORM_DELAY: float = 2.0
 ## The room moves after these waves, and in an endless run so often after the last of them.
-const _AFTER: Array[Array] = [[6, 11, 15], [], [5, 11, 15], [9, 15], []]
+const _AFTER: Array[Array] = [[6, 11, 15], [], [5, 11, 15, 18], [9, 15], []]
+## The last of them that counts there: the fourth move of the bathroom is for a run with an end.
+const _ENDLESS_LAST: int = 15
 const _EVERY: PackedInt32Array = [5, 0, 5, 7, 0]
 ## In a long night it moves once in every room, after this wave.
 const NIGHT_AFTER: int = 3
+## Drains of the bathroom that take turns. Runs saved before 0.22.0 are played to their end with
+## the three of their time.
+const DRAINS: int = 4
+const DRAINS_BEFORE: int = 3
 const BALL_SIZE: int = 2
 ## The top left cells of the places of the ball, one line per floor.
 const _BALLS: Array[Array] = [
@@ -30,9 +38,9 @@ const _BALLS: Array[Array] = [
 ## Where the pipe ends one after the other, one line per floor. The first is the end in
 ## RoomCatalog.pipe().
 const _DRAINS: Array[Array] = [
-	[Vector2i(2, 10), Vector2i(8, 11), Vector2i(4, 6)],
-	[Vector2i(8, 11), Vector2i(2, 9), Vector2i(7, 6)],
-	[Vector2i(5, 11), Vector2i(9, 9), Vector2i(1, 7)],
+	[Vector2i(2, 10), Vector2i(8, 11), Vector2i(4, 6), Vector2i(9, 8)],
+	[Vector2i(8, 11), Vector2i(2, 9), Vector2i(7, 6), Vector2i(9, 9)],
+	[Vector2i(5, 11), Vector2i(9, 9), Vector2i(1, 7), Vector2i(8, 12)],
 ]
 ## The two holes of the attic, one line per floor.
 const _HOLES: Array[Array] = [
@@ -67,6 +75,8 @@ static func stage(room: int, wave: int, endless: bool) -> int:
 	var count: int = 0
 	var last: int = 0
 	for after: int in _AFTER[room]:
+		if endless and after > _ENDLESS_LAST:
+			break
 		last = after
 		count += int(wave > after)
 	if endless and last > 0 and wave > last:
@@ -88,11 +98,11 @@ static func ball(room: int, run_seed: int, at_stage: int) -> Array[Vector2i]:
 	return cells
 
 
-## The two ends of the pipe.
-static func pipe(room: int, run_seed: int, at_stage: int) -> Array[Vector2i]:
+## The two ends of the pipe. count: how many drains take turns.
+static func pipe(room: int, run_seed: int, at_stage: int, count: int = DRAINS) -> Array[Vector2i]:
 	var ends: Array[Vector2i] = RoomCatalog.pipe(room, run_seed)
 	if ends.size() == 2:
-		ends[1] = drains(room, run_seed)[at_stage % 3]
+		ends[1] = drains(room, run_seed)[at_stage % count]
 	return ends
 
 

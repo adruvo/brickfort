@@ -20,6 +20,8 @@ var puzzle_hp: float = 1.0
 var evening: Evening = Evening.new()
 ## Bricks can be lifted, worms come and the room moves. Off in runs saved before all that.
 var moving: bool = true
+## Drains of the bathroom that take turns.
+var drains: int = MoveCatalog.DRAINS
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -228,12 +230,21 @@ func somebody_walks_ahead(wave: int) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"endless": endless, "twists": twists.duplicate(), "gifts": gifts, "moving": moving}
+	return {
+		"endless": endless,
+		"twists": twists.duplicate(),
+		"gifts": gifts,
+		"moving": moving,
+		"drains": drains,
+	}
 
 
 func load_dict(data: Dictionary) -> void:
 	endless = is_same(data.get("endless"), true)
 	moving = is_same(data.get("moving"), true)
+	drains = MoveCatalog.DRAINS_BEFORE
+	if SimJson.int_of(data.get("drains")) == MoveCatalog.DRAINS:
+		drains = MoveCatalog.DRAINS
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
 

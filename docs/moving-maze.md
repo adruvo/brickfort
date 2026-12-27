@@ -54,7 +54,7 @@ shows it**: an outline on the rug, the bricks that will be hit rattle, and an or
 | Room | What | After waves |
 |---|---|---|
 | Bedroom | **The beach ball** rolls onto 2 x 2 cells, lies there, and later rolls on | 6, 11, 15 |
-| Bathroom | **The plug**: the far end of the pipe closes and another drain opens | 5, 11, 15 |
+| Bathroom | **The plug**: the far end of the pipe closes and another drain opens | 5, 11, 15, 18 |
 | Attic | **The trapdoor**: one of the two holes closes and one at another edge opens | 9, 15 |
 
 What stands on the outline comes into the hand. If that closed the last way, one more brick next to it falls out, and
@@ -64,7 +64,8 @@ places follow from the seed and the wave alone, like the belts. Nothing about th
 **In a room that was never won** all of this comes slower: the room moves once, after wave 11 (attic: 15), and there is
 one worm in wave 12 and one in wave 18. Somebody who still learns the toys has enough to do.
 
-In endless runs the ball and the plug go on every 5 waves, the trapdoor every 7. In a normal run no room
+In endless runs the ball and the plug go on every 5 waves after wave 15, the trapdoor every 7, and the first worm comes
+in wave 13. In a normal run no room
 moves right before a choice of cards.
 
 ## Thought through
@@ -95,6 +96,10 @@ moves right before a choice of cards.
 - Three free lifts after a move of the room, not in the audit: without them a careful bot lost more by the trapdoor
   than it could repair, and repairing it was a fine.
 - The first worm of every room comes in wave 12 and not in 11 in the bedroom: wave 11 has two cards on the table.
+- The bathroom has a fourth drain and moves once more after wave 18 (0.22.0): it changed little after wave 15. A run
+  saved before keeps its three drains.
+- The first worm of an endless run comes in wave 13 (0.22.0): with it in wave 12, already the heaviest of the first
+  ones, runs ended 0.8 waves earlier.
 - Slower in a room that was never won, for the same reason as the cards.
 - From step 3 on the bugs got 5 to 7% more health than before, because lifting is worth more there than anything the
   room does (`LadderCatalog.HP`).
@@ -117,7 +122,7 @@ version with a maze that does not move. Runs won, bedroom, kitchen, bathroom, at
   step 3: 63, 58, 58, 63, 17%, on step 0 88, 83, 88, 92, 54%.
 - **A new player** in a room that was never won (`novice learning`): 46, 46, 17, 58, 50%, `still` 63, 54, 17, 67, 58%.
   The worm and the one move cost about 8 points.
-- **Endless** runs of `mazer` end after 11.6 cleared waves, `still` after 12.4.
+- **Endless** runs of `mazer` end after 11.6 cleared waves, `still` after 12.4; with 0.22.0 after 12.5.
 - **The first long night** is held by `mazer` in 9 of 12.
 - **Nothing new for** 4.7 minutes at the longest ([testing.md](testing.md), Pace of the first run).
 

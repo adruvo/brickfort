@@ -112,6 +112,18 @@ func test_leaving_the_app_opens_a_visible_pause_menu_and_back_closes_it() -> voi
 	assert_bool(game.is_pause_open()).is_true()
 
 
+## A window without the focus sends nothing when it is made small: it is asked for.
+func test_a_window_made_small_pauses_the_run() -> void:
+	var runner: GdUnitSceneRunner = await _start()
+	var game: Game = _game(runner)
+	DevTools.force_automated = false
+	game.watch.is_small = func() -> bool: return true
+	await runner.simulate_frames(3, 200)
+	DevTools.force_automated = true
+	game.watch.is_small = func() -> bool: return false
+	assert_bool(game.is_pause_open()).is_true()
+
+
 func test_sim_does_not_advance_while_paused() -> void:
 	var runner: GdUnitSceneRunner = await _start()
 	var game: Game = _game(runner)

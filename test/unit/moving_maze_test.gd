@@ -285,6 +285,27 @@ func test_an_old_run_stands_still_to_its_end() -> void:
 	assert_object(old.lift.brick_at(old, Vector2i(5, 5))).is_null()
 
 
+func test_the_pipe_drains_in_a_fourth_place_late_in_the_bathroom() -> void:
+	var room: int = RoomCatalog.Room.BATHROOM
+	var plan: WavePlan = WavePlan.create(room, 0)
+	assert_int(TdMoves.stage(plan, 18)).is_equal(3)
+	assert_int(TdMoves.stage(plan, 19)).is_equal(4)
+	for run_seed: int in 6:
+		var ends: Dictionary[Vector2i, bool] = {}
+		for stage: int in MoveCatalog.DRAINS:
+			ends[MoveCatalog.pipe(room, run_seed, stage)[1]] = true
+		assert_int(ends.size()).is_equal(MoveCatalog.DRAINS)
+	# A run saved before that keeps its three.
+	var saved: Dictionary = plan.to_dict()
+	saved.erase("drains")
+	var old: WavePlan = WavePlan.create(room, 0)
+	old.load_dict(saved)
+	assert_int(old.drains).is_equal(MoveCatalog.DRAINS_BEFORE)
+	assert_int(TdMoves.stage(old, 19)).is_equal(3)
+	plan.load_dict(plan.to_dict())
+	assert_int(plan.drains).is_equal(MoveCatalog.DRAINS)
+
+
 func test_a_long_night_moves_once_in_a_room() -> void:
 	var plan: NightPlan = NightPlan.of(7, 1, 0)
 	plan.room = RoomCatalog.Room.BATHROOM
