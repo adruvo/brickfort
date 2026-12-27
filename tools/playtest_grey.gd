@@ -14,7 +14,7 @@ const GREY_TOUGH: float = 4.0
 const BODY: float = 0.02
 ## Bodies closer than this to the ground behind them are hard to see, and so much of them may be.
 const CLOSE: float = 0.08
-const MOST_CLOSE: float = 0.35
+const MOST_CLOSE: float = 0.28
 
 
 func _grey() -> void:

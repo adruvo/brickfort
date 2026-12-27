@@ -4,6 +4,12 @@ extends Node
 ## keyboard and gamepad, screenshots, and checks that remember a failure.
 
 const OUT_DIR: String = "res://out/autoplay"
+## Walks whose pictures show a real run take the kit that lies there.
+const PACKING: Array[String] = [
+	"gallery", "galleryrooms", "gallerylife", "gallerycrowd", "late", "grey"
+]
+
+var packs_kit: bool = false
 
 var _shot_index: int = 0
 var _failed: bool = false
@@ -14,7 +20,11 @@ var _scan_text: bool = false
 func _game() -> Game:
 	var scene: Node = get_tree().current_scene
 	if scene is Game:
-		return scene
+		var game: Game = scene
+		if packs_kit and game.evening.together.page != null:
+			# A run has six toys, so the pictures of it show six.
+			game.evening.together.page.close()
+		return game
 	_fail("the game scene is not open")
 	return null
 

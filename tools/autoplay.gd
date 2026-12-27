@@ -57,8 +57,8 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
-	# Only these choose six toys; every other walk shows the whole box.
-	RunRequest.all_toys = not (argument in ["kit", "story"])
+	packs_kit = argument in PACKING
+	RunRequest.all_toys = not (packs_kit or argument in ["kit", "story"])
 	if argument == "kit":
 		await _kit()
 	elif argument.begins_with("together"):

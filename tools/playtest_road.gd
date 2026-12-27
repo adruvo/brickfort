@@ -77,6 +77,9 @@ func _road_deed(deed: int) -> void:
 		return
 	_expect(game.sim.plan.deed == deed, "the run has its deed")
 	await _shot("road_%s_start" % id)
+	_expect(game.sticker_picker() != null, "a promise is paid with a sticker")
+	await _key(KEY_ENTER)
+	await _wait(0.6)
 	var bot: TdBot = TdBot.new(3, TdBot.Style.MAZER)
 	while game.sim.wave < 7 and not game.sim.is_over():
 		bot.play_build(game.sim)

@@ -89,6 +89,10 @@ func _beginner_run(label: String, last_wave: int) -> void:
 	var game: Game = _game()
 	var bot: TdBot = TdBot.new(FIRST_BOT_SEED, TdBot.Style.NOVICE)
 	while game.results() == null and game.sim.wave <= last_wave and not _failed:
+		if game.sim.is_over():
+			# The results take a moment.
+			await _wait(0.5)
+			continue
 		var wave: int = game.sim.wave
 		await _wait(Game.STICKER_WAIT + 0.4)
 		if game.sticker_picker() != null:
@@ -97,6 +101,10 @@ func _beginner_run(label: String, last_wave: int) -> void:
 			await _wait(0.4)
 		if wave > 1:
 			await _shot("%s_w%02d_before" % [label, wave])
+		if game.evening.page != null:
+			await _shot("%s_w%02d_cards" % [label, wave])
+			await _click(_center(game.evening.page.card(0)))
+			await _wait(0.8)
 		bot.play_build(game.sim)
 		game.room.refresh()
 		game.build.changed.emit()
@@ -104,7 +112,9 @@ func _beginner_run(label: String, last_wave: int) -> void:
 		await _wait(0.4)
 		if wave <= 4:
 			await _shot("%s_w%02d_built" % [label, wave])
+		_expect(not game.is_choosing(), "no page stays open before wave %d" % wave)
 		game.start_wave()
+		_expect(game.sim.phase == TdSim.Phase.WAVE, "wave %d starts" % wave)
 		await _wait(1.2)
 		await _shot("%s_w%02d_starts" % [label, wave])
 		await _wait(3.5)
