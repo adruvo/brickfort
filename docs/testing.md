@@ -342,7 +342,7 @@ tools\autoplay.cmd 1920x1080 acts          every special card and guest: the bui
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 maze       lifts by mouse, finger and pad, the woodworm, the move of every quiet room
 tools\autoplay.cmd 1920x1080 story      whatever the big card says, from the first launch to the ending
-tools\autoplay.cmd 390x844 road         the toy after a run, the goals of the menu, deeds, the short night
+tools\autoplay.cmd 390x844 road         the toy after a run, the goals of the menu, promises, the short night
 tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
@@ -364,10 +364,12 @@ Add `-sk` to a scenario (`play-sk`) to walk it in Slovak. In Slovak every pictur
 is wider than its box, so cut text is found by numbers as well as by eye.
 
 - `grey` (`tools/playtest_grey.gd`): wave 9 with a full maze in every room, once in color and once in grey. It prints how
-  many pixels of bugs are within 8% of the lightness of what is behind them and fails above 35%.
+  many pixels of bugs are within 8% of the lightness of what is behind them and fails above 28%, the most that was measured (35% before 0.26.0, which could not fail).
   Only bodies count: no shadow, and no hair or leg thinner than five pixels. In 0.24.0 between 17 and 27%
   were hard to see, by room and at both sizes, and 0.23.0 measured the same way has 17 to 28%: the darker bugs and pale
   lines of 0.24.0 are a matter of taste and did not move this number.
+- The walks `gallery`, `galleryrooms`, `gallerylife`, `gallerycrowd`, `late` and `grey` take the kit of six that lies there, so
+  their pictures show what a run looks like. `first` stops with a failure when a page stays open before a wave.
 - `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey
   disc in the pictures is the finger (about 10 mm on a phone). It drags bricks from the tray to
   a goal cell the way a player aims the ghost, checks that no cell of the held piece is under

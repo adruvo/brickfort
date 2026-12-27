@@ -393,7 +393,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
 MainMenu                       NextCard (the next goal), four MenuTile, three icon buttons
   RoomSelectScreen / ShelfScreen / UpsellScreen
   ToyGiftPage                  the toy after a run: one of two
-  DeedRow, DeedBadge           the three deeds of a room, and the one of the run beside the pause button;
+  KitPage, KitTile, KitBoard   six toys for a run: suggestions, tiles, and which toy answers which bug
+  DeedRow, DeedBadge           the three promises of a room, and the one of the run beside the pause button;
                                DeedPlay draws its places in chalk and warns once, DeedGlyph the drawings
   GoalLines                    the goal of the evening and of the month under the big card
   WindowWatch                  tells when the window is left or made small: the run pauses
@@ -451,7 +452,8 @@ little: most of a frame is script, so count what runs per bug first. Measured nu
 
 ### Save
 
-Save version 8 added `opened` (what was open before the doors had keys: nobody loses anything), `halves` (half keys),
+Without a new version 0.26.0 added `falls` (goals lost by kind) and `fall_row` (the last ones in a row), see `Falls`, and
+`rooms.<id>.waves`; a save without it counts its wins. Save version 8 added `opened` (what was open before the doors had keys: nobody loses anything), `halves` (half keys),
 `trail` (the places of the last runs), `gifts` (toys that wait to be picked, and their order) and `rooms.<id>.deeds`.
 Version 7 counts the lost runs per room (`rooms.<id>.losses`) and whether the player wants
 the parcel (`help_off`). Version 6 added `records` (counters of the achievements), `endless` (eight best runs per

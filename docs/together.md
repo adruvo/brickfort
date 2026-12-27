@@ -100,10 +100,15 @@ A pair that is not found yet is never hinted at by name, only by the number of e
 
 | Build | Maze | Kit | Pair |
 |---|---|---|---|
-| The long way | as long as it gets | water, robot, marble cannon, magnifier, planes, soldier | the spark |
-| The killing corner | wound around the middle | top, marble cannon, water, train, paint, soldier | the whip, the track |
-| The wall | one long straight lane before the box | clay, magnifier, train, planes, water, soldier | the pot |
-| The hunters | short, open, toys at the flight lanes | frog, surprise box, planes, doll, drum, soldier | the catch |
+| The long way | as long as it gets | soldier, water, doll, robot, marble cannon, clay | the spark |
+| The killing corner | wound around the middle | soldier, top, marble cannon, water, train, paint | the whip, the track |
+| The wall | one long straight lane before the box | soldier, clay, magnifier, water, planes, train | the pot |
+| The hunters | short, open, toys at the flight lanes | soldier, water, frog, surprise box, planes, drum | the catch |
+
+**What the page says** (`KitBoard`, 0.26.0). Under the tiles stands every bug of the room with the packed toy that answers it best
+(`ToyFacts.ANSWERS`), or a red ring when none is a good answer. Below, what a kit should have, with a tick or a cross: a cheap
+start, something that slows, flyers, crowds, hard shells (`KitCatalog.Need`). The first cross names the toy that
+would help. It is advice: only the holes above that lose every run stop the button.
 
 ## With the maze that moves
 
@@ -124,7 +129,18 @@ The rules of the lift, the woodworm and the moving room are in [moving-maze.md](
 
 ## Measured
 
-2026-12-27, bedroom, cards by coin, `mazer` and `focus` together, 0.23.0 with the longer road.
+**0.26.0, all five rooms**, step 3, `mazer`, 16 runs a room (`tools\balance.cmd 16 rooms step-3 mazer kits-...`). Up to 0.25.0 the four
+were judged in the bedroom alone, and that was wrong: over all rooms the long way won 20%, the wall 36%, the
+hunters without water about 29%. The order counts, a bot buys in it.
+
+| Build | Bedroom | Kitchen | Bathroom | Attic | Garden | All |
+|---|---|---|---|---|---|---|
+| The long way | 38% | 38% | 38% | 50% | 38% | 40% |
+| The killing corner | 31% | 38% | 44% | 44% | 44% | 40% |
+| The wall | 44% | 69% | 63% | 31% | 38% | 49% |
+| The hunters | 50% | 56% | 50% | 63% | 31% | 50% |
+
+Before that, 2026-12-27, bedroom, cards by coin, `mazer` and `focus` together, 0.23.0 with the longer road.
 
 | Build | Step 3 | Step 5 | Its pair happened in (steps 3 and 5) |
 |---|---|---|---|

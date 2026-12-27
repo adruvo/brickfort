@@ -30,7 +30,7 @@ for clarity, Toy Story for the room. Names, art, toys and numbers are our own.
 
 Both come from one build and one layout system. Free and demo players get the whole
 bedroom with difficulty steps 0 to 2, the daily run, the first 3 puzzle boxes, the tin soldier, the water pistol, the marble cannon
-with both branches each, the robot as a gift after a run, the three deeds of the bedroom and, through the toy shelf, coin studs,
+with both branches each, the robot as a gift after a run, the three promises of the bedroom and, through the toy shelf, coin studs,
 carpet studs and sticker sheet A. The full game adds the kitchen, the bathroom, the attic and the garden, steps 3 to 10, the
 endless and the weekly run, the other puzzle boxes, the
 paper planes, the spinning top, the drum, the surprise box, the modelling clay, the magnifying
@@ -348,7 +348,7 @@ Daily, weekly and endless runs go without, so their scores stay comparable.
 
 ## The road
 
-What a player gets and wants from run to run, the keys and the doors, the deeds, the short night and the three goals of
+What a player gets and wants from run to run, the keys and the doors, the promises, the short night and the three goals of
 the menu stand in [road.md](road.md) (`Road`, `ToyGifts`, `DeedCatalog`, `TdDeed`, `RoadGoals`).
 
 ## The long night
@@ -533,7 +533,7 @@ version plays with its starting toys. The score
 ## Onboarding
 
 The main menu is one big card and four tiles, not a list. The card always names the next
-goal and starts it: the first run, the newest room, a deed, the short night, the long one, the next step, the endless
+goal and starts it: the first run, the newest room, a promise, the short night, the long one, the next step, the endless
 run, the next box (`NextStep`). Two quiet lines under it name the goal of the evening and of the month (`RoadGoals`). With a saved run the
 card continues it. The results screen offers the same next goal as its main button.
 

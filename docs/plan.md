@@ -44,6 +44,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5x. A longer road 0.22.0 | toys before the ending, a first win that opens less at once, deeds, a short night: `docs/road.md` | done |
 | 5y. Finish 0.24.0 | a long night with a reason of its own, promises about toys, nobody waits long, bugs that can be told apart in every room | done |
 | 5z. Proof 0.25.0 | one system of rules, layers checked by a test, stickers that all ask something, measures | done |
+| 5aa. The second half 0.26.0 | goals that come milder after two losses, keys for every win, promises as an offer, a kit page that warns | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -285,6 +286,17 @@ An audit of 0.18.0 found the content large and the runs alike: the waves of a ro
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
 
+## Done in 0.26.0
+
+- **The road reads the player**: after two losses of a kind the same goal comes milder, after two in a row something else.
+  Every win gives a key, and 80 waves in a room turn its window golden. Numbers in `docs/road.md`.
+- **Promises are an offer**, paid in advance, with new drawings; the ones that were hardly winnable are repaired or gone.
+- **The kit page** shows for every bug of the room which packed toy answers it, and what the kit lacks. The four
+  suggestions were judged in all five rooms (`docs/together.md`).
+- **The second start** in a room has other waves than the first.
+- **Checks that can fail**: the walk `first` stops when a page stays open, pictures of runs show six toys, the grey test fails above 28%.
+- **Known weakness**: stretches without anything new are still up to about 45 minutes after the ending. That is for 0.27.0.
+
 ## Done in 0.25.0
 
 - **One system of rules**: ladder, twists, cards, keepsakes, parcel and stickers are lists of the same 44 kinds of rules,
@@ -330,8 +342,8 @@ milestones 5u to 5y answer that, in this order.
 
 - **The road** to the ending takes ten or eleven runs, all of it in `docs/road.md`: a toy after every run, chosen from
   two, keys that open the doors, a short night after the bathroom, a puzzle box on the way.
-- **Deeds**: fifteen promises about the maze, three in every room. The three of a room turn its window golden.
-- **After the ending** ladder, deeds, boxes and nights take turns, and a step of the ladder is won once for the house.
+- **Promises**: fifteen, three in every room. The three of a room turn its window golden.
+- **After the ending** ladder, promises, boxes and nights take turns, and a step of the ladder is won once for the house.
 - **The menu** names three goals: this run, this evening, this month. Nothing of it runs out.
 - **The bathroom** has a fourth drain and moves after wave 18 too, the first worm of an endless run comes a wave later,
   and a minimized window pauses the run.

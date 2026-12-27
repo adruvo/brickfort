@@ -11,17 +11,9 @@ comes back two runs later. The order is fixed, so that the next room gets its an
 early. The last two come together and the ending is worth two gifts: whoever has seen the ending has all fourteen toys.
 No toy has a price any more. The shelf sells studs, fancy bricks and sticker sheets, and for longer.
 
-**Keys open the doors.** Every *new* thing done gives one key, and never twice:
-
-| A key for | How often |
-| --- | --- |
-| the first win in a room | 5 |
-| a deed | 15, three in every room |
-| the short night, held | 1 |
-
-A run that brought nothing new but got past eight waves leaves **half a key**. So nobody is stuck: who cannot win
-a room is let through it after the second evening, and who wins goes on by doing other things and not the same
-one again.
+**Keys open the doors.** Every win gives one, whatever it was about: a new room, a step of the ladder, a promise, the short
+night, or the same room again. A lost run past eight waves leaves **half a key**. So nobody is stuck and nobody has to do
+what they do not like. Until 0.25.0 only new things gave keys, and that made the promises the main way.
 
 | Door | Keys |
 | --- | --- |
@@ -31,17 +23,18 @@ one again.
 | Attic | 5 |
 | Garden | 8 |
 
-**A deed is a promise about the maze.** It is chosen before a run in a room that was won. The run is the same,
-the promise is not: *the way never has more than 30 steps*. It is looked at when a wave starts, never in between, so
-the worm and the room cannot break it. The HUD shows how it stands while building, the rug has it in chalk, and the
-start button warns once before a wave that would break it. A broken deed is only that: the run goes on.
+**A promise is an offer.** It is about the maze or the toys, is chosen before a run in a room that was won, and is
+paid in advance: two bricks, 60 coins and a sticker at the start. The run is the same, the promise is not: *the way never has
+more than 30 steps*. It is looked at when a wave starts, never in between, so the worm and the room cannot break it. The
+HUD shows how it stands while building, the rug has it in chalk, and the start button warns once before a wave that would
+break it. A broken promise is only that: the run goes on. (In the code and in saves it is called a deed.)
 
-| Room | Deeds |
+| Room | Promises |
 | --- | --- |
-| Bedroom | the way never longer than 30 steps; the middle of the rug stays free; no two bricks touch |
-| Kitchen | no way touches a belt; the side in front of the pantry stays free; the edge of the rug stays free |
-| Bathroom | both ways go through the pipe; a strip across the middle stays free; the side beside the tub stays free |
-| Attic | both ways equally long; a strip under the beam stays free; one end of the attic stays free |
+| Bedroom | the way never longer than 30 steps; at most twelve toys; no two bricks touch |
+| Kitchen | no way touches a belt from wave 6 on; the side in front of the pantry stays free; the edge of the rug stays free |
+| Bathroom | no second upgrade; at most two toys of a kind; the side beside the tub stays free |
+| Attic | no tin soldier; at most four kinds of toys; the end under the skylight stays free |
 | Garden | the places around the wagon stay free; the terrace stays free; the patch beside it stays free |
 
 "Free" means free of bricks, and the place is drawn on the rug. Each has to force another maze than the usual one, or
@@ -66,16 +59,27 @@ less than half of its way may lie on the usual way.
 A lost run is one evening more, so a good player needs about nine and most need ten or eleven. The menu never sends
 anybody into one room three times in a row: after two evenings there it offers another door, a deed elsewhere or a box.
 
-**What opens is spread out.** First win: kitchen and a toy. Second win: keepsakes. Third win: ladder and endless run.
+**What opens is spread out.** First win: kitchen and a toy. Second win: keepsakes and the ladder. Third win: the endless run.
 Bathroom: the short night. Garden: the long one.
 
 **The short night** is the long one for beginners: bedroom, kitchen, bathroom, six waves each, two toys in the
 suitcase, the boss at the end. It teaches the best late mode before the ending and has no harder nights after it.
 
 **After the ending** the card never offers the same thing twice in a row: a box after every other run and after every
-run that brought nothing new, a long night after every seventh, and between them the ladder and the deeds. A step of
+run that brought nothing new, a long night after every seventh, and between them the ladder, with a promise every third time. A step of
 the ladder is won once for the whole house, so nobody climbs step 3 five times; the climb goes to the room that is the
-farthest behind, and a lost one is offered one step lower. A deed that broke waits until four others had their turn.
+farthest behind, and a lost one is offered one step lower. A promise that broke waits until four others had their turn.
+
+**The road reads the player** (`Falls`, `SoftCatalog`, 0.26.0). Goals are counted by kind: new room, step, promise, long night, short
+night. Two of a kind lost, and the next one of that kind comes milder: two hearts more, weaker bugs (55% of their
+health, then 42 and 34%), the first three gifts of the parcel, a night has two rooms, a step is lower anyway. The card says so before the run, and it counts like the usual one. A win halves
+the count, so who needed help gets it back after one more loss. Two of a kind lost in a row, and something else comes first.
+Only the goal on the card is milder: who picks a step alone gets the step as it is, and who turned the parcel off gets no
+help at all.
+
+**The second start is another one.** Whoever lost the first run in a room meets bugs from next door in three of the waves 2 to
+6 (`Evening.SECOND_START`), beside the new toy and the first gift of the parcel. The tip about the flick comes twice and
+never again, the word that the room will move only in the first run of a room.
 
 **A lost run without anything new** is followed by the offer of a box, before the ending too (`NextStep`, since 0.24.0): that is
 where the longest stretches came from.
@@ -84,8 +88,8 @@ where the longest stretches came from.
 not knowing it: the belts (Treadmill), the pipe (Pipe dream), two holes around the box (Round the box), the wagon (Two
 addresses). It opens with its door, whatever else was solved, and the results offer it.
 
-**A golden window** shines for step 5, as before, or for all three deeds of its room. So the golden house can be had by
-building in fifteen ways or by fighting harder bugs, and most will mix both.
+**A golden window** shines for step 5, for all three promises of its room, or for 80 waves held there, won or lost: four wins or
+about seven evenings. The card of the room counts them. So nobody is shut out of the golden house, and most will mix.
 
 ## Three goals on the menu
 
@@ -167,11 +171,48 @@ Kitchen and garden the same way with the rules of 0.25.0:
 | terrace | 100% | 75% | 44% | 40% | 60% |
 | patch | 94% | 25% | 44% | 38% | 52% |
 
-`clean_edge` and `patch` are won too rarely by the bot and are the next ones to look at.
+**0.26.0**: a promise won in less than 40% was repaired or went. The edge of `clean_edge` is one cell wide instead of two,
+`patch` and `half` are smaller, `scales` (19% even with six steps of tolerance) made room for `off_duty`, no tin soldier, and
+every promise is paid in advance. 16 runs each, `mazer`, cards and kit:
+
+| Promise | Kept | Won | Won without it | Way shared | Toys shared |
+| --- | --- | --- | --- | --- | --- |
+| short_way | 100% | 69% | 81% | 38% | 62% |
+| handful | 100% | 69% | 81% | 42% | 33% |
+| islands | 81% | 69% | 81% | 41% | 58% |
+| dry_feet | 94% | 88% | 75% | 37% | 59% |
+| pantry | 100% | 69% | 75% | 44% | 53% |
+| clean_edge | 94% | 44% | 75% | 41% | 48% |
+| half_wound | 100% | 63% | 56% | 41% | 8% |
+| two_each | 100% | 50% | 56% | 41% | 24% |
+| tub | 88% | 56% | 56% | 42% | 51% |
+| off_duty | 100% | 75% | 50% | 39% | 35% |
+| four_kinds | 100% | 56% | 31% | 40% | 42% |
+| half | 100% | 75% | 31% | 39% | 53% |
+| parking | 94% | 63% | 44% | 39% | 56% |
+| terrace | 100% | 88% | 44% | 38% | 54% |
+| patch | 88% | 56% | 44% | 36% | 49% |
 
 The way (`tools\road.cmd`, the building bot follows the big card, wins and losses as they fall): eight players reach
 the ending after 10 or 11 runs, one after 12, in about four hours, with all fourteen toys, never more than twice in a
 row in one room. The same walk through the real menus (`tools\autoplay.cmd 1920x1080 story`) took ten runs.
+
+**0.26.0**, six players each, ten hours (`tools\road.cmd 6 hours-10 each novice`, the same without `novice`). Goals reached of those
+tried, before and after the ending:
+
+| | Novices, 0.25.0 | Novices | Good bots, 0.25.0 | Good bots |
+| --- | --- | --- | --- | --- |
+| New rooms before | 30/58 | 30/60 | 30/34 | 30/33 |
+| Steps after | 3/34 | 19/43 | 12/27 | 19/39 |
+| Promises after | 2/38 | 10/27 | 17/34 | 13/16 |
+| Long nights after | 2/19 | 4/20 | 10/18 | 10/19 |
+| All goals after the ending | 7% | 37% | 46% | 57% |
+
+Nobody loses the same kind of goal in more than two runs in a row, because something else comes in between. Counted by kind
+alone the milder form is still lost now and then: three of a kind before a win is the most that happened. The novice bot
+reads promises about toys since 0.26.0; before, it broke them without knowing, so its old share is a little too low.
+The longest stretch without anything new was 27 to 43 minutes for novices and 34 to 43 for good bots, nearly always after the ending: rules
+cannot mend that, only things nobody has seen yet.
 
 **0.24.0**, eight novice bots that lose more often: the ending after 12 to 22 runs, the middle 16. The longest stretch without
 anything new was 26, 30, 28, 27, 29, 23, 24 and 25 minutes, so nobody waits over 30. Before the box after a dry run two of
