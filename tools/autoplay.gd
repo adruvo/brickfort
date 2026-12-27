@@ -4,8 +4,6 @@ extends PlaytestRoad
 ## --headless): the screenshots come from the rendered viewport.
 ##
 ##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks|first|late]
-##   godot --path . --resolution 540x960 -- --autoplay=play
-##
 ## Every scenario with "-sk" at the end walks in Slovak, with "-still" in reduced motion.
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the shelf, win a run with
@@ -24,7 +22,7 @@ extends PlaytestRoad
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling, the paper scraps.
-## kit, together, together_POT, filmtogether, reeltogether: PlaytestTogether. grey: PlaytestGrey.
+## kit, together, together_POT, filmtogether, reeltogether: PlaytestTogether. grey, hour: Playtest*.
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -119,6 +117,8 @@ func _ready() -> void:
 		await _maze(argument.trim_prefix("maze"))
 	elif argument == "grey":
 		await _grey()
+	elif argument == "hour":
+		await _hour()
 	elif argument == "road":
 		await _road()
 	elif argument == "story":
@@ -129,8 +129,8 @@ func _ready() -> void:
 		await _smoke()
 	if argument == "play" and not _failed:
 		await _play()
-	if argument == "play" and not _failed:
-		await _modes()
+		if not _failed:
+			await _modes()
 	if not _failed:
 		print("AUTOPLAY OK: %d screenshots in %s" % [_shot_index, OUT_DIR])
 	get_tree().quit(1 if _failed else 0)
