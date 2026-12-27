@@ -8,8 +8,8 @@ const HIGH: float = 0.62
 ## Cells from the shore line until it is as high as that.
 const SLOPE: float = 0.9
 const SECONDS: float = 2.4
-## How far a bug that wades is lifted, its back stays over the water.
-const FLOAT: float = 0.4
+## How far a bug that wades is lifted: the backs of flat ones like a slug stay over the water too.
+const FLOAT: float = 0.52
 const CHALK: Color = Color("e07a3a")
 ## The sheet goes on under the walls.
 const FAR: float = 14.0

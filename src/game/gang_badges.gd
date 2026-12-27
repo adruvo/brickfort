@@ -5,6 +5,9 @@ extends MultiMeshInstance3D
 
 const CAPACITY: int = 64
 const SIZE: float = 0.52
+## A number says at once if a heap is a big one.
+const GROWS: float = 0.012
+const MOST_SIZE: float = 0.72
 const DIGIT: Vector2i = Vector2i(64, 88)
 const BADGE: Shader = preload("res://src/game/shaders/badge.gdshader")
 
@@ -36,7 +39,8 @@ func start() -> void:
 func put(at: Vector3, number: int) -> void:
 	if used >= CAPACITY:
 		return
-	multimesh.set_instance_transform(used, Transform3D(Basis.from_scale(Vector3.ONE * SIZE), at))
+	var size: float = minf(SIZE + float(number) * GROWS, MOST_SIZE)
+	multimesh.set_instance_transform(used, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
 	multimesh.set_instance_custom_data(used, Color(float(mini(number, 99)), 0.0, 0.0, 0.0))
 	used += 1
 

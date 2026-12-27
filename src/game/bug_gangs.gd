@@ -8,15 +8,15 @@ extends RefCounted
 
 ## Up to so many bugs in one gang, from this many in a cell on, out of this distance, and it falls
 ## apart at the other one.
-const MOST: int = 9
+const MOST: int = 24
 const CROWD: int = 5
-const NEAR: float = 0.62
+const NEAR: float = 0.75
 const FAR: float = 1.25
 ## How fast a bug shrinks into its leader, in shares per second.
 const SPEED: float = 4.0
 ## A gang grows by this much with every bug, up to so many of them.
 const GROWS: float = 0.075
-const FULL: float = 6.0
+const FULL: float = 8.0
 
 ## How much of a bug is still drawn beside its leader, 1 for who walks alone.
 var shown: PackedFloat32Array = PackedFloat32Array()

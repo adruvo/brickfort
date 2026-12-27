@@ -4,27 +4,28 @@ extends RefCounted
 ## nested dolls. Built for ToyModels, level and branch as there.
 
 
-## A launcher with gliders of balsa and tissue.
+## A launcher with gliders of balsa and tissue. Low, and never wider than its own cell: its wings
+## once lay over the toys beside and behind it.
 static func launcher(kit: MeshKit, y: float, level: int, branch: int) -> void:
 	kit.finish(MeshKit.Finish.WOOD)
 	var wood: Color = Color("6d4c33")
 	for side: float in [-1.0, 1.0]:
 		kit.rod(
 			Vector3(side * 0.13, y, -0.2),
-			Vector3(side * 0.05, y + 0.32, 0.02),
+			Vector3(side * 0.05, y + 0.22, 0.02),
 			0.022,
 			0.02,
 			wood,
 			6
 		)
 		kit.rod(
-			Vector3(side * 0.13, y, 0.2), Vector3(side * 0.05, y + 0.3, 0.0), 0.022, 0.02, wood, 6
+			Vector3(side * 0.13, y, 0.2), Vector3(side * 0.05, y + 0.2, 0.0), 0.022, 0.02, wood, 6
 		)
 	var ramp: Basis = Basis(Vector3.RIGHT, -0.42)
-	kit.box(Vector3(0.0, y + 0.31, 0.02), Vector3(0.1, 0.03, 0.66), wood.lightened(0.12), ramp)
+	kit.box(Vector3(0.0, y + 0.21, 0.02), Vector3(0.1, 0.03, 0.66), wood.lightened(0.12), ramp)
 	kit.finish(MeshKit.Finish.STEEL)
 	kit.cylinder(
-		Vector3(0.0, y + 0.2, -0.22),
+		Vector3(0.0, y + 0.13, -0.22),
 		0.05,
 		0.16,
 		ToyModels.STEEL,
@@ -33,21 +34,22 @@ static func launcher(kit: MeshKit, y: float, level: int, branch: int) -> void:
 		Basis(Vector3.BACK, PI * 0.5)
 	)
 	var count: int = 1
-	var size: float = 0.95
+	var size: float = 0.92
 	var paper: Color = ToyModels.hue(3)
 	if branch == ToyCatalog.Branch.A:
 		count = ToyCatalog.extra(
 			ToyCatalog.Toy.PLANE, ToyCatalog.variant(level, ToyCatalog.Branch.A)
 		)
-		size = 0.62
+		size = 0.78
 	elif branch == ToyCatalog.Branch.B:
-		size = 1.3 + 0.14 * float(level)
+		size = 0.98 + 0.05 * float(level)
 		paper = ToyModels.hue(0)
 	for plane: int in count:
-		var x: float = (float(plane) - float(count - 1) * 0.5) * 0.27
+		# One behind the other on the ramp, like cards in a hand.
+		var back: float = float(plane) - float(count - 1) * 0.5
 		glider(
 			kit,
-			Vector3(x, y + 0.4 + 0.05 * float(plane % 2), 0.05),
+			Vector3(0.0, y + 0.29 + 0.055 * float(plane), 0.05 - 0.13 * back),
 			size,
 			ramp,
 			paper,

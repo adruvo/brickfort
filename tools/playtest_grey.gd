@@ -56,7 +56,10 @@ func _grey_room(room: int) -> void:
 	var full: Image = await _seen()
 	_only_shadows(game.room.enemies)
 	var shaded: Image = await _seen()
-	game.room.enemies.visible = false
+	# The light under a heap lies on the floor: it is ground, not a body.
+	for part: Node in game.room.enemies.get_children():
+		if part is Node3D and not part is HeapLight:
+			(part as Node3D).visible = false
 	var bare: Image = await _seen()
 	get_tree().paused = false
 	var body: int = 0
@@ -99,7 +102,7 @@ func _only_shadows(layer: Node3D) -> void:
 		var body: GeometryInstance3D = part as GeometryInstance3D
 		if body != null and body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 			body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		elif part is Node3D:
+		elif part is Node3D and not part is HeapLight:
 			(part as Node3D).visible = false
 
 

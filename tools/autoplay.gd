@@ -1,4 +1,4 @@
-extends PlaytestRoad
+extends PlaytestHeaps
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -21,7 +21,7 @@ extends PlaytestRoad
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling, the paper scraps.
-## kit, together, together_POT, filmtogether, reeltogether, grey, hour, second.
+## kit, together, together_POT, filmtogether, reeltogether, grey, hour, heaps, second.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
@@ -81,8 +81,8 @@ func _ready() -> void:
 		await _modes_only()
 	elif argument == "endgame":
 		await _endgame()
-	elif argument == "gallery":
-		await _gallery()
+	elif argument in ["gallery", "galleryrooms"]:
+		await _gallery(argument == "galleryrooms")
 	elif argument == "gallerylife":
 		await _gallery_life()
 	elif argument == "film":
@@ -101,8 +101,6 @@ func _ready() -> void:
 		await _gallery_acts()
 	elif argument == "gallerycrowd":
 		await _gallery_crowd()
-	elif argument == "galleryrooms":
-		await _gallery(true)
 	elif argument == "touch":
 		await _touch_walk()
 	elif argument == "padwin":
@@ -115,6 +113,8 @@ func _ready() -> void:
 		await _maze(argument.trim_prefix("maze"))
 	elif argument == "grey":
 		await _grey()
+	elif argument == "heaps":
+		await _heaps()
 	elif argument == "hour":
 		await _hour()
 	elif argument.begins_with("second"):

@@ -26,6 +26,10 @@ uniform float plain = 0.0;
 // How far the thing goes from its middle.
 uniform float reach = 0.85;
 
+
+// How much of the light a body swallows: dark all over it stands out from the floor of every room.
+uniform float deep = 0.0;
+
 varying float flash;
 varying float chilled;
 varying float champion;
@@ -126,4 +130,7 @@ void fragment() {
 	EMISSION += edge_tint * edge_light * smoothstep(0.42, 0.78, e) * (1.0 - 0.6 * limb) * (0.35 + 0.65 * max(way.y, 0.0)) * lit;
 	EMISSION += base * (lift + (kind == 9 ? 2.2 : 0.0)) + ALBEDO * flash * 0.15;
 	EMISSION += base * night_light(world_pos, way);
+	ALBEDO *= 1.0 - deep;
+	EMISSION *= 1.0 - deep;
+	SPECULAR *= 1.0 - deep;
 }

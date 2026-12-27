@@ -56,8 +56,10 @@ static func feelers(
 		var root: Vector3 = from + Vector3(side * 0.025, 0.0, 0.0)
 		var elbow: Vector3 = root + Vector3(side * spread * 0.55, rise, long * 0.42)
 		var tip: Vector3 = root + Vector3(side * spread, rise * 0.55, long)
+		kit.anim(MeshKit.THIN)
 		kit.rod(root, elbow, thick, thick * 0.8, color, 4)
 		kit.rod(elbow, tip, thick * 0.8, thick * 0.4, color, 4)
+		kit.anim(0.0)
 
 
 ## Two dark eyes that shine. at is the one on the +X side.

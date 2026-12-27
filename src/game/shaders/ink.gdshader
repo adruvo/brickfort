@@ -9,8 +9,11 @@ uniform vec3 ink : source_color = vec3(0.02, 0.018, 0.02);
 // Share of the width on legs and feelers: full lines there close a crowd to one dark net.
 uniform float limb = 0.3;
 uniform float nearer = 0.0;
+// The line of legs and feelers.
+uniform vec3 limb_ink : source_color = vec3(0.02, 0.018, 0.02);
 
 varying float champion;
+varying float thin;
 
 void vertex() {
 	float phase = INSTANCE_CUSTOM.x;
@@ -18,6 +21,7 @@ void vertex() {
 	champion = step(1.9, mod(INSTANCE_CUSTOM.w, 4.0));
 	float t = TIME * pace * 9.0 + phase;
 	float weight = UV.x;
+	thin = step(0.05, abs(weight));
 	float grow = width * (1.0 + champion);
 	if (abs(weight) > 1.5) {
 		VERTEX.y += sin(TIME * 70.0 + phase) * 0.07 * abs(VERTEX.x) * 4.0;
@@ -41,5 +45,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(ink, vec3(0.75, 0.5, 0.12), champion);
+	ALBEDO = mix(mix(ink, limb_ink, thin), vec3(0.75, 0.5, 0.12), champion);
 }

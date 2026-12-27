@@ -25,7 +25,9 @@ static func silverfish(kit: MeshKit) -> void:
 	for bristle: float in [-1.0, 0.0, 1.0]:
 		var tail: Vector3 = Vector3(0.0, 0.05, -0.26)
 		var tip: Vector3 = tail + Vector3(bristle * 0.12, 0.01, -0.17 + 0.05 * absf(bristle))
+		kit.anim(MeshKit.THIN)
 		kit.rod(tail, tip, 0.009, 0.002, tone.darkened(0.3), 4)
+		kit.anim(0.0)
 
 
 ## Seven overlapping plates in one slate grey and a skirt of short legs. The plates differ only a
@@ -223,14 +225,16 @@ static func caterpillar(kit: MeshKit) -> void:
 		var shade: Color = tone if part % 2 == 0 else tone.darkened(0.13)
 		kit.ball(at, Vector3(wide, wide * 0.95, 0.085), shade, 14, 8)
 		kit.ball(
-			at + Vector3(0.0, wide * 0.8, 0.0), Vector3(0.03, 0.03, 0.06), Color("b9a75e"), 7, 5
+			at + Vector3(0.0, wide * 0.8, 0.0), Vector3(0.03, 0.03, 0.06), Color("94803f"), 7, 5
 		)
 		for side: float in [-1.0, 1.0]:
 			kit.finish(MeshKit.Finish.PLASTIC)
 			var wart: Vector3 = at + Vector3(side * wide * 0.62, wide * 0.6, 0.0)
+			kit.anim(MeshKit.THIN)
 			kit.ball(wart, Vector3.ONE * 0.026, dark, 6, 4)
 			kit.rod(wart, wart + Vector3(side * 0.07, 0.11, -0.02), 0.006, 0.002, dark, 3)
 			kit.rod(wart, wart + Vector3(side * 0.11, 0.05, 0.03), 0.006, 0.002, dark, 3)
+			kit.anim(0.0)
 			kit.finish(MeshKit.Finish.WAX)
 			kit.anim(side if part % 2 == 0 else -side)
 			var foot: Vector3 = Vector3(side * wide * 0.62, 0.05, at.z)

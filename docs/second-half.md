@@ -37,7 +37,7 @@ a second picture, and a phone has no room for it.
 
 It looks like what it is: old bricks, a vault, a boiler with a glow behind its door, coal, barrels,
 one barred window at the height of the street. The water is dark and still; it moves only between two
-waves. The window of the cellar at the foot of the house (`HouseView`) is dark until it is won. The
+waves. Where bugs wade, the water around them is lit (`HeapLight`). The window of the cellar at the foot of the house (`HouseView`) is dark until it is won. The
 sixth window is not needed for the golden house.
 
 Three promises: no toy stands under water when a wave begins (`dry_guns`), every way leads through at

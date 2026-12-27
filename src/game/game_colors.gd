@@ -25,7 +25,7 @@ const TOYS: Array[Color] = [
 	Color("7d4038"),
 	Color("3a5378"),
 	Color("a5713a"),
-	Color("7c8068"),
+	Color("59626f"),
 	Color("a88a44"),
 	Color("843a34"),
 	Color("356259"),

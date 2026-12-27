@@ -8,6 +8,9 @@ extends RefCounted
 enum Finish { PLASTIC, TIN, WOOD, CLOTH, LAMP, BRASS, STEEL, STONE, WAX }
 
 const FINISH_ALPHA: PackedFloat32Array = [1.0, 0.8, 0.6, 0.4, 0.2, 0.9, 0.7, 0.5, 0.3]
+## Weight of a hair or a feeler: it does not move, and its line is dark (ink.gdshader). A pale line
+## would swallow it on a pale rug.
+const THIN: float = 0.1
 
 var _tool: SurfaceTool = SurfaceTool.new()
 var _anim: float = 0.0

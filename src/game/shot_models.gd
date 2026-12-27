@@ -3,6 +3,8 @@ extends RefCounted
 ## Meshes of what the toys throw and leave behind: gliders, marbles, jam, clay, trains and flames.
 
 const JAM: Color = Color("3b2350")
+## Spread flat on the floor it lets light through: dark bugs stand out from it.
+const JAM_FLAT: Color = Color("8e5c78")
 
 
 static func glider() -> ArrayMesh:
@@ -39,14 +41,14 @@ static func jam_ball() -> ArrayMesh:
 static func puddle() -> ArrayMesh:
 	var kit: MeshKit = MeshKit.new()
 	kit.finish(MeshKit.Finish.WAX)
-	kit.cylinder(Vector3.ZERO, 0.86, 0.012, JAM, 24, 0.84)
+	kit.cylinder(Vector3.ZERO, 0.86, 0.012, JAM_FLAT, 24, 0.84)
 	for drop: int in 7:
 		var angle: float = TAU * float(drop) / 7.0
 		var out: float = 0.72 + 0.12 * float(drop % 2)
 		var at: Vector3 = Vector3(cos(angle) * out, 0.0, sin(angle) * out)
 		var wide: float = 0.24 + 0.05 * float(drop % 3)
-		kit.cylinder(at, wide, 0.012, JAM, 18, wide * 0.92)
-	kit.cylinder(Vector3(-0.2, 0.006, -0.25), 0.3, 0.008, JAM.lightened(0.14), 14, 0.24)
+		kit.cylinder(at, wide, 0.012, JAM_FLAT, 18, wide * 0.92)
+	kit.cylinder(Vector3(-0.2, 0.006, -0.25), 0.3, 0.008, JAM_FLAT.lightened(0.12), 14, 0.24)
 	return kit.commit()
 
 
