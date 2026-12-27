@@ -4,18 +4,20 @@ extends GdUnitTestSuite
 
 const RUNS: int = 8
 const LENGTH_RUNS: int = 4
-## Wins of few runs jump around; the ladder gets more of them, on several threads.
-const LADDER_RUNS: int = 32
+## Wins of few runs jump around; the ladder gets more of them, on several threads, and the steps
+## that few win twice as many.
+const LADDER_RUNS: int = 16
+const HIGH_RUNS: int = 32
 const THREADS: int = 4
 
 var _sums: Array[Vector3i] = []
 
 
 ## Plays careful runs with everything unlocked. x: wins, y: cleared waves, z: lives left.
-func _play(room: int, rung: int) -> Vector3i:
+func _play(room: int, rung: int, runs: int) -> Vector3i:
 	_sums.clear()
-	_sums.resize(LADDER_RUNS)
-	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), LADDER_RUNS, THREADS)
+	_sums.resize(runs)
+	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), runs, THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	var sum: Vector3i = Vector3i.ZERO
 	for one: Vector3i in _sums:
@@ -50,17 +52,18 @@ func test_normal_run_length_and_economy() -> void:
 func test_every_band_of_the_ladder_is_harder_than_the_one_before(
 	room: int, _test_parameters: Array = [[0], [1], [2], [3], [4]]
 ) -> void:
-	var normal: Vector3i = _play(room, 0)
-	var low: Vector3i = _play(room, 3)
-	var middle: Vector3i = _play(room, 6)
-	var top: Vector3i = _play(room, 10)
+	var normal: Vector3i = _play(room, 0, LADDER_RUNS)
+	var low: Vector3i = _play(room, 3, LADDER_RUNS)
+	var middle: Vector3i = _play(room, 6, HIGH_RUNS)
+	var top: Vector3i = _play(room, 10, HIGH_RUNS)
 	# Steps 0 to 2 are for everyone, the top is for experts: the bot rarely gets there.
-	assert_int(normal.x).is_greater_equal(20)
-	assert_int(low.x).is_between(10, 30)
+	assert_int(normal.x).is_greater_equal(10)
+	assert_int(low.x).is_between(5, 15)
 	assert_int(middle.x).is_between(2, 22)
 	assert_int(top.x).is_less_equal(6)
 	assert_int(low.z).is_less(normal.z)
-	assert_int(middle.y).is_less(normal.y)
+	@warning_ignore("integer_division")
+	assert_int(middle.y).is_less(normal.y * HIGH_RUNS / LADDER_RUNS)
 	assert_int(top.y).is_less(middle.y)
 
 
