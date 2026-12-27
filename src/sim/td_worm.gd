@@ -148,6 +148,9 @@ func _work(sim: TdSim, index: int, slot: int) -> void:
 		if off <= CLOSE:
 			_biting[index] = 1
 			bugs.pace[slot] = 0.0
+	elif sim.grid.shut >= 0:
+		# A clay pot closes the way for some seconds. It keeps to the brick that is marked.
+		return
 	elif sim.grid.dist[at] < sim.grid.dist[_wants[index].y] or not _still_there(sim, index):
 		# Somebody else was faster, or the way goes another way now.
 		_wants[index] = look(sim.grid, at)

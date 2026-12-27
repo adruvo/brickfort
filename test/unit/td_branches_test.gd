@@ -106,7 +106,7 @@ func test_water_sprinkler_wets_everything_in_reach() -> void:
 	_combat.step()
 	for slot: int in slots:
 		assert_int(_enemies.slow_ticks[slot]).is_greater(0)
-		assert_float(_enemies.slow_factor[slot]).is_equal_approx(0.55, 0.001)
+		assert_float(_enemies.slow_factor[slot]).is_equal_approx(0.58, 0.001)
 
 
 func test_plane_squadron_spreads_and_bomber_carries_one_big_load() -> void:

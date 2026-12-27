@@ -60,6 +60,8 @@ var pipe: PackedInt32Array = PackedInt32Array()
 var has_pipe: bool = false
 ## The two ends of the tunnel (cell indices), NO_TUNNEL without one.
 var tunnel: Vector2i = NO_TUNNEL
+## The floor cell a clay pot closes for a while (TdPots), -1 without one.
+var shut: int = -1
 
 var _queue: PackedInt32Array = PackedInt32Array()
 ## The number of the brick laid last.
@@ -409,6 +411,8 @@ func _blocked_with(extra: Array[Vector2i], without: int = 0) -> PackedByteArray:
 				blocked[index] = 0
 	for cell: Vector2i in ball:
 		blocked[index_of(cell)] = 1
+	if shut >= 0:
+		blocked[shut] = 1
 	for cell: Vector2i in extra:
 		if in_bounds(cell):
 			blocked[index_of(cell)] = 1

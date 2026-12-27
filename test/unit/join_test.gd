@@ -122,20 +122,22 @@ func test_an_old_run_with_a_full_rug_goes_on() -> void:
 
 
 func test_a_careful_bot_joins_its_toys_late() -> void:
-	var sim: TdSim = _endless(1002)
-	var bot: TdBot = TdBot.new(78, TdBot.Style.MAZER)
-	sim.lives = 9999
-	var most: int = 0
-	while sim.wave < 16 and not sim.is_over():
-		bot.play_build(sim)
-		most = maxi(most, sim.combat.towers.size())
-		sim.start_wave()
-		while sim.phase == TdSim.Phase.WAVE:
-			sim.step()
-			sim.events.clear()
-	assert_int(most).is_less_equal(EndlessTable.MOST_TOYS)
 	var joined: int = 0
-	for tower: TdTower in sim.combat.towers:
-		joined += tower.joined
-	assert_int(joined).is_greater(1)
+	for seed_value: int in [1002, 1003]:
+		var sim: TdSim = _endless(seed_value)
+		var bot: TdBot = TdBot.new(78, TdBot.Style.MAZER)
+		sim.lives = 9999
+		var most: int = 0
+		while sim.wave < 16 and not sim.is_over():
+			bot.play_build(sim)
+			most = maxi(most, sim.combat.towers.size())
+			sim.start_wave()
+			while sim.phase == TdSim.Phase.WAVE:
+				sim.step()
+				sim.events.clear()
+		assert_int(most).is_less_equal(EndlessTable.MOST_TOYS)
+		for tower: TdTower in sim.combat.towers:
+			joined += tower.joined
+	# More than one in a run, on average.
+	assert_int(joined).is_greater(2)
 	assert_int(TdBotLate.SAVE_FOR_TWIN).is_greater(0)

@@ -30,6 +30,7 @@ const FLICK_CLOSE: float = 5.0
 const FLICK_SPARE: float = 9.0
 const FLICK_FIRST: Array[int] = [EnemyCatalog.Kind.MOTH]
 const NO_CELLS: Array[Vector2i] = []
+const HELPERS: Array[int] = [ToyCatalog.Toy.DRUM, ToyCatalog.Toy.PAINT]
 const BUILD_ORDER: Array[int] = [
 	ToyCatalog.Toy.SOLDIER,
 	ToyCatalog.Toy.SOLDIER,
@@ -107,7 +108,10 @@ var bought: int = 0
 var maze: TdBotMaze = TdBotMaze.new()
 ## Picks between the two cards on the table and counts what came of it.
 var cards: TdBotCards
-## For the balance report: a toy this bot buys every second time (-1 for none), and
+## The six toys it takes along, and where it puts two that belong together.
+var kit: TdBotKit = TdBotKit.new()
+## For the balance report: a toy this bot buys every second time (-1 for none; drum and paint
+## pot every fourth time, they only help the others), and
 ## stickers picked at random, so every toy and sticker is measured, not only the favourites.
 var favorite: int = -1
 var random_stickers: bool = false
@@ -140,6 +144,7 @@ func twin() -> TdBot:
 	other.favorite = favorite
 	other.maze.hand = maze.hand
 	other.maze.answers = maze.answers
+	other.kit = kit
 	return other
 
 
@@ -181,6 +186,7 @@ func play_wave(sim: TdSim) -> void:
 
 ## Everything a player does between two waves.
 func play_build(sim: TdSim) -> void:
+	kit.pack(self, sim, rng)
 	while sim.needs_sticker():
 		var pick: int = _pick_sticker(sim)
 		var offer: Array[int] = sim.sticker_offer.duplicate()
@@ -386,8 +392,12 @@ func buy(sim: TdSim, path: Array[Vector2], toy: int) -> bool:
 
 
 func _next_toy(sim: TdSim) -> int:
-	if favorite >= 0 and bought % 2 == 1 and sim.setup.allows_toy(favorite):
+	var beat: int = 4 if favorite in HELPERS else 2
+	if favorite >= 0 and bought % beat == 1 and sim.setup.allows_toy(favorite):
 		return favorite
+	var packed: int = kit.next_toy(sim, bought)
+	if packed >= 0:
+		return packed
 	for offset: int in BUILD_ORDER.size():
 		var toy: int = BUILD_ORDER[(bought + offset) % BUILD_ORDER.size()]
 		if sim.setup.allows_toy(toy):
@@ -431,7 +441,7 @@ func _answer_to(sim: TdSim) -> int:
 		ToyCatalog.Toy.DRUM: 0.1 * float(mini(sim.combat.towers.size(), 8)) - 0.1,
 	}
 	if favorite >= 0 and wish.has(favorite):
-		wish[favorite] += 1.0
+		wish[favorite] += 0.4 if favorite in HELPERS else 1.0
 	for tower: TdTower in sim.combat.towers:
 		wish[tower.toy] *= 0.72
 	# With few toys on the rug the best one it can pay now beats a dream.
@@ -516,6 +526,8 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 			seen += coverage(cell, box_lanes, reach) * BOX_GUARD
 		elif style == Style.FOCUS:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
+		if style == Style.MAZER or style == Style.FOCUS:
+			seen += kit.bonus(sim, cell, toy)
 		if seen > best_seen:
 			best_seen = seen
 			best = cell

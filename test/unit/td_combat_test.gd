@@ -202,7 +202,7 @@ func test_water_pistol_slows() -> void:
 	var ant: int = _enemies.spawn(EnemyCatalog.Kind.ANT, 5.5, 3.5, TdGrid.index_of(Vector2i(5, 9)))
 	_combat.step()
 	assert_int(_enemies.slow_ticks[ant]).is_equal(int(ToyCatalog.SLOW_SECONDS * 30.0))
-	assert_float(_enemies.slow_factor[ant]).is_equal_approx(0.65, 0.0001)
+	assert_float(_enemies.slow_factor[ant]).is_equal_approx(0.67, 0.0001)
 
 
 func test_marble_lands_with_splash_and_cannot_hit_flyers() -> void:

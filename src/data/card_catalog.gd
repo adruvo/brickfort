@@ -77,7 +77,7 @@ const CROWD: PackedFloat32Array = [
 ]
 ## The hard card of a choice: this much more health and this many times the gift.
 const HARD_HEALTH: float = 2.0
-const HARD_GIFT: int = 2
+const HARD_GIFT: int = 3
 ## What each card gives. A crowd gives what the other card does not.
 const GIFTS: PackedInt32Array = [
 	Gift.NONE,

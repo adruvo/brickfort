@@ -27,8 +27,9 @@ const CHANGED_LESSON: float = 0.5
 ## have two plain ones.
 const FIRST_HARD: PackedInt32Array = [14, 17]
 ## Health of the dealt waves in a room that was never won: somebody who still learns the toys has
-## enough to do with bugs that come in another order every time.
-const NEW_ROOM: float = 0.75
+## enough to do with bugs that come in another order every time. By room: the pipe of the bathroom
+## takes away the detour that a new player relies on.
+const NEW_ROOM: PackedFloat32Array = [0.75, 0.75, 0.65, 0.75, 0.65]
 
 var mode: Mode = Mode.RUN
 ## Wave to the side (0 or 1) the player took.
@@ -38,6 +39,7 @@ var _seed: int = 0
 var _leg: int = 0
 var _night: int = 1
 var _eases: bool = false
+var _ease: float = 1.0
 var _dealt: Dictionary[int, WaveCard] = {}
 var _tables: Dictionary[int, Array] = {}
 
@@ -58,6 +60,7 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 		evening.mode = Mode.ENDLESS
 	else:
 		evening._eases = not knows_room
+		evening._ease = 1.0 if knows_room else NEW_ROOM[plan.room]
 		evening._deal_run(plan.room, plan.rung, knows_room)
 	return evening
 
@@ -98,7 +101,7 @@ func health(wave: int) -> float:
 	var played: WaveCard = card(wave)
 	if played == null:
 		return 1.0
-	return played.health() * (NEW_ROOM if _eases else 1.0)
+	return played.health() * _ease
 
 
 ## A number that changes when another card is played in this wave, 0 without one: for views that

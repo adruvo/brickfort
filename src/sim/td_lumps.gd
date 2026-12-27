@@ -47,6 +47,12 @@ func lay(cell: int, tower: TdTower, amount: float, splash: float) -> void:
 	cells.append(cell)
 
 
+## A magnifier fired it: it is a pot now (TdPots).
+func take(cell: int) -> void:
+	row[cell] = -1
+	cells.remove_at(cells.find(cell))
+
+
 func step(enemies: TdEnemies, events: TdEvents) -> void:
 	if cells.is_empty():
 		return
@@ -74,8 +80,7 @@ func step(enemies: TdEnemies, events: TdEvents) -> void:
 func _go_off(enemies: TdEnemies, events: TdEvents, cell: int) -> void:
 	var at: Vector2 = Vector2(TdGrid.cell_of(cell)) + Vector2(0.5, 0.5)
 	enemies.stats.source = row[cell]
-	row[cell] = -1
-	cells.remove_at(cells.find(cell))
+	take(cell)
 	enemies.damage_area(at.x, at.y, radius[cell], damage[cell], true, false)
 	if hold[cell] > 0.0:
 		TdAreas.stun(enemies, at, radius[cell], hold[cell], false)

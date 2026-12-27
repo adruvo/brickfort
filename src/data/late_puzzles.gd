@@ -122,7 +122,7 @@ const ROWS: Array[Dictionary] = [
 		"pieces": [[I4, 0, 0, 0], [TE, 2, BOOST, 3], [CO, 5, 0, 0]],
 		"toys": [[ROBOT, 0], [SOLDIER, 1], [WATER, 0]],
 		"groups": [[O_LOUSE, 7, 1.6, 0.0, 0]],
-		"hp": 1.75,
+		"hp": 2.6,
 		"solution_bricks": [[0, 1, 6, 0], [1, 3, 7, 0], [2, 2, 2, 13]],
 		"solution_toys": [[1, 0, 3, 13], [0, 1, 6, 3], [2, 0, 2, 13]],
 		"naive_bricks": [[0, 3, 5, 11], [1, 2, 8, 0], [2, 1, 3, 10]],

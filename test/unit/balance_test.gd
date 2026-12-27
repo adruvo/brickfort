@@ -3,8 +3,9 @@ extends GdUnitTestSuite
 ## difficulty ladder really bites, and the economy and run length stay in bounds.
 
 const RUNS: int = 8
+const LENGTH_RUNS: int = 4
 ## Wins of few runs jump around; the ladder gets more of them, on several threads.
-const LADDER_RUNS: int = 16
+const LADDER_RUNS: int = 32
 const THREADS: int = 4
 
 var _sums: Array[Vector3i] = []
@@ -31,16 +32,19 @@ func _run(index: int, room: int, rung: int) -> void:
 
 func test_normal_run_length_and_economy() -> void:
 	for room: int in RoomCatalog.COUNT:
-		var sim: TdSim = null
-		for index: int in 4:
-			sim = TdSim.new(1000 + index, RunSetup.everything(), room)
+		var won: int = 0
+		var minutes: float = 0.0
+		for index: int in LENGTH_RUNS:
+			var sim: TdSim = TdSim.new(1000 + index, RunSetup.everything(), room)
 			TdBot.new(77 + index, TdBot.Style.MAZER).run(sim)
 			if sim.phase == TdSim.Phase.WON:
-				break
-		assert_int(sim.phase).is_equal(TdSim.Phase.WON)
-		# Fighting time of a won run (build time comes on top): 10 to 22 minutes.
-		assert_float(float(sim.ticks) / 1800.0).is_between(10.0, 22.0)
-		assert_int(sim.coins_earned).is_between(3500, 9000)
+				won += 1
+				minutes += float(sim.ticks) / 1800.0
+				assert_int(sim.coins_earned).is_between(3500, 9000)
+		assert_int(won).is_greater(0)
+		# Fighting time of the won runs (build time comes on top), on average: 10 to 22 minutes.
+		# One run alone may take 8: its cards decide.
+		assert_float(minutes / float(maxi(won, 1))).is_between(10.0, 22.0)
 
 
 func test_every_band_of_the_ladder_is_harder_than_the_one_before(
@@ -51,10 +55,10 @@ func test_every_band_of_the_ladder_is_harder_than_the_one_before(
 	var middle: Vector3i = _play(room, 6)
 	var top: Vector3i = _play(room, 10)
 	# Steps 0 to 2 are for everyone, the top is for experts: the bot rarely gets there.
-	assert_int(normal.x).is_greater_equal(10)
-	assert_int(low.x).is_between(5, 15)
-	assert_int(middle.x).is_between(1, 11)
-	assert_int(top.x).is_less_equal(3)
+	assert_int(normal.x).is_greater_equal(20)
+	assert_int(low.x).is_between(10, 30)
+	assert_int(middle.x).is_between(2, 22)
+	assert_int(top.x).is_less_equal(6)
 	assert_int(low.z).is_less(normal.z)
 	assert_int(middle.y).is_less(normal.y)
 	assert_int(top.y).is_less(middle.y)

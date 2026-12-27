@@ -47,6 +47,10 @@ enum Kind {
 	BRICK_BACK,  ## it is on the rug again: b c = cell, d = color
 	GNAW,  ## a woodworm bites: a = share of the brick that is through, b c = the worm
 	FLOOR_MOVED,  ## the room moved after a wave: a = TdMoves.stage
+	PAIR,  ## a = PairCatalog.Pair, b c = where two toys did something together, d = how strong
+	SPARK,  ## a b = from, c d = to: one jump of the spark between two wet bugs
+	ROLL,  ## a b = from, c d = to: a whipped marble rolled on by one cell
+	POT,  ## b c = a fired pot that burst, d = how far the shards fly
 }
 
 const STRIDE: int = 5

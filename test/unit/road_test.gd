@@ -104,6 +104,23 @@ func test_a_refused_toy_comes_back_two_gifts_later() -> void:
 	assert_int(ToyGifts.line(data, true).find(table[1])).is_equal(ToyGifts.BACK)
 
 
+func test_whatever_is_picked_two_toys_act_together_from_the_second_run_on() -> void:
+	for full_game: bool in [true, false]:
+		for pick: int in 2 if full_game else 1:
+			var data: Dictionary = SaveMigrations.defaults()
+			assert_bool(ToyGifts.earn(data, ToyGifts.FROM_WAVES, full_game)).is_true()
+			(
+				assert_bool(ToyGifts.take(data, ToyGifts.offer(data, full_game)[pick], full_game))
+				. is_true()
+			)
+			var setup: RunSetup = MetaCatalog.setup_for(MetaProgress.unlocked(data), full_game)
+			var owned: Array[int] = []
+			for toy: int in ToyCatalog.COUNT:
+				if setup.allows_toy(toy):
+					owned.append(toy)
+			assert_array(PairCatalog.within(owned)).is_not_empty()
+
+
 func test_every_toy_comes_and_then_no_gift_is_left() -> void:
 	for full_game: bool in [true, false]:
 		var data: Dictionary = SaveMigrations.defaults()

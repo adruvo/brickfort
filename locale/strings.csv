@@ -585,6 +585,7 @@ REVIEW_FAST,The fast ones slipped through. Slow them with a water pistol where t
 REVIEW_SWARM,"There were too many at once. Toys that hit a whole group help, next to a bend of the way.","Bolo ich priveľa naraz. Pomôžu hračky, ktoré zasiahnu celú skupinu, pri zákrute cesty."
 TIP_FLYERS,"The next wave can fly straight to the toy box. Soldiers and water pistols reach them, marbles do not.","Ďalšia vlna poletí rovno k debni. Vojačik a vodná pištoľ ich trafia, guľôčky nie."
 BOING_SHOUT,Thrown back,Odhodené
+CATCH_SHOUT,Caught,Chytené
 ROOM_BATHROOM_NAME,Bathroom,Kúpeľňa
 ROOM_BATHROOM_TEXT,A pipe with two ends: bugs take it as a shortcut. Boss: the centipede.,Potrubie s dvoma koncami: chrobáky si ním skracujú cestu. Boss: stonožka.
 ROOM_ATTIC_NAME,Attic,Povala
@@ -752,7 +753,7 @@ STICKER_SCRAPED_KNEE_TEXT,"Every life you lost makes all toys 3% stronger, up to
 STICKER_SLINGSHOT_NAME,Slingshot,Prak
 STICKER_SLINGSHOT_TEXT,All toys hit bosses and champions twice as hard and the other big bugs 50% harder.,Všetky hračky majú proti bossom a šampiónom dvojnásobnú silu a proti ostatným veľkým chrobákom o 50 % väčšiu.
 STICKER_ALBUM_NAME,Album,Album
-STICKER_ALBUM_TEXT,Every different kind of toy on the rug makes all toys 3% faster.,Každý iný druh hračky na koberci zrýchli všetky hračky o 3 %.
+STICKER_ALBUM_TEXT,Every different kind of toy on the rug makes all toys 5% faster.,Každý iný druh hračky na koberci zrýchli všetky hračky o 5 %.
 STICKER_FAVOURITE_NAME,Favourite toy,Obľúbená hračka
 STICKER_FAVOURITE_TEXT,The toy that has been standing the longest shoots twice as fast.,"Hračka, ktorá stojí najdlhšie, strieľa dvakrát rýchlejšie."
 STICKER_SORE_FEET_NAME,Sore feet,Boľavé nohy
@@ -1081,3 +1082,29 @@ GOAL_NIGHT,This evening: long night {night},Dnes večer: dlhá noc {night}
 GOAL_HOUSE,"This month: the golden house, windows {have} of {need}","Tento mesiac: zlatý dom, okná {have} z {need}"
 GOAL_TOP,"This month: the top of every ladder, {have} of {need}","Tento mesiac: vrchol každého rebríka, {have} z {need}"
 GOAL_ALL,The house shines. Thank you for playing.,"Dom žiari. Ďakujeme, že hráš."
+PAIR_SPARK,The spark,Iskra
+PAIR_SPARK_TEXT,"The robot's beam jumps from one wet bug to the next, around corners too.","Lúč robota preskakuje z jedného mokrého chrobáka na druhého, aj za roh."
+PAIR_TRACK,The painted track,Farebná trať
+PAIR_TRACK_TEXT,"A train that rams a painted bug paints everybody on its way, and the way too.","Vláčik, ktorý vrazí do zafarbeného chrobáka, zafarbí všetkých po ceste, aj cestu."
+PAIR_POT,The fired pot,Vypálený hrniec
+PAIR_POT_TEXT,"The magnifier fires clay into a pot. It shuts one of two ways, on the last way it bursts.","Lupa vypáli plastelínu na hrniec. Zavrie jednu z dvoch ciest, na poslednej sa rozletí."
+PAIR_WHIP,The whip,Rozbeh
+PAIR_WHIP_TEXT,"A marble that lands by a spinning top rolls on along the way, around every corner.","Guľôčka, ktorá dopadne pri vĺčiku, sa kotúľa ďalej po ceste, za každý roh."
+PAIR_CATCH,The catch,Chyť ho
+PAIR_CATCH_TEXT,"A bug the surprise box throws past a frog is caught in flight, however strong it is.","Chrobáka, ktorého čertík hodí okolo žaby, chytí žaba v lete, nech je akokoľvek silný."
+KIT_TITLE,Six toys go along,Šesť hračiek ide s tebou
+KIT_LONG_WAY,The long way,Dlhá cesta
+KIT_LONG_WAY_TEXT,"Build the longest maze you can.","Postav čo najdlhšie bludisko."
+KIT_CORNER,The killing corner,Horúci roh
+KIT_CORNER_TEXT,"Wind the way around one spot.","Omotaj cestu okolo jedného miesta."
+KIT_WALL,The wall,Hrádza
+KIT_WALL_TEXT,"Stop them on one long lane.","Zastav ich v jednej dlhej uličke."
+KIT_HUNTERS,The hunters,Lovci
+KIT_HUNTERS_TEXT,"Throw them back and catch them.","Hádž ich späť a chytaj ich."
+KIT_GO,Off we go,Ideme na to
+KIT_FLAW_SIZE,"Pick {count} toys.","Vyber {count} hračiek."
+KIT_FLAW_FLYERS,"Nothing here reaches the flyers.","Na letcov tu nič nedočiahne."
+KIT_FLAW_HURT,"Too few of them hurt a bug.","Primálo z nich chrobákom ublíži."
+KIT_FLAW_CHEAP,"The first waves need a cheap toy.","Prvé vlny chcú lacnú hračku."
+SHELF_PAIRS,Toys together,Hračky spolu
+SHELF_PAIR_UNKNOWN,Two toys do something together. Which ones?,Dve hračky spolu niečo dokážu. Ktoré?

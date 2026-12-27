@@ -59,6 +59,7 @@ func _run(
 ) -> TdBot:
 	var setup: RunSetup = RunSetup.everything()
 	setup.cards = true
+	setup.picks_kit = true
 	setup.knows_room = true
 	var plan: WavePlan = WavePlan.create(DeedCatalog.room_of(deed), 0)
 	plan.deed = deed if bound else DeedCatalog.NONE

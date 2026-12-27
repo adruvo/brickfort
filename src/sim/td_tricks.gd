@@ -52,6 +52,7 @@ static func spring_box(combat: TdCombat, enemies: TdEnemies, events: TdEvents, i
 	tower.aim = Vector2(enemies.x[first], enemies.y[first])
 	events.push(TdEvents.Kind.FIRE, float(index), tower.aim.x, tower.aim.y)
 	events.push(TdEvents.Kind.BOING, float(index), from.x, from.y, reach)
+	combat.pairs.new_throw()
 	# Who falls apart from the hit leaves its pieces where it stood.
 	for slot: int in enemies.count:
 		if not enemies.is_alive(slot) or (enemies.air[slot] != 0 and not flying):
@@ -62,7 +63,8 @@ static func spring_box(combat: TdCombat, enemies: TdEnemies, events: TdEvents, i
 			continue
 		var boss: bool = EnemyCatalog.is_boss(enemies.kind[slot])
 		var cells: float = ToyCatalog.special(tower.toy, column)
-		enemies.push_back(slot, ToyCatalog.BOSS_STUMBLE if boss else cells, true)
+		if enemies.push_back(slot, ToyCatalog.BOSS_STUMBLE if boss else cells, true):
+			combat.pairs.throw(enemies, slot)
 		if tower.branch == ToyCatalog.Branch.B and tower.level > 0:
 			enemies.stun(slot, float(ToyCatalog.extra(tower.toy, column)))
 	return true
@@ -71,7 +73,8 @@ static func spring_box(combat: TdCombat, enemies: TdEnemies, events: TdEvents, i
 ## Clay: a new lump on the way, as long as fewer than its number lie there.
 static func lay_clay(combat: TdCombat, events: TdEvents, index: int) -> bool:
 	var tower: TdTower = combat.towers[index]
-	if combat.lumps.count_of(tower.row) >= ToyCatalog.extra(tower.toy, tower.variant()):
+	var lying: int = combat.lumps.count_of(tower.row) + combat.pairs.pots.count_of(tower.row)
+	if lying >= ToyCatalog.extra(tower.toy, tower.variant()):
 		return false
 	var reach: float = combat.reach_of(tower)
 	var cell: int = combat.tracks.free_cell(tower.center(), reach, combat.lumps)
@@ -118,6 +121,7 @@ static func shine(combat: TdCombat, enemies: TdEnemies, events: TdEvents, index:
 		enemies.damage(bug, amount * (1.0 if ray == 0 else ToyCatalog.RAY_SHARE), true)
 	var step_heat: float = ToyCatalog.cooldown(tower.toy, tower.variant()) / ToyCatalog.HEAT_SECONDS
 	tower.heat = minf(tower.heat + step_heat, 1.0)
+	combat.pairs.heat(combat, enemies, tower, step_heat * ToyCatalog.HEAT_SECONDS)
 	if tower.shots % 5 == 0:
 		events.push(TdEvents.Kind.FIRE, float(index), tower.aim.x, tower.aim.y)
 	return true

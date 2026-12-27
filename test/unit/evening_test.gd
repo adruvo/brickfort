@@ -302,7 +302,7 @@ func test_the_cards_are_gentler_in_a_room_that_was_never_won() -> void:
 	for wave: int in [7, 9, 10, 13]:
 		assert_int(fresh.card(wave).card).is_equal(known.card(wave).card)
 		assert_float(fresh.health(wave)).is_equal_approx(
-			known.health(wave) * Evening.NEW_ROOM, 0.001
+			known.health(wave) * Evening.NEW_ROOM[RoomCatalog.Room.BEDROOM], 0.001
 		)
 	assert_float(fresh.health(3)).is_equal(1.0)
 
