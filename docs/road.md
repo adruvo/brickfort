@@ -156,6 +156,19 @@ Measured again with cards and a kit of six (16 runs each, `mazer`), the deeds of
 | four_kinds | 100% | 25% | 25% | 70% | 40% |
 | half | 100% | 31% | 25% | 42% | 56% |
 
+Kitchen and garden the same way with the rules of 0.25.0:
+
+| Deed | Kept | Won | Won without it | Way shared | Toys shared |
+| --- | --- | --- | --- | --- | --- |
+| dry_feet | 81% | 75% | 81% | 35% | 59% |
+| pantry | 100% | 56% | 81% | 43% | 52% |
+| clean_edge | 81% | 19% | 81% | 29% | 41% |
+| parking | 100% | 56% | 44% | 36% | 55% |
+| terrace | 100% | 75% | 44% | 40% | 60% |
+| patch | 94% | 25% | 44% | 38% | 52% |
+
+`clean_edge` and `patch` are won too rarely by the bot and are the next ones to look at.
+
 The way (`tools\road.cmd`, the building bot follows the big card, wins and losses as they fall): eight players reach
 the ending after 10 or 11 runs, one after 12, in about four hours, with all fourteen toys, never more than twice in a
 row in one room. The same walk through the real menus (`tools\autoplay.cmd 1920x1080 story`) took ten runs.

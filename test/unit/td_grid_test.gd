@@ -123,3 +123,10 @@ func test_brick_piece_cells_and_save() -> void:
 	assert_int(broken.shape).is_equal(BrickCatalog.SHAPE_COUNT - 1)
 	assert_int(broken.color).is_equal(0)
 	assert_int(broken.stud_cell).is_less(BrickCatalog.cell_count(broken.shape))
+
+
+func test_the_tables_number_the_cells_like_the_rug_does() -> void:
+	assert_int(RugSize.SIZE).is_equal(TdGrid.SIZE)
+	for index: int in RugSize.SIZE:
+		assert_that(RugSize.cell_of(index)).is_equal(TdGrid.cell_of(index))
+		assert_int(RugSize.index_of(TdGrid.cell_of(index))).is_equal(index)

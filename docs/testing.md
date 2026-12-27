@@ -366,7 +366,8 @@ is wider than its box, so cut text is found by numbers as well as by eye.
 - `grey` (`tools/playtest_grey.gd`): wave 9 with a full maze in every room, once in color and once in grey. It prints how
   many pixels of bugs are within 8% of the lightness of what is behind them and fails above 35%.
   Only bodies count: no shadow, and no hair or leg thinner than five pixels. In 0.24.0 between 17 and 27%
-  were hard to see, by room and at both sizes.
+  were hard to see, by room and at both sizes, and 0.23.0 measured the same way has 17 to 28%: the darker bugs and pale
+  lines of 0.24.0 are a matter of taste and did not move this number.
 - `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey
   disc in the pictures is the finger (about 10 mm on a phone). It drags bricks from the tray to
   a goal cell the way a player aims the ghost, checks that no cell of the held piece is under
@@ -463,6 +464,13 @@ garden 4.5. In 0.19.0 it was 18.5, 5.6, 11.1, 8.9 and 3.8.
 ```
 tools\bench.cmd 300
 ```
+
+Measured for 0.25.0 on 2026-12-27 with a guard that keeps Godot on 8 of 16 threads, two rounds in turn, 0.24.0 / 0.25.0:
+High avg 2.15 / 2.17 ms, p95 2.86 / 3.00; phone settings avg 3.23 / 3.25, p95 4.26 / 4.04. With phone settings the sim costs
+0.17 ms more in a frame (0.61 / 0.78). From the start of the exe to three drawn frames of the menu and out again (median of five warm starts):
+3.9 s in 0.23.0, 3.9 in 0.24.0, 4.0 in 0.25.0.
+One hour of play (`tools\autoplay.cmd 1280x800 hour`, 61 minutes in all rooms with every wave drawn): 206.8 MB after 22
+minutes, 207.1 MB after 61, no orphans, the same nodes.
 
 `tools/bench.gd` builds a late game maze with `TdBot` in the bathroom (42 bricks, 21 toys), keeps N bugs
 alive on it, steps the sim at 2x speed and prints average, p95 and worst frame time, the

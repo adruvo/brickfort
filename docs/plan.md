@@ -2,7 +2,7 @@
 
 ## Target: 1.0
 
-5 rooms with 5 bosses, 14 toys with 2 exclusive branches each, 19 bugs, 45 stickers, a 10
+5 rooms with 5 bosses, 14 toys with 2 exclusive branches each, 19 bugs, 30 stickers, a 10
 step difficulty ladder per room, 40 puzzle boxes, endless, daily and weekly runs. 14.99 USD
 on Steam with a free demo, free with one unlock on phones. Own designs only: genre
 conventions are fine, levels, names and art of other games are not.
@@ -43,7 +43,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5w. Toys that act together 0.23.0 | six toys taken along, five pairs of toys that do something together, four ways to win that are about equally good | done |
 | 5x. A longer road 0.22.0 | toys before the ending, a first win that opens less at once, deeds, a short night: `docs/road.md` | done |
 | 5y. Finish 0.24.0 | a long night with a reason of its own, promises about toys, nobody waits long, bugs that can be told apart in every room | done |
-| 5z. Proof | one system of rules, layers checked by a test, measures | in work |
+| 5z. Proof 0.25.0 | one system of rules, layers checked by a test, stickers that all ask something, measures | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -284,6 +284,22 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.25.0
+
+- **One system of rules**: ladder, twists, cards, keepsakes, parcel and stickers are lists of the same 44 kinds of rules,
+  joined in one place (`RunRules`). `docs/architecture.md`, "Rules".
+- **Thirty stickers instead of 45**: the fifteen that only added strength are gone. A run that was saved with one gets 60
+  coins for it.
+- **Ladder steps 1, 6 and 9** were numbers and are about the cards now: only special cards, gifts only on the harder one,
+  a second guest.
+- **Layers**: `core` < `data` < `sim` < `profile` < the rest, checked by a test in CI. Setting up and booking a run moved
+  out of the data into `src/profile`. A new toy touches four files besides its model and texts, also a test.
+- **Out**: `ObjectPool` and the lobbies for co-op, which only their own tests used.
+- **The skeleton key stays**: since the cards it has a question of its own (double gifts, but every wave without one costs).
+- **Measured**: the way to the menu, one hour of memory, frames on High and with phone settings (`docs/testing.md`).
+- **A new bug** touches six files at most besides its model and texts (it was ten), also a test.
+- **Known weakness**: a new room still touches about twelve files, and no real phone was measured.
 
 ## Done in 0.24.0
 

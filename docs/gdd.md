@@ -46,7 +46,7 @@ The target for the first paid release. All designs, names and art are our own.
 | Rooms with an own rule and an own boss | 5 | 5 |
 | Toys with two exclusive branches | 14 | 14 |
 | Kinds of bugs (without dustlings and butterflies) | 19 | 19 |
-| Stickers | 45 | 45 |
+| Stickers | 30 | 30 |
 | Difficulty steps per room | 10 | 10 |
 | Puzzle boxes (fixed bricks and toys) | 40 | 40 |
 | Modes | run, endless, daily, weekly, puzzles | all five |
@@ -200,6 +200,10 @@ Over 48 simulated careers of a new player (starting toys, stars spent between ru
 first run (23% in 0.14.0), the median first win comes in run 2 and eight of ten have won by run 4.
 `tools\career.cmd` measures it.
 
+The bugs that are left 80 seconds after the last one came out lose their patience: they walk 1% faster with every
+second, up to two and a half times as fast, and the game says so once. Before 0.25.0 a boss could be held for ten
+minutes.
+
 ## Difficulty ladder
 
 Ten steps per room. Every step adds one rule and keeps the rules below it. Winning a step
@@ -207,20 +211,20 @@ opens the next one in every room that was won before, a win pays 2 extra stars p
 
 | Step | Rule | Health of the bugs |
 | --- | --- | --- |
-| 1 | bugs have more health | +8% |
+| 1 | every choice is between two special cards, never a plain crowd | +8% |
 | 2 | 12 lives instead of 20 | +8% |
 | 3 | both holes are open from wave 3 | +18% |
 | 4 | cleared waves pay 30% fewer coins | +18% |
 | 5 | every 10th bug is a golden champion with 3 times the health (and twice the coins) | +22% |
-| 6 | bugs walk 8% faster | +22% |
-| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +30% |
-| 8 | the boss already visits in wave 10, with 20 to 50% of its health | +30% |
-| 9 | toys and upgrades cost 10% more | +30% |
-| 10 | two bosses come in wave 20, the second with 30 to 90% of the health | +30% |
+| 6 | only the harder one of two cards still has a gift | +30% |
+| 7 | two bricks and two stickers to choose from instead of three, no sticker after wave 17 | +38% |
+| 8 | the boss already visits in wave 10, with 20 to 50% of its health | +38% |
+| 9 | a second guest comes, in wave 16 | +48% |
+| 10 | two bosses come in wave 20, the second with 30 to 90% of the health | +48% |
 
 The rules alone do not bite equally hard. The health column evens the steps out. The bedroom,
-the kitchen and the garden take about the number in the table, the attic 0.6 of it and
-the bathroom almost nothing (`LadderCatalog.ROOM_SHARE`), because the rules hurt more where a
+the kitchen and the garden take about the number in the table, the attic a fifth of it and
+the bathroom a quarter (`LadderCatalog.ROOM_SHARE`), because the rules hurt more where a
 pipe shortens every maze. The room select screen names the number of the chosen room, so
 nothing is hidden.
 

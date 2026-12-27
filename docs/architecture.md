@@ -9,22 +9,22 @@ game rules testable and keeping store and platform code out of the game.
 ## Layers
 
 ```
-src/sim/        Pure rules. RefCounted only. No Node, no singletons, no engine time.
-src/data/       Plain data and file formats: GameConfig, save store + migrations, settings data.
-src/core/       Engine helpers without game rules: object pool, juice, hit-stop,
+src/core/       Helpers without game rules: dice (SimRng), saved numbers (SimJson), juice, hit-stop,
                 input glyphs, procedural sounds, the gate of the fight sounds, dev tool hook.
-src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter),
-                PlatformLobby with LocalLobby (ENet on localhost) and SteamLobby (co-op).
+src/data/       Tables: toys, bugs, rooms, waves, stickers, boxes, words of the keys. No run, no save.
+src/sim/        The rules of a run. RefCounted only. No Node, no singletons, no engine time.
+src/profile/    The player between two runs: the save and its migrations, unlocks, the road, the next
+                step, how a run is set up (RunStart) and booked (RunBook).
+src/platform/   PlatformBackend interface, NullBackend (local), SteamBackend (GodotSteam adapter).
 src/store/      Entitlements and the IapBackend interface (NullIap, PlatformInventoryIap, PlayBillingIap).
 src/autoload/   Thin singletons that connect the layers to the engine.
 src/ui/         Theme, screens and widgets.
 src/game/       The game view. Reads input, steps the sim, draws, adds juice.
 ```
 
-Allowed direction of dependencies: `game` and `ui` may use everything. `autoload` may use
-`core`, `data`, `platform`, `store`. `sim` may use only `sim` (and plain data classes).
-Nothing outside `src/platform/steam_backend.gd` and `src/platform/steam_lobby.gd` may call
-Steam. `tools/steam_check.gd` is the one tool that does, to check the adapter.
+Allowed direction of dependencies: `core` < `data` < `sim` < `profile` < everything else. A file
+knows only its own layer and the ones before it; `test/unit/layer_test.gd` reads every file and
+fails when one does not. Nothing outside `src/platform/steam_backend.gd` may call Steam. `tools/steam_check.gd` is the one tool that does, to check the adapter.
 
 ## The sim rule
 
@@ -65,7 +65,6 @@ game code
    |  Platform.entitlements.is_full_game() / owns_dlc(id) / owns(product)
    |  Platform.iap.purchase(product) / request_products()
    |  Platform.backend.unlock_achievement / set_stat_int / submit_score / fetch_top ...
-   |  Platform.backend.lobby().create / join / create_host_peer / create_client_peer
    v
 Entitlements ----> IapBackend ------------> NullIap                (editor, tests, no SDK)
      |                  \-----------------> PlatformInventoryIap   (Steam Inventory Service)
@@ -73,10 +72,6 @@ Entitlements ----> IapBackend ------------> NullIap                (editor, test
 PlatformBackend <-----------------------------------/
      |---- NullBackend    local JSON: achievements, stats, leaderboards, inventory
      \---- SteamBackend   GodotSteam through Object.call(), only if the extension is loaded
-
-PlatformLobby (base: not available)
-     |---- LocalLobby     NullBackend: two instances on one machine, ENet on localhost
-     \---- SteamLobby     Steam lobby + SteamMultiplayerPeer (Steam networking)
 ```
 
 - `PlatformFactory.create()` uses `SteamBackend` only when `ClassDB.class_exists("Steam")`,
@@ -89,11 +84,9 @@ PlatformLobby (base: not available)
 - `PlatformBackend` covers: achievements, stats (int and float), DLC ownership,
   leaderboards (`submit_score`, `fetch_top`, `fetch_around_player`) and the hosted item store
   (`list_store_items`, `start_purchase`, `owned_items`), the store page
-  (`open_store_page`), rich presence and the co-op lobby (`lobby()`). Answers that need the
+  (`open_store_page`) and rich presence. Answers that need the
   network arrive as signals. Connect before calling: `NullBackend` emits before the call
   returns, `SteamBackend` on a later `tick()`.
-- Co-op: `lobby()` gives a `PlatformLobby` whose `create_host_peer()` /
-  `create_client_peer()` return a `MultiplayerPeer` for Godot's high-level multiplayer.
 - Cloud saves are Steam Auto-Cloud: configured in Steamworks, no code.
 - `ISteamMicroTxn` is deliberately not used. It needs an own web server.
 - No paid random rewards. Every `StoreItem` / `StoreProduct` has fixed, listed content.
@@ -196,7 +189,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdCards`, `TdAct` (`src/sim/acts/`) | The table with two cards, the rule of the card that is played, its gift. One small class per special card and guest: `lay()` in the build phase, `start()`, `spawned()`, `step()`, `finish()` in the wave. `TdAct` itself does nothing |
 | `NightRun`, `NightPlan`, `TdSuitcase` | The long night: `NightRun.next()` makes the sim of the next room and hands hearts, stickers and numbers on; `NightPlan` is a `WavePlan` whose waves come out of the normal run of the room; the suitcase gives its toys away for nothing (`TdSim.toys_left`, `toy_price`) |
 | `TdDeed`, `TdBotDeed` | The promise of a run (`WavePlan.deed`): counted while building, judged when a wave starts, and how a bot keeps it |
-| `KeepsakeCatalog` | The one thing taken along into a run; its effects are fields of `RunMods` (`carry()`) |
+| `KeepsakeCatalog` | The one thing taken along into a run; its effects are a list of rules (`KeepsakeCatalog.rules`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
 | `TdPopRules`, `TdPuddles` | What happens around a popped bug (explosions, jam, extra coins); jam puddles |
@@ -208,7 +201,7 @@ each other (`game_flow_test.gd` checks it).
 | `TdWorm` | The woodworms: which brick costs each of them the most steps (`look`), the marks for the build phase, the gnawing |
 | `TdMoves`, `MoveCatalog` | When bricks can be lifted, when worms come, when ball, plug and trapdoor move and what falls out then. `ahead()` is the rug after the next move, for the view, the tips and the bot |
 | `TdRug` | A `TdGrid` as a whole: a copy to try something on, the save format, the cells of one brick |
-| `BrickPiece`, `RunSetup`, `RunMods` | An offered piece; what a profile may use in a run; which stickers are owned. A sticker rule lives where it acts and asks `mods.has()` |
+| `BrickPiece`, `RunSetup`, `RunRules` | An offered piece; what a profile may use in a run; `RunRules` holds every rule in force and is the one place where they are joined (see Rules below) |
 | `SpawnQueue` | The bugs of the wave under way that are still behind the doors: when and where each one comes, and how many are left per door |
 | `WavePlan` | Who comes in which wave and what it pays: normal, with ladder rules, endless, with weekly twists or one puzzle wave. `TdSim.plan` is the only place that knows the mode |
 | `TdQueue` | Keeps wide bugs of one lane apart. Asks only the bugs of the same cell and lane, and nobody at all behind one that stands: a jam of 300 was the slowest thing in the sim |
@@ -234,7 +227,7 @@ view shows why.
 the ladder rules that change who comes, the full first waves of the steps 0 to 2; the endless run and
 the steps above ask `WaveTable.plain`), `CardCatalog` (the cards of an evening), `LuggageCatalog` (who carries what, by room and wave),
 `KitCatalog` (the four suggested kits, what a kit must have), `PairCatalog` (the pairs, their toys and numbers), `PairBook` (found pairs and the last kit in the save),
-`StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
+`StickerCatalog` (30, each a list of rules; 15 numbers of older ones stay reserved), `ToyFacts` (everything else a toy is asked about: when it opens, how the bots and the hints judge it), `Rule`, `RoomCatalog` (holes, toy box,
 belts, pipes, stops of the wagon), `MoveCatalog` (what moves in the quiet rooms, and when), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stands on the shelf, what stars
 buy and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
 per room, records, the endless lists, weekly bests, puzzle marks, the saved run, daily bests,
@@ -250,6 +243,21 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 the long night, and
 `NextStep` works out the one goal the menu and the results offer next. `Road` knows the keys and the doors, `ToyGifts`
 the toy after a run, `RoadGoals` the goals of the evening and the month ([road.md](road.md)).
+
+### Rules (`Rule`, `RunRules`)
+
+A step of the ladder, a twist, a card, a keepsake, a sticker and a help parcel all say what they do in
+the same words: a list of `[Rule.Kind, value]`, for toys and hits also a `Rule.When` (stands on red, has
+no neighbour, hits a slowed bug). Each kind has one way to join (times, plus, least, on), and
+`RunRules` joins them, so two sources that change the same thing never need to know of each other.
+`WavePlan.rule_lists()` gives the lists of the evening, `RunRules.add_sticker()` adds the taken ones.
+The code that acts asks `rules.of(kind)`, `number(kind)` or `on(kind)`, never who the rule came from. A new
+sticker of known kinds is one row, its glyph and its two texts.
+
+A new toy is a row in `ToyCatalog` and in the tables of `ToyFacts`, what it does in `TdTricks`, its shot
+in `ToyShots`, its model and its texts. `test/unit/layer_test.gd` holds that at four files.
+A new bug is a row in `EnemyCatalog`, its answers in `ToyFacts`, its waves in `WaveTable`, its row in `BugLooks` (bits,
+sound, crowd), its habit in `TdHabits` and its model and texts: at most six files, held by the same test.
 
 ### View (`src/game/`)
 
