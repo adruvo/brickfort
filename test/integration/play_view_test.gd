@@ -229,6 +229,7 @@ func test_the_camera_never_moves_during_a_wave() -> void:
 		await runner.simulate_frames(3)
 		game.start_wave()
 		# The crowd comes with the test: how many live at once in a wave is a matter of balance.
+		game.sim.enemies.hp_mult *= 4.0
 		for extra: int in 30:
 			game.sim.enemies.spawn_at_entry(EnemyCatalog.Kind.ANT, extra % 2)
 		var camera: Camera3D = game.room.camera
