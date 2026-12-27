@@ -55,7 +55,7 @@ func test_an_empty_rug_counts_nothing_of_what_the_player_builds() -> void:
 		DEED.ISLANDS,
 		DEED.TWO_EACH,
 		DEED.PANTRY,
-		DEED.THREE_KINDS,
+		DEED.FOUR_KINDS,
 		DEED.PARKING,
 		DEED.TERRACE
 	]:
@@ -138,7 +138,7 @@ func test_a_deed_survives_the_save_file_and_a_foreign_one_does_not() -> void:
 
 func test_a_bot_with_a_promise_keeps_it_for_the_first_waves() -> void:
 	for deed: int in [
-		DEED.SHORT_WAY, DEED.TUB, DEED.HANDFUL, DEED.HALF_WOUND, DEED.TWO_EACH, DEED.THREE_KINDS
+		DEED.SHORT_WAY, DEED.TUB, DEED.HANDFUL, DEED.HALF_WOUND, DEED.TWO_EACH, DEED.FOUR_KINDS
 	]:
 		var sim: TdSim = _sim(deed)
 		var bot: TdBot = TdBot.new(3, TdBot.Style.MAZER)
@@ -192,7 +192,7 @@ func test_the_promises_about_toys_count_toys() -> void:
 		towers.append(tower)
 	assert_int(TdDeed.count_toys(DEED.HANDFUL, towers)).is_equal(13)
 	assert_bool(DeedCatalog.holds(DEED.HANDFUL, 13)).is_false()
-	assert_int(TdDeed.count_toys(DEED.THREE_KINDS, towers)).is_equal(4)
+	assert_int(TdDeed.count_toys(DEED.FOUR_KINDS, towers)).is_equal(4)
 	assert_int(TdDeed.count_toys(DEED.TWO_EACH, towers)).is_equal(4)
 	assert_int(TdDeed.count_toys(DEED.HALF_WOUND, towers)).is_equal(0)
 	towers[0].level = ToyCatalog.MAX_LEVEL

@@ -311,10 +311,11 @@ func _spend_on_many(sim: TdSim) -> void:
 	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 40:
 		var wanted: int = 4 + sim.wave
-		var toy: int = TdBotDeed.toy_for(sim, _next_toy(sim))
+		var toy: int = _next_toy(sim)
 		var soldier: int = ToyCatalog.Toy.SOLDIER
 		if toy >= 0 and sim.coins < sim.toy_price(toy) and sim.combat.towers.size() < 4:
 			toy = soldier
+		toy = TdBotDeed.toy_for(sim, toy)
 		var did: bool = false
 		if sim.combat.towers.size() < wanted and toy >= 0 and sim.coins >= sim.toy_price(toy):
 			did = buy(sim, path, toy)

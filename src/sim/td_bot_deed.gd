@@ -69,13 +69,13 @@ static func _allows(sim: TdSim, toy: int) -> bool:
 	match TdDeed.of(sim):
 		DeedCatalog.Deed.TWO_EACH:
 			return there < DeedCatalog.LIMIT[DeedCatalog.Deed.TWO_EACH]
-		DeedCatalog.Deed.THREE_KINDS:
+		DeedCatalog.Deed.FOUR_KINDS:
 			var kinds: Dictionary[int, bool] = {}
 			var flyers: bool = ToyCatalog.hits_flying(toy)
 			for tower: TdTower in sim.combat.towers:
 				kinds[tower.toy] = true
 				flyers = flyers or ToyCatalog.hits_flying(tower.toy)
-			var most: int = DeedCatalog.LIMIT[DeedCatalog.Deed.THREE_KINDS]
+			var most: int = DeedCatalog.LIMIT[DeedCatalog.Deed.FOUR_KINDS]
 			# One of the three has to reach flyers.
 			return there > 0 or kinds.size() < most - 1 or (kinds.size() < most and flyers)
 	return true

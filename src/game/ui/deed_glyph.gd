@@ -33,11 +33,14 @@ static func paint(on: CanvasItem, deed: int, c: Vector2, u: float, ink: Color) -
 			for x: float in [-0.42, 0.42]:
 				_box(on, c + Vector2(x, -0.45) * u, u * 0.3, ink)
 				on.draw_circle(c + Vector2(x, 0.5) * u, u * 0.33, ink, true, -1.0, true)
-		DeedCatalog.Deed.THREE_KINDS:
+		DeedCatalog.Deed.FOUR_KINDS:
 			_box(on, c + Vector2(-0.5, 0.45) * u, u * 0.3, ink)
 			on.draw_circle(c + Vector2(0.5, 0.45) * u, u * 0.34, ink, true, -1.0, true)
+			on.draw_arc(c + Vector2(0.5, -0.45) * u, u * 0.28, 0.0, TAU, 20, ink, 4.0, true)
 			var roof: PackedVector2Array = [
-				c + Vector2(0.0, -0.9) * u, c + Vector2(0.4, -0.2) * u, c + Vector2(-0.4, -0.2) * u
+				c + Vector2(-0.5, -0.85) * u,
+				c + Vector2(-0.12, -0.15) * u,
+				c + Vector2(-0.88, -0.15) * u
 			]
 			on.draw_colored_polygon(roof, ink)
 		DeedCatalog.Deed.SCALES:

@@ -55,7 +55,7 @@ static func count_toys(deed: int, towers: Array[TdTower]) -> int:
 	match deed:
 		DeedCatalog.Deed.HANDFUL:
 			return towers.size()
-		DeedCatalog.Deed.THREE_KINDS:
+		DeedCatalog.Deed.FOUR_KINDS:
 			return kinds.size()
 		DeedCatalog.Deed.TWO_EACH:
 			return 0 if kinds.is_empty() else kinds.values().max()

@@ -14,7 +14,7 @@ enum Deed {
 	TWO_EACH,
 	TUB,
 	SCALES,
-	THREE_KINDS,
+	FOUR_KINDS,
 	HALF,
 	PARKING,
 	TERRACE,
@@ -35,24 +35,24 @@ const IDS: PackedStringArray = [
 	"two_each",
 	"tub",
 	"scales",
-	"three_kinds",
+	"four_kinds",
 	"half",
 	"parking",
 	"terrace",
 	"patch",
 ]
 ## The most that keeps the promise.
-const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 3, 3, 0, 0, 0, 0]
+const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 3, 4, 0, 0, 0, 0]
 ## The first wave it counts in: before it nobody has the bricks for it.
 const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1]
 ## Promises about the toys, whatever the maze looks like.
-const ABOUT_TOYS: Array[int] = [Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.THREE_KINDS]
+const ABOUT_TOYS: Array[int] = [Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.FOUR_KINDS]
 ## Deeds up to 0.23.0 whose place another one took. Who did the old one has done the new one.
 const _BEFORE: Dictionary[String, int] = {
 	"open_middle": Deed.HANDFUL,
 	"all_pipe": Deed.HALF_WOUND,
 	"wet_strip": Deed.TWO_EACH,
-	"beam": Deed.THREE_KINDS,
+	"beam": Deed.FOUR_KINDS,
 }
 ## Cells that stay free of bricks.
 const _AREAS: Dictionary[int, Array] = {

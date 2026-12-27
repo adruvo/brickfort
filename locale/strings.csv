@@ -336,7 +336,7 @@ ROOMS_WINS,Wins: {wins},Výhry: {wins}
 ROOMS_BEST,Best wave: {wave}/{count},Najlepšia vlna: {wave}/{count}
 ROOMS_LOCK_FULL,Part of the full game. Tap to see what is in it.,"Súčasť plnej hry. Ťukni a pozri si, čo v nej je."
 ROOM_BEDROOM_NAME,Bedroom,Detská izba
-ROOM_BEDROOM_TEXT,A plain rug. Build the longest maze you can. Boss: the ant queen.,Obyčajný koberec. Postav čo najdlhšie bludisko. Boss: mravčia kráľovná.
+ROOM_BEDROOM_TEXT,A plain rug: nothing stands on it but what you put there. Boss: the ant queen.,"Obyčajný koberec: stojí na ňom len to, čo naň dáš. Boss: mravčia kráľovná."
 ROOM_KITCHEN_NAME,Kitchen,Kuchyňa
 ROOM_KITCHEN_TEXT,Belts carry the bugs and turn around during the run. Boss: the roach king.,Pásy nesú chrobáky a počas hry sa otáčajú. Boss: kráľ švábov.
 LADDER_TITLE,Difficulty: step {step} of {count},Obťažnosť: stupeň {step} z {count}
@@ -1042,8 +1042,8 @@ DEED_TUB,Beside the tub,Vedľa vane
 DEED_TUB_TEXT,The marked side beside the tub stays free of bricks.,Označená strana vedľa vane ostane bez kociek.
 DEED_SCALES,The scales,Váhy
 DEED_SCALES_TEXT,"From wave 6 on both ways are equally long, give or take 3 steps.","Od vlny 6 sú obe cesty rovnako dlhé, najviac o 3 kroky inak."
-DEED_THREE_KINDS,Three old friends,Traja starí známi
-DEED_THREE_KINDS_TEXT,Only 3 kinds of toys stand on the bricks.,Na kockách stoja len 3 druhy hračiek.
+DEED_FOUR_KINDS,Four old friends,Štyria starí známi
+DEED_FOUR_KINDS_TEXT,Only 4 kinds of toys stand on the bricks.,Na kockách stoja len 4 druhy hračiek.
 DEED_HALF,Under the skylight,Pod strešným oknom
 DEED_HALF_TEXT,The marked end of the attic stays free of bricks.,Označený koniec povaly ostane bez kociek.
 DEED_PARKING,No parking,Zákaz státia
