@@ -26,7 +26,9 @@ static func choose(sim: TdSim, kit: Array[int]) -> bool:
 	for toy: int in kit:
 		if not sim.setup.allows_toy(toy) or kit.count(toy) > 1:
 			return false
-	for toy: int in ToyCatalog.COUNT:
-		sim.setup.toys[toy] = kit.has(toy)
+	for toy: int in owned(sim):
+		if not kit.has(toy):
+			sim.setup.toys[toy] = false
+			sim.setup.shelf.append(toy)
 	sim.setup.picks_kit = false
 	return true

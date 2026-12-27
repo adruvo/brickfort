@@ -41,17 +41,23 @@ func _night_room(leg: int) -> void:
 	game.sim.lives = 999
 	game.bot = TdBot.new(NIGHT_BOT + leg, TdBot.Style.MAZER)
 	game.time_boost = 6
-	var page: NightPackScreen = null
+	var page: NightStairsScreen = null
 	var left: float = 400.0
 	while page == null and left > 0.0 and not _failed:
 		await _wait(0.2)
 		left -= 0.2
 		if leg == 1 and game.sim.wave == 5 and game.sim.enemies.alive_count > 14:
 			await _shot("night_wave")
-		page = get_tree().root.find_child("NightPackScreen", true, false) as NightPackScreen
-	_expect(page != null, "a held room leads to the suitcase")
+		page = get_tree().root.find_child("NightStairsScreen", true, false) as NightStairsScreen
+	_expect(page != null, "a held room leads to the stairs")
 	if page == null:
 		return
+	await _wait(0.8)
+	await _shot("night_stairs_%d" % (leg + 1))
+	if page.doors.size() > 1:
+		await _press("Door1")
+	await _press("Thing%d" % (leg % 2))
+	await _press("Back")
 	await _wait(0.8)
 	if leg == 0:
 		await _shot("night_pack")

@@ -48,14 +48,19 @@ static func of(data: Dictionary, full_game: bool) -> NextStep:
 
 
 ## The way to the ending: the newest room, the short night, and a deed for the next key. Nobody is
-## sent into the same room a third time in a row.
+## sent into the same room a third time in a row, and after a run that brought nothing a puzzle box
+## comes first: nobody waits longer than a run for something new.
 static func _on_the_road(data: Dictionary, full_game: bool) -> NextStep:
 	var room: int = _new_room(data, full_game, true)
-	if room >= 0:
-		return _win(data, room)
 	var tired: int = _new_room(data, full_game, false)
 	if Road.next_door(data, full_game) < 0 and tired < 0:
 		return null
+	var small: int = Road.fitting_box(data, full_game)
+	if Road.dry(data) > 0 and small >= 0 and not Road.is_rested(data):
+		var first: bool = MetaProgress.puzzles_solved(data).is_empty()
+		return _with_puzzle(_make(Kind.FIRST_PUZZLE if first else Kind.PUZZLE), small)
+	if room >= 0:
+		return _win(data, room)
 	var nights: int = MetaProgress.record(data, NightCatalog.SHORT_RECORD)
 	var short: bool = Road.short_night_open(data, full_game) and nights < NightCatalog.SHORT
 	if short and Road.in_a_row(data, Road.NIGHT_PLACE) == 0:

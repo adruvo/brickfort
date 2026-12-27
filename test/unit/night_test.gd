@@ -175,3 +175,120 @@ func _free_brick(sim: TdSim) -> Vector2i:
 		if sim.grid.is_brick(cell) and sim.combat.tower_at(cell) == null:
 			return cell
 	return Vector2i(-1, -1)
+
+
+## A held room in which the robot did nearly everything and the soldier the rest.
+func _held() -> TdSim:
+	var sim: TdSim = _night()
+	sim.choose_sticker(0)
+	sim.coins = 5000
+	TdBot.new(5, TdBot.Style.MAZER).play_build(sim)
+	for tower: TdTower in sim.combat.towers:
+		sim.combat.stats.damage[tower.row] = 900.0 if tower.toy == _best(sim) else 5.0
+	_hold(sim)
+	return sim
+
+
+func _best(sim: TdSim) -> int:
+	return sim.combat.towers[0].toy
+
+
+func test_the_next_room_knows_the_strongest_toy_and_brings_caps() -> void:
+	var sim: TdSim = _held()
+	assert_array(sim.plan.luggage(1).filter(_is_cap)).is_empty()
+	assert_array(NightRun.known_next(sim)).is_equal([_best(sim)])
+	var next: TdSim = NightRun.next(sim, [])
+	for wave: int in range(1, NightCatalog.WAVES + 1):
+		assert_int(next.plan.luggage(wave).filter(_is_cap).size()).is_equal(1)
+	# What was done before the last room does not count twice.
+	_hold(next)
+	assert_array(NightRun.known_next(next)).is_equal([_best(sim)])
+	var shut: TdSim = NightRun.next(sim, [], 0, StairsCatalog.Thing.DOOR)
+	assert_array(shut.plan.luggage(1).filter(_is_cap)).is_empty()
+
+
+func _is_cap(thing: Vector2i) -> bool:
+	return thing.x == LuggageCatalog.Item.CAP
+
+
+func test_a_known_toy_bounces_off_the_cap_and_any_other_hit_knocks_it_off() -> void:
+	var sim: TdSim = TdSim.new(1)
+	var enemies: TdEnemies = sim.enemies
+	var known: int = enemies.stats.add_row(ToyCatalog.Toy.MARBLE)
+	var other: int = enemies.stats.add_row(ToyCatalog.Toy.WATER)
+	enemies.loads.known = [ToyCatalog.Toy.MARBLE]
+	for source: int in [other, -1]:
+		var slot: int = enemies.spawn_at_entry(EnemyCatalog.Kind.ANT, 0)
+		enemies.loads.carry[slot] = LuggageCatalog.Item.CAP
+		var full: float = enemies.hp[slot]
+		enemies.stats.source = known
+		assert_bool(enemies.damage(slot, 1.0)).is_false()
+		enemies.swallow(slot)
+		assert_float(enemies.hp[slot]).is_equal(full)
+		enemies.stats.source = source
+		enemies.damage(slot, 1.0)
+		assert_float(enemies.hp[slot]).is_less(full)
+		assert_int(enemies.loads.carry[slot]).is_equal(LuggageCatalog.Item.NONE)
+		enemies.stats.source = known
+		enemies.damage(slot, 999.0)
+		assert_bool(enemies.is_alive(slot)).is_false()
+
+
+func test_two_doors_and_the_room_that_was_left_comes_later() -> void:
+	var sim: TdSim = _held()
+	var before: Array[int] = NightRun.plan_of(sim).route
+	assert_array(NightRun.doors(sim)).is_equal(before.slice(1, 3))
+	var next: TdSim = NightRun.next(sim, [], 1)
+	assert_int(next.room).is_equal(before[2])
+	assert_int(NightRun.plan_of(next).route[2]).is_equal(before[1])
+	var loaded: TdSim = TdSim.from_dict(
+		SimJson.dict_of(JSON.parse_string(JSON.stringify(next.to_dict())))
+	)
+	assert_int(loaded.room).is_equal(before[2])
+	assert_array(NightRun.plan_of(loaded).route).is_equal(NightRun.plan_of(next).route)
+	assert_array(loaded.plan.known).is_equal(next.plan.known)
+	assert_int(NightRun.plan_of(loaded).first_row).is_equal(NightRun.plan_of(next).first_row)
+	# A night saved before there were stairs goes on in its old order.
+	var old: Dictionary = next.to_dict()
+	var plan: Dictionary = old["plan"]
+	plan["night"] = {"number": 1, "leg": 1, "seed": str(SEED)}
+	assert_int(TdSim.from_dict(old).room).is_equal(before[1])
+
+
+func test_the_brick_comes_whole_with_its_toys() -> void:
+	var sim: TdSim = _held()
+	var lying: LyingBrick = NightRun.best_brick(sim)
+	var riders: Array[TdTower] = NightRun.riders(sim, lying)
+	var next: TdSim = NightRun.next(sim, riders, 0, StairsCatalog.Thing.TOWER)
+	# They are not packed a second time.
+	assert_int(next.suitcase.toys.size()).is_equal(0)
+	assert_int(next.loose[0].toys.size()).is_equal(riders.size())
+	assert_int(next.brick_offer.size()).is_equal(1)
+	assert_int(next.brick_offer[0].shape).is_equal(lying.piece.shape)
+	assert_int(next.brick_picks).is_equal(next.plan.start_bricks() + 1)
+
+
+func test_a_toy_from_the_shelf_joins_the_kit() -> void:
+	var setup: RunSetup = RunSetup.everything()
+	setup.picks_kit = true
+	var sim: TdSim = NightRun.start(SEED, 1, setup)
+	var kit: Array[int] = KitCatalog.suggest(0, TdKit.owned(sim))
+	assert_bool(TdKit.choose(sim, kit)).is_true()
+	assert_int(sim.setup.shelf.size()).is_equal(ToyCatalog.COUNT - KitCatalog.SIZE)
+	var toy: int = NightRun.shelf_toy(sim)
+	assert_bool(sim.setup.allows_toy(toy)).is_false()
+	_hold(sim)
+	var next: TdSim = NightRun.next(sim, [], 0, StairsCatalog.Thing.SHELF)
+	assert_bool(next.setup.allows_toy(toy)).is_true()
+	assert_bool(next.setup.shelf.has(toy)).is_false()
+	assert_bool(sim.setup.allows_toy(toy)).is_false()
+
+
+func test_the_stairs_offer_two_different_things_every_time() -> void:
+	for night_seed: int in 30:
+		var sim: TdSim = NightRun.start(night_seed, 1, RunSetup.everything())
+		_hold(sim)
+		var things: Array[int] = NightRun.things(sim)
+		assert_int(things.size()).is_equal(StairsCatalog.OFFER)
+		assert_int(things[0]).is_not_equal(things[1])
+		assert_array(NightRun.things(sim)).is_equal(things)

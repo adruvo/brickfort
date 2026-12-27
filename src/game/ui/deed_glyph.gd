@@ -19,9 +19,27 @@ static func paint(on: CanvasItem, deed: int, c: Vector2, u: float, ink: Color) -
 		DeedCatalog.Deed.DRY_FEET:
 			_belt(on, c, u, dim)
 			on.draw_line(c + Vector2(-0.7, 0.8) * u, c + Vector2(0.7, -0.8) * u, ink, 5.0, true)
-		DeedCatalog.Deed.ALL_PIPE:
-			on.draw_arc(c, u * 0.8, 0.0, TAU, 28, dim, 7.0, true)
-			_way(on, c, u, ink, [Vector2(0.0, -0.95), Vector2(0.0, 0.5)])
+		DeedCatalog.Deed.HANDFUL:
+			for spot: int in DeedCatalog.LIMIT[deed]:
+				@warning_ignore("integer_division")
+				var at: Vector2 = Vector2(spot % 3 - 1.0, spot / 3 - 1.5) * 0.54
+				on.draw_circle(c + at * u, u * 0.19, ink, true, -1.0, true)
+		DeedCatalog.Deed.HALF_WOUND:
+			# The two lamps of a toy, one of them out.
+			_box(on, c + Vector2(0.0, -0.25) * u, u * 0.5, ink)
+			on.draw_circle(c + Vector2(-0.35, 0.7) * u, u * 0.2, ink, true, -1.0, true)
+			on.draw_arc(c + Vector2(0.35, 0.7) * u, u * 0.18, 0.0, TAU, 18, dim, 4.0, true)
+		DeedCatalog.Deed.TWO_EACH:
+			for x: float in [-0.42, 0.42]:
+				_box(on, c + Vector2(x, -0.45) * u, u * 0.3, ink)
+				on.draw_circle(c + Vector2(x, 0.5) * u, u * 0.33, ink, true, -1.0, true)
+		DeedCatalog.Deed.THREE_KINDS:
+			_box(on, c + Vector2(-0.5, 0.45) * u, u * 0.3, ink)
+			on.draw_circle(c + Vector2(0.5, 0.45) * u, u * 0.34, ink, true, -1.0, true)
+			var roof: PackedVector2Array = [
+				c + Vector2(0.0, -0.9) * u, c + Vector2(0.4, -0.2) * u, c + Vector2(-0.4, -0.2) * u
+			]
+			on.draw_colored_polygon(roof, ink)
 		DeedCatalog.Deed.SCALES:
 			on.draw_line(c + Vector2(-0.8, -0.4) * u, c + Vector2(0.8, -0.4) * u, ink, 4.0)
 			on.draw_line(c + Vector2(0.0, -0.4) * u, c + Vector2(0.0, 0.85) * u, dim, 4.0)

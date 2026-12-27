@@ -311,7 +311,7 @@ func _spend_on_many(sim: TdSim) -> void:
 	var path: Array[Vector2] = path_points(sim)
 	for guard: int in 40:
 		var wanted: int = 4 + sim.wave
-		var toy: int = _next_toy(sim)
+		var toy: int = TdBotDeed.toy_for(sim, _next_toy(sim))
 		var soldier: int = ToyCatalog.Toy.SOLDIER
 		if toy >= 0 and sim.coins < sim.toy_price(toy) and sim.combat.towers.size() < 4:
 			toy = soldier
@@ -320,6 +320,9 @@ func _spend_on_many(sim: TdSim) -> void:
 			did = buy(sim, path, toy)
 		if not did:
 			did = _upgrade_best(sim, path)
+		if not did and TdDeed.of(sim) == DeedCatalog.Deed.HALF_WOUND:
+			# Coins that may not go into a second upgrade buy one more toy.
+			did = buy(sim, path, toy)
 		if not did:
 			break
 
@@ -565,7 +568,7 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 	var best_seen: int = -10000
 	for tower: TdTower in sim.combat.towers:
 		var price: int = sim.upgrade_price(tower)
-		if price <= 0 or price > sim.coins:
+		if price <= 0 or price > sim.coins or not TdBotDeed.may_wind(sim, tower):
 			continue
 		# A branch that was started is finished before the next one begins.
 		var seen: int = coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12

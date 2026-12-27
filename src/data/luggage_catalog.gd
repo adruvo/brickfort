@@ -5,13 +5,23 @@ extends RefCounted
 ## the wave note shows the luggage before the wave starts. The same in every run of a room, no
 ## dice: old seeds and saved runs stay what they were.
 
-## The last two belong to cards: a brick that is only won inside a chalk ring (MovingDayAct) and the
-## stud of a thief (ThiefAct).
-enum Item { NONE, BISCUIT, BALLOON, FIRECRACKER, JAM, BRICK, MUSIC_BOX, MOVED_BRICK, STUD }
+## Two belong to cards: a brick that is only won inside a chalk ring (MovingDayAct) and the stud
+## of a thief (ThiefAct). The bottle cap belongs to the long night: the toys the bugs know
+## bounce off it.
+enum Item { NONE, BISCUIT, BALLOON, FIRECRACKER, JAM, BRICK, MUSIC_BOX, MOVED_BRICK, STUD, CAP }
 
-const COUNT: int = 9
+const COUNT: int = 10
 const IDS: PackedStringArray = [
-	"none", "biscuit", "balloon", "firecracker", "jam", "brick", "music_box", "moved_brick", "stud"
+	"none",
+	"biscuit",
+	"balloon",
+	"firecracker",
+	"jam",
+	"brick",
+	"music_box",
+	"moved_brick",
+	"stud",
+	"cap"
 ]
 ## Waves with luggage. The later ones have crowds and stickers to think about.
 const LAST_WAVE: int = 10

@@ -436,8 +436,8 @@ func _finish() -> void:
 	hud.refresh(sim)
 	hud.close_tray()
 	if NightRun.goes_on(sim):
-		NightPlay.save_next(sim, NightRun.by_worth(sim))
-		_end_run(true, NightPlay.pack.bind(self))
+		NightPlay.save_next(sim, NightRun.by_worth(sim), 0, NightRun.things(sim)[0])
+		_end_run(true, NightPlay.stairs.bind(self))
 		return
 	var full_game: bool = Platform.entitlements.is_full_game()
 	var now: int = int(Time.get_unix_time_from_system())

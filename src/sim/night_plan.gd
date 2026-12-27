@@ -1,6 +1,7 @@
 class_name NightPlan
 extends WavePlan
-## One room of a long night (NightCatalog): its six waves come out of the normal run of the room.
+## One room of a long night (NightCatalog): its six waves come out of the normal run of the room,
+## and its bugs heard from the room before which toy to fear (docs/night.md).
 
 ## Which night, from 1 on, 0 for the short one, and the place of this room in it.
 var night: int = 1
@@ -9,6 +10,10 @@ var night_seed: int = 0
 var route: Array[int] = []
 ## Waves cleared in the rooms before this one.
 var waves_before: int = 0
+## StairsCatalog.Thing that came along from the stairs.
+var thing: int = StairsCatalog.Thing.NONE
+## The rows of RunStats from here on belong to this room.
+var first_row: int = 0
 
 
 static func of(for_seed: int, for_night: int, for_leg: int) -> NightPlan:
@@ -16,13 +21,17 @@ static func of(for_seed: int, for_night: int, for_leg: int) -> NightPlan:
 	plan.night_seed = for_seed
 	plan.night = maxi(for_night, NightCatalog.SHORT_NIGHT)
 	plan.leg = clampi(for_leg, 0, plan.rooms() - 1)
-	plan.route = NightCatalog.route(for_seed, plan.night)
-	plan.room = plan.route[plan.leg]
 	plan.waves_before = plan.leg * NightCatalog.WAVES
-	var twist: int = NightCatalog.twists(for_seed, plan.night)[plan.leg]
-	if twist >= 0:
-		plan.twists = [twist]
+	plan.take(NightCatalog.route(for_seed, plan.night))
 	return plan
+
+
+## Goes through the rooms in this order, after a choice between two doors.
+func take(way: Array[int]) -> void:
+	route = way
+	room = route[leg]
+	var twist: int = NightCatalog.twists(night_seed, night)[room]
+	twists.assign([twist] if twist >= 0 else [])
 
 
 func is_short() -> bool:
@@ -63,6 +72,22 @@ func boss_bounty(wave: int) -> int:
 	return super(table_wave(wave))
 
 
+## With something from the stairs the bugs carry that instead of their own, and the ones that
+## heard of the last room bring caps.
+func luggage(wave: int) -> Array[Vector2i]:
+	var things: Array[Vector2i] = super(wave)
+	var found: Vector2i = StairsCatalog.luggage(thing)
+	if found.y > 0:
+		things = [found]
+	var bugs: int = 0
+	for group: Array in groups(wave) if not known.is_empty() else []:
+		var many: int = group[1]
+		bugs += many
+	if StairsCatalog.caps(bugs) > 0:
+		things.append(Vector2i(LuggageCatalog.Item.CAP, StairsCatalog.caps(bugs)))
+	return things
+
+
 func boss_is_guest(wave: int) -> bool:
 	return super(table_wave(wave))
 
@@ -90,8 +115,31 @@ func start_bricks() -> int:
 
 func to_dict() -> Dictionary:
 	var data: Dictionary = super()
-	data["night"] = {"number": night, "leg": leg, "seed": str(night_seed)}
+	data["night"] = {
+		"number": night,
+		"leg": leg,
+		"seed": str(night_seed),
+		"route": route,
+		"known": known,
+		"thing": StairsCatalog.IDS[thing],
+		"first_row": first_row,
+	}
 	return data
+
+
+## Nights saved before there were stairs go on in the order they had, and nobody knows a toy.
+func load_dict(data: Dictionary) -> void:
+	var saved: Dictionary = SimJson.dict_of(data.get("night"))
+	var way: Array[int] = SimJson.int_list(saved.get("route"), 0, RoomCatalog.COUNT - 1)
+	var whole: bool = way.size() == rooms()
+	for place: int in way:
+		whole = whole and way.count(place) == 1
+	if whole:
+		take(way)
+	super(data)
+	known = SimJson.int_list(saved.get("known"), 0, ToyCatalog.COUNT - 1)
+	thing = StairsCatalog.thing_of(str(saved.get("thing", "")))
+	first_row = maxi(SimJson.int_of(saved.get("first_row")), 0)
 
 
 func _row(wave: int) -> Array:

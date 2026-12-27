@@ -15,7 +15,7 @@ static func of(sim: TdSim) -> PackedStringArray:
 	var bug: String = _bug(sim)
 	if not bug.is_empty():
 		news.append(bug)
-	for thing: Vector2i in LuggageCatalog.of_plan(sim.plan, sim.wave):
+	for thing: Vector2i in sim.plan.luggage(sim.wave):
 		var id: String = "load_%s" % LuggageCatalog.IDS[thing.x]
 		if not BuildTips.seen(id):
 			BuildTips.mark(id)

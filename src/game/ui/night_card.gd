@@ -6,6 +6,8 @@ extends Button
 const SIDE: Vector2 = Vector2(150.0, 186.0)
 
 var tower: TdTower
+## The bottle cap the bugs of the next room bring against this toy, null for a toy they do not know.
+var cap: Texture2D
 var packed: bool = false:
 	set(value):
 		packed = value
@@ -61,13 +63,19 @@ func _draw() -> void:
 		var at: Vector2 = Vector2(size.x * 0.5 + (float(step) - 0.5) * 26.0, size.y - 17.0)
 		var lit: bool = step < tower.level
 		draw_circle(at, 8.0, Palette.STAR if lit else Palette.BACKGROUND_DEEP, true, -1.0, true)
+	if cap != null:
+		draw_texture_rect(cap, Rect2(6.0, 6.0, 52.0, 52.0), false)
 	if packed:
 		# A tick, so that the choice does not hang on the color alone.
-		var corner: Vector2 = Vector2(size.x - 26.0, 26.0)
-		draw_circle(corner, 18.0, Palette.STAR, true, -1.0, true)
-		var tick: PackedVector2Array = [
-			corner + Vector2(-8.0, 0.0), corner + Vector2(-2.0, 7.0), corner + Vector2(9.0, -7.0)
-		]
-		draw_polyline(tick, Palette.BACKGROUND_DEEP, 4.0, true)
+		tick(self, Vector2(size.x - 26.0, 26.0))
 	if has_focus():
 		draw_style_box(get_theme_stylebox(&"focus", &"Button"), Rect2(Vector2.ZERO, size))
+
+
+## A golden button with a tick in it.
+static func tick(on: CanvasItem, middle: Vector2) -> void:
+	on.draw_circle(middle, 18.0, Palette.STAR, true, -1.0, true)
+	var line: PackedVector2Array = [
+		middle + Vector2(-8.0, 0.0), middle + Vector2(-2.0, 7.0), middle + Vector2(9.0, -7.0)
+	]
+	on.draw_polyline(line, Palette.BACKGROUND_DEEP, 4.0, true)

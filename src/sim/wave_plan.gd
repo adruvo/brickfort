@@ -25,6 +25,8 @@ var drains: int = MoveCatalog.DRAINS
 ## DeedCatalog.Deed of this run, NONE for none, and the wave whose start broke it, 0 while it holds.
 var deed: int = DeedCatalog.NONE
 var deed_lost: int = 0
+## Toys the bugs know: they bounce off a bottle cap (NightPlan).
+var known: Array[int] = []
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -64,6 +66,11 @@ func last_wave() -> int:
 	if is_puzzle():
 		return 1
 	return 0 if endless else WaveTable.COUNT
+
+
+## What the bugs of a wave carry: Vector2i(LuggageCatalog.Item, how many).
+func luggage(wave: int) -> Array[Vector2i]:
+	return LuggageCatalog.of_plan(self, wave)
 
 
 func groups(wave: int) -> Array:

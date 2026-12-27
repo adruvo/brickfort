@@ -2,9 +2,10 @@ extends SceneTree
 ## Does a deed force another maze? Every run is played three times with one seed: with the deed,
 ## as usual, and as usual by a bot with other luck. Prints how often the deed was kept and won, how
 ## often a usual run keeps it by chance, and how much of the way of the deed run lies on the usual
-## way (waves 10, 14 and 18 together), beside what two usual runs share.
+## way (waves 10, 14 and 18 together), beside what two usual runs share. The same for the toys that
+## stand at the end, by kind and level: a promise about the toys changes those and not the way.
 ##   godot --headless --path . -s res://tools/deeds.gd -- [runs] [room or deed ids]
-## Exit code 1 when a deed shares half of its way or more.
+## Exit code 1 when a deed shares half of its way or more, or of its toys if it is about them.
 
 const THREADS: int = 4
 const WAVES: Array[int] = [10, 14, 18]
@@ -29,7 +30,7 @@ func _init() -> void:
 	_rows.resize(_deeds.size() * _runs)
 	var group: int = WorkerThreadPool.add_group_task(_play, _rows.size(), THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(group)
-	print("deed          kept  won   by chance  usual won  way shared  usual shares  waves")
+	print("deed          kept  won   by chance  usual won  way  two usual  toys  two usual  waves")
 	var bad: bool = false
 	for index: int in _deeds.size():
 		bad = _report(index) or bad
@@ -46,6 +47,8 @@ func _play(index: int) -> void:
 	var bound: TdBot = _run(deed, run_seed, run_seed, true, row, "deed")
 	row["shared"] = _shared(bound, usual)
 	row["base"] = _shared(other, usual)
+	row["toys"] = _alike(bound, usual)
+	row["toys_base"] = _alike(other, usual)
 	_rows[index] = row
 
 
@@ -77,6 +80,11 @@ func _run(
 		while sim.phase == TdSim.Phase.WAVE:
 			sim.step()
 			sim.events.clear()
+	var toys: Dictionary[int, int] = {}
+	for tower: TdTower in sim.combat.towers:
+		var key: int = tower.toy * 10 + tower.level
+		toys[key] = toys.get(key, 0) + 1
+	bot.set_meta("toys", toys)
 	row[label + "_won"] = float(sim.phase == TdSim.Phase.WON)
 	row[label + "_waves"] = float(sim.waves_cleared)
 	row[label + "_kept"] = float(TdDeed.is_kept(sim) if bound else broken == 0)
@@ -97,12 +105,28 @@ func _shared(one: TdBot, other: TdBot) -> float:
 	return -1.0 if cells == 0 else float(same) / float(cells)
 
 
+## The share of the toys at the end that both runs have, by kind and level.
+func _alike(one: TdBot, other: TdBot) -> float:
+	var some: Dictionary[int, int] = one.get_meta("toys")
+	var others: Dictionary[int, int] = other.get_meta("toys")
+	var both: int = 0
+	var all: int = 0
+	for key: int in 1000:
+		var here: int = some.get(key, 0)
+		var there: int = others.get(key, 0)
+		both += mini(here, there)
+		all += maxi(here, there)
+	return float(both) / float(maxi(all, 1))
+
+
 func _report(index: int) -> bool:
 	var kept: float = 0.0
 	var done: float = 0.0
 	var chance: float = 0.0
 	var won: float = 0.0
 	var waves: float = 0.0
+	var toys: float = 0.0
+	var toys_base: float = 0.0
 	var shared: Array[float] = []
 	var base: Array[float] = []
 	var broken: PackedStringArray = PackedStringArray()
@@ -114,6 +138,8 @@ func _report(index: int) -> bool:
 		chance += row["usual_kept"]
 		won += row["usual_won"]
 		waves += row["deed_waves"]
+		toys += row["toys"]
+		toys_base += row["toys_base"]
 		if row["deed_lost"] > 0.0:
 			broken.append(str(int(row["deed_lost"])))
 		if row["shared"] >= 0.0:
@@ -123,7 +149,7 @@ func _report(index: int) -> bool:
 	var share: float = _mean(shared)
 	print(
 		(
-			"%-12s  %3d%%  %3d%%  %8d%%  %8d%%  %9d%%  %11d%%  %5.1f  %s"
+			"%-12s  %3d%%  %3d%%  %8d%%  %8d%%  %3d%%  %7d%%  %3d%%  %7d%%  %5.1f  %s"
 			% [
 				DeedCatalog.IDS[_deeds[index]],
 				_percent(kept),
@@ -132,11 +158,15 @@ func _report(index: int) -> bool:
 				_percent(won),
 				roundi(share * 100.0),
 				roundi(_mean(base) * 100.0),
+				_percent(toys),
+				_percent(toys_base),
 				waves / float(_runs),
 				"" if broken.is_empty() else "broken in wave " + " ".join(broken),
 			]
 		)
 	)
+	if DeedCatalog.ABOUT_TOYS.has(_deeds[index]):
+		return toys / float(_runs) >= MOST_SHARED
 	return share >= MOST_SHARED
 
 

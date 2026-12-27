@@ -39,7 +39,27 @@ static func is_done(sim: TdSim) -> bool:
 
 
 static func count(sim: TdSim) -> int:
+	if DeedCatalog.ABOUT_TOYS.has(sim.plan.deed):
+		return count_toys(sim.plan.deed, sim.combat.towers)
 	return count_on(sim.plan.deed, sim.grid, sim.grid.dist, sim.grid.piece)
+
+
+## The number of a promise about these toys: how many, the finished ones, the most of one kind or
+## the kinds.
+static func count_toys(deed: int, towers: Array[TdTower]) -> int:
+	var many: int = 0
+	var kinds: Dictionary[int, int] = {}
+	for tower: TdTower in towers:
+		kinds[tower.toy] = kinds.get(tower.toy, 0) + 1
+		many += int(tower.level >= ToyCatalog.MAX_LEVEL)
+	match deed:
+		DeedCatalog.Deed.HANDFUL:
+			return towers.size()
+		DeedCatalog.Deed.THREE_KINDS:
+			return kinds.size()
+		DeedCatalog.Deed.TWO_EACH:
+			return 0 if kinds.is_empty() else kinds.values().max()
+	return many
 
 
 ## The number the promise is about. field: the steps to the toy box, pieces: which brick lies on
@@ -57,13 +77,10 @@ static func count_on(
 	match deed:
 		DeedCatalog.Deed.SCALES:
 			return absi(counts[0] - counts[-1])
-		DeedCatalog.Deed.ALL_PIPE:
-			return counts[0] + counts[-1]
 	return counts.max()
 
 
-## What the promise reads from the way out of one hole: its steps, the belts on it, or whether it
-## goes through the pipe.
+## What the promise reads from the way out of one hole: its steps or the belts on it.
 static func _of_way(deed: int, grid: TdGrid, way: PackedInt32Array) -> int:
 	match deed:
 		DeedCatalog.Deed.DRY_FEET:
@@ -71,8 +88,6 @@ static func _of_way(deed: int, grid: TdGrid, way: PackedInt32Array) -> int:
 			for index: int in way:
 				ridden += int(grid.belt[index] != RoomCatalog.Belt.NONE)
 			return ridden
-		DeedCatalog.Deed.ALL_PIPE:
-			return int(_uses_pipe(grid, way))
 	return way.size() - 1
 
 
@@ -96,10 +111,3 @@ static func _touching(pieces: PackedInt32Array) -> int:
 			var under: int = pieces[index + TdGrid.WIDTH]
 			many += int(under != 0 and under != pieces[index])
 	return many
-
-
-static func _uses_pipe(grid: TdGrid, way: PackedInt32Array) -> bool:
-	for index: int in range(1, way.size()):
-		if grid.pipe[way[index]] == way[index - 1]:
-			return true
-	return false

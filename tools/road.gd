@@ -100,7 +100,7 @@ func _run(player: Player, step: NextStep, run_seed: int) -> void:
 		bot.run(start.sim, start.sim.ticks + 200000)
 		if NightRun.plan_of(start.sim) == null or not NightRun.goes_on(start.sim):
 			break
-		start.sim = NightRun.next(start.sim, NightRun.by_worth(start.sim))
+		start.sim = _next_room(player, start.sim)
 	_first_time(player, start.sim)
 	_meet(player, start.sim)
 	var book: RunBook = RunBook.finish(player.data, start, true, DAY * player.runs)
@@ -245,3 +245,17 @@ func _report() -> int:
 	var middle: int = endings[_players / 2]
 	print("runs to the ending: %s, middle %d" % [str(endings), middle])
 	return 1 if bad else 0
+
+
+## The stairs of a long night: another door and another thing in every run. What was never seen
+## there before is new.
+func _next_room(player: Player, sim: TdSim) -> TdSim:
+	var dice: int = player.runs + NightRun.plan_of(sim).leg
+	var things: Array[int] = NightRun.things(sim)
+	var held: int = NightRun.rooms_held(sim)
+	var minute: float = float(sim.ticks) / 1800.0 + BUILDING * float(held * NightCatalog.WAVES)
+	for thing: int in things + [StairsCatalog.Thing.NONE]:
+		if not player.met.has("stairs %d" % thing):
+			player.met["stairs %d" % thing] = true
+			_new_at(player, player.minutes + minute)
+	return NightRun.next(sim, NightRun.by_worth(sim), dice % 2, things[dice % things.size()])

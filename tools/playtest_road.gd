@@ -1,5 +1,5 @@
 class_name PlaytestRoad
-extends PlaytestTogether
+extends PlaytestGrey
 ## The road in pictures (docs/road.md): the toy after a run, the menu with its three goals, a deed
 ## picked on the page of the rooms, its badge, chalk and warning in the run, and the page of the
 ## short night (tools\autoplay.cmd 1920x1080 road).

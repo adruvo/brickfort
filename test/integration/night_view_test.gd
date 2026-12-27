@@ -43,7 +43,15 @@ func test_a_held_room_leads_to_the_suitcase_and_the_next_room() -> void:
 	TdBot.new(5, TdBot.Style.MAZER).play_build(game.sim)
 	assert_int(game.sim.combat.towers.size()).is_greater(NightCatalog.PACK)
 	NightPlay.save_next(game.sim, NightRun.by_worth(game.sim))
-	NightPlay.pack(game)
+	NightPlay.stairs(game)
+	await runner.simulate_frames(3)
+	var stairs: NightStairsScreen = game.find_children("*", "NightStairsScreen", true, false)[0]
+	var doors: Array[int] = NightRun.doors(game.sim)
+	assert_int(stairs.doors.size()).is_equal(2)
+	assert_int(stairs.things.size()).is_equal(StairsCatalog.OFFER)
+	stairs.doors[1].pressed.emit()
+	stairs.things[1].pressed.emit()
+	stairs.close()
 	await runner.simulate_frames(3)
 	var page: NightPackScreen = game.find_children("*", "NightPackScreen", true, false)[0]
 	assert_int(page.chosen().size()).is_equal(NightCatalog.PACK)
@@ -53,10 +61,11 @@ func test_a_held_room_leads_to_the_suitcase_and_the_next_room() -> void:
 	page.cards[0].pressed.emit()
 	page.cards[NightCatalog.PACK].pressed.emit()
 	assert_bool(page.chosen().has(page.cards[NightCatalog.PACK].tower)).is_true()
-	NightPlay.save_next(game.sim, page.chosen())
+	NightPlay.save_next(game.sim, page.chosen(), 1)
 	var saved: Dictionary = MetaProgress.saved_run(Save.data)
 	var next: TdSim = TdSim.from_dict(SimJson.dict_of(saved["sim"]))
 	assert_int(NightRun.plan_of(next).leg).is_equal(1)
+	assert_int(next.room).is_equal(doors[1])
 	assert_int(next.suitcase.toys.size()).is_equal(NightCatalog.PACK)
 
 

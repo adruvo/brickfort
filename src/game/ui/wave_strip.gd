@@ -178,7 +178,7 @@ func comfort(sim: TdSim, width: float) -> float:
 ## The luggage and the stickers of this wave, under the bugs.
 static func _below(sim: TdSim, width: float) -> float:
 	var high: float = 0.0
-	if not LuggageCatalog.of_plan(sim.plan, sim.wave).is_empty():
+	if not sim.plan.luggage(sim.wave).is_empty():
 		high += LOAD + LOAD_GAP
 	var stickers: int = sim.stickers.size()
 	if stickers > 0:
@@ -254,7 +254,7 @@ func _rebuild(sim: TdSim, large: bool, stacked: bool, big: bool, space: Vector2)
 		_tells(badge, _sticker_text.bind(sticker), "sticker %d" % sticker)
 		_stickers.add_child(badge)
 	_stickers.visible = not sim.stickers.is_empty()
-	_add_loads(LuggageCatalog.of_plan(sim.plan, sim.wave), large or stacked)
+	_add_loads(sim.plan.luggage(sim.wave), large or stacked)
 	# While a wave runs one look has to do: how many of whom are left.
 	var facts: bool = space != Vector2.ZERO and not fighting
 	_portrait_of = -1

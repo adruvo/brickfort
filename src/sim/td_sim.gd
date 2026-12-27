@@ -336,7 +336,8 @@ func start_wave() -> bool:
 	enemies.wagon_kicks = 0
 	combat.start_wave(_holes(), plan.somebody_walks_ahead(wave))
 	queue.fill(plan.groups(wave), TICKS_PER_SECOND)
-	enemies.loads.pack(LuggageCatalog.of_plan(plan, wave), queue.waiting())
+	enemies.loads.known = plan.known
+	enemies.loads.pack(plan.luggage(wave), queue.waiting())
 	flicks.start_wave()
 	_wave_ticks = 0
 	enemies.hp_mult = plan.hp_scale(wave) * plan.evening.health(wave)

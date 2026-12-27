@@ -310,7 +310,9 @@ func _run_night(index: int) -> void:
 		line.append("%s %d" % [RoomCatalog.IDS[sim.room], sim.lives])
 		if not NightRun.goes_on(sim):
 			break
-		sim = NightRun.next(sim, NightRun.by_worth(sim))
+		sim = NightRun.next(
+			sim, NightRun.by_worth(sim), index % 2, NightRun.things(sim)[index / 2 % 2]
+		)
 	_results[index] = {
 		"rooms": NightRun.rooms_held(sim),
 		"minutes": float(sim.ticks) / 1800.0,
@@ -357,8 +359,9 @@ func _run(index: int) -> void:
 		"line":
 		(
 			(
-				"seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
+				"%4.1f min seed=%d waves=%d lives=%d earned=%d coins=%d toys=%d path=%d %s"
 				% [
+					float(sim.ticks) / 1800.0,
 					sim.run_seed,
 					sim.waves_cleared,
 					sim.lives,

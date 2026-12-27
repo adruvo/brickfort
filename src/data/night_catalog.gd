@@ -66,19 +66,19 @@ static func route(night_seed: int, night: int = 1) -> Array[int]:
 	return rooms
 
 
-## The rule that bends every room of the route, -1 for none.
+## The rule that bends every room (RoomCatalog.Room), -1 for none.
 static func twists(night_seed: int, night: int) -> Array[int]:
 	var rng: SimRng = SimRng.new(SimRng.seed_from_string("night-rules-%d" % night_seed))
 	var rules: Array[int] = TWISTS.duplicate()
-	var places: Array[int] = []
-	places.assign(range(ROOMS))
+	var rooms: Array[int] = []
+	rooms.assign(range(ROOMS))
 	rng.shuffle(rules)
-	rng.shuffle(places)
+	rng.shuffle(rooms)
 	var found: Array[int] = []
 	found.resize(ROOMS)
 	found.fill(-1)
 	for index: int in clampi(night - 1, 0, ROOMS):
-		found[places[index]] = rules[index]
+		found[rooms[index]] = rules[index]
 	return found
 
 

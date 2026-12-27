@@ -10,6 +10,7 @@ const PAPER: Color = Color("bdb394")
 const JAM: Color = Color("3b2350")
 const BRASS: Color = Color("b08d45")
 const WOOD: Color = Color("a9855a")
+const CAP: Color = Color("c3c9cf")
 
 static var _meshes: Dictionary[int, ArrayMesh] = {}
 
@@ -31,6 +32,8 @@ static func mesh(item: int) -> ArrayMesh:
 			_brick(kit)
 		LuggageCatalog.Item.STUD:
 			_stud(kit)
+		LuggageCatalog.Item.CAP:
+			_cap(kit)
 		_:
 			_music_box(kit)
 	_meshes[item] = kit.commit()
@@ -110,6 +113,19 @@ static func _stud(kit: MeshKit) -> void:
 	kit.finish(MeshKit.Finish.BRASS)
 	kit.cylinder(Vector3(0.0, 0.16, 0.0), 0.15, 0.12, Color("c9a24a"), 16, 0.13)
 	kit.cylinder(Vector3(0.0, 0.06, 0.0), 0.07, 0.12, Color("8a6a30"), 12)
+
+
+## A bottle cap over the back like a shield: a bright tin roof with a crimped edge.
+static func _cap(kit: MeshKit) -> void:
+	kit.finish(MeshKit.Finish.STEEL)
+	kit.cylinder(Vector3(0.0, 0.17, 0.0), 0.36, 0.13, CAP, 21, 0.3)
+	kit.cylinder(Vector3(0.0, 0.245, 0.0), 0.3, 0.03, CAP.lightened(0.15), 21, 0.27)
+	for index: int in 21:
+		var angle: float = TAU * float(index) / 21.0
+		var out: Vector3 = Vector3(cos(angle), 0.0, sin(angle))
+		kit.rod(out * 0.375 + Vector3.UP * 0.1, out * 0.31 + Vector3.UP * 0.22, 0.03, 0.018, CAP, 5)
+	kit.finish(MeshKit.Finish.PLASTIC)
+	kit.cylinder(Vector3(0.0, 0.262, 0.0), 0.2, 0.012, RUBBER, 18)
 
 
 ## An open musical movement on a wooden box: a barrel with pins, a steel comb and a crank.

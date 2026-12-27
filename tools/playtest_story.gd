@@ -100,7 +100,11 @@ func _story_run(game: Game, bot_seed: int, label: String) -> void:
 	game.time_boost = 3
 	var seen: Dictionary[int, bool] = {}
 	while game.results() == null and not _failed:
-		if get_tree().root.find_child("NightPackScreen", true, false) != null:
+		if get_tree().root.find_child("NightStairsScreen", true, false) != null:
+			await _wait(0.6)
+			await _shot("%s_stairs" % label)
+			await _press("Back")
+			await _wait(0.6)
 			game = await _story_suitcase(label)
 			if game == null:
 				return

@@ -50,11 +50,12 @@ func test_the_texts_say_the_numbers_of_the_table() -> void:
 
 func test_an_empty_rug_counts_nothing_of_what_the_player_builds() -> void:
 	for deed: int in [
-		DEED.OPEN_MIDDLE,
+		DEED.HANDFUL,
+		DEED.HALF_WOUND,
 		DEED.ISLANDS,
-		DEED.WET_STRIP,
+		DEED.TWO_EACH,
 		DEED.PANTRY,
-		DEED.BEAM,
+		DEED.THREE_KINDS,
 		DEED.PARKING,
 		DEED.TERRACE
 	]:
@@ -64,7 +65,7 @@ func test_an_empty_rug_counts_nothing_of_what_the_player_builds() -> void:
 
 
 func test_bricks_in_a_barred_place_break_the_promise() -> void:
-	for deed: int in [DEED.OPEN_MIDDLE, DEED.WET_STRIP, DEED.BEAM, DEED.TERRACE]:
+	for deed: int in [DEED.PANTRY, DEED.TUB, DEED.HALF, DEED.TERRACE]:
 		var sim: TdSim = _sim(deed)
 		var marks: Array[Vector2i] = DeedCatalog.marks(deed, sim.grid.stops)
 		assert_int(marks.size()).is_greater(5)
@@ -104,18 +105,17 @@ func test_the_ways_are_read_from_the_rug() -> void:
 	kitchen.grid.belt.fill(RoomCatalog.Belt.NONE + 1)
 	ways = [kitchen.grid.path_length(0), kitchen.grid.path_length(1)]
 	assert_int(TdDeed.count(kitchen)).is_equal(ways.max() + 1)
-	assert_int(TdDeed.count(_sim(DEED.ALL_PIPE, 8))).is_between(0, 2)
 
 
 func test_it_is_judged_when_a_wave_starts_and_only_from_its_wave_on() -> void:
-	var sim: TdSim = _sim(DEED.OPEN_MIDDLE)
+	var sim: TdSim = _sim(DEED.TUB)
 	sim.start_wave()
 	assert_int(sim.plan.deed_lost).is_equal(0)
-	var late: TdSim = _sim(DEED.ALL_PIPE, 3)
+	var late: TdSim = _sim(DEED.SCALES, 3)
 	assert_bool(TdDeed.counts_now(late)).is_false()
 	assert_bool(TdDeed.would_break(late)).is_false()
-	var broken: TdSim = _sim(DEED.OPEN_MIDDLE)
-	_brick(broken, [Vector2i(4, 6)])
+	var broken: TdSim = _sim(DEED.TUB)
+	_brick(broken, [Vector2i(2, 6)])
 	assert_bool(TdDeed.is_kept(broken)).is_true()
 	broken.start_wave()
 	assert_int(broken.plan.deed_lost).is_equal(1)
@@ -137,7 +137,9 @@ func test_a_deed_survives_the_save_file_and_a_foreign_one_does_not() -> void:
 
 
 func test_a_bot_with_a_promise_keeps_it_for_the_first_waves() -> void:
-	for deed: int in [DEED.SHORT_WAY, DEED.BEAM, DEED.WET_STRIP]:
+	for deed: int in [
+		DEED.SHORT_WAY, DEED.TUB, DEED.HANDFUL, DEED.HALF_WOUND, DEED.TWO_EACH, DEED.THREE_KINDS
+	]:
 		var sim: TdSim = _sim(deed)
 		var bot: TdBot = TdBot.new(3, TdBot.Style.MAZER)
 		for wave: int in 5:
@@ -178,3 +180,29 @@ func test_a_room_without_a_win_has_no_deeds() -> void:
 	# A deed of another room does not fit.
 	RunRequest.deed = DEED.TUB
 	assert_int(RunStart.create(data, true, 1000, 5).sim.plan.deed).is_equal(DeedCatalog.NONE)
+
+
+func test_the_promises_about_toys_count_toys() -> void:
+	var towers: Array[TdTower] = []
+	for index: int in 13:
+		var tower: TdTower = TdTower.new()
+		@warning_ignore("integer_division")
+		tower.toy = index / 4
+		tower.level = 1
+		towers.append(tower)
+	assert_int(TdDeed.count_toys(DEED.HANDFUL, towers)).is_equal(13)
+	assert_bool(DeedCatalog.holds(DEED.HANDFUL, 13)).is_false()
+	assert_int(TdDeed.count_toys(DEED.THREE_KINDS, towers)).is_equal(4)
+	assert_int(TdDeed.count_toys(DEED.TWO_EACH, towers)).is_equal(4)
+	assert_int(TdDeed.count_toys(DEED.HALF_WOUND, towers)).is_equal(0)
+	towers[0].level = ToyCatalog.MAX_LEVEL
+	assert_int(TdDeed.count_toys(DEED.HALF_WOUND, towers)).is_equal(1)
+	assert_int(TdDeed.count_toys(DEED.TWO_EACH, [])).is_equal(0)
+
+
+func test_who_did_a_deed_that_is_gone_has_done_its_successor() -> void:
+	var data: Dictionary = {"rooms": {"bedroom": {"deeds": ["open_middle", "islands"]}}}
+	assert_array(MetaProgress.deeds_done(data, BEDROOM)).is_equal([DEED.HANDFUL, DEED.ISLANDS])
+	var plan: WavePlan = WavePlan.create(BEDROOM, 0)
+	plan.load_dict({"deed": "open_middle"})
+	assert_int(plan.deed).is_equal(DeedCatalog.NONE)

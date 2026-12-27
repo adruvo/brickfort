@@ -121,6 +121,15 @@ static func _luggage(to: Dictionary[StringName, AudioStreamWAV]) -> void:
 		. tone(260.0, 110.0, 0.2, 0.6, 0.05)
 		. stream(NORMAL)
 	)
+	# A bottle cap that rolls off over the floor.
+	to[&"load_cap"] = (
+		SfxVoice
+		. new(47)
+		. strike(2100.0, 0.09, 0.7, SfxVoice.GLASS)
+		. strike(2650.0, 0.07, 0.35, SfxVoice.GLASS, 0.09)
+		. strike(2300.0, 0.05, 0.2, SfxVoice.GLASS, 0.15)
+		. stream(SOFT)
+	)
 	to[&"load_brick"] = (
 		SfxVoice
 		. new(46)

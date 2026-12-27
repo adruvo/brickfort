@@ -1,20 +1,20 @@
 class_name DeedCatalog
 extends RefCounted
-## The deeds: three promises about the maze for every room, chosen before a run in a room that was
-## won (docs/road.md). Each asks for another maze than the usual one. The ids are save format.
+## The deeds: three promises for every room, about its maze or its toys, chosen before a run in a
+## room that was won (docs/road.md). Each asks for another way of playing. The ids are save format.
 
 enum Deed {
 	SHORT_WAY,
-	OPEN_MIDDLE,
+	HANDFUL,
 	ISLANDS,
 	DRY_FEET,
 	PANTRY,
 	CLEAN_EDGE,
-	ALL_PIPE,
-	WET_STRIP,
+	HALF_WOUND,
+	TWO_EACH,
 	TUB,
 	SCALES,
-	BEAM,
+	THREE_KINDS,
 	HALF,
 	PARKING,
 	TERRACE,
@@ -26,35 +26,40 @@ const NONE: int = -1
 const PER_ROOM: int = 3
 const IDS: PackedStringArray = [
 	"short_way",
-	"open_middle",
+	"handful",
 	"islands",
 	"dry_feet",
 	"pantry",
 	"clean_edge",
-	"all_pipe",
-	"wet_strip",
+	"half_wound",
+	"two_each",
 	"tub",
 	"scales",
-	"beam",
+	"three_kinds",
 	"half",
 	"parking",
 	"terrace",
 	"patch",
 ]
-## The number of the promise, and whether it is the least or the most.
-const LIMIT: PackedInt32Array = [30, 0, 0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 0]
-const AT_LEAST: Array[int] = [Deed.ALL_PIPE]
+## The most that keeps the promise.
+const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 3, 3, 0, 0, 0, 0]
 ## The first wave it counts in: before it nobody has the bricks for it.
-const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 6, 1, 1, 6, 1, 1, 1, 1, 1]
+const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1]
+## Promises about the toys, whatever the maze looks like.
+const ABOUT_TOYS: Array[int] = [Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.THREE_KINDS]
+## Deeds up to 0.23.0 whose place another one took. Who did the old one has done the new one.
+const _BEFORE: Dictionary[String, int] = {
+	"open_middle": Deed.HANDFUL,
+	"all_pipe": Deed.HALF_WOUND,
+	"wet_strip": Deed.TWO_EACH,
+	"beam": Deed.THREE_KINDS,
+}
 ## Cells that stay free of bricks.
 const _AREAS: Dictionary[int, Array] = {
-	Deed.OPEN_MIDDLE: [Rect2i(3, 5, 5, 5)],
 	Deed.PANTRY: [Rect2i(7, 0, 4, 15)],
 	Deed.CLEAN_EDGE:
 	[Rect2i(0, 0, 2, 15), Rect2i(9, 0, 2, 15), Rect2i(0, 0, 11, 1), Rect2i(0, 14, 11, 1)],
-	Deed.WET_STRIP: [Rect2i(0, 5, 11, 4)],
 	Deed.TUB: [Rect2i(0, 0, 4, 12)],
-	Deed.BEAM: [Rect2i(0, 3, 11, 3)],
 	Deed.HALF: [Rect2i(0, 9, 11, 6)],
 	Deed.TERRACE: [Rect2i(0, 10, 11, 5)],
 	Deed.PATCH: [Rect2i(7, 3, 4, 9)],
@@ -71,6 +76,11 @@ static func deed_of(id: String) -> int:
 	return IDS.find(id)
 
 
+## A deed out of the list of the ones that are done, which may be from before 0.24.0.
+static func done_of(id: String) -> int:
+	return _BEFORE.get(id, deed_of(id))
+
+
 static func room_of(deed: int) -> int:
 	@warning_ignore("integer_division")
 	return deed / PER_ROOM
@@ -84,12 +94,12 @@ static func of_room(room: int) -> Array[int]:
 
 ## Does the promise hold with this count?
 static func holds(deed: int, count: int) -> bool:
-	return count >= LIMIT[deed] if AT_LEAST.has(deed) else count <= LIMIT[deed]
+	return count <= LIMIT[deed]
 
 
 ## How far a count is away from the promise, 0 when it holds.
 static func miss(deed: int, count: int) -> int:
-	return maxi(LIMIT[deed] - count if AT_LEAST.has(deed) else count - LIMIT[deed], 0)
+	return maxi(count - LIMIT[deed], 0)
 
 
 ## Is the promise that some cells stay free of bricks?

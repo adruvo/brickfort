@@ -10,6 +10,8 @@ var bricks: int = 0
 ## Moving day: where a brick counts (middles of the rings) and how many may still be won.
 var rings: PackedVector2Array = PackedVector2Array()
 var ring_bricks: int = 0
+## Toys (ToyCatalog.Toy) that bounce off a bottle cap.
+var known: Array[int] = []
 ## Until this tick the bugs on the rug dance to a music box.
 var dance_until: int = 0
 
@@ -67,6 +69,24 @@ func give(enemies: TdEnemies, grid: TdGrid, slot: int, order: int) -> void:
 			enemies.pace[slot] *= LuggageCatalog.BALLOON_SPEED
 			enemies.progress[slot] = grid.way_left(-1, enemies.x[slot], enemies.y[slot])
 		return
+
+
+## Does the thing on its back take this hit? A balloon always does, and bursts. A bottle cap only
+## holds against the toys the bugs know: any other hit knocks it off and goes through.
+func stops(enemies: TdEnemies, grid: TdGrid, events: TdEvents, slot: int) -> bool:
+	if carry[slot] == LuggageCatalog.Item.BALLOON:
+		burst(enemies, grid, events, slot)
+		return true
+	if carry[slot] != LuggageCatalog.Item.CAP:
+		return false
+	var row: int = enemies.stats.source
+	if row >= 0 and known.has(enemies.stats.toy[row]):
+		return true
+	carry[slot] = LuggageCatalog.Item.NONE
+	events.push(
+		TdEvents.Kind.UNPACKED, float(LuggageCatalog.Item.CAP), enemies.x[slot], enemies.y[slot]
+	)
+	return false
 
 
 ## The balloon bursts: the bug falls onto the closest open floor and is dizzy for a moment.

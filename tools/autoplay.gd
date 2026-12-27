@@ -8,9 +8,8 @@ extends PlaytestRoad
 ##
 ## Every scenario with "-sk" at the end walks in Slovak, with "-still" in reduced motion.
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
-## play:  smoke, then resume from the save, lose a run, spend stars on the toy shelf and
-##        win a whole run with the bot building at 8x speed, then the other rooms, the daily,
-##        the endless and the weekly run, the puzzle boxes and the achievements.
+## play:  smoke, then resume from the save, lose a run, spend stars on the shelf, win a run with
+##        the bot at 8x speed, then the other rooms, every mode, the boxes and the achievements.
 ## demo:  the free version from the first start to the point where only the full game is left.
 ## first: the first quarter of an hour on a fresh save, played like a beginner.
 ## late:  the last wave of every room, to judge how readable a full rug is.
@@ -24,9 +23,8 @@ extends PlaytestRoad
 ## road:  a toy after a run, the goals of the menu, deeds, the short night (PlaytestRoad).
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
-## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
-##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
-## kit, together, together_POT, filmtogether, reeltogether: see PlaytestTogether.
+## moments: frame sequences of an upgrade, a boss arriving and falling, the paper scraps.
+## kit, together, together_POT, filmtogether, reeltogether: PlaytestTogether. grey: PlaytestGrey.
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -119,6 +117,8 @@ func _ready() -> void:
 		await _maze_runs(argument.trim_prefix("mazeruns").trim_prefix("-"))
 	elif argument.begins_with("maze"):
 		await _maze(argument.trim_prefix("maze"))
+	elif argument == "grey":
+		await _grey()
 	elif argument == "road":
 		await _road()
 	elif argument == "story":

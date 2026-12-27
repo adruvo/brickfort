@@ -270,3 +270,16 @@ func test_a_short_night_survives_the_save_file() -> void:
 	var back: NightPlan = NightRun.plan_of(TdSim.from_dict(parsed))
 	assert_bool(back.is_short()).is_true()
 	assert_array(back.route).is_equal(NightRun.plan_of(sim).route)
+
+
+func test_after_a_run_that_brought_nothing_a_box_comes_before_the_next_one() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	MetaProgress.record_run(data, 20, true, 20, 100, RoomCatalog.Room.BEDROOM, 0)
+	MetaProgress.record_run(data, 12, false, 0, 100, RoomCatalog.Room.KITCHEN, 0)
+	while ToyGifts.waiting(data, true) > 0:
+		ToyGifts.take(data, ToyGifts.offer(data, true)[0], true)
+	assert_int(NextStep.of(data, true).puzzle).is_equal(-1)
+	data["dry"] = 1
+	assert_int(NextStep.of(data, true).puzzle).is_greater_equal(0)
+	Road.rest(data)
+	assert_int(NextStep.of(data, true).puzzle).is_equal(-1)

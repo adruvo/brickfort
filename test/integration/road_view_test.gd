@@ -90,15 +90,17 @@ func test_a_deed_is_picked_and_put_back() -> void:
 
 func test_a_run_with_a_promise_shows_it_and_warns_once() -> void:
 	MetaProgress.record_run(Save.data, 20, true, 5, 10, BEDROOM, 0)
-	RunRequest.deed = DeedCatalog.Deed.OPEN_MIDDLE
+	MetaProgress.record_run(Save.data, 20, true, 5, 10, RoomCatalog.Room.KITCHEN, 0)
+	RunRequest.room = RoomCatalog.Room.KITCHEN
+	RunRequest.deed = DeedCatalog.Deed.PANTRY
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)
 	var game: Game = runner.scene()
 	assert_bool(game.deed.badge.visible).is_true()
 	assert_object(game.room.find_child("DeedPlaces", true, false)).is_not_null()
-	assert_str(DeedPlay.words(game.sim, tr)).contains(tr("DEED_OPEN_MIDDLE"))
+	assert_str(DeedPlay.words(game.sim, tr)).contains(tr("DEED_PANTRY"))
 	assert_bool(game.deed.warns()).is_false()
-	game.sim.grid.place([Vector2i(5, 7)], 0, -1, 0)
+	game.sim.grid.place([Vector2i(8, 3)], 0, -1, 0)
 	assert_bool(game.deed.warns()).is_true()
 	assert_bool(game.deed.warns()).is_false()
 

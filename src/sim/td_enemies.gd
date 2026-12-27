@@ -327,8 +327,7 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 		return false
 	var open: bool = mods.has(StickerCatalog.Sticker.CAN_OPENER) or paint.eats_armor(self, slot)
 	hit_tick[slot] = tick
-	if loads.carry[slot] == LuggageCatalog.Item.BALLOON:
-		loads.burst(self, _grid, _events, slot)
+	if loads.carry[slot] != 0 and loads.stops(self, _grid, _events, slot):
 		return false
 	if shell[slot] > 0 and not open:
 		shell[slot] -= 1
@@ -351,7 +350,7 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 
 ## The frog: gone in one gulp, whatever health is left.
 func swallow(slot: int) -> void:
-	if not is_alive(slot):
+	if not is_alive(slot) or loads.stops(self, _grid, _events, slot):
 		return
 	hit_tick[slot] = tick
 	stats.count_damage(hp[slot])

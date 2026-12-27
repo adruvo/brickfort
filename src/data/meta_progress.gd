@@ -74,7 +74,7 @@ static func room_rung(data: Dictionary, room: int) -> int:
 static func deeds_done(data: Dictionary, room: int) -> Array[int]:
 	var deeds: Array[int] = []
 	for raw: Variant in SimJson.array_of(_room(data, room).get("deeds")):
-		var deed: int = DeedCatalog.deed_of(str(raw))
+		var deed: int = DeedCatalog.done_of(str(raw))
 		if DeedCatalog.is_valid(deed) and not deeds.has(deed) and DeedCatalog.room_of(deed) == room:
 			deeds.append(deed)
 	return deeds

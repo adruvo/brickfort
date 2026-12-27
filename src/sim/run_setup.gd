@@ -14,6 +14,8 @@ var cards: bool = false
 var knows_room: bool = false
 ## Six toys have to be chosen before the first wave (TdKit).
 var picks_kit: bool = false
+## Owned toys that stayed on the shelf when the kit was chosen.
+var shelf: Array[int] = []
 ## KeepsakeCatalog.Keepsake taken along, NONE for none.
 var keepsake: int = KeepsakeCatalog.NONE
 
@@ -51,6 +53,7 @@ func to_dict() -> Dictionary:
 		"cards": cards,
 		"knows_room": knows_room,
 		"picks_kit": picks_kit,
+		"shelf": shelf,
 		"keepsake": KeepsakeCatalog.IDS[keepsake] if KeepsakeCatalog.is_valid(keepsake) else "",
 	}
 
@@ -65,6 +68,7 @@ static func from_dict(data: Dictionary) -> RunSetup:
 	setup.stickers = SimJson.int_list(data.get("stickers"), 0, StickerCatalog.COUNT - 1)
 	setup.cards = is_same(data.get("cards"), true)
 	setup.picks_kit = is_same(data.get("picks_kit"), true)
+	setup.shelf = SimJson.int_list(data.get("shelf"), 0, ToyCatalog.COUNT - 1)
 	setup.knows_room = is_same(data.get("knows_room"), true)
 	setup.keepsake = KeepsakeCatalog.index_of(str(data.get("keepsake", "")))
 	if setup.shapes.is_empty():

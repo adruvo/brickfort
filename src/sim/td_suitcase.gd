@@ -52,10 +52,15 @@ func load_list(list: Array) -> void:
 
 
 func _put_in(tower: TdTower, level: int) -> void:
+	toys.append(copy_of(tower, level))
+
+
+## The toy as it comes along: everything it learned, and nothing that was paid for it.
+static func copy_of(tower: TdTower, level: int) -> TdTower:
 	var packed: TdTower = TdTower.new()
 	packed.toy = tower.toy
 	packed.level = level
 	packed.packed = level
 	packed.branch = tower.branch
 	packed.age = tower.age
-	toys.append(packed)
+	return packed

@@ -896,14 +896,13 @@ RESULT_KEEPSAKE,Found: {thing},Nájdené: {thing}
 HUD_KIND_FULL,Two of a kind is all the marble allows.,Guľôčka dovolí len dve hračky z druhu.
 NIGHT_TITLE,The long night,Dlhá noc
 NIGHT_LINE,"{rooms} rooms, {waves} waves each","{rooms} miestností, v každej {waves} vĺn"
-NIGHT_TEXT,"All rooms in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. Lives and stickers go along. Every night you hold makes the next one harder.","Všetky miestnosti naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. Životy a nálepky idú s tebou. Po každej ubránenej noci je ďalšia ťažšia."
+NIGHT_TEXT,"All rooms in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. And the bugs tell each other which toy beat them. Every night you hold makes the next one harder.","Všetky miestnosti naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. A chrobáky si povedia, ktorá hračka ich porazila. Po každej ubránenej noci je ďalšia ťažšia."
 NIGHT_BEST,"Night {night} is next. Best try: {rooms}/{all} rooms.","Na rade je noc {night}. Najlepší pokus: {rooms}/{all}."
 NIGHT_LOCKED,Win the garden first,Najprv vyhraj v záhrade
 NIGHT_WHERE,"Night {night}, room {room}/{rooms}","Noc {night}, miestnosť {room}/{rooms}"
 NIGHT_PACK_TITLE,Pack the suitcase,Zbaľ kufor
 NIGHT_PACK_TEXT,"The bricks and the other toys stay here, and so do the coins.","Kocky a ostatné hračky ostávajú tu, mince tiež."
 NIGHT_PACK_COUNT,In the suitcase: {count}/{most},V kufri: {count}/{most}
-NIGHT_NEXT,Next: {room},Ďalej: {room}
 NIGHT_GO,Go on: {room},Pokračuj: {room}
 NIGHT_LATER,Save and go to the menu,Uložiť a ísť do menu
 RESULT_NIGHT_WON,Night {night} is over. The house is safe.,Noc {night} je za tebou. Dom je v bezpečí.
@@ -1029,22 +1028,22 @@ DEED_ISLANDS,Islands,Ostrovy
 DEED_ISLANDS_TEXT,No brick touches another one.,Žiadna kocka sa nedotýka inej.
 DEED_DRY_FEET,Belts at rest,Pásy oddychujú
 DEED_DRY_FEET_TEXT,From wave 6 on no way touches a belt.,Od vlny 6 sa žiadna cesta nedotkne pásu.
-DEED_ALL_PIPE,Through the pipe,Všetci potrubím
-DEED_ALL_PIPE_TEXT,From wave 6 on both ways go through the pipe.,Od vlny 6 vedú obe cesty potrubím.
-DEED_OPEN_MIDDLE,Room to play,Miesto na hranie
-DEED_OPEN_MIDDLE_TEXT,The marked middle of the rug stays free of bricks.,Označený stred koberca ostane bez kociek.
+DEED_HALF_WOUND,Half wound,Natiahnuté len napoly
+DEED_HALF_WOUND_TEXT,No toy gets its second upgrade.,Žiadna hračka nedostane druhé vylepšenie.
+DEED_HANDFUL,A handful,Len hŕstka
+DEED_HANDFUL_TEXT,Never more than 12 toys stand on the bricks.,Na kockách nestojí nikdy viac ako 12 hračiek.
 DEED_PANTRY,The pantry door,Dvere do komory
 DEED_PANTRY_TEXT,The marked side in front of the pantry stays free of bricks.,Označená strana pred komorou ostane bez kociek.
 DEED_CLEAN_EDGE,Swept corners,Pozametané kúty
 DEED_CLEAN_EDGE_TEXT,The marked edge of the rug stays free of bricks.,Označený okraj koberca ostane bez kociek.
-DEED_WET_STRIP,Wet floor,Mokrá podlaha
-DEED_WET_STRIP_TEXT,The marked strip across the middle stays free of bricks.,Označený pás naprieč stredom ostane bez kociek.
+DEED_TWO_EACH,In twos,Po dvoch
+DEED_TWO_EACH_TEXT,No more than two toys of a kind.,Z každej hračky najviac dve.
 DEED_TUB,Beside the tub,Vedľa vane
 DEED_TUB_TEXT,The marked side beside the tub stays free of bricks.,Označená strana vedľa vane ostane bez kociek.
 DEED_SCALES,The scales,Váhy
 DEED_SCALES_TEXT,"From wave 6 on both ways are equally long, give or take 3 steps.","Od vlny 6 sú obe cesty rovnako dlhé, najviac o 3 kroky inak."
-DEED_BEAM,Mind your head,Pozor na hlavu
-DEED_BEAM_TEXT,The marked strip under the beam stays free of bricks.,Označený pás pod trámom ostane bez kociek.
+DEED_THREE_KINDS,Three old friends,Traja starí známi
+DEED_THREE_KINDS_TEXT,Only 3 kinds of toys stand on the bricks.,Na kockách stoja len 3 druhy hračiek.
 DEED_HALF,Under the skylight,Pod strešným oknom
 DEED_HALF_TEXT,The marked end of the attic stays free of bricks.,Označený koniec povaly ostane bez kociek.
 DEED_PARKING,No parking,Zákaz státia
@@ -1064,7 +1063,7 @@ NEXT_GIFT,A toy is waiting for you.,Čaká na teba hračka.
 NEXT_DEED,"{room}, a promise: {rule}","{room}, sľub: {rule}"
 NEXT_SHORT_NIGHT,"Three rooms in one night, with two toys in a suitcase.","Tri miestnosti za jednu noc, s dvomi hračkami v kufri."
 NIGHT_SHORT,A short night,Krátka noc
-NIGHT_SHORT_TEXT,"Bedroom, kitchen and bathroom in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. Lives and stickers go along.","Detská izba, kuchyňa a kúpeľňa naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. Životy a nálepky idú s tebou."
+NIGHT_SHORT_TEXT,"Bedroom, kitchen and bathroom in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. And the bugs tell each other which toy beat them.","Detská izba, kuchyňa a kúpeľňa naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. A chrobáky si povedia, ktorá hračka ich porazila."
 NIGHT_SHORT_BEST,Best try: {rooms}/{all} rooms.,Najlepší pokus: {rooms}/{all}.
 NIGHT_SHORT_WHERE,"Short night, room {room}/{rooms}","Krátka noc, miestnosť {room}/{rooms}"
 RESULT_SHORT_WON,The short night is over. The house is safe.,Krátka noc je za tebou. Dom je v bezpečí.
@@ -1108,3 +1107,23 @@ KIT_FLAW_HURT,"Too few of them hurt a bug.","Primálo z nich chrobákom ublíži
 KIT_FLAW_CHEAP,"The first waves need a cheap toy.","Prvé vlny chcú lacnú hračku."
 SHELF_PAIRS,Toys together,Hračky spolu
 SHELF_PAIR_UNKNOWN,Two toys do something together. Which ones?,Dve hračky spolu niečo dokážu. Ktoré?
+LOAD_CAP,Bottle cap,Vrchnák
+LOAD_CAP_TEXT,"The toys they know bounce off a bottle cap. Any other toy knocks it off, and so does your finger.","Hračky, ktoré poznajú, sa od vrchnáka odrazia. Každá iná ho zhodí a tvoj prst tiež."
+NIGHT_STAIRS_TITLE,On the stairs,Na schodoch
+NIGHT_STAIRS_KNOWN,"They know it now: {toys}. In the next room some bring a bottle cap, and this toy bounces off it. Any other toy knocks the cap off, and so does your finger.","Toto už poznajú: {toys}. V ďalšej miestnosti majú niektoré vrchnák a táto hračka sa od neho odrazí. Každá iná ho zhodí a tvoj prst tiež."
+NIGHT_STAIRS_DOOR,"Two doors. The room you leave comes later, and the last one has its boss.","Dvoje dverí. Miestnosť, ktorú necháš, príde neskôr, a posledná má bossa."
+NIGHT_STAIRS_ONE,One door.,Jedny dvere.
+NIGHT_STAIRS_THING,Two things lie here. One goes along.,Ležia tu dve veci. Jedna ide s tebou.
+NIGHT_STAIRS_GO,Pack the suitcase,Zbaliť kufor
+STAIRS_TOWER,A brick with its toys,Kocka aj s hračkami
+STAIRS_TOWER_TEXT,"Your best brick comes whole, with {toy} on it. It is the first one you lay.","Tvoja najlepšia kocka príde celá, stojí na nej: {toy}. Položíš ju ako prvú."
+STAIRS_DOOR,Shut the door,Zavrieť za sebou
+STAIRS_DOOR_TEXT,Nobody in the next room heard anything. No bottle caps there.,V ďalšej miestnosti nikto nič nepočul. Nebudú tam vrchnáky.
+STAIRS_CRACKERS,A string of firecrackers,Šnúra petárd
+STAIRS_CRACKERS_TEXT,"In every wave of the next room {count} bugs take one. Stop them in the middle of the crowd.","V každej vlne ďalšej miestnosti si ju vezmú {count} chrobáky. Zastav ich uprostred davu."
+STAIRS_JAM,A shelf of jam,Polica s lekvárom
+STAIRS_JAM_TEXT,"In every wave of the next room {count} bugs carry a jar. Where it breaks, everybody gets stuck.","V každej vlne ďalšej miestnosti nesú {count} chrobáky pohár. Kde sa rozbije, tam sa všetci lepia."
+STAIRS_MUSIC,Two music boxes,Dve hracie skrinky
+STAIRS_MUSIC_TEXT,In every wave of the next room {count} bugs carry one. Beat them and everybody dances.,V každej vlne ďalšej miestnosti ich nesú {count} chrobáky. Poraz ich a všetci tancujú.
+STAIRS_SHELF,{toy},{toy}
+STAIRS_SHELF_TEXT,It was not in your kit. It stays with you for the rest of the night.,Nemáš ju vo výbave. Ostane s tebou do konca noci.

@@ -18,6 +18,9 @@ static func unpack(fx: FxLayer, item: int, at: Vector2, coins: int) -> void:
 		LuggageCatalog.Item.FIRECRACKER:
 			fx.hit(low, 1.0, Color("d4a64b"), FxLayer.Hit.STAR, 0.26)
 			fx.scraps(low, RoomMoments.SCRAPS, 18, 4.2)
+		LuggageCatalog.Item.CAP:
+			fx.hit(low, 0.6, LuggageModels.CAP, FxLayer.Hit.STAR, 0.2)
+			fx.burst(low, LuggageModels.CAP, 5, 3.4, 1.2)
 		LuggageCatalog.Item.JAM:
 			fx.hit(low, 0.8, LuggageModels.JAM, FxLayer.Hit.SPLAT, 0.3)
 		LuggageCatalog.Item.BRICK:

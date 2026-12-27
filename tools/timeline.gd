@@ -74,7 +74,7 @@ func _news(sim: TdSim, met: Dictionary[String, bool]) -> PackedStringArray:
 	var now: PackedStringArray = PackedStringArray()
 	for kind: Vector2i in sim.plan.summary(sim.wave):
 		now.append("bug " + EnemyCatalog.IDS[kind.x])
-	for thing: Vector2i in LuggageCatalog.of_plan(sim.plan, sim.wave):
+	for thing: Vector2i in sim.plan.luggage(sim.wave):
 		now.append("load " + LuggageCatalog.IDS[thing.x])
 	var played: WaveCard = sim.plan.evening.card(sim.wave)
 	if played != null and played.card != CardCatalog.Card.CROWD:
