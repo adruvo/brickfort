@@ -21,7 +21,6 @@ var _inventory: Dictionary[int, int] = {}
 var _owned_dlc: Dictionary[int, bool] = {}
 var _catalog: Array[StoreItem] = []
 var _rich_presence: Dictionary[String, String] = {}
-var _lobby: LocalLobby = LocalLobby.new()
 
 
 ## Empty path keeps everything in memory only.
@@ -199,10 +198,6 @@ func clear_rich_presence() -> void:
 ## What set_rich_presence stored, for tests and debug views.
 func rich_presence() -> Dictionary[String, String]:
 	return _rich_presence.duplicate()
-
-
-func lobby() -> PlatformLobby:
-	return _lobby
 
 
 func refresh_inventory() -> void:
