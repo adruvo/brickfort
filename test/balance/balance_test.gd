@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## difficulty ladder really bites, and the economy and run length stay in bounds.
 
 const RUNS: int = 8
-const LENGTH_RUNS: int = 4
+const LENGTH_RUNS: int = 8
+const LENGTH_WINS: int = 5
 ## Wins of few runs jump around; the ladder gets more of them, on several threads, and the steps
 ## that few win twice as many.
 const LADDER_RUNS: int = 16
@@ -11,12 +12,16 @@ const HIGH_RUNS: int = 32
 const THREADS: int = 4
 
 var _sums: Array[Vector3i] = []
+var _minutes: Array[float] = []
+var _coins: Array[int] = []
 
 
 ## Plays careful runs with everything unlocked. x: wins, y: cleared waves, z: lives left.
 func _play(room: int, rung: int, runs: int) -> Vector3i:
 	_sums.clear()
 	_sums.resize(runs)
+	_minutes.resize(runs)
+	_coins.resize(runs)
 	var group: int = WorkerThreadPool.add_group_task(_run.bind(room, rung), runs, THREADS)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 	var sum: Vector3i = Vector3i.ZERO
@@ -30,23 +35,29 @@ func _run(index: int, room: int, rung: int) -> void:
 	TdBot.new(77 + index, TdBot.Style.MAZER).run(sim)
 	var won: int = 1 if sim.phase == TdSim.Phase.WON else 0
 	_sums[index] = Vector3i(won, sim.waves_cleared, sim.lives)
+	_minutes[index] = float(sim.ticks) / 1800.0
+	_coins[index] = sim.coins_earned
 
 
-func test_normal_run_length_and_economy() -> void:
-	for room: int in RoomCatalog.COUNT:
-		var won: int = 0
-		var minutes: float = 0.0
-		for index: int in LENGTH_RUNS:
-			var sim: TdSim = TdSim.new(1000 + index, RunSetup.everything(), room)
-			TdBot.new(77 + index, TdBot.Style.MAZER).run(sim)
-			if sim.phase == TdSim.Phase.WON:
-				won += 1
-				minutes += float(sim.ticks) / 1800.0
-				assert_int(sim.coins_earned).is_between(3500, 9000)
-		assert_int(won).is_greater(0)
-		# Fighting time of the won runs (build time comes on top), on average: 10 to 22 minutes.
-		# One run alone may take 8: its cards decide.
-		assert_float(minutes / float(maxi(won, 1))).is_between(10.0, 22.0)
+## A run is one evening's sitting. Shorter than ten minutes of fighting and the six stickers of a
+## run never come to work, longer than 22 (with building about 35) and nobody starts a second one.
+## That holds for every single run that is won, not for the average.
+func test_every_won_run_lasts_one_sitting_and_pays_its_way(
+	room: int, _test_parameters: Array = [[0], [1], [2], [3], [4]]
+) -> void:
+	var won: int = _play(room, 0, LENGTH_RUNS).x
+	# A careful player wins most of them: a length that only one run in eight has proves nothing.
+	assert_int(won).is_greater_equal(LENGTH_WINS)
+	for index: int in LENGTH_RUNS:
+		if _sums[index].x == 0:
+			continue
+		var words: String = "%s, seed %d" % [RoomCatalog.IDS[room], 1000 + index]
+		(
+			assert_float(_minutes[index])
+			. override_failure_message("%s: %.1f minutes" % [words, _minutes[index]])
+			. is_between(10.0, 22.0)
+		)
+		assert_int(_coins[index]).is_between(3500, 9000)
 
 
 func test_every_band_of_the_ladder_is_harder_than_the_one_before(

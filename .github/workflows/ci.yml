@@ -116,7 +116,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: No folder of tests is left out
-        run: test "$(ls test | sort | xargs)" = "balance integration unit"
+        run: test "$(ls test | sort | xargs)" = "balance fixtures integration unit"
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
