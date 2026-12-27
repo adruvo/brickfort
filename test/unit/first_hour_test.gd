@@ -153,4 +153,4 @@ func test_next_unlock_is_the_cheapest_one_left() -> void:
 	assert_str(MetaProgress.next_unlock(data, false)).is_equal("stud_coin")
 	data["unlocked"] = ["stud_coin", "toy_robot", "stud_slow", "stickers_a"]
 	assert_str(MetaProgress.next_unlock(data, false)).is_empty()
-	assert_str(MetaProgress.next_unlock(data, true)).is_equal("toy_top")
+	assert_str(MetaProgress.next_unlock(data, true)).is_equal("bricks_fancy")

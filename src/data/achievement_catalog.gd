@@ -18,6 +18,7 @@ enum Source {
 	PUZZLES_CLEAN,
 	GOLDEN,
 	ENDLESS_ALL_ROOMS,
+	DEEDS,
 }
 
 ## id, api name on the platform, what is counted, its argument and the goal.
@@ -65,6 +66,8 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "night_1", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 5},
 	{"id": "night_3", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 15},
 	{"id": "night_7", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 35},
+	{"id": "deed_1", "from": Source.DEEDS, "arg": "", "goal": 1},
+	{"id": "deed_all", "from": Source.DEEDS, "arg": "", "goal": DeedCatalog.COUNT},
 ]
 ## A win with this many toys or fewer counts as "few".
 const FEW_TOYS: int = 12
@@ -134,6 +137,11 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.endless_best_wave(data)
 		Source.PUZZLES:
 			return MetaProgress.puzzles_solved(data).size()
+		Source.DEEDS:
+			var deeds: int = 0
+			for room: int in RoomCatalog.COUNT:
+				deeds += MetaProgress.deeds_done(data, room).size()
+			return deeds
 		Source.GOLDEN:
 			return MetaProgress.golden_rooms(data)
 		Source.ENDLESS_ALL_ROOMS:

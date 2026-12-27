@@ -69,7 +69,7 @@ func next_index() -> int:
 	var solved: Array = MetaProgress.puzzles_solved(Save.data)
 	var full_game: bool = Platform.entitlements.is_full_game()
 	var after: int = _index + 1
-	if PuzzleCatalog.is_open(after, solved, full_game):
+	if Road.box_open(Save.data, after, full_game):
 		if not solved.has(PuzzleCatalog.ids()[after]):
 			return after
 	return PuzzleCatalog.next_open(solved, full_game)

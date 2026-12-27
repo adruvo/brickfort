@@ -153,6 +153,7 @@ func test_a_keepsake_is_taken_along_from_the_room_select() -> void:
 	assert_bool(rooms.keepsakes().visible).is_false()
 	rooms.free()
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["profile"]["wins"] = Road.KEEPSAKE_WINS
 	rooms = RoomSelectScreen.new()
 	get_tree().root.add_child(rooms)
 	await await_idle_frame()

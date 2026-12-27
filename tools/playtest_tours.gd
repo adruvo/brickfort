@@ -28,6 +28,7 @@ func _first() -> void:
 	await _shot("first_screen_later")
 	await _beginner_run("run1", 99)
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("run1_results")
 	var results: ResultsScreen = _game().results()
 	var small: Control = _find("Shelf")
@@ -220,6 +221,7 @@ func _demo() -> void:
 	await _bot_run(game, DEMO_BOT_SEED, "demo")
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the demo")
 	await _wait(3.0)
+	await _take_gift()
 	_expect_node("UpsellScreen")
 	await _shot("demo_win_upsell")
 	await _key(KEY_ESCAPE)
@@ -411,6 +413,7 @@ func _release_demo_end() -> void:
 	game.time_boost = 4
 	await _until(func() -> bool: return game.results() != null, 120.0)
 	await _wait(3.0)
+	await _take_gift()
 	if game.sim.phase == TdSim.Phase.WON:
 		_expect_node("UpsellScreen")
 	await _shot("demo_end")

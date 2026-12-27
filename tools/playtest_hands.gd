@@ -386,6 +386,7 @@ func _pad_walk() -> void:
 	await _until(func() -> bool: return game.results() != null, 400.0)
 	game.time_boost = 1
 	await _wait(3.0)
+	await _take_gift(true)
 	_focus_kept("results")
 	await _shot("pad_results")
 	for step: int in 3:

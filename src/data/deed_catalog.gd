@@ -1,0 +1,132 @@
+class_name DeedCatalog
+extends RefCounted
+## The deeds: three promises about the maze for every room, chosen before a run in a room that was
+## won (docs/road.md). Each asks for another maze than the usual one. The ids are save format.
+
+enum Deed {
+	SHORT_WAY,
+	OPEN_MIDDLE,
+	ISLANDS,
+	DRY_FEET,
+	PANTRY,
+	CLEAN_EDGE,
+	ALL_PIPE,
+	WET_STRIP,
+	TUB,
+	SCALES,
+	BEAM,
+	HALF,
+	PARKING,
+	TERRACE,
+	PATCH,
+}
+
+const COUNT: int = 15
+const NONE: int = -1
+const PER_ROOM: int = 3
+const IDS: PackedStringArray = [
+	"short_way",
+	"open_middle",
+	"islands",
+	"dry_feet",
+	"pantry",
+	"clean_edge",
+	"all_pipe",
+	"wet_strip",
+	"tub",
+	"scales",
+	"beam",
+	"half",
+	"parking",
+	"terrace",
+	"patch",
+]
+## The number of the promise, and whether it is the least or the most.
+const LIMIT: PackedInt32Array = [30, 0, 0, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 0]
+const AT_LEAST: Array[int] = [Deed.ALL_PIPE]
+## The first wave it counts in: before it nobody has the bricks for it.
+const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 6, 1, 1, 6, 1, 1, 1, 1, 1]
+## Cells that stay free of bricks.
+const _AREAS: Dictionary[int, Array] = {
+	Deed.OPEN_MIDDLE: [Rect2i(3, 5, 5, 5)],
+	Deed.PANTRY: [Rect2i(7, 0, 4, 15)],
+	Deed.CLEAN_EDGE:
+	[Rect2i(0, 0, 2, 15), Rect2i(9, 0, 2, 15), Rect2i(0, 0, 11, 1), Rect2i(0, 14, 11, 1)],
+	Deed.WET_STRIP: [Rect2i(0, 5, 11, 4)],
+	Deed.TUB: [Rect2i(0, 0, 4, 12)],
+	Deed.BEAM: [Rect2i(0, 3, 11, 3)],
+	Deed.HALF: [Rect2i(0, 9, 11, 6)],
+	Deed.TERRACE: [Rect2i(0, 10, 11, 5)],
+	Deed.PATCH: [Rect2i(7, 3, 4, 9)],
+}
+## No brick lies so many cells or less beside a place of the wagon.
+const PARKING_FAR: int = 2
+
+
+static func is_valid(deed: int) -> bool:
+	return deed >= 0 and deed < COUNT
+
+
+static func deed_of(id: String) -> int:
+	return IDS.find(id)
+
+
+static func room_of(deed: int) -> int:
+	@warning_ignore("integer_division")
+	return deed / PER_ROOM
+
+
+static func of_room(room: int) -> Array[int]:
+	var deeds: Array[int] = []
+	deeds.assign(range(room * PER_ROOM, (room + 1) * PER_ROOM))
+	return deeds
+
+
+## Does the promise hold with this count?
+static func holds(deed: int, count: int) -> bool:
+	return count >= LIMIT[deed] if AT_LEAST.has(deed) else count <= LIMIT[deed]
+
+
+## How far a count is away from the promise, 0 when it holds.
+static func miss(deed: int, count: int) -> int:
+	return maxi(LIMIT[deed] - count if AT_LEAST.has(deed) else count - LIMIT[deed], 0)
+
+
+## Is the promise that some cells stay free of bricks?
+static func has_area(deed: int) -> bool:
+	return _AREAS.has(deed) or deed == Deed.PARKING
+
+
+## Is a brick on this cell against the promise, whatever else lies there? stops: the places of the
+## wagon.
+static func bars_brick(deed: int, cell: Vector2i, stops: Array[Vector2i]) -> bool:
+	for area: Rect2i in _AREAS.get(deed, []):
+		if area.has_point(cell):
+			return true
+	if deed != Deed.PARKING:
+		return false
+	for stop: Vector2i in stops:
+		var off: Vector2i = (stop - cell).abs()
+		if maxi(off.x, off.y) <= PARKING_FAR:
+			return true
+	return false
+
+
+## The cells to mark with chalk, empty for a promise about the way.
+static func marks(deed: int, stops: Array[Vector2i]) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not is_valid(deed):
+		return cells
+	for index: int in TdGrid.SIZE:
+		var cell: Vector2i = TdGrid.cell_of(index)
+		if bars_brick(deed, cell, stops):
+			cells.append(cell)
+	return cells
+
+
+static func name_key(deed: int) -> String:
+	return "DEED_%s" % IDS[deed].to_upper() if is_valid(deed) else "DEED_NONE"
+
+
+static func text_key(deed: int) -> String:
+	return name_key(deed) + "_TEXT"

@@ -70,11 +70,43 @@ static func room_rung(data: Dictionary, room: int) -> int:
 	return SimJson.int_of(_room(data, room).get("rung"), -1)
 
 
-## Rooms won on a high step of the ladder: their windows in the house shine golden.
+## The deeds done in a room (DeedCatalog).
+static func deeds_done(data: Dictionary, room: int) -> Array[int]:
+	var deeds: Array[int] = []
+	for raw: Variant in SimJson.array_of(_room(data, room).get("deeds")):
+		var deed: int = DeedCatalog.deed_of(str(raw))
+		if DeedCatalog.is_valid(deed) and not deeds.has(deed) and DeedCatalog.room_of(deed) == room:
+			deeds.append(deed)
+	return deeds
+
+
+## The highest step won in any room, -1 without a win.
+static func best_rung(data: Dictionary) -> int:
+	var best: int = -1
+	for room: int in RoomCatalog.COUNT:
+		best = maxi(best, room_rung(data, room))
+	return best
+
+
+## Notes a deed. Returns false when it was done before.
+static func mark_deed(data: Dictionary, deed: int) -> bool:
+	if not DeedCatalog.is_valid(deed) or deeds_done(data, DeedCatalog.room_of(deed)).has(deed):
+		return false
+	_add_mark(data, DeedCatalog.room_of(deed), "deeds", DeedCatalog.IDS[deed])
+	return true
+
+
+## The window of a room shines golden for a high step of the ladder or for all of its deeds.
+static func is_golden(data: Dictionary, room: int) -> bool:
+	if room_rung(data, room) >= LadderCatalog.GOLD:
+		return true
+	return deeds_done(data, room).size() == DeedCatalog.PER_ROOM
+
+
 static func golden_rooms(data: Dictionary) -> int:
 	var total: int = 0
 	for room: int in RoomCatalog.COUNT:
-		total += 1 if room_rung(data, room) >= LadderCatalog.GOLD else 0
+		total += int(is_golden(data, room))
 	return total
 
 
@@ -107,18 +139,20 @@ static func stars_for_run(waves_cleared: int, won: bool, lives: int, rung: int =
 
 
 static func can_buy(data: Dictionary, id: String, full_game: bool) -> bool:
-	if not MetaCatalog.has_item(id) or is_unlocked(data, id):
+	if not MetaCatalog.has_item(id) or MetaCatalog.is_gift(id) or is_unlocked(data, id):
 		return false
 	if MetaCatalog.needs_full_game(id) and not full_game:
 		return false
 	return stars(data) >= MetaCatalog.cost(id)
 
 
-## The cheapest thing on the shelf this profile could still get, "" when it has them all.
+## The cheapest thing on the shelf this profile could still buy, "" when it has them all.
 static func next_unlock(data: Dictionary, full_game: bool) -> String:
 	var best: String = ""
 	for id: String in MetaCatalog.ids():
-		if is_unlocked(data, id) or (MetaCatalog.needs_full_game(id) and not full_game):
+		if is_unlocked(data, id) or MetaCatalog.is_gift(id):
+			continue
+		if MetaCatalog.needs_full_game(id) and not full_game:
 			continue
 		if best.is_empty() or MetaCatalog.cost(id) < MetaCatalog.cost(best):
 			best = id
@@ -129,10 +163,16 @@ static func buy(data: Dictionary, id: String, full_game: bool) -> bool:
 	if not can_buy(data, id, full_game):
 		return false
 	_set_profile(data, "stars", stars(data) - MetaCatalog.cost(id))
-	var list: Array = unlocked(data).duplicate()
-	list.append(id)
-	data["unlocked"] = list
+	unlock(data, id)
 	return true
+
+
+## Gives something without a price.
+static func unlock(data: Dictionary, id: String) -> void:
+	if MetaCatalog.has_item(id) and not is_unlocked(data, id):
+		var list: Array = unlocked(data).duplicate()
+		list.append(id)
+		data["unlocked"] = list
 
 
 ## Books a finished run. Returns the stars it earned.
@@ -152,15 +192,13 @@ static func record_run(
 	elif rung == 0:
 		losses += 1
 	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
-	var before: Dictionary = _room(data, room)
-	rooms[RoomCatalog.IDS[room]] = {
-		"best_wave": maxi(room_best_wave(data, room), waves_cleared),
-		"wins": room_wins(data, room) + (1 if won else 0),
-		# A daily run has no step (-1): it opens nothing on the ladder.
-		"rung": maxi(room_rung(data, room), rung if won else -1),
-		"losses": losses,
-		"keepsakes": SimJson.array_of(before.get("keepsakes")),
-	}
+	var fresh: Dictionary = _room(data, room).duplicate()
+	fresh["best_wave"] = maxi(room_best_wave(data, room), waves_cleared)
+	fresh["wins"] = room_wins(data, room) + (1 if won else 0)
+	# A daily run has no step (-1): it opens nothing on the ladder.
+	fresh["rung"] = maxi(room_rung(data, room), rung if won else -1)
+	fresh["losses"] = losses
+	rooms[RoomCatalog.IDS[room]] = fresh
 	data["rooms"] = rooms
 	SaveProfile.record_run(data, score, 0)
 	_set_profile(data, "stars", stars(data) + earned)
@@ -180,15 +218,8 @@ static func keepsake_mark(data: Dictionary, room: int, keepsake: int) -> bool:
 
 ## Notes a room that was won with a keepsake.
 static func mark_keepsake(data: Dictionary, room: int, keepsake: int) -> void:
-	if not KeepsakeCatalog.is_valid(keepsake) or keepsake_mark(data, room, keepsake):
-		return
-	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
-	var fresh: Dictionary = _room(data, room).duplicate()
-	var marks: Array = SimJson.array_of(fresh.get("keepsakes")).duplicate()
-	marks.append(KeepsakeCatalog.IDS[keepsake])
-	fresh["keepsakes"] = marks
-	rooms[RoomCatalog.IDS[room]] = fresh
-	data["rooms"] = rooms
+	if KeepsakeCatalog.is_valid(keepsake) and not keepsake_mark(data, room, keepsake):
+		_add_mark(data, room, "keepsakes", KeepsakeCatalog.IDS[keepsake])
 
 
 static func has_saved_run(data: Dictionary) -> bool:
@@ -271,12 +302,16 @@ static func record_endless_stars(data: Dictionary, waves: int, score: int) -> in
 	return waves
 
 
-## Books a long night and gives its stars. The record counts the rooms held in all nights.
+## Books a long night and gives its stars. The record counts the rooms held in all nights, the
+## short one has a record of its own.
 static func record_night(data: Dictionary, night: int, rooms: int, score: int) -> int:
 	SaveProfile.record_run(data, score, 0)
-	raise_record(data, NightCatalog.RECORD, (night - 1) * NightCatalog.ROOMS + rooms)
 	var earned: int = rooms * NightCatalog.STARS_ROOM
-	earned += NightCatalog.STARS_NIGHT if rooms == NightCatalog.ROOMS else 0
+	if night == NightCatalog.SHORT_NIGHT:
+		raise_record(data, NightCatalog.SHORT_RECORD, rooms)
+	else:
+		raise_record(data, NightCatalog.RECORD, (night - 1) * NightCatalog.ROOMS + rooms)
+		earned += NightCatalog.STARS_NIGHT if rooms == NightCatalog.ROOMS else 0
 	_set_profile(data, "stars", stars(data) + earned)
 	return earned
 
@@ -379,6 +414,16 @@ static func mark_hint(data: Dictionary, id: String) -> void:
 	var list: Array = SimJson.array_of(data.get("hints")).duplicate()
 	list.append(id)
 	data["hints"] = list
+
+
+static func _add_mark(data: Dictionary, room: int, list: String, id: String) -> void:
+	var rooms: Dictionary = SimJson.dict_of(data.get("rooms")).duplicate()
+	var fresh: Dictionary = _room(data, room).duplicate()
+	var marks: Array = SimJson.array_of(fresh.get(list)).duplicate()
+	marks.append(id)
+	fresh[list] = marks
+	rooms[RoomCatalog.IDS[room]] = fresh
+	data["rooms"] = rooms
 
 
 static func _set_record(data: Dictionary, id: String, value: int) -> void:

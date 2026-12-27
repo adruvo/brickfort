@@ -227,12 +227,16 @@ func _write_note() -> void:
 	_buy.text = ""
 	_buy.theme_type_variation = &""
 	_state.text = ""
-	if MetaProgress.is_unlocked(Save.data, id):
+	var owned: bool = MetaProgress.is_unlocked(Save.data, id)
+	if owned:
 		_buy.text = tr("SHELF_OWNED")
 		_buy.disabled = true
 	elif MetaCatalog.needs_full_game(id) and not full_game:
 		_buy.text = tr("SHELF_FULL_GAME")
 		_buy.disabled = false
+	elif MetaCatalog.is_gift(id):
+		_buy.disabled = true
+		_state.text = tr("SHELF_GIFT")
 	else:
 		_buy.disabled = not MetaProgress.can_buy(Save.data, id, full_game)
 		_buy.theme_type_variation = &"" if _buy.disabled else &"PrimaryButton"
@@ -240,6 +244,7 @@ func _write_note() -> void:
 		if _buy.disabled:
 			_state.text = tr("SHELF_MISSING").format({"count": MetaCatalog.cost(id) - stars})
 	_state.visible = not _state.text.is_empty()
+	_buy.visible = owned or not MetaCatalog.is_gift(id) or not _state.visible
 	_buy.focus_mode = Control.FOCUS_NONE if _buy.disabled else Control.FOCUS_ALL
 
 

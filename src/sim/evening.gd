@@ -36,6 +36,7 @@ var picks: Dictionary[int, int] = {}
 
 var _seed: int = 0
 var _leg: int = 0
+var _night: int = 1
 var _eases: bool = false
 var _dealt: Dictionary[int, WaveCard] = {}
 var _tables: Dictionary[int, Array] = {}
@@ -52,6 +53,7 @@ static func deal(plan: WavePlan, run_seed: int, knows_room: bool) -> Evening:
 		evening.mode = Mode.NIGHT
 		evening._seed = night.night_seed
 		evening._leg = night.leg
+		evening._night = night.night
 	elif plan.endless:
 		evening.mode = Mode.ENDLESS
 	else:
@@ -243,7 +245,7 @@ func _night_table() -> Array[WaveCard]:
 		if CardCatalog.GIFTS[special] != CardCatalog.GIFTS[first]:
 			second = special
 	cards.append(WaveCard.special(second, as_it_is, rng.range_int(0, 1)))
-	_give_gifts(cards, NightCatalog.FROM_WAVE[_leg] + NIGHT_CHOICE - 1, _leg % 2, rng)
+	_give_gifts(cards, NightCatalog.from_wave(_night, _leg) + NIGHT_CHOICE - 1, _leg % 2, rng)
 	return _in_order(cards)
 
 

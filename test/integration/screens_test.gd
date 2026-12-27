@@ -51,11 +51,13 @@ func test_shelf_marks_full_game_items_by_ownership() -> void:
 	var shelf: ShelfScreen = ShelfScreen.new()
 	_open(shelf)
 	await await_idle_frame()
-	var plane: Button = shelf.buy_button("toy_plane")
+	var sheet: Button = shelf.buy_button("stickers_b")
 	if Platform.entitlements.is_full_game():
-		assert_bool(plane.disabled).is_false()
+		assert_bool(sheet.disabled).is_false()
 	else:
-		assert_str(plane.text).is_equal("Full game")
+		assert_str(sheet.text).is_equal("Full game")
+	# Toys come after the runs and are never for sale.
+	assert_bool(shelf.buy_button("toy_plane").disabled).is_true()
 	shelf.close()
 
 
@@ -264,7 +266,7 @@ func test_achievements_page_lists_all_with_progress() -> void:
 	page.close()
 
 
-func test_room_select_offers_the_endless_run_after_a_win() -> void:
+func test_room_select_offers_the_endless_run_after_the_third_win() -> void:
 	Save.data["rooms"] = {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1}}
 	var rooms: RoomSelectScreen = RoomSelectScreen.new()
 	_open(rooms)
@@ -273,7 +275,11 @@ func test_room_select_offers_the_endless_run_after_a_win() -> void:
 	assert_bool(rooms.endless).is_false()
 	if not Platform.entitlements.is_full_game():
 		return
-	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 3, "rung": 0}}
+	Save.data["profile"]["wins"] = Road.LADDER_WINS - 1
+	rooms.endless_button().pressed.emit()
+	assert_bool(rooms.endless).is_false()
+	Save.data["profile"]["wins"] = Road.LADDER_WINS
 	rooms.endless_button().pressed.emit()
 	assert_bool(rooms.endless).is_true()
 	rooms.close()
@@ -382,6 +388,7 @@ func test_settings_on_a_phone_have_vibration_and_no_key_bindings() -> void:
 
 func test_room_select_shows_progress_and_starts_the_chosen_step() -> void:
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 3, "rung": 1}}
+	Save.data["profile"]["wins"] = 3
 	var screen: RoomSelectScreen = RoomSelectScreen.new()
 	_open(screen)
 	await await_idle_frame()

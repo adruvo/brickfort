@@ -31,12 +31,16 @@ static func night_line(plan: Dictionary, translate: Callable) -> String:
 	var night: Dictionary = SimJson.dict_of(plan.get("night"))
 	if night.is_empty():
 		return ""
+	var number: int = SimJson.int_of(night.get("number"))
 	var values: Dictionary[String, int] = {
-		"night": SimJson.int_of(night.get("number")),
+		"night": number,
 		"room": SimJson.int_of(night.get("leg")) + 1,
-		"rooms": NightCatalog.ROOMS,
+		"rooms": NightCatalog.rooms_of(number),
 	}
-	return _say(translate, "NIGHT_WHERE").format(values)
+	var key: String = "NIGHT_WHERE"
+	if number == NightCatalog.SHORT_NIGHT:
+		key = "NIGHT_SHORT_WHERE"
+	return _say(translate, key).format(values)
 
 
 ## What bends this run, one rule per line, with the place in a long night above.

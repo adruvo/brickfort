@@ -322,6 +322,7 @@ func floor_changed() -> void:
 func start_wave() -> bool:
 	if phase != Phase.BUILD or cards.is_choosing(self):
 		return false
+	TdDeed.judge(self)
 	_leave_bricks()
 	coins = maxi(coins - TdCards.fee(self), 0)
 	for tower: TdTower in combat.towers:

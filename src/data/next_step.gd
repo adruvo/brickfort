@@ -6,8 +6,6 @@ extends RefCounted
 
 enum Kind {
 	FIRST_RUN,
-	SHELF,
-	REACH_ROOM,
 	WIN_ROOM,
 	FIRST_PUZZLE,
 	CLIMB,
@@ -17,43 +15,67 @@ enum Kind {
 	FULL_GAME,
 	TRY_NIGHT,
 	BEAT_NIGHT,
+	DEED,
+	SHORT_NIGHT,
+	GIFT,
 }
 
 ## Climb this far before the menu points at the endless run.
 const ENDLESS_AFTER_RUNG: int = 1
+## After the ending a puzzle box comes between so many runs or after one that brought nothing, and
+## a long night after so many.
+const BOX_EVERY: int = 2
+const NIGHT_EVERY: int = 7
 
 var kind: Kind = Kind.FIRST_RUN
 var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
+## DeedCatalog.Deed, NONE for none.
+var deed: int = DeedCatalog.NONE
 ## Index of the puzzle box, -1 for none.
 var puzzle: int = -1
 var have: int = 0
 var need: int = 0
 
 
-## won: this very moment a run was won, so an open room without a win goes before a puzzle box.
-static func of(data: Dictionary, full_game: bool, won: bool = false) -> NextStep:
-	var bedroom: int = RoomCatalog.Room.BEDROOM
-	var best: int = MetaProgress.room_best_wave(data, bedroom)
-	var solved: Array = MetaProgress.puzzles_solved(data)
-	var open_puzzle: int = PuzzleCatalog.next_open(solved, full_game)
-	if best == 0:
+static func of(data: Dictionary, full_game: bool) -> NextStep:
+	if MetaProgress.best_wave(data) == 0:
 		return _make(Kind.FIRST_RUN)
-	if not affordable(data, full_game).is_empty():
-		return _make(Kind.SHELF)
-	if full_game and best < RoomCatalog.NEXT_ROOM_WAVE:
-		return _make(Kind.REACH_ROOM, bedroom, 0, best, RoomCatalog.NEXT_ROOM_WAVE)
-	if MetaProgress.room_wins(data, bedroom) == 0:
-		# Between two tries a small win: the first puzzle box.
-		if solved.is_empty() and open_puzzle >= 0 and MetaProgress.record(data, "runs") >= 3:
-			return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
-		return _make(Kind.WIN_ROOM, bedroom, 0, best, WaveTable.COUNT)
-	var next_room: NextStep = _next_room(data, full_game)
-	var second: bool = next_room != null and next_room.room == RoomCatalog.Room.KITCHEN
-	if solved.is_empty() and open_puzzle >= 0 and not second and not (won and next_room != null):
-		return _with_puzzle(_make(Kind.FIRST_PUZZLE), open_puzzle)
-	if next_room != null:
-		return next_room
+	if ToyGifts.waiting(data, full_game) > 0:
+		return _make(Kind.GIFT)
+	var step: NextStep = _on_the_road(data, full_game)
+	return step if step != null else _after_the_road(data, full_game)
+
+
+## The way to the ending: the newest room, the short night, and a deed for the next key. Nobody is
+## sent into the same room a third time in a row.
+static func _on_the_road(data: Dictionary, full_game: bool) -> NextStep:
+	var room: int = _new_room(data, full_game, true)
+	if room >= 0:
+		return _win(data, room)
+	var tired: int = _new_room(data, full_game, false)
+	if Road.next_door(data, full_game) < 0 and tired < 0:
+		return null
+	var nights: int = MetaProgress.record(data, NightCatalog.SHORT_RECORD)
+	var short: bool = Road.short_night_open(data, full_game) and nights < NightCatalog.SHORT
+	if short and Road.in_a_row(data, Road.NIGHT_PLACE) == 0:
+		return _make(Kind.SHORT_NIGHT, 0, 0, nights, NightCatalog.SHORT)
+	var deed: int = Road.next_deed(data, full_game)
+	if DeedCatalog.is_valid(deed):
+		return _with_deed(deed)
+	# Only one room is open and it was lost twice: something small in between.
+	var box: int = Road.fitting_box(data, full_game)
+	if tired >= 0 and box >= 0 and MetaProgress.puzzles_solved(data).is_empty():
+		return _with_puzzle(_make(Kind.FIRST_PUZZLE), box)
+	return _win(data, tired) if tired >= 0 else null
+
+
+## Every door is open and every room was won, or the free part ends here: nights, steps, deeds, the
+## endless run and the boxes take turns.
+static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
+	var box: int = Road.fitting_box(data, full_game)
+	if MetaProgress.puzzles_solved(data).is_empty() and box >= 0:
+		return _with_puzzle(_make(Kind.FIRST_PUZZLE), box)
 	var nights: bool = NightCatalog.is_open(data, full_game)
 	if nights and MetaProgress.record(data, NightCatalog.RECORD) == 0:
 		return _make(Kind.TRY_NIGHT)
@@ -61,17 +83,33 @@ static func of(data: Dictionary, full_game: bool, won: bool = false) -> NextStep
 	var tried: bool = MetaProgress.endless_best_wave(data) > 0
 	if full_game and not tried and (climb == null or climb.rung > ENDLESS_AFTER_RUNG):
 		return _make(Kind.TRY_ENDLESS, MetaProgress.last_choice(data).x)
+	var runs: int = MetaProgress.record(data, "runs")
+	var pause: bool = runs % BOX_EVERY == 0 or Road.dry(data) > 0
+	if box >= 0 and pause and not Road.is_rested(data):
+		return _with_puzzle(_make(Kind.PUZZLE), box)
+	if nights and runs % NIGHT_EVERY == 0 and Road.in_a_row(data, Road.NIGHT_PLACE) == 0:
+		return _make(Kind.BEAT_NIGHT, 0, 0, NightCatalog.held(data), NightCatalog.next(data))
+	var deed: int = Road.next_deed(data, full_game)
+	# After a lost climb a promise, after a broken one a climb.
+	var turn: int = Road.dry(data) + 1 if Road.dry(data) > 0 else runs
+	if DeedCatalog.is_valid(deed) and (climb == null or turn % 2 == 0):
+		return _with_deed(deed)
 	if climb != null:
 		return climb
-	if open_puzzle >= 0:
-		return _with_puzzle(_make(Kind.PUZZLE), open_puzzle)
+	if box >= 0:
+		return _with_puzzle(_make(Kind.PUZZLE), box)
 	if not full_game:
 		return _make(Kind.FULL_GAME)
 	# At the end the two goals without an end take turns.
-	if nights and MetaProgress.record(data, "runs") % 2 == 0:
+	if nights and runs % 2 == 0:
 		return _make(Kind.BEAT_NIGHT, 0, 0, NightCatalog.held(data), NightCatalog.next(data))
 	var goal: int = MetaProgress.endless_best_wave(data) + 1
 	return _make(Kind.BEAT_ENDLESS, MetaProgress.last_choice(data).x, 0, 0, goal)
+
+
+## The step into a puzzle box.
+static func box(index: int) -> NextStep:
+	return _with_puzzle(_make(Kind.PUZZLE), index)
 
 
 ## Things on the shelf this profile can pay for now.
@@ -85,15 +123,13 @@ static func affordable(data: Dictionary, full_game: bool) -> PackedStringArray:
 
 ## Is this step a normal run in the given room and on the given step of the ladder?
 func is_run_in(a_room: int, a_rung: int) -> bool:
-	var runs: Array[Kind] = [Kind.FIRST_RUN, Kind.REACH_ROOM, Kind.WIN_ROOM, Kind.CLIMB]
+	var runs: Array[Kind] = [Kind.FIRST_RUN, Kind.WIN_ROOM, Kind.CLIMB]
 	return runs.has(kind) and room == a_room and rung == a_rung
 
 
 ## Word on the button that starts the step.
 func button_key() -> String:
 	match kind:
-		Kind.SHELF:
-			return "MENU_SHELF"
 		Kind.FULL_GAME:
 			return "UPSELL_SHORT"
 		Kind.FIRST_PUZZLE, Kind.PUZZLE:
@@ -102,6 +138,10 @@ func button_key() -> String:
 			return "ROOMS_ENDLESS"
 		Kind.TRY_NIGHT, Kind.BEAT_NIGHT:
 			return "NIGHT_TITLE"
+		Kind.SHORT_NIGHT:
+			return "NIGHT_SHORT"
+		Kind.GIFT:
+			return "GIFT_TITLE"
 	return "MENU_PLAY"
 
 
@@ -113,18 +153,21 @@ func text_key() -> String:
 	return "NEXT_%s" % str(Kind.keys()[kind])
 
 
-## Puts the step into RunRequest. Returns false when it is not a run: the shelf or the full
+## Puts the step into RunRequest. Returns false when it is not a run: a toy that waits or the full
 ## game.
 func request() -> bool:
-	if kind == Kind.SHELF or kind == Kind.FULL_GAME:
+	if [Kind.FULL_GAME, Kind.GIFT].has(kind):
 		return false
 	RunRequest.mode = RunRequest.Mode.NEW
 	RunRequest.room = room
 	RunRequest.rung = rung
+	RunRequest.deed = deed
 	if kind == Kind.TRY_ENDLESS or kind == Kind.BEAT_ENDLESS:
 		RunRequest.mode = RunRequest.Mode.ENDLESS
 	elif kind == Kind.TRY_NIGHT or kind == Kind.BEAT_NIGHT:
 		RunRequest.mode = RunRequest.Mode.NIGHT
+	elif kind == Kind.SHORT_NIGHT:
+		RunRequest.mode = RunRequest.Mode.SHORT_NIGHT
 	elif puzzle >= 0:
 		RunRequest.mode = RunRequest.Mode.PUZZLE
 		RunRequest.puzzle = puzzle
@@ -138,31 +181,55 @@ func sentence(translate: Callable) -> String:
 	var puzzle_name: String = ""
 	if puzzle >= 0:
 		puzzle_name = translate.call(PuzzleCatalog.puzzle(puzzle).name_key())
-	return line.format(
-		{"room": room_name, "step": rung, "have": have, "need": need, "puzzle": puzzle_name}
-	)
+	var values: Dictionary = {
+		"room": room_name, "step": rung, "have": have, "need": need, "puzzle": puzzle_name
+	}
+	if DeedCatalog.is_valid(deed):
+		values["deed"] = translate.call(DeedCatalog.name_key(deed))
+		values["rule"] = translate.call(DeedCatalog.text_key(deed))
+	return line.format(values)
 
 
-## The first open room without a win.
-static func _next_room(data: Dictionary, full_game: bool) -> NextStep:
-	for id: int in RoomCatalog.COUNT:
+## The newest open room without a win, -1 without one. fresh: not one the player was just in twice.
+static func _new_room(data: Dictionary, full_game: bool, fresh: bool) -> int:
+	for id: int in range(RoomCatalog.COUNT - 1, -1, -1):
 		if not MetaCatalog.room_open(data, id, full_game) or MetaProgress.room_wins(data, id) > 0:
 			continue
-		var reached: int = MetaProgress.room_best_wave(data, id)
-		return _make(Kind.WIN_ROOM, id, 0, reached, WaveTable.COUNT)
-	return null
+		if not fresh or not Road.is_tired_of(data, id):
+			return id
+	return -1
 
 
-## The lowest open ladder step that was not won yet.
+static func _win(data: Dictionary, id: int) -> NextStep:
+	return _make(Kind.WIN_ROOM, id, 0, MetaProgress.room_best_wave(data, id), WaveTable.COUNT)
+
+
+static func _with_deed(which: int) -> NextStep:
+	var step: NextStep = _make(Kind.DEED, DeedCatalog.room_of(which))
+	step.deed = which
+	return step
+
+
+## The next step of the ladder, one that was not won in any room yet, in the room that is the
+## farthest behind. After a lost climb it is a lower one that this room still misses.
 static func _climb(data: Dictionary, full_game: bool) -> NextStep:
-	var found: NextStep = null
+	var found: int = -1
+	var least: int = 1000
 	for id: int in RoomCatalog.COUNT:
-		if not MetaCatalog.room_open(data, id, full_game):
+		var won: int = MetaProgress.room_rung(data, id)
+		var open: bool = MetaCatalog.room_open(data, id, full_game)
+		if not open or won < 0 or won >= MetaCatalog.open_rung(data, id, full_game):
 			continue
-		var open: int = MetaCatalog.open_rung(data, id, full_game)
-		if open > MetaProgress.room_rung(data, id) and (found == null or open < found.rung):
-			found = _make(Kind.CLIMB, id, open)
-	return found
+		var place: String = RoomCatalog.IDS[id]
+		var weight: int = won * 10 + id + 200 * mini(Road.in_a_row(data, place), 1)
+		if weight < least:
+			least = weight
+			found = id
+	if found < 0:
+		return null
+	var top: int = MetaCatalog.open_rung(data, found, full_game)
+	var step: int = maxi(top - Road.fell(data), MetaProgress.room_rung(data, found) + 1)
+	return _make(Kind.CLIMB, found, step)
 
 
 static func _make(

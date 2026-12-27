@@ -1,4 +1,4 @@
-extends PlaytestMaze
+extends PlaytestRoad
 ## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
 ## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
 ## --headless): the screenshots come from the rendered viewport.
@@ -21,6 +21,7 @@ extends PlaytestMaze
 ##        endless past wave 25 (PlaytestStory), about half an hour.
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
 ##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
+## road:  a toy after a run, the goals of the menu, deeds, the short night (PlaytestRoad).
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
@@ -107,6 +108,8 @@ func _ready() -> void:
 		await _maze_runs(argument.trim_prefix("mazeruns").trim_prefix("-"))
 	elif argument.begins_with("maze"):
 		await _maze(argument.trim_prefix("maze"))
+	elif argument == "road":
+		await _road()
 	elif argument == "story":
 		await _story()
 	elif argument == "pad":
@@ -283,14 +286,13 @@ func _play() -> void:
 		await _wait(0.25)
 	_expect(game.sim.phase == TdSim.Phase.LOST, "the unattended run is lost")
 	await _wait(2.0)
+	await _take_gift()
 	await _shot("results_lost")
 	_expect(MetaProgress.stars(Save.data) > 0, "a lost run still earns stars")
 	# Spend the stars on the toy shelf.
 	var stars: int = MetaProgress.stars(Save.data)
 	Save.data["profile"]["stars"] = maxi(stars, 6)
-	# With enough stars the shelf is the big button, otherwise one of the small ones.
-	var small: Control = _find("Shelf")
-	await _press("Shelf" if small.visible else "Next")
+	await _press("Shelf")
 	await _wait(0.5)
 	_expect_node("ShelfScreen")
 	await _key(KEY_ENTER)
@@ -318,6 +320,7 @@ func _play() -> void:
 	await _bot_run(game, _winning_seed(0, WIN_SEED, WIN_BOT_SEED), "bedroom")
 	_expect(game.sim.phase == TdSim.Phase.WON, "the bot wins the unlocked run")
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("results_won")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
@@ -360,6 +363,7 @@ func _daily() -> void:
 			game.start_wave()
 		await _wait(0.2)
 	await _wait(2.0)
+	await _take_gift()
 	await _shot("results_daily")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
@@ -409,6 +413,7 @@ func _room_run(room: int) -> void:
 	if room == RoomCatalog.Room.GARDEN:
 		_expect(game.sim.phase == TdSim.Phase.WON, "the bot sees the ending")
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("results_%s" % id)
 	if room == RoomCatalog.Room.KITCHEN:
 		game.results().open_stats()
@@ -417,10 +422,11 @@ func _room_run(room: int) -> void:
 		await _shot("stats")
 		await _key(KEY_ESCAPE)
 		await _wait(0.3)
-	# Reaching wave 10 is what opens the next room, a bot that fell early opens it, too.
-	var wave: int = maxi(MetaProgress.room_best_wave(Save.data, room), RoomCatalog.NEXT_ROOM_WAVE)
-	var entry: Dictionary = Save.data["rooms"][id]
-	entry["best_wave"] = wave
+	# Won or lost, the walk goes on through the next door.
+	var opened: Array = Save.data["opened"]
+	opened.append("endless")
+	if room + 1 < RoomCatalog.COUNT:
+		opened.append("room:%s" % RoomCatalog.IDS[room + 1])
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
 	await _expect_scene("MainMenu")
@@ -445,6 +451,7 @@ func _modes() -> void:
 	await _wait(0.4)
 	await _bot_run(game, WIN_BOT_SEED, "endless")
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("results_endless")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
@@ -464,6 +471,7 @@ func _modes() -> void:
 	await _wait(0.3)
 	await _bot_run(game, WIN_BOT_SEED, "weekly")
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("results_weekly")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)

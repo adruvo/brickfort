@@ -13,8 +13,12 @@ extends RefCounted
 ## v6: records: {name: number}, endless: {room: [best runs]}, weekly: {week: score},
 ##     puzzles: {id: 1 solved with a hint, 2 without}, achievements: [ids]; a run has "weekly"
 ## v7: a room has "losses" (normal runs lost since its last win), help_off: no gifts for them
+## v8: opened: what was open before the doors had keys (Road), halves: half keys, trail: the places
+##     of the last runs, tried: the last deeds, fell: climbs lost in a row,
+##     dry: runs in a row that brought nothing new,
+##     gifts: {waiting, line} (ToyGifts); a room can have "deeds": [ids]
 
-const CURRENT_VERSION: int = 7
+const CURRENT_VERSION: int = 8
 
 
 static func defaults() -> Dictionary:
@@ -34,6 +38,13 @@ static func defaults() -> Dictionary:
 		"puzzles": {},
 		"achievements": [],
 		"help_off": false,
+		"opened": [],
+		"halves": 0,
+		"trail": [],
+		"tried": [],
+		"fell": 0,
+		"dry": 0,
+		"gifts": {},
 	}
 
 
@@ -76,6 +87,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 				result = _v5_to_v6(result)
 			6:
 				result = _v6_to_v7(result)
+			7:
+				result = _v7_to_v8(result)
 		version += 1
 		result["version"] = version
 	return _fill_missing(result, defaults())
@@ -172,6 +185,38 @@ static func _v6_to_v7(data: Dictionary) -> Dictionary:
 				room["losses"] = runs if not won and rooms.size() == 1 else 0
 	data["help_off"] = false
 	data["version"] = 7
+	return data
+
+
+## The doors got keys: whatever was open stays open. A room opened after 10 waves in the one before
+## it, the first win brought everything else. Who has fewer keys than the last open door costs now
+## gets the missing ones as half keys, so the next door is no farther away than for others.
+static func _v7_to_v8(data: Dictionary) -> Dictionary:
+	var ids: Array[String] = ["bedroom", "kitchen", "bathroom", "attic", "garden"]
+	var costs: Array[int] = [0, 1, 3, 5, 8]
+	var rooms: Dictionary = {}
+	var raw_rooms: Variant = data.get("rooms")
+	if raw_rooms is Dictionary:
+		rooms = raw_rooms
+	var opened: Array = []
+	var won: int = 0
+	var last: int = 0
+	for index: int in ids.size():
+		var room: Dictionary = {}
+		var raw_room: Variant = rooms.get(ids[index])
+		if raw_room is Dictionary:
+			room = raw_room
+		won += int(_int_of(room.get("wins", 0)) > 0)
+		if last == index and index + 1 < ids.size() and _int_of(room.get("best_wave", 0)) >= 10:
+			last = index + 1
+			opened.append("room:%s" % ids[last])
+	if won > 0:
+		opened.append_array(["keepsakes", "ladder", "endless"])
+	data["opened"] = opened
+	data["halves"] = 2 * maxi(costs[last] - won, 0)
+	data["trail"] = []
+	data["gifts"] = {}
+	data["version"] = 8
 	return data
 
 

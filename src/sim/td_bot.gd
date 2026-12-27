@@ -223,7 +223,7 @@ func _pick_sticker(sim: TdSim) -> int:
 
 func _place_brick(sim: TdSim) -> bool:
 	var careless: bool = style == Style.CARELESS
-	var best_score: float = -1.0
+	var best_score: float = -INF
 	var best: Vector4i = Vector4i.ZERO
 	maze.look_ahead(sim)
 	var before: float = maze_score(sim, NO_CELLS)
@@ -248,7 +248,7 @@ func _place_brick(sim: TdSim) -> bool:
 			best = Vector4i(offer, rotation, origin.x, origin.y)
 		if careless:
 			break
-	if best_score < 0.0 or (not careless and best_score < before):
+	if is_inf(best_score) or (not careless and best_score < before):
 		return false
 	return sim.place_brick(best.x, best.y, Vector2i(best.z, best.w))
 
@@ -259,6 +259,7 @@ func _place_brick(sim: TdSim) -> bool:
 func maze_score(sim: TdSim, cells: Array[Vector2i], without: int = 0) -> float:
 	var fields: Array[PackedInt32Array] = sim.grid.fields_with(cells, without)
 	var score: float = field_score(sim.grid, fields[0])
+	score -= TdBotDeed.cost(sim, cells, without, fields[0])
 	if style != Style.NOVICE:
 		score += LATER_SHARE * maze.score_ahead(self, cells, without)
 	if style == Style.NOVICE or fields.size() == 1:

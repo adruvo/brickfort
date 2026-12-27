@@ -77,7 +77,7 @@ func _ready() -> void:
 	progress.text = _progress()
 	progress.add_theme_color_override("font_color", TrayLook.CREAM)
 	head.add_child(progress)
-	if MetaProgress.room_rung(Save.data, id) >= LadderCatalog.GOLD:
+	if MetaProgress.is_golden(Save.data, id):
 		progress.text += "  -  " + tr("ROOMS_GOLD")
 		progress.add_theme_color_override("font_color", Palette.STAR)
 	var text: Label = _text
@@ -141,5 +141,5 @@ func _progress() -> String:
 func _lock_text() -> String:
 	if RoomCatalog.needs_full_game(id) and not Platform.entitlements.is_full_game():
 		return tr("ROOMS_LOCK_FULL")
-	var first: String = tr(RoomCatalog.name_key(RoomCatalog.before(id)))
-	return tr("ROOMS_LOCK_WAVES").format({"room": first})
+	var values: Dictionary = {"have": Road.keys(Save.data), "need": Road.DOORS[id]}
+	return tr("ROOMS_LOCK_KEYS").format(values)

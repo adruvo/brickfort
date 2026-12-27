@@ -154,3 +154,43 @@ func test_v6_finds_the_parcel_for_runs_already_lost() -> void:
 	assert_int(MetaProgress.room_losses(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
 	data = SaveMigrations.migrate({"version": 6, "records": 4, "rooms": {"bedroom": "nope"}})
 	assert_int(MetaProgress.room_losses(data, RoomCatalog.Room.BEDROOM)).is_equal(0)
+
+
+func test_v7_keeps_everything_that_was_open() -> void:
+	var rooms: Dictionary = {
+		"bedroom": {"best_wave": 20, "wins": 2, "rung": 5},
+		"kitchen": {"best_wave": 20, "wins": 1, "rung": 0},
+		"bathroom": {"best_wave": 13, "wins": 0, "rung": -1},
+	}
+	var unlocked: Array = ["toy_robot", "toy_top", "stickers_a"]
+	var source: Dictionary = {
+		"version": 7, "profile": {"stars": 31, "wins": 3}, "rooms": rooms, "unlocked": unlocked
+	}
+	var data: Dictionary = SaveMigrations.migrate(source)
+	assert_int(SaveMigrations.version_of(data)).is_equal(SaveMigrations.CURRENT_VERSION)
+	for room: int in 4:
+		assert_bool(MetaCatalog.room_open(data, room, true)).is_true()
+	assert_bool(MetaCatalog.room_open(data, RoomCatalog.Room.GARDEN, true)).is_false()
+	assert_bool(KeepsakeCatalog.is_open(data, RoomCatalog.Room.KITCHEN)).is_true()
+	assert_bool(MetaCatalog.endless_open(data, RoomCatalog.Room.BEDROOM, true)).is_true()
+	assert_int(MetaCatalog.open_rung(data, RoomCatalog.Room.BEDROOM, true)).is_equal(6)
+	assert_bool(MetaProgress.is_golden(data, RoomCatalog.Room.BEDROOM)).is_true()
+	assert_int(MetaProgress.stars(data)).is_equal(31)
+	assert_array(MetaProgress.unlocked(data)).contains_exactly(unlocked)
+	# The garden is no farther away than for others who have the attic open.
+	assert_int(Road.missing(data, RoomCatalog.Room.GARDEN)).is_equal(3)
+
+
+func test_v7_with_broken_rooms_and_a_fresh_profile() -> void:
+	var data: Dictionary = SaveMigrations.migrate({"version": 7, "rooms": "nope"})
+	assert_array(data["opened"]).is_empty()
+	assert_int(Road.keys(data)).is_equal(0)
+	data = SaveMigrations.migrate({"version": 7, "rooms": {"bedroom": 3}})
+	assert_bool(MetaCatalog.room_open(data, RoomCatalog.Room.KITCHEN, true)).is_false()
+	# Got far without a win: the kitchen was open and stays it, the rest waits for its wins.
+	data = SaveMigrations.migrate(
+		{"version": 7, "rooms": {"bedroom": {"best_wave": 12, "wins": 0, "rung": -1}}}
+	)
+	assert_bool(MetaCatalog.room_open(data, RoomCatalog.Room.KITCHEN, true)).is_true()
+	assert_bool(Road.keepsakes_open(data)).is_false()
+	assert_bool(Road.ladder_open(data)).is_false()

@@ -81,7 +81,6 @@ TOAST_SETTINGS_RESET,Settings reset.,Nastavenia obnovené.
 TOAST_CONTROLS_RESET,Controls reset.,Ovládanie obnovené.
 MENU_TAGLINE,Build the maze. Guard the toy box.,Postav bludisko. Ubráň debnu s hračkami.
 MENU_CONTINUE,Continue,Pokračovať
-MENU_SHELF,Toy shelf,Polica s hračkami
 MENU_NEW_RUN_TITLE,Start a new run?,Začať novú hru?
 MENU_NEW_RUN_TEXT,The saved run will be replaced.,Uložená hra sa prepíše.
 MENU_NEW_RUN_CONFIRM,New run,Nová hra
@@ -336,7 +335,6 @@ ROOMS_START,Play,Hrať
 ROOMS_WINS,Wins: {wins},Výhry: {wins}
 ROOMS_BEST,Best wave: {wave}/{count},Najlepšia vlna: {wave}/{count}
 ROOMS_LOCK_FULL,Part of the full game. Tap to see what is in it.,"Súčasť plnej hry. Ťukni a pozri si, čo v nej je."
-ROOMS_LOCK_WAVES,{room}: clear 10 waves there and this door opens.,{room}: odraz tam 10 vĺn a tieto dvere sa otvoria.
 ROOM_BEDROOM_NAME,Bedroom,Detská izba
 ROOM_BEDROOM_TEXT,A plain rug. Build the longest maze you can. Boss: the ant queen.,Obyčajný koberec. Postav čo najdlhšie bludisko. Boss: mravčia kráľovná.
 ROOM_KITCHEN_NAME,Kitchen,Kuchyňa
@@ -388,8 +386,8 @@ HUD_NONE_LEFT,None of these left in the box.,Táto hračka sa už v škatuli min
 ROOMS_WAVES,20 waves,20 vĺn
 ROOMS_ENDLESS,Endless,Bez konca
 ROOMS_ENDLESS_TEXT,No last wave. Start with a head start and see how far your maze holds.,"Žiadna posledná vlna. Začneš s náskokom a uvidíš, ako dlho bludisko vydrží."
-ROOMS_ENDLESS_LOCK,Win this room once to open the endless run.,Vyhraj túto miestnosť a otvorí sa hra bez konca.
-RESULT_ENDLESS,The endless run of this room is open.,Táto miestnosť má otvorenú hru bez konca.
+ROOMS_ENDLESS_LOCK,"Win this room, and three runs in all, to open the endless run.",Vyhraj túto miestnosť a spolu aspoň tri hry. Potom sa otvorí hra bez konca.
+RESULT_ENDLESS,The endless run is open in every room you won.,Hra bez konca je otvorená v každej vyhranej miestnosti.
 RESULT_ENDLESS_TITLE,Your maze held {waves} waves,Odrazené vlny: {waves}
 RESULT_ENDLESS_SUMMARY,Score {score},Skóre {score}
 RESULT_ENDLESS_BEAT,Best in this room: wave {wave}. Beat it next time.,Najlepšie v tejto miestnosti: vlna {wave}. Prekonaj ju nabudúce.
@@ -435,8 +433,6 @@ TWIST_SALE_TEXT,Toys cost 30% less.,Hračky stoja o 30 % menej.
 TWIST_LONG_ARMS_NAME,Long arms,Dlhé ruky
 TWIST_LONG_ARMS_TEXT,All toys reach farther.,Všetky hračky majú väčší dosah.
 NEXT_FIRST_RUN,Build a maze and stop the first bugs.,Postav bludisko a zastav prvé chrobáky.
-NEXT_SHELF,You have enough stars for something new.,Máš dosť hviezd na niečo nové.
-NEXT_REACH_ROOM,Clear {need} waves and the next room opens. Best so far: {have}.,Odraz {need} vĺn a otvorí sa ďalšia miestnosť. Zatiaľ najviac: {have}.
 NEXT_WIN_ROOM_NEW,{room}: new bugs and a new boss. Survive all {need} waves.,{room}: nové chrobáky a nový boss. Prežiť treba všetkých {need} vĺn.
 NEXT_WIN_ROOM,{room}: survive all {need} waves. Best so far: {have}.,{room}: preži všetkých {need} vĺn. Zatiaľ najviac: {have}.
 NEXT_FIRST_PUZZLE,"One wave, a few bricks: can you crack ""{puzzle}""?","Jedna vlna, pár kociek: rozlúskneš ""{puzzle}""?"
@@ -766,14 +762,18 @@ STICKER_SWAP_BOX_TEXT,Skipping a brick pays 45 coins instead of 12.,Za vynechan�
 ACH_GARDEN_WIN_NAME,Home again,Zase doma
 ACH_GARDEN_WIN_TEXT,Win the garden.,Vyhraj záhradu.
 ACH_GOLDEN_1_NAME,Golden window,Zlaté okno
-ACH_GOLDEN_1_TEXT,Win step 5 in a room: its window in the house turns golden.,Vyhraj stupeň 5 v miestnosti: jej okno v dome sa rozžiari na zlato.
+ACH_GOLDEN_1_TEXT,Win step 5 in a room or keep its three promises: its window turns golden.,Vyhraj stupeň 5 v miestnosti alebo dodrž jej tri sľuby: jej okno sa rozžiari na zlato.
+ACH_DEED_1_NAME,A promise kept,Dodržaný sľub
+ACH_DEED_1_TEXT,Win a run and keep its promise.,Vyhraj hru a dodrž jej sľub.
+ACH_DEED_ALL_NAME,True to every word,Slovo platí
+ACH_DEED_ALL_TEXT,Keep all fifteen promises.,Dodrž všetkých pätnásť sľubov.
 ACH_GOLDEN_ALL_NAME,Golden house,Zlatý dom
 ACH_GOLDEN_ALL_TEXT,Turn all five windows golden.,Rozžiar na zlato všetkých päť okien.
 NEXT_CLIMB_GOLD,{room}: win step {step} and its window in the house turns golden.,{room}: vyhraj stupeň {step} a jej okno v dome sa rozžiari na zlato.
 HOUSE_CONTINUE,Continue,Ďalej
 HOUSE_END_1,The last bug is gone. The garden is quiet again.,Posledný chrobák je preč. V záhrade je znova ticho.
 HOUSE_END_2,The wagon rolls home and all the toys are in it.,Vozík sa vezie domov a sú v ňom všetky hračky.
-HOUSE_END_3,"Two things are left. The long night: all rooms in one go, with one suitcase. And step 5 turns the window of a room golden.","Dve veci ešte ostávajú. Dlhá noc: všetky miestnosti naraz, s jedným kufrom. A stupeň 5 rozžiari okno miestnosti na zlato."
+HOUSE_END_3,"Two things are left. The long night: all rooms in one go, with one suitcase. And step 5, or three promises kept, turns the window of a room golden.","Dve veci ešte ostávajú. Dlhá noc: všetky miestnosti naraz, s jedným kufrom. A stupeň 5 alebo tri dodržané sľuby rozžiaria okno miestnosti na zlato."
 HOUSE_GOLD_1,{room}: step {step} won. Its window turns golden.,{room}: stupeň {step} je za tebou. Jej okno sa rozžiarilo na zlato.
 HOUSE_GOLD_2,Golden windows: {have} of {need},Zlaté okná: {have} z {need}
 HOUSE_GOLD_ALL,All five windows are golden. A golden star stands at your toy box from now on.,Všetkých päť okien je zlatých. Pri debni odteraz stojí zlatá hviezda.
@@ -1020,3 +1020,64 @@ TOAST_PLUG_SOON,After the next wave the pipe ends somewhere else.,Po ďalšej vl
 TOAST_HATCH_SOON,After the next wave another trapdoor opens.,Po ďalšej vlne sa otvorí iný poklop.
 TOAST_GNAWED,Gnawed out of the wall: {count}. You get to lay it again.,Vyhryzené zo steny: {count}. Môžeš to položiť znova.
 TOAST_PUSHED,Pushed out of the wall: {count}. You get to lay it again.,Vytlačené zo steny: {count}. Môžeš to položiť znova.
+DEED_NONE,No deed,Bez sľubu
+DEED_NONE_TEXT,A deed is a promise about your maze. Pick one and keep it to the end of the run.,Sľub o bludisku. Vyber si jeden a dodrž ho až do konca hry.
+DEED_SHORT_WAY,Short and sharp,Krátko a ostro
+DEED_SHORT_WAY_TEXT,The way never has more than 30 steps.,Cesta nemá nikdy viac ako 30 krokov.
+DEED_ISLANDS,Islands,Ostrovy
+DEED_ISLANDS_TEXT,No brick touches another one.,Žiadna kocka sa nedotýka inej.
+DEED_DRY_FEET,Belts at rest,Pásy oddychujú
+DEED_DRY_FEET_TEXT,From wave 6 on no way touches a belt.,Od vlny 6 sa žiadna cesta nedotkne pásu.
+DEED_ALL_PIPE,Through the pipe,Všetci potrubím
+DEED_ALL_PIPE_TEXT,From wave 6 on both ways go through the pipe.,Od vlny 6 vedú obe cesty potrubím.
+DEED_OPEN_MIDDLE,Room to play,Miesto na hranie
+DEED_OPEN_MIDDLE_TEXT,The marked middle of the rug stays free of bricks.,Označený stred koberca ostane bez kociek.
+DEED_PANTRY,The pantry door,Dvere do komory
+DEED_PANTRY_TEXT,The marked side in front of the pantry stays free of bricks.,Označená strana pred komorou ostane bez kociek.
+DEED_CLEAN_EDGE,Swept corners,Pozametané kúty
+DEED_CLEAN_EDGE_TEXT,The marked edge of the rug stays free of bricks.,Označený okraj koberca ostane bez kociek.
+DEED_WET_STRIP,Wet floor,Mokrá podlaha
+DEED_WET_STRIP_TEXT,The marked strip across the middle stays free of bricks.,Označený pás naprieč stredom ostane bez kociek.
+DEED_TUB,Beside the tub,Vedľa vane
+DEED_TUB_TEXT,The marked side beside the tub stays free of bricks.,Označená strana vedľa vane ostane bez kociek.
+DEED_SCALES,The scales,Váhy
+DEED_SCALES_TEXT,"From wave 6 on both ways are equally long, give or take 3 steps.","Od vlny 6 sú obe cesty rovnako dlhé, najviac o 3 kroky inak."
+DEED_BEAM,Mind your head,Pozor na hlavu
+DEED_BEAM_TEXT,The marked strip under the beam stays free of bricks.,Označený pás pod trámom ostane bez kociek.
+DEED_HALF,Under the skylight,Pod strešným oknom
+DEED_HALF_TEXT,The marked end of the attic stays free of bricks.,Označený koniec povaly ostane bez kociek.
+DEED_PARKING,No parking,Zákaz státia
+DEED_PARKING_TEXT,The marked places around the wagon stay free of bricks.,Označené miesta okolo vozíka ostanú bez kociek.
+DEED_TERRACE,The terrace is free,Voľná terasa
+DEED_TERRACE_TEXT,The marked terrace stays free of bricks.,Označená terasa ostane bez kociek.
+DEED_PATCH,The vegetable patch,Zeleninový záhon
+DEED_PATCH_TEXT,The marked patch stays free of bricks.,Označený záhon ostane bez kociek.
+DEED_WARN,This start would break your promise: {deed}.,Tento štart by porušil tvoj sľub: {deed}.
+DEED_LOST,The promise is broken. The run goes on.,Sľub je porušený. Hra pokračuje.
+GIFT_TITLE,A new toy,Nová hračka
+GIFT_TEXT,Take one of the two. The other one waits and comes back later.,Vezmi si jednu z dvoch. Druhá počká a príde neskôr.
+GIFT_TEXT_LAST,The last two. Both are yours now.,Posledné dve. Obe sú odteraz tvoje.
+GIFT_TEXT_ONE,This one belongs to you now.,Táto je odteraz tvoja.
+GIFT_LATER,Decide later,Rozhodnem sa neskôr
+NEXT_GIFT,A toy is waiting for you.,Čaká na teba hračka.
+NEXT_DEED,"{room}, a promise: {rule}","{room}, sľub: {rule}"
+NEXT_SHORT_NIGHT,"Three rooms in one night, with two toys in a suitcase.","Tri miestnosti za jednu noc, s dvomi hračkami v kufri."
+NIGHT_SHORT,A short night,Krátka noc
+NIGHT_SHORT_TEXT,"Bedroom, kitchen and bathroom in one go. After each one only {most} toys fit into the suitcase, but they keep their upgrades. Lives and stickers go along.","Detská izba, kuchyňa a kúpeľňa naraz. Po každej sa do kufra zmestia len {most} hračky, vylepšenia im ostanú. Životy a nálepky idú s tebou."
+NIGHT_SHORT_BEST,Best try: {rooms}/{all} rooms.,Najlepší pokus: {rooms}/{all}.
+NIGHT_SHORT_WHERE,"Short night, room {room}/{rooms}","Krátka noc, miestnosť {room}/{rooms}"
+RESULT_SHORT_WON,The short night is over. The house is safe.,Krátka noc je za tebou. Dom je v bezpečí.
+RESULT_SHORT_LOST,The short night ended too early.,Krátka noc sa skončila priskoro.
+RESULT_SHORT_NIGHT_OPEN,A short night is open. You find it under Challenges.,Krátka noc je otvorená. Nájdeš ju vo Výzvach.
+RESULT_DEED,Promise kept: {thing},Dodržaný sľub: {thing}
+RESULT_KEYS,A key! {room}: {have} of {need},Kľúč! {room}: {have} z {need}
+RESULT_HALF_KEY,Half a key. One more like it makes a whole one.,Pol kľúča. Ešte jedna polovica a máš celý.
+ROOMS_LOCK_KEYS,"Keys: {have} of {need}. A first win, a promise kept and the short night each give one.","Kľúče: {have} z {need}. Jeden dá prvá výhra, dodržaný sľub aj krátka noc."
+SHELF_GIFT,Toys are not for sale: after a run you choose one of two.,Hračky sa nekupujú: po hre si vyberieš jednu z dvoch.
+HOUSE_GOLD_DEEDS,{room}: all three promises kept. Its window turns golden.,{room}: všetky tri sľuby sú dodržané. Jej okno sa rozžiarilo na zlato.
+GOAL_DOOR,"This evening: {room}, keys {have} of {need}","Dnes večer: {room}, kľúče {have} z {need}"
+GOAL_GARDEN,This evening: win every room once,Dnes večer: vyhrať raz v každej miestnosti
+GOAL_NIGHT,This evening: long night {night},Dnes večer: dlhá noc {night}
+GOAL_HOUSE,"This month: the golden house, windows {have} of {need}","Tento mesiac: zlatý dom, okná {have} z {need}"
+GOAL_TOP,"This month: the top of every ladder, {have} of {need}","Tento mesiac: vrchol každého rebríka, {have} z {need}"
+GOAL_ALL,The house shines. Thank you for playing.,"Dom žiari. Ďakujeme, že hráš."

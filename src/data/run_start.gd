@@ -18,6 +18,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	var room: int = RunRequest.room
 	var rung: int = RunRequest.rung
 	var keepsake: int = RunRequest.keepsake
+	var deed: int = RunRequest.deed
 	var box: int = RunRequest.puzzle
 	var run_seed: int = RunRequest.forced_seed if RunRequest.forced_seed != 0 else entropy
 	RunRequest.reset()
@@ -30,7 +31,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 			if full_game:
 				start._weekly(unix_time)
 		RunRequest.Mode.PUZZLE:
-			if PuzzleCatalog.is_open(box, MetaProgress.puzzles_solved(data), full_game):
+			if Road.box_open(data, box, full_game):
 				start.puzzle = box
 				start.sim = TdPuzzleSim.new(PuzzleCatalog.puzzle(box))
 	if start.sim != null:
@@ -49,12 +50,18 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	if mode == RunRequest.Mode.NIGHT and NightCatalog.is_open(data, full_game):
 		start.sim = NightRun.start(run_seed, NightCatalog.next(data), setup)
 		return start
+	if mode == RunRequest.Mode.SHORT_NIGHT and Road.short_night_open(data, full_game):
+		start.sim = NightRun.start(run_seed, NightCatalog.SHORT_NIGHT, setup)
+		return start
 	if KeepsakeCatalog.is_open(data, keepsake):
 		setup.keepsake = keepsake
 	rung = clampi(rung, 0, MetaCatalog.open_rung(data, room, full_game))
 	MetaProgress.set_last_choice(data, room, rung)
 	var normal: WavePlan = WavePlan.create(room, rung)
 	normal.gifts = HelpParcel.size(data, room) if rung == 0 else 0
+	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) == room:
+		if Road.deeds_open(data, room, full_game):
+			normal.deed = deed
 	start.sim = TdSim.new(run_seed, setup, 0, 0, normal)
 	return start
 

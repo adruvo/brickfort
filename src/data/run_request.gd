@@ -2,7 +2,7 @@ class_name RunRequest
 extends RefCounted
 ## What the game scene should start: set by the menu before the scene change.
 
-enum Mode { NEW, CONTINUE, DAILY, ENDLESS, WEEKLY, PUZZLE, NIGHT }
+enum Mode { NEW, CONTINUE, DAILY, ENDLESS, WEEKLY, PUZZLE, NIGHT, SHORT_NIGHT }
 
 static var mode: Mode = Mode.NEW
 ## Room and ladder step of a new run. An endless run uses the room only.
@@ -10,6 +10,8 @@ static var room: int = RoomCatalog.Room.BEDROOM
 static var rung: int = 0
 ## KeepsakeCatalog.Keepsake of a normal run, NONE for none.
 static var keepsake: int = KeepsakeCatalog.NONE
+## DeedCatalog.Deed of a normal run, NONE for none.
+static var deed: int = DeedCatalog.NONE
 ## Index of the puzzle box in PuzzleCatalog.
 static var puzzle: int = 0
 ## Fixed seed for tests and the scripted playtest, 0 = pick one.
@@ -21,5 +23,6 @@ static func reset() -> void:
 	room = RoomCatalog.Room.BEDROOM
 	rung = 0
 	keepsake = KeepsakeCatalog.NONE
+	deed = DeedCatalog.NONE
 	puzzle = 0
 	forced_seed = 0

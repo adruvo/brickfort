@@ -520,6 +520,10 @@ static func id_of(index: int) -> String:
 	return str(_row(index)["id"])
 
 
+static func index_of(id: String) -> int:
+	return ids().find(id)
+
+
 static func puzzle(index: int) -> PuzzleDef:
 	var row: Dictionary = _row(clampi(index, 0, count() - 1))
 	var def: PuzzleDef = PuzzleDef.new()

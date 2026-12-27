@@ -22,6 +22,9 @@ var evening: Evening = Evening.new()
 var moving: bool = true
 ## Drains of the bathroom that take turns.
 var drains: int = MoveCatalog.DRAINS
+## DeedCatalog.Deed of this run, NONE for none, and the wave whose start broke it, 0 while it holds.
+var deed: int = DeedCatalog.NONE
+var deed_lost: int = 0
 
 
 static func create(plan_room: int, plan_rung: int) -> WavePlan:
@@ -236,6 +239,8 @@ func to_dict() -> Dictionary:
 		"gifts": gifts,
 		"moving": moving,
 		"drains": drains,
+		"deed": DeedCatalog.IDS[deed] if DeedCatalog.is_valid(deed) else "",
+		"deed_lost": deed_lost,
 	}
 
 
@@ -245,6 +250,10 @@ func load_dict(data: Dictionary) -> void:
 	drains = MoveCatalog.DRAINS_BEFORE
 	if SimJson.int_of(data.get("drains")) == MoveCatalog.DRAINS:
 		drains = MoveCatalog.DRAINS
+	deed = DeedCatalog.deed_of(str(data.get("deed", "")))
+	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) != room:
+		deed = DeedCatalog.NONE
+	deed_lost = maxi(SimJson.int_of(data.get("deed_lost")), 0)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
 

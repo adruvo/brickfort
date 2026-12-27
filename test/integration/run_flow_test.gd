@@ -237,6 +237,7 @@ func test_kitchen_run_starts_when_open_and_falls_back_when_not() -> void:
 	if not Platform.entitlements.is_full_game():
 		return
 	var rooms: Dictionary = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["profile"]["wins"] = Road.LADDER_WINS
 	rooms["kitchen"] = {"best_wave": 20, "wins": 1, "rung": 1}
 	Save.data["rooms"] = rooms
 	RunRequest.room = RoomCatalog.Room.KITCHEN
@@ -286,6 +287,7 @@ func test_a_finished_run_offers_its_statistics() -> void:
 
 func _open_all() -> void:
 	Save.data["rooms"] = {"bedroom": {"best_wave": 20, "wins": 1, "rung": 0}}
+	Save.data["profile"]["wins"] = Road.LADDER_WINS
 
 
 func test_endless_run_is_booked_on_the_local_list_and_the_board() -> void:

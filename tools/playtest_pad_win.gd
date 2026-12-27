@@ -68,6 +68,7 @@ func _pad_win() -> void:
 	await _shot("padwin_victory")
 	await _until(func() -> bool: return game.results() != null, 10.0)
 	await _wait(3.0)
+	await _take_gift(true)
 	_focus_kept("results of the win")
 	await _shot("padwin_results")
 	await _pad_to_control(game.results().menu_button())

@@ -1,28 +1,31 @@
 class_name MetaCatalog
 extends RefCounted
-## What stars can unlock on the toy shelf, and what a profile may use in a run.
+## What stands on the toy shelf, and what a profile may use in a run. Stars buy studs, bricks and
+## sticker sheets; the toys come one after the other as gifts (ToyGifts).
 ## Items marked full belong to the full game: the free version shows them locked.
 
+## The cost of a toy: none, it is given.
+const GIFT: int = 0
 const ITEMS: Array[Dictionary] = [
 	{"id": "stud_coin", "cost": 3, "full": false},
-	{"id": "toy_robot", "cost": 6, "full": false},
+	{"id": "toy_robot", "cost": GIFT, "full": false},
 	{"id": "stud_slow", "cost": 8, "full": false},
-	{"id": "stickers_a", "cost": 10, "full": false},
-	{"id": "toy_top", "cost": 9, "full": true},
-	{"id": "toy_plane", "cost": 12, "full": true},
-	{"id": "bricks_fancy", "cost": 12, "full": true},
-	{"id": "toy_drum", "cost": 12, "full": true},
-	{"id": "toy_jack", "cost": 14, "full": true},
-	{"id": "stickers_b", "cost": 15, "full": true},
-	{"id": "toy_clay", "cost": 14, "full": true},
-	{"id": "toy_lens", "cost": 16, "full": true},
-	{"id": "stickers_c", "cost": 18, "full": true},
-	{"id": "toy_train", "cost": 18, "full": true},
-	{"id": "stickers_d", "cost": 20, "full": true},
-	{"id": "toy_frog", "cost": 18, "full": true},
-	{"id": "toy_doll", "cost": 20, "full": true},
-	{"id": "toy_paint", "cost": 22, "full": true},
-	{"id": "stickers_e", "cost": 24, "full": true},
+	{"id": "stickers_a", "cost": 14, "full": false},
+	{"id": "toy_top", "cost": GIFT, "full": true},
+	{"id": "toy_plane", "cost": GIFT, "full": true},
+	{"id": "bricks_fancy", "cost": 20, "full": true},
+	{"id": "toy_drum", "cost": GIFT, "full": true},
+	{"id": "toy_jack", "cost": GIFT, "full": true},
+	{"id": "stickers_b", "cost": 32, "full": true},
+	{"id": "toy_clay", "cost": GIFT, "full": true},
+	{"id": "toy_lens", "cost": GIFT, "full": true},
+	{"id": "stickers_c", "cost": 48, "full": true},
+	{"id": "toy_train", "cost": GIFT, "full": true},
+	{"id": "stickers_d", "cost": 64, "full": true},
+	{"id": "toy_frog", "cost": GIFT, "full": true},
+	{"id": "toy_doll", "cost": GIFT, "full": true},
+	{"id": "toy_paint", "cost": GIFT, "full": true},
+	{"id": "stickers_e", "cost": 80, "full": true},
 ]
 const _TOY_UNLOCKS: Dictionary[int, String] = {
 	ToyCatalog.Toy.ROBOT: "toy_robot",
@@ -58,6 +61,11 @@ static func cost(id: String) -> int:
 	var item: Dictionary = _item(id)
 	var value: int = item.get("cost", 0)
 	return value
+
+
+## Does it come as a gift after a run?
+static func is_gift(id: String) -> bool:
+	return has_item(id) and cost(id) == GIFT
 
 
 static func needs_full_game(id: String) -> bool:
@@ -121,26 +129,21 @@ static func stickers_of(id: String) -> Array[int]:
 	return []
 
 
-## May this profile start a run in the room? Every room but the first belongs to the full
-## game and opens once the room before it was played far enough (or was won before).
+## May this profile start a run in the room? Every room but the first belongs to the full game and
+## has a door with keys (Road).
 static func room_open(data: Dictionary, room: int, full_game: bool) -> bool:
 	if not RoomCatalog.is_valid(room):
 		return false
-	if room == RoomCatalog.Room.BEDROOM:
-		return true
 	if RoomCatalog.needs_full_game(room) and not full_game:
 		return false
-	var first: int = RoomCatalog.before(room)
-	if not room_open(data, first, full_game):
-		return false
-	return MetaProgress.room_best_wave(data, first) >= RoomCatalog.NEXT_ROOM_WAVE
+	return Road.door_open(data, room)
 
 
-## The endless run of a room opens with the first win there. Part of the full game.
+## The endless run of a room needs a win there, and some wins at all. Part of the full game.
 static func endless_open(data: Dictionary, room: int, full_game: bool) -> bool:
 	if not full_game or not room_open(data, room, full_game):
 		return false
-	return MetaProgress.room_wins(data, room) > 0
+	return Road.endless_open(data) and MetaProgress.room_wins(data, room) > 0
 
 
 ## May the saved run go on? A run in a room of the full game waits until it is back.
@@ -162,9 +165,14 @@ static func can_continue(data: Dictionary, full_game: bool) -> bool:
 	return not RoomCatalog.needs_full_game(room) and rung <= LadderCatalog.FREE_MAX
 
 
-## Highest ladder step this profile may start in the room.
+## Highest ladder step this profile may start in the room: one above the best step won in the whole
+## house, so nobody climbs the same step five times. A room that was never won has none.
 static func open_rung(data: Dictionary, room: int, full_game: bool) -> int:
-	return LadderCatalog.highest_open(MetaProgress.room_rung(data, room), full_game)
+	if not Road.ladder_open(data):
+		return 0
+	if MetaProgress.room_rung(data, room) < 0:
+		return 0
+	return LadderCatalog.highest_open(MetaProgress.best_rung(data), full_game)
 
 
 static func _has(unlocked: Array, id: String, full_game: bool) -> bool:

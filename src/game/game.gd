@@ -29,6 +29,7 @@ var puzzle: PuzzlePlay
 var time_boost: int = 1
 var evening: EveningPlay = EveningPlay.new()
 var watch: WindowWatch = WindowWatch.new()
+var deed: DeedPlay = DeedPlay.new()
 ## Set by the scripted playtest: plays the build phases.
 var bot: TdBot
 
@@ -63,6 +64,7 @@ func _ready() -> void:
 	add_child(watch)
 	watch.gone.connect(open_pause)
 	evening.bind(self)
+	add_child(deed)
 	hud.furnish(sim.room)
 	hud.tray_changed.connect(_reframe)
 	room.trophy.visible = MetaProgress.house_is_golden(Save.data)
@@ -82,6 +84,7 @@ func _ready() -> void:
 	Events.safe_area_changed.connect(_layout)
 	_layout()
 	build.update_view()
+	deed.bind(self)
 	_save_run()
 	UiOverlay.focus(hud.first_focus())
 	_check_sticker.call_deferred()
@@ -179,7 +182,7 @@ func open_pause() -> void:
 	get_tree().paused = true
 	Events.pause_changed.emit(true)
 	_pause_menu = PauseMenu.new()
-	_pause_menu.note = RunWords.twists(sim, tr)
+	_pause_menu.note = RunWords.twists(sim, tr) + DeedPlay.words(sim, tr)
 	_pause_menu.keeps_run = not sim.plan.is_puzzle()
 	_pause_menu.where = where_line()
 	_pause_menu.resumed.connect(_on_resumed)
@@ -495,7 +498,9 @@ func _show_results(book: RunBook) -> void:
 	_results.next_pressed.connect(_on_next)
 	_results.menu_pressed.connect(leave)
 	UiOverlay.open(hud, _results, self)
-	if book.won and not Platform.entitlements.is_full_game():
+	if book.toy:
+		_results.open_gift.call_deferred()
+	elif book.won and not Platform.entitlements.is_full_game():
 		_results.open_upsell.call_deferred()
 
 
@@ -507,6 +512,7 @@ func _finish_puzzle() -> void:
 	hud.close_tray()
 	var id: String = PuzzleCatalog.ids()[puzzle.index]
 	var stars: int = MetaProgress.record_puzzle(Save.data, id, puzzle.hints_used > 0)
+	Road.rest(Save.data)
 	var fresh: PackedStringArray = AchievementBook.collect(Save.data)
 	AchievementBook.sync(Save.data, Platform.backend)
 	Save.save_game()
@@ -559,7 +565,7 @@ func keep_focus() -> void:
 func _on_start() -> void:
 	if puzzle != null and sim.phase != TdSim.Phase.BUILD:
 		puzzle.retry()
-	else:
+	elif not deed.warns():
 		start_wave()
 
 
@@ -568,6 +574,7 @@ func _on_again() -> void:
 	RunRequest.room = sim.room
 	RunRequest.rung = sim.rung
 	RunRequest.keepsake = sim.setup.keepsake
+	RunRequest.deed = sim.plan.deed
 	if not start.daily_key.is_empty():
 		RunRequest.mode = RunRequest.Mode.DAILY
 	elif not start.week.is_empty():
@@ -575,7 +582,8 @@ func _on_again() -> void:
 	elif sim.plan.endless:
 		RunRequest.mode = RunRequest.Mode.ENDLESS
 	elif NightRun.plan_of(sim) != null:
-		RunRequest.mode = RunRequest.Mode.NIGHT
+		var short: bool = NightRun.plan_of(sim).is_short()
+		RunRequest.mode = RunRequest.Mode.SHORT_NIGHT if short else RunRequest.Mode.NIGHT
 	SceneRouter.go_to_game()
 
 

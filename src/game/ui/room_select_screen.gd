@@ -41,6 +41,7 @@ var _endless_text: Label = Label.new()
 var _endless_list: Label = Label.new()
 var _parcel: Button = Button.new()
 var _keepsakes: KeepsakeRow = KeepsakeRow.new()
+var _deeds: DeedRow = DeedRow.new()
 ## The ladder and the keepsakes: side by side in landscape, so the pictures of the rooms keep their
 ## height, one over the other in portrait.
 var _pair: BoxContainer = BoxContainer.new()
@@ -96,13 +97,14 @@ func _ready() -> void:
 	_ladder_panel = _ladder()
 	_pair.add_theme_constant_override("separation", 14)
 	column.add_child(_pair)
-	for half: Control in [_ladder_panel, _keepsakes]:
+	for half: Control in [_ladder_panel, _keepsakes, _deeds]:
 		half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_pair.add_child(half)
 	# Its texts only know their lines, and the cards what is left for them, once it is laid out.
 	_pair.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
 	column.add_child(_endless_box())
 	_keepsakes.changed.connect(_refresh)
+	_deeds.changed.connect(_refresh)
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	column.add_child(buttons)
@@ -164,6 +166,10 @@ func endless_button() -> Button:
 
 func keepsakes() -> KeepsakeRow:
 	return _keepsakes
+
+
+func deeds() -> DeedRow:
+	return _deeds
 
 
 func content() -> Control:
@@ -336,7 +342,8 @@ func _refresh() -> void:
 	_refresh_parcel()
 	_refresh_endless()
 	_keepsakes.refresh(Save.data, room, not endless)
-	_pair.visible = _ladder_panel.visible or _keepsakes.visible
+	_deeds.refresh(Save.data, room, not endless, _full_game())
+	_pair.visible = _ladder_panel.visible or _keepsakes.visible or _deeds.visible
 	_easier.disabled = rung <= 0
 	_harder.disabled = rung >= _open_rung()
 	_layout.call_deferred()
@@ -357,7 +364,7 @@ func _refresh_endless() -> void:
 	_endless_tab.theme_type_variation = &"PrimaryButton" if endless else &""
 	_endless_tab.modulate.a = 1.0 if open else 0.55
 	# Before the first win here there is nothing to choose: only the rooms and the button.
-	_tab_row.visible = MetaProgress.room_wins(Save.data, room) > 0
+	_tab_row.visible = open or MetaProgress.wins(Save.data) >= Road.LADDER_WINS
 	var steps: bool = _open_rung() > 0
 	for part: Control in _ladder_parts:
 		part.visible = steps

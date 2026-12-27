@@ -9,8 +9,6 @@ enum Belt { NONE, RIGHT, LEFT, UP, DOWN }
 
 const COUNT: int = 5
 const IDS: PackedStringArray = ["bedroom", "kitchen", "bathroom", "attic", "garden"]
-## A room opens after this many cleared waves in the room before it.
-const NEXT_ROOM_WAVE: int = 10
 ## The belts of the kitchen turn around after these waves.
 const BELT_TURN_WAVES: PackedInt32Array = [4, 8, 12, 16]
 ## Speed on a belt: carried along, or walking against it.

@@ -114,6 +114,8 @@ func test_a_finished_profile_has_all_achievements() -> void:
 		MetaProgress.add_record(data, id, 10000)
 	MetaProgress.add_record(data, "few_toys_wins", 1)
 	MetaProgress.raise_record(data, "longest_walk", 70)
+	for deed: int in DeedCatalog.COUNT:
+		MetaProgress.mark_deed(data, deed)
 	MetaProgress.raise_record(data, NightCatalog.RECORD, 7 * NightCatalog.ROOMS)
 	assert_int(AchievementBook.collect(data).size()).is_equal(AchievementCatalog.ITEMS.size())
 	assert_int(AchievementBook.count(data)).is_equal(AchievementCatalog.ITEMS.size())
@@ -132,42 +134,90 @@ func test_sync_tells_the_platform_what_it_does_not_know() -> void:
 	assert_bool(backend.has_online_boards()).is_false()
 
 
-func test_next_step_leads_from_the_first_start_to_the_end() -> void:
+## The way of a player who wins everything at once, as docs/road.md draws it.
+func test_next_step_leads_from_the_first_start_to_the_ending() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_RUN)
-	data = _data(6, 0, -1)
-	var step: NextStep = NextStep.of(data, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.REACH_ROOM)
-	assert_bool(step.is_run_in(BEDROOM, 0)).is_true()
-	assert_str(step.sentence(tr)).contains("10")
-	data["profile"]["stars"] = 99
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.SHELF)
-	data = _data(12, 0, -1)
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.WIN_ROOM)
-	MetaProgress.add_record(data, "runs", 3)
+	var way: PackedStringArray = PackedStringArray()
+	for run: int in 9:
+		var step: NextStep = NextStep.of(data, true)
+		assert_bool(step.request()).is_true()
+		_play(data)
+		way.append(str(NextStep.Kind.keys()[step.kind]) + " " + RoomCatalog.IDS[step.room])
+	(
+		assert_array(way)
+		. is_equal(
+			PackedStringArray(
+				[
+					"FIRST_RUN bedroom",
+					"WIN_ROOM kitchen",
+					"DEED bedroom",
+					"WIN_ROOM bathroom",
+					"SHORT_NIGHT bedroom",
+					"WIN_ROOM attic",
+					"DEED kitchen",
+					"DEED bathroom",
+					"WIN_ROOM garden",
+				]
+			)
+		)
+	)
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_PUZZLE)
-	data = _data(20, 1, 0)
-	step = NextStep.of(data, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
-	assert_int(step.room).is_equal(KITCHEN)
 	MetaProgress.record_puzzle(data, "long_way", false)
-	for room: String in ["kitchen", "bathroom", "attic", "garden"]:
-		assert_str(RoomCatalog.IDS[NextStep.of(data, true).room]).is_equal(room)
-		data["rooms"][room] = {"best_wave": 20, "wins": 1, "rung": 0}
-	data["profile"]["stars"] = 0
-	step = NextStep.of(data, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.TRY_NIGHT)
-	assert_bool(step.request()).is_true()
-	assert_int(RunRequest.mode).is_equal(RunRequest.Mode.NIGHT)
-	RunRequest.reset()
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.TRY_NIGHT)
 	MetaProgress.record_night(data, 1, 2, 0)
 	data["profile"]["stars"] = 0
-	step = NextStep.of(data, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.CLIMB)
-	assert_int(step.rung).is_equal(1)
+	MetaProgress.add_record(data, "runs", 1 - MetaProgress.record(data, "runs") % 2)
+	var climb: NextStep = NextStep.of(data, true)
+	assert_int(climb.kind).is_equal(NextStep.Kind.CLIMB)
+	assert_int(climb.rung).is_equal(1)
+	# Every other time a box, and after the box a deed.
+	MetaProgress.add_record(data, "runs", 1)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.PUZZLE)
+	Road.rest(data)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.DEED)
 	for room: String in RoomCatalog.IDS:
 		data["rooms"][room]["rung"] = 1
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.TRY_ENDLESS)
+
+
+## Books the requested run as won, takes the toy and leaves the stars.
+func _play(data: Dictionary) -> void:
+	var start: RunStart = RunStart.create(data, true, NOON, 5)
+	start.sim.phase = TdSim.Phase.WON
+	start.sim.waves_cleared = WaveTable.COUNT
+	if NightRun.plan_of(start.sim) != null:
+		# The booking of a night has its own tests.
+		MetaProgress.record_night(data, NightCatalog.SHORT_NIGHT, NightCatalog.SHORT, 0)
+		Road.walk(data, Road.NIGHT_PLACE, 6, 0)
+	else:
+		RunBook.finish(data, start, true, NOON)
+	while ToyGifts.waiting(data, true) > 0:
+		ToyGifts.take(data, ToyGifts.offer(data, true)[0], true)
+	data["profile"]["stars"] = 0
+	RunRequest.reset()
+
+
+func test_nobody_is_sent_into_one_room_three_times_in_a_row() -> void:
+	var data: Dictionary = _data(9, 0, -1)
+	data["trail"] = ["bedroom"]
+	var step: NextStep = NextStep.of(data, true)
+	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
+	assert_bool(step.is_run_in(BEDROOM, 0)).is_true()
+	assert_str(step.sentence(tr)).contains("9")
+	data["trail"] = ["bedroom", "bedroom"]
+	# Only one room is open: a box in between.
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_PUZZLE)
+	# Two evenings past wave 8 opened the kitchen.
+	data["halves"] = 2
+	step = NextStep.of(data, true)
+	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
+	assert_int(step.room).is_equal(KITCHEN)
+	# Stars to spend are a dot on the shelf, never the goal of the evening.
+	data["profile"]["stars"] = 99
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.WIN_ROOM)
+	data["gifts"] = {"waiting": 1}
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.GIFT)
 
 
 func test_next_step_at_the_end_of_everything() -> void:
@@ -178,6 +228,13 @@ func test_next_step_at_the_end_of_everything() -> void:
 	MetaProgress.record_puzzle(data, "long_way", false)
 	MetaProgress.record_endless(data, BEDROOM, 11, 1200, "x")
 	MetaProgress.record_night(data, 1, NightCatalog.ROOMS, 0)
+	MetaProgress.add_record(data, "runs", NextStep.NIGHT_EVERY)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.BEAT_NIGHT)
+	MetaProgress.add_record(data, "runs", 1)
+	Road.rest(data)
+	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.DEED)
+	for deed: int in DeedCatalog.COUNT:
+		MetaProgress.mark_deed(data, deed)
 	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.PUZZLE)
 	for id: String in PuzzleCatalog.ids():
 		MetaProgress.record_puzzle(data, id, false)
@@ -190,22 +247,15 @@ func test_next_step_at_the_end_of_everything() -> void:
 	assert_int(step.need).is_equal(12)
 
 
-## Right after a win the next room comes first, later the menu offers a puzzle box in between.
-func test_right_after_a_win_the_next_room_goes_before_a_puzzle_box() -> void:
-	var data: Dictionary = _data(20, 1, 0)
-	data["rooms"]["kitchen"] = {"best_wave": 20, "wins": 1, "rung": 0}
-	assert_int(NextStep.of(data, true).kind).is_equal(NextStep.Kind.FIRST_PUZZLE)
-	var step: NextStep = NextStep.of(data, true, true)
-	assert_int(step.kind).is_equal(NextStep.Kind.WIN_ROOM)
-	assert_int(step.room).is_equal(RoomCatalog.Room.BATHROOM)
-
-
 func test_next_step_of_the_free_version_ends_at_the_full_game() -> void:
 	var data: Dictionary = _data(20, 3, LadderCatalog.FREE_MAX)
 	data["unlocked"] = Array(MetaCatalog.ids())
 	assert_int(NextStep.of(data, false).kind).is_equal(NextStep.Kind.FIRST_PUZZLE)
 	for index: int in PuzzleCatalog.FREE:
 		MetaProgress.record_puzzle(data, PuzzleCatalog.ids()[index], false)
+	assert_int(NextStep.of(data, false).kind).is_equal(NextStep.Kind.DEED)
+	for deed: int in DeedCatalog.of_room(BEDROOM):
+		MetaProgress.mark_deed(data, deed)
 	var step: NextStep = NextStep.of(data, false)
 	assert_int(step.kind).is_equal(NextStep.Kind.FULL_GAME)
 	assert_bool(step.request()).is_false()
@@ -216,12 +266,13 @@ func test_every_next_step_has_texts_and_requests_its_run() -> void:
 		var step: NextStep = NextStep.new()
 		step.kind = NextStep.Kind[id]
 		step.puzzle = 1 if id.contains("PUZZLE") else -1
+		step.deed = DeedCatalog.Deed.SHORT_WAY if id == "DEED" else DeedCatalog.NONE
 		assert_str(step.sentence(tr)).is_not_equal(step.text_key())
 		assert_str(step.sentence(tr)).not_contains("{")
 		assert_str(tr(step.button_key())).is_not_equal(step.button_key())
 		RunRequest.reset()
 		var runs: bool = step.request()
-		assert_bool(runs).is_equal(id != "SHELF" and id != "FULL_GAME")
+		assert_bool(runs).is_equal(not id in ["FULL_GAME", "GIFT"])
 		if id.contains("PUZZLE"):
 			assert_int(RunRequest.mode).is_equal(RunRequest.Mode.PUZZLE)
 		elif id.contains("ENDLESS"):
@@ -236,7 +287,7 @@ func _start(data: Dictionary, mode: RunRequest.Mode, full_game: bool = true) -> 
 func test_run_start_obeys_the_profile_and_the_free_version() -> void:
 	var fresh: Dictionary = SaveMigrations.defaults()
 	assert_bool(_start(fresh, RunRequest.Mode.ENDLESS).sim.plan.endless).is_false()
-	var won: Dictionary = _data(20, 1, 0)
+	var won: Dictionary = _data(20, 3, 0)
 	assert_bool(_start(won, RunRequest.Mode.ENDLESS).sim.plan.endless).is_true()
 	assert_bool(_start(won, RunRequest.Mode.ENDLESS, false).sim.plan.endless).is_false()
 	assert_str(_start(won, RunRequest.Mode.WEEKLY).week).is_equal("2026-W50")
@@ -265,20 +316,31 @@ func _finish(data: Dictionary, start: RunStart, waves: int, won: bool) -> RunBoo
 	return RunBook.finish(data, start, true, NOON)
 
 
-func test_book_of_a_first_win_opens_the_ladder_and_the_endless_run() -> void:
+func test_the_books_of_the_first_three_wins_open_one_thing_after_the_other() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
 	var book: RunBook = _finish(data, _start(data, RunRequest.Mode.NEW), 20, true)
-	var keys: Array[String] = []
-	for news: Dictionary in book.news:
-		keys.append(str(news["key"]))
-	assert_array(keys).contains(["RESULT_ROOM", "RESULT_NEXT_STEP", "RESULT_ENDLESS"])
+	assert_bool(book.toy).is_true()
+	assert_array(_news(book)).contains(["RESULT_ROOM", "RESULT_KEYS"])
+	assert_array(_news(book)).not_contains(["RESULT_KEEPSAKE", "RESULT_ENDLESS"])
+	var second: RunBook = _finish(data, _start(data, RunRequest.Mode.NEW), 20, true)
+	assert_array(_news(second)).contains(["RESULT_KEEPSAKE", "RESULT_HALF_KEY"])
+	assert_array(_news(second)).not_contains(["RESULT_ENDLESS", "RESULT_NEXT_STEP"])
+	var third: RunBook = _finish(data, _start(data, RunRequest.Mode.NEW), 20, true)
+	assert_array(_news(third)).contains(["RESULT_NEXT_STEP", "RESULT_ENDLESS"])
 	assert_array(Array(book.achievements)).contains(["first_win", "kitchen_open", "clean_win"])
-	assert_int(MetaProgress.record(data, "runs")).is_equal(1)
+	assert_int(MetaProgress.record(data, "runs")).is_equal(3)
 	assert_str(book.board).is_empty()
 
 
+func _news(book: RunBook) -> Array[String]:
+	var keys: Array[String] = []
+	for news: Dictionary in book.news:
+		keys.append(str(news["key"]))
+	return keys
+
+
 func test_book_of_an_endless_a_daily_and_a_weekly_run() -> void:
-	var data: Dictionary = _data(20, 1, 0)
+	var data: Dictionary = _data(20, 3, 0)
 	var book: RunBook = _finish(data, _start(data, RunRequest.Mode.ENDLESS), 9, false)
 	assert_int(book.place).is_equal(1)
 	assert_int(book.stars).is_equal(9)

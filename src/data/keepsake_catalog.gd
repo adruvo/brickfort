@@ -1,8 +1,9 @@
 class_name KeepsakeCatalog
 extends RefCounted
 ## The keepsakes: one old thing out of a room that the player may take along into the next run. Each
-## gives something and takes something, so the same room asks for another way to play. The first win
-## in a room gives the keepsake of that room. The order is part of the save format.
+## gives something and takes something, so the same room asks for another way to play. A win in a
+## room gives the keepsake of that room, from the second win of the profile on. The order is part
+## of the save format.
 
 enum Keepsake { KEY, LIST, BUCKET, PHOTO, MARBLE }
 
@@ -41,7 +42,9 @@ static func room_of(keepsake: int) -> int:
 
 
 static func is_open(data: Dictionary, keepsake: int) -> bool:
-	return is_valid(keepsake) and MetaProgress.room_wins(data, room_of(keepsake)) > 0
+	if not is_valid(keepsake) or not Road.keepsakes_open(data):
+		return false
+	return MetaProgress.room_wins(data, room_of(keepsake)) > 0
 
 
 ## The lives a run with this keepsake starts with.

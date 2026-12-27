@@ -50,6 +50,10 @@ func _veteran_save() -> void:
 		MetaProgress.record_endless(
 			Save.data, room, 14 + room * 3, 2400 + room * 500, "2026-12-0%d" % (room + 1)
 		)
+	for deed: int in [
+		DeedCatalog.Deed.SHORT_WAY, DeedCatalog.Deed.ISLANDS, DeedCatalog.Deed.PANTRY
+	]:
+		MetaProgress.mark_deed(Save.data, deed)
 	for index: int in 24:
 		MetaProgress.record_puzzle(Save.data, PuzzleCatalog.ids()[index], index % 3 == 0)
 	MetaProgress.add_record(Save.data, "pops", 6400)
@@ -144,6 +148,7 @@ func _end_garden() -> void:
 		await _watch_the_house("end_garden")
 		await _wait(0.1)
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("end_garden_results")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)
@@ -244,6 +249,7 @@ func _end_endless() -> void:
 	await _record("end_endless_crowd", 2.0, game, _crowd(game))
 	await _bot_run(game, LATE_BOT_SEED, "end_endless")
 	await _wait(3.0)
+	await _take_gift()
 	await _shot("end_endless_results")
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)

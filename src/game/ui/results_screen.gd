@@ -34,12 +34,13 @@ var _step: NextStep
 var _board: VBoxContainer = VBoxContainer.new()
 var _board_head: String = ""
 var _stars_label: Label
-var _shelf: Button
 var _row: GridContainer
 var _star_row: HBoxContainer = HBoxContainer.new()
 var _full_button: Button
 var _menu: Button
 var _goal: EndlessGoal
+## The puzzle box offered beside the big button, -1 for none.
+var _box: int = -1
 
 
 static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
@@ -96,11 +97,15 @@ func _ready() -> void:
 		title = tr("RESULT_ENDLESS_TITLE").format(values)
 		summary = tr("RESULT_ENDLESS_SUMMARY").format(values)
 		tone = PageHead.ORANGE
-	elif book.night > 0:
+	elif book.night >= 0:
 		var night: Dictionary[String, int] = {
-			"night": book.night, "rooms": book.rooms, "all": NightCatalog.ROOMS, "waves": book.waves
+			"night": book.night,
+			"rooms": book.rooms,
+			"all": NightCatalog.rooms_of(book.night),
+			"waves": book.waves,
 		}
-		title = tr("RESULT_NIGHT_WON" if book.won else "RESULT_NIGHT_LOST").format(night)
+		var which: String = "SHORT" if book.night == NightCatalog.SHORT_NIGHT else "NIGHT"
+		title = tr("RESULT_%s_%s" % [which, "WON" if book.won else "LOST"]).format(night)
 		summary = tr("RESULT_NIGHT_SUMMARY").format(night)
 	PageHead.dress(panel, _line(column, title, &"HeaderLabel"), tone)
 	var middle: VBoxContainer = VBoxContainer.new()
@@ -127,10 +132,10 @@ func _ready() -> void:
 	column.add_child(news)
 	for opened: Dictionary in book.news:
 		var opened_key: String = opened["key"]
-		var opened_values: Dictionary = opened["values"]
+		var opened_values: Dictionary = SimJson.dict_of(opened["values"]).duplicate()
 		for named: String in ["room", "thing"]:
 			if opened_values.has(named):
-				opened_values = {named: tr(str(opened_values[named]))}
+				opened_values[named] = tr(str(opened_values[named]))
 		var note: PanelContainer = PanelContainer.new()
 		note.theme_type_variation = &"RowPanel"
 		news.add_child(note)
@@ -171,10 +176,12 @@ func _ready() -> void:
 		_again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if stats != null:
 		_small_button(row, "Stats", "RESULT_STATS").pressed.connect(open_stats)
-	_shelf = _small_button(row, "Shelf", "RESULT_SHELF")
-	_shelf.pressed.connect(_on_shelf)
-	# What the big button already offers is not repeated.
-	_shelf.visible = _step.kind != NextStep.Kind.SHELF
+	_small_button(row, "Shelf", "RESULT_SHELF").pressed.connect(_on_shelf)
+	_box = Road.fitting_box(Save.data, Platform.entitlements.is_full_game())
+	if _box >= 0:
+		var box: Button = _small_button(row, "Box", "MENU_PUZZLE")
+		box.pressed.connect(func() -> void: next_pressed.emit(NextStep.box(_box)))
+		box.visible = _step.puzzle < 0
 	if not Platform.entitlements.is_full_game():
 		_full_button = _small_button(row, "FullGame", "UPSELL_SHORT")
 		_full_button.pressed.connect(open_upsell)
@@ -257,6 +264,13 @@ func menu_button() -> Button:
 
 func open_stats() -> void:
 	UiOverlay.open(_content, StatsScreen.create(stats), self)
+
+
+## The toy this run brought. Closed without a choice it waits as the next step.
+func open_gift() -> void:
+	var page: ToyGiftPage = ToyGiftPage.create(icons)
+	page.closed.connect(_on_gift_closed)
+	UiOverlay.open(_content, page, self)
 
 
 func open_upsell() -> void:
@@ -344,7 +358,7 @@ func _build_next(column: Control, wide: bool) -> void:
 	var goal: String = _step.sentence(tr)
 	var same_run: bool = (
 		not book.endless
-		and book.night == 0
+		and book.night < 0
 		and book.board.is_empty()
 		and _step.is_run_in(_room, _rung)
 	)
@@ -370,25 +384,25 @@ func _build_next(column: Control, wide: bool) -> void:
 		column.add_child(_again)
 
 
-## Who lost a room wants to try it again. A goal somewhere else waits in the menu; only what the
-## stars can buy now and the first puzzle box of a new player go before the next try.
+## Who lost a room wants to try it again. A goal somewhere else waits in the menu; only a new thing
+## goes before the next try, and after two evenings in this room something else does.
 func _is_rematch() -> bool:
-	if book.won or book.endless or not book.board.is_empty():
+	if book.won or book.endless or not book.board.is_empty() or book.night >= 0:
 		return false
-	if _step.kind == NextStep.Kind.FIRST_PUZZLE:
-		return MetaProgress.room_wins(Save.data, RoomCatalog.Room.BEDROOM) > 0
-	return not [NextStep.Kind.SHELF, NextStep.Kind.FULL_GAME].has(_step.kind)
+	if Road.is_tired_of(Save.data, _room):
+		return false
+	var first: Array[NextStep.Kind] = [NextStep.Kind.FULL_GAME, NextStep.Kind.GIFT]
+	return not first.has(_step.kind)
 
 
-## Right after a win the player wants to see the next room, a puzzle box can wait.
 func _find_step() -> NextStep:
-	return NextStep.of(Save.data, Platform.entitlements.is_full_game(), book.won)
+	return NextStep.of(Save.data, Platform.entitlements.is_full_game())
 
 
 func _on_next() -> void:
 	match _step.kind:
-		NextStep.Kind.SHELF:
-			_on_shelf()
+		NextStep.Kind.GIFT:
+			open_gift()
 		NextStep.Kind.FULL_GAME:
 			open_upsell()
 		_:
@@ -496,6 +510,13 @@ func _on_shelf() -> void:
 	UiOverlay.open(_content, shelf, self)
 
 
+## After the toy of a free win comes the word about the full game, never before it.
+func _on_gift_closed() -> void:
+	_on_shelf_closed()
+	if book.won and not Platform.entitlements.is_full_game():
+		open_upsell()
+
+
 ## The stars and the next goal after a visit to the shelf.
 func _on_shelf_closed() -> void:
 	_stars_label.text = _stars_line()
@@ -505,5 +526,4 @@ func _on_shelf_closed() -> void:
 	_next.show_step(_step.button_key(), _step.sentence(tr))
 	# The big button may now offer this very run.
 	_again.visible = not _step.is_run_in(_room, _rung)
-	_shelf.visible = _step.kind != NextStep.Kind.SHELF
 	_fit_row()

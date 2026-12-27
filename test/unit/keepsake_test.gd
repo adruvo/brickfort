@@ -49,10 +49,12 @@ func test_the_photograph_gives_two_stickers_and_few_lives() -> void:
 	assert_bool(sim.needs_sticker()).is_false()
 
 
-func test_the_first_win_in_a_room_gives_its_keepsake_and_a_win_with_it_a_star() -> void:
+func test_the_second_win_gives_the_keepsakes_and_a_win_with_it_a_star() -> void:
 	var data: Dictionary = {}
 	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
 	MetaProgress.record_run(data, WaveTable.COUNT, true, 9, 100, RoomCatalog.Room.KITCHEN)
+	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_false()
+	MetaProgress.record_run(data, WaveTable.COUNT, true, 9, 100, RoomCatalog.Room.BEDROOM)
 	assert_bool(KeepsakeCatalog.is_open(data, KeepsakeCatalog.Keepsake.LIST)).is_true()
 	var room: int = RoomCatalog.Room.KITCHEN
 	MetaProgress.mark_keepsake(data, room, KeepsakeCatalog.Keepsake.LIST)

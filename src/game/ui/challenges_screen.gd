@@ -86,34 +86,44 @@ func _add_weekly(now: int) -> void:
 		weekly_button.pressed.connect(_on_upsell)
 
 
-## Shown to everybody: who still fights for the first rooms sees what waits behind them.
+## Shown to everybody: who still fights for the first rooms sees what waits behind them. The short
+## night stands here until the long one opens.
 func _add_night() -> void:
 	var data: Dictionary = Save.data
 	var full_game: bool = Platform.entitlements.is_full_game()
-	var line: String = tr("NIGHT_LINE").format(
-		{"rooms": NightCatalog.ROOMS, "waves": NightCatalog.WAVES}
+	var long: bool = NightCatalog.is_open(data, full_game)
+	var short: bool = Road.short_night_open(data, full_game) and not long
+	var night: int = NightCatalog.SHORT_NIGHT if short else NightCatalog.next(data)
+	var values: Dictionary[String, int] = {
+		"most": NightCatalog.pack_of(night),
+		"night": night,
+		"rooms": NightCatalog.rooms_of(night),
+		"waves": NightCatalog.WAVES,
+	}
+	var column: VBoxContainer = _panel_of(
+		MenuIcon.Kind.NIGHT,
+		"NIGHT_SHORT" if short else "NIGHT_TITLE",
+		tr("NIGHT_LINE").format(values),
+		PageHead.BLUE
 	)
-	var column: VBoxContainer = _panel_of(MenuIcon.Kind.NIGHT, "NIGHT_TITLE", line, PageHead.BLUE)
 	var rules: VBoxContainer = VBoxContainer.new()
 	rules.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rules.add_theme_constant_override("separation", 8)
 	column.add_child(rules)
-	var values: Dictionary[String, int] = {
-		"most": NightCatalog.PACK,
-		"night": NightCatalog.next(data),
-		"rooms": NightCatalog.rooms_in_next(data),
-		"all": NightCatalog.ROOMS,
-	}
-	rules.add_child(label(tr("NIGHT_TEXT").format(values), &"DimLabel", false))
-	var open: bool = NightCatalog.is_open(data, full_game)
-	var tried: bool = MetaProgress.record(data, NightCatalog.RECORD) > 0
-	_finish_card(column, night_button, "Night", tr("NIGHT_BEST").format(values) if tried else "")
-	night_button.pressed.connect(
-		chosen.emit.bind(RunRequest.Mode.NIGHT) if full_game else _on_upsell
+	var text: String = tr("NIGHT_SHORT_TEXT" if short else "NIGHT_TEXT")
+	rules.add_child(label(text.format(values), &"DimLabel", false))
+	var held: int = MetaProgress.record(
+		data, NightCatalog.SHORT_RECORD if short else NightCatalog.RECORD
 	)
+	values["all"] = values["rooms"]
+	values["rooms"] = held if short else NightCatalog.rooms_in_next(data)
+	var best: String = tr("NIGHT_SHORT_BEST" if short else "NIGHT_BEST").format(values)
+	_finish_card(column, night_button, "Night", best if held > 0 else "")
+	var mode: RunRequest.Mode = RunRequest.Mode.SHORT_NIGHT if short else RunRequest.Mode.NIGHT
+	night_button.pressed.connect(chosen.emit.bind(mode) if full_game else _on_upsell)
 	if not full_game:
 		night_button.text = "SHELF_FULL_GAME"
-	elif not open:
+	elif not long and not short:
 		night_button.text = "NIGHT_LOCKED"
 		night_button.disabled = true
 

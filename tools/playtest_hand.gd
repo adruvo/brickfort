@@ -243,6 +243,19 @@ func _watch_the_house(label: String) -> void:
 	await _wait(0.5)
 
 
+## A run brought a toy: a picture of the two on the table, and the first one is taken.
+func _take_gift(pad: bool = false) -> void:
+	if get_tree().root.find_child("ToyGiftPage", true, false) == null:
+		return
+	await _shot("gift")
+	if pad:
+		await _pad(JOY_BUTTON_A)
+	else:
+		await _key(KEY_ENTER)
+	await _wait(0.6)
+	_expect(ToyGifts.waiting(Save.data, true) == 0, "the toy was taken")
+
+
 ## The control with this name on screen, a failure when it is missing.
 func _find(node_name: String) -> Control:
 	var found: Control = get_tree().current_scene.find_child(node_name, true, false) as Control

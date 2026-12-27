@@ -108,11 +108,16 @@ func _open_room(data: Dictionary, index: int) -> void:
 		MetaProgress.record_run(data, 12, false, 0, 0, room)
 		MetaProgress.record_run(data, 14 + index % 4, false, 0, 0, room)
 		MetaProgress.record_run(data, 20, true, 10, 0, room)
+		for run: int in 3:
+			ToyGifts.earn(data, 12, true)
 	_shop(data, true)
 
 
-## Buys the cheapest thing first, like somebody who wants something new every time.
+## Takes the toys that wait and buys the cheapest thing first, like somebody who wants something
+## new every time.
 func _shop(data: Dictionary, full: bool) -> void:
+	while ToyGifts.waiting(data, full) > 0:
+		ToyGifts.take(data, ToyGifts.offer(data, full)[0], full)
 	while true:
 		var best: String = ""
 		for id: String in NextStep.affordable(data, full):

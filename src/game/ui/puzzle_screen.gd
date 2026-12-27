@@ -54,7 +54,7 @@ func _ready() -> void:
 			_add_shelf(shelves, index)
 		var lid: PuzzleTile = PuzzleTile.create(index)
 		lid.mark = MetaProgress.puzzle_mark(Save.data, PuzzleCatalog.ids()[index])
-		lid.open = PuzzleCatalog.is_open(index, solved, full_game)
+		lid.open = Road.box_open(Save.data, index, full_game)
 		lid.paid = index >= PuzzleCatalog.FREE and not full_game
 		lid.next = index == _next and lid.mark == 0
 		lid.pressed.connect(_on_tile.bind(index))

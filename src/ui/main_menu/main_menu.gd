@@ -12,6 +12,7 @@ var _title_box: VBoxContainer = VBoxContainer.new()
 var _panel: PanelContainer = PanelContainer.new()
 var _next: NextCard = NextCard.new()
 var _step: NextStep
+var _goals: GoalLines = GoalLines.new()
 var _tiles: GridContainer = GridContainer.new()
 var _rooms: MenuTile
 var _puzzles: MenuTile
@@ -157,6 +158,8 @@ func _build_panel() -> void:
 	_next.name = "Next"
 	_next.pressed.connect(_on_next)
 	column.add_child(_next)
+	_goals.name = "Goals"
+	column.add_child(_goals)
 	_tiles.add_theme_constant_override("h_separation", 12)
 	_tiles.add_theme_constant_override("v_separation", 12)
 	column.add_child(_tiles)
@@ -257,19 +260,22 @@ func _refresh() -> void:
 	_stars.text = str(MetaProgress.stars(data))
 	# Before the first run only the big card asks for attention.
 	var started: bool = MetaProgress.best_wave(data) > 0
+	_goals.refresh(data, full_game, started)
 	_rooms.show_detail(_rooms_detail(data, full_game), false)
 	var solved: int = MetaProgress.puzzles_solved(data).size()
 	_puzzles.show_detail("%d/%d" % [solved, PuzzleCatalog.count()], started and solved == 0)
 	var now: int = int(Time.get_unix_time_from_system())
 	var best: int = MetaProgress.daily_best(data, RunStart.date_key(now))
+	var long: bool = NightCatalog.is_open(data, full_game)
+	var record: String = NightCatalog.RECORD if long else NightCatalog.SHORT_RECORD
 	var untried: bool = (
-		NightCatalog.is_open(data, full_game)
-		and MetaProgress.record(data, NightCatalog.RECORD) == 0
+		(long or Road.short_night_open(data, full_game)) and MetaProgress.record(data, record) == 0
 	)
 	var daily: String = tr("MENU_DAY_DONE").format({"score": best})
 	daily = tr("MENU_DAY_OPEN") if best == 0 else daily
 	_challenges.show_detail(
-		tr("NIGHT_TITLE") if untried else daily, (started and best == 0) or untried
+		tr("NIGHT_TITLE" if long else "NIGHT_SHORT") if untried else daily,
+		(started and best == 0) or untried
 	)
 	var buys: int = NextStep.affordable(data, full_game).size()
 	var owned: String = "%d/%d" % [MetaProgress.unlocked(data).size(), MetaCatalog.ids().size()]
@@ -320,8 +326,10 @@ func _on_next() -> void:
 	if _can_continue():
 		RunRequest.mode = RunRequest.Mode.CONTINUE
 		_go()
-	elif _step.kind == NextStep.Kind.SHELF:
-		_on_shelf()
+	elif _step.kind == NextStep.Kind.GIFT:
+		var gift: ToyGiftPage = ToyGiftPage.create(null)
+		gift.closed.connect(_refresh)
+		_open(gift)
 	elif _step.kind == NextStep.Kind.FULL_GAME:
 		_open(UpsellScreen.new())
 	elif _step.request():
@@ -339,6 +347,7 @@ func _on_room_chosen(room: int, rung: int, rooms: RoomSelectScreen) -> void:
 	RunRequest.room = room
 	RunRequest.rung = rung
 	RunRequest.keepsake = rooms.keepsakes().keepsake
+	RunRequest.deed = rooms.deeds().deed
 	_start_new_run(rooms.content(), rooms)
 
 

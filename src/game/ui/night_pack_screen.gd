@@ -30,7 +30,7 @@ func _ready() -> void:
 	build("NightPackScreen", "NIGHT_PACK_TITLE", PageHead.PURPLE)
 	var plan: NightPlan = NightRun.plan_of(_sim)
 	var next: NightPlan = NightPlan.of(plan.night_seed, plan.night, plan.leg + 1)
-	add_count("%d/%d" % [plan.leg + 1, NightCatalog.ROOMS])
+	add_count("%d/%d" % [plan.leg + 1, plan.rooms()])
 	body.add_child(_ahead)
 	_ahead.add_theme_constant_override("separation", 20)
 	_show_next(next)
@@ -47,7 +47,7 @@ func _ready() -> void:
 	for tower: TdTower in order.slice(0, SHOWN):
 		var card: NightCard = NightCard.create(tower, _icons.texture(tower.toy))
 		card.name = "Pack%d" % cards.size()
-		card.packed = cards.size() < NightCatalog.PACK
+		card.packed = cards.size() < plan.pack()
 		card.pressed.connect(_on_card.bind(card))
 		_grid.add_child(card)
 		cards.append(card)
@@ -106,7 +106,7 @@ func _show_next(next: NightPlan) -> void:
 
 
 func _on_card(card: NightCard) -> void:
-	if not card.packed and chosen().size() >= NightCatalog.PACK:
+	if not card.packed and chosen().size() >= NightRun.plan_of(_sim).pack():
 		# The suitcase is full: the lid says so, nothing is thrown out behind the player's back.
 		Audio.play_ui(&"ui_back")
 		Juice.pop(_count, 0.12, 0.2)
@@ -118,5 +118,5 @@ func _on_card(card: NightCard) -> void:
 
 func _refresh() -> void:
 	_count.text = tr("NIGHT_PACK_COUNT").format(
-		{"count": chosen().size(), "most": mini(NightCatalog.PACK, cards.size())}
+		{"count": chosen().size(), "most": mini(NightRun.plan_of(_sim).pack(), cards.size())}
 	)

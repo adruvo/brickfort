@@ -30,7 +30,7 @@ static func next(sim: TdSim, packed: Array[TdTower]) -> TdSim:
 	var onward: NightPlan = NightPlan.of(plan.night_seed, plan.night, leg)
 	var after: TdSim = TdSim.new(plan.night_seed + leg * 7919, sim.setup, 0, 0, onward)
 	_hand_on(sim, after)
-	for tower: TdTower in packed.slice(0, NightCatalog.PACK):
+	for tower: TdTower in packed.slice(0, plan.pack()):
 		after.suitcase.pack(tower)
 	return after
 
