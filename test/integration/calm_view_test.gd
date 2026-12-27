@@ -10,6 +10,7 @@ var _dir: String
 func before() -> void:
 	_dir = create_temp_dir("calm_view")
 	DevTools.force_automated = true
+	RunRequest.all_toys = true
 
 
 func before_test() -> void:
@@ -32,6 +33,7 @@ func after_test() -> void:
 
 func after() -> void:
 	DevTools.force_automated = false
+	RunRequest.all_toys = false
 	Save.data = SaveMigrations.defaults()
 
 
@@ -109,6 +111,7 @@ func test_time_never_slows_for_the_last_bug_of_a_wave() -> void:
 
 
 func test_every_door_says_how_many_bugs_still_come() -> void:
+	Save.data["opened"] = ["room:garden"]
 	RunRequest.room = RoomCatalog.Room.GARDEN
 	var runner: GdUnitSceneRunner = scene_runner(GAME)
 	await runner.simulate_frames(3)

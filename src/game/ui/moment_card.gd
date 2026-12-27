@@ -72,6 +72,37 @@ static func create(
 	return card
 
 
+## A second picture beside the first one: the words step aside for it.
+func add_second(picture: Texture2D) -> void:
+	var step: float = PICTURE * 0.72
+	var other: TextureRect = _picture.duplicate()
+	other.texture = picture
+	other.position = _picture.position + Vector2(step, 0.0)
+	other.scale = Vector2.ONE
+	add_child(other)
+	for label: Label in [_title, _line]:
+		label.position.x += step
+		label.size.x -= step
+	# The words have less room now: smaller letters before a line falls off the band.
+	var letters: int = 28
+	var font: Font = _line.get_theme_font(&"font")
+	while (
+		letters > 20
+		and (
+			(
+				font
+				. get_multiline_string_size(
+					_line.text, HORIZONTAL_ALIGNMENT_LEFT, _line.size.x, letters
+				)
+				. y
+			)
+			> _line.size.y
+		)
+	):
+		letters -= 1
+	_line.add_theme_font_size_override("font_size", letters)
+
+
 func _build(tone: Color, pictured: bool) -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(Palette.BACKGROUND_DEEP, 0.92)

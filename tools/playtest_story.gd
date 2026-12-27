@@ -104,6 +104,14 @@ func _story_run(game: Game, bot_seed: int, label: String) -> void:
 			game = await _story_suitcase(label)
 			if game == null:
 				return
+		var kit: KitPage = game.evening.together.page
+		if kit != null:
+			# Six toys are chosen already, one press takes them along.
+			await _wait(0.8)
+			await _shot("%s_kit" % label)
+			await _click(_center(kit.back_button))
+			await _wait(0.8)
+			_expect(not TdKit.is_open(game.sim), "one press packs the kit")
 		if game.sticker_picker() != null:
 			# The sticker of Teddy's parcel or the one an endless run starts with.
 			await _wait(0.4)

@@ -10,6 +10,7 @@ var _dir: String
 func before() -> void:
 	_dir = create_temp_dir("play_view")
 	DevTools.force_automated = true
+	RunRequest.all_toys = true
 
 
 func before_test() -> void:
@@ -35,6 +36,7 @@ func after_test() -> void:
 
 func after() -> void:
 	DevTools.force_automated = false
+	RunRequest.all_toys = false
 	Settings.set_reduced_motion(false)
 	Save.data = SaveMigrations.defaults()
 
@@ -203,13 +205,14 @@ func test_the_first_frames_draw_what_is_hidden_and_then_clean_up() -> void:
 func test_the_camera_never_moves_during_a_wave() -> void:
 	Settings.set_reduced_motion(false)
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
+	Save.data["opened"] = ["room:garden"]
 	for room: int in [RoomCatalog.Room.BEDROOM, RoomCatalog.Room.GARDEN]:
 		RunRequest.reset()
 		RunRequest.room = room
-		# A seed with a crowd in the first endless wave.
 		RunRequest.forced_seed = 1000
 		var runner: GdUnitSceneRunner = await _start()
 		var game: Game = _game(runner)
+		assert_int(game.sim.plan.room).is_equal(room)
 		var bot: TdBot = TdBot.new(7, TdBot.Style.MAZER)
 		game.sim.lives = 9999
 		while game.sim.wave < WaveTable.COUNT:
@@ -225,12 +228,15 @@ func test_the_camera_never_moves_during_a_wave() -> void:
 		game.build.changed.emit()
 		await runner.simulate_frames(3)
 		game.start_wave()
+		# The crowd comes with the test: how many live at once in a wave is a matter of balance.
+		for extra: int in 30:
+			game.sim.enemies.spawn_at_entry(EnemyCatalog.Kind.ANT, extra % 2)
 		var camera: Camera3D = game.room.camera
 		var place: Transform3D = camera.global_transform
 		var fov: float = camera.fov
 		var seen: Dictionary[int, bool] = {}
-		for frame: int in 240:
-			game.fast_forward(12)
+		for frame: int in 480:
+			game.fast_forward(6)
 			await runner.simulate_frames(1)
 			if game.sim.phase != TdSim.Phase.WAVE:
 				break

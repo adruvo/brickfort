@@ -26,6 +26,7 @@ extends PlaytestRoad
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling and the paper scraps
 ##        (tools\autoplay.cmd 1920x1080 moments runs it with a fixed frame time).
+## kit, together, together_POT, filmtogether, reeltogether: see PlaytestTogether.
 ## Exit code 0 means every step saw what it expected.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
@@ -60,7 +61,17 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MOUSE_PASSTHROUGH, true)
 	await _wait(0.3)
 	get_tree().reload_current_scene()
-	if argument == "looks":
+	# Only these choose six toys; every other walk shows the whole box.
+	RunRequest.all_toys = not (argument in ["kit", "story"])
+	if argument == "kit":
+		await _kit()
+	elif argument.begins_with("together"):
+		await _together(argument.trim_prefix("together_"))
+	elif argument.begins_with("reeltogether"):
+		await _film_together(true, argument.trim_prefix("reeltogether").trim_prefix("_"))
+	elif argument == "filmtogether":
+		await _film_together()
+	elif argument == "looks":
 		await _looks()
 	elif argument == "moments":
 		await _moments()
