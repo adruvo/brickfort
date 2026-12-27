@@ -363,6 +363,10 @@ Add `-sk` to a scenario (`play-sk`) to walk it in Slovak. In Slovak every pictur
 `TEXT OVERFLOW <picture>: <node> '<text>'` for each button or one-line label on show whose text
 is wider than its box, so cut text is found by numbers as well as by eye.
 
+- `grey` (`tools/playtest_grey.gd`): wave 9 with a full maze in every room, once in color and once in grey. It prints how
+  many pixels of bugs are within 8% of the lightness of what is behind them and fails above 35%.
+  Only bodies count: no shadow, and no hair or leg thinner than five pixels. In 0.24.0 between 17 and 27%
+  were hard to see, by room and at both sizes.
 - `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey
   disc in the pictures is the finger (about 10 mm on a phone). It drags bricks from the tray to
   a goal cell the way a player aims the ghost, checks that no cell of the held piece is under

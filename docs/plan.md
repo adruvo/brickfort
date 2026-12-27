@@ -42,7 +42,8 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5v. Tonight's cards 0.20.0 | waves 7 to 19 are dealt from cards, a choice of two before four of them, a guest in the middle of a run; the dares went into it | done |
 | 5w. Toys that act together 0.23.0 | six toys taken along, five pairs of toys that do something together, four ways to win that are about equally good | done |
 | 5x. A longer road 0.22.0 | toys before the ending, a first win that opens less at once, deeds, a short night: `docs/road.md` | done |
-| 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
+| 5y. Finish 0.24.0 | a long night with a reason of its own, promises about toys, nobody waits long, bugs that can be told apart in every room | done |
+| 5z. Proof | one system of rules, layers checked by a test, measures | in work |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -283,6 +284,18 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.24.0
+
+- **The long night has its own reason**: the bugs know the toy that did the most in the last room and bring bottle caps
+  against it; on the stairs there are two doors and two things. `docs/night.md`.
+- **Four promises replaced** by ones about toys, numbers in `docs/road.md`.
+- **Nobody waits longer than 30 minutes** for something new before the ending (eight novice bots).
+- **Bugs can be told apart**: pale ones are dark on pale floors, crowds are calm shapes without stains and glare, legs step
+  back behind bodies, and who walks over the bricks is dark with a pale line. The walk `grey` checks it in every room.
+- **Every won run lasts 10 to 22 minutes**: garden and attic were too short, so their waves got longer pauses.
+- **A slip of the thumb** no longer moves a brick, on every size of screen.
+- **Known weakness**: whether people understand the caps without reading is unknown, only bots have played it.
 
 ## Done in 0.23.0
 

@@ -246,7 +246,7 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 `DailyRules` the twist and the toy box of a date,
 `RunBook` books a finished run into the save (stars, lists, boards, news, achievements),
 `RunReview` says why a run was lost, `HelpParcel` what the next try gets for it,
-`EndlessGoal` what an endless run leaves to aim for, `NightCatalog` the route, the rules and the numbers of
+`EndlessGoal` what an endless run leaves to aim for, `StairsCatalog` what lies on its stairs, `NightCatalog` the route, the rules and the numbers of
 the long night, and
 `NextStep` works out the one goal the menu and the results offer next. `Road` knows the keys and the doors, `ToyGifts`
 the toy after a run, `RoadGoals` the goals of the evening and the month ([road.md](road.md)).
@@ -372,7 +372,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                and read the same
   BuildTips                    onboarding tips, the status line and the button hints; tips that say
                                "tap" name the pad buttons when a pad is in the hand (`worded`)
-  NightPlay                    from one room of a long night to the next: NightPackScreen with its
+  NightPlay                    from one room of a long night to the next: NightStairsScreen (two doors,
+                               two things of StairsCatalog), NightPackScreen with its
                                NightCards, and the saved run
   PuzzlePlay (Node)            hints, retry and clear of a puzzle box
   ResultsHero                  two pictures on the results: the boss or the bug that got in, and the

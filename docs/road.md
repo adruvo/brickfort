@@ -77,6 +77,9 @@ run that brought nothing new, a long night after every seventh, and between them
 the ladder is won once for the whole house, so nobody climbs step 3 five times; the climb goes to the room that is the
 farthest behind, and a lost one is offered one step lower. A deed that broke waits until four others had their turn.
 
+**A lost run without anything new** is followed by the offer of a box, before the ending too (`NextStep`, since 0.24.0): that is
+where the longest stretches came from.
+
 **A box on the way.** One puzzle box belongs to every door and teaches the rule behind it before the player pays for
 not knowing it: the belts (Treadmill), the pipe (Pipe dream), two holes around the box (Round the box), the wagon (Two
 addresses). It opens with its door, whatever else was solved, and the results offer it.
@@ -133,11 +136,35 @@ Dropped with their numbers: ride every belt (65% shared), ten turns at most (69%
 toy on one half (66%), no toy near the wagon (52%), two ways that never meet (39%, but nearly never won), twelve bricks
 at most (68 to 83%, and it only counts something).
 
+**0.24.0:** four promises were dull or hardly winnable and were replaced: `open_middle`, `all_pipe`, `wet_strip` and `beam`
+by `handful` (at most twelve toys), `half_wound` (no toy gets its second upgrade), `two_each` (at most two of a kind)
+and `four_kinds` (at most four kinds; three were won in 19% only). They ask about the toys instead of the place of the bricks. Whoever did the old
+one has done the new one. Tried and dropped: at most eight toys (won 6%), no upgrades at all (19%), toys that never
+stand side by side (kept 38%).
+
+Measured again with cards and a kit of six (16 runs each, `mazer`), the deeds of bedroom, bathroom and attic:
+
+| Deed | Kept | Won | Won without it | Way shared | Toys shared |
+| --- | --- | --- | --- | --- | --- |
+| short_way | 94% | 69% | 88% | 43% | 64% |
+| handful | 100% | 63% | 88% | 76% | 37% |
+| islands | 75% | 44% | 88% | 40% | 63% |
+| half_wound | 100% | 50% | 63% | 85% | 12% |
+| two_each | 100% | 50% | 63% | 50% | 32% |
+| tub | 81% | 50% | 63% | 45% | 62% |
+| scales | 94% | 13% | 25% | 35% | 56% |
+| four_kinds | 100% | 25% | 25% | 70% | 40% |
+| half | 100% | 31% | 25% | 42% | 56% |
+
 The way (`tools\road.cmd`, the building bot follows the big card, wins and losses as they fall): eight players reach
 the ending after 10 or 11 runs, one after 12, in about four hours, with all fourteen toys, never more than twice in a
 row in one room. The same walk through the real menus (`tools\autoplay.cmd 1920x1080 story`) took ten runs.
 
-A stretch without anything new (a toy, a door, a sheet, a deed or a step met for the first time, a new bug or card, a
+**0.24.0**, eight novice bots that lose more often: the ending after 12 to 22 runs, the middle 16. The longest stretch without
+anything new was 26, 30, 28, 27, 29, 23, 24 and 25 minutes, so nobody waits over 30. Before the box after a dry run two of
+the eight waited 46 and 51.
+
+Up to 0.23.0, good bots: a stretch without anything new (a toy, a door, a sheet, a deed or a step met for the first time, a new bug or card, a
 box) stays under 30 minutes up to the ending, in one of eight it was 31. After it four players had one of 33 to 40
-minutes, up to hour eight: the first long night, which is one sitting. Nothing between its rooms is new. Before the
+minutes, up to hour eight: the first long night, which is one sitting. Before the
 rules after the ending above such stretches lasted 60 to 108 minutes.

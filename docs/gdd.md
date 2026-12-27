@@ -56,7 +56,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
 ## The run
 
-One room is one run: 20 waves, 14 to 20 minutes at 1x speed. The speed (1x, 2x, 3x) is one wide
+One room is one run: 20 waves, 10 to 22 minutes of waves at 1x speed (`test/balance` holds every single won run to that). The speed (1x, 2x, 3x) is one wide
 button where the start button was before the wave, also key F and gamepad Y. There is never more
 than one. On an upright phone a small one over the room shows it while building, too.
 
@@ -356,6 +356,10 @@ locked, so that everybody sees what waits behind the last room.
 
 - All five rooms in one go, in another order every time, six waves each. The first room starts where a normal run
   is in wave 4, the last one ends with its boss.
+- **They remember.** The toy that did the most in a room is known in the next one: some bugs bring a bottle cap, and
+  that toy bounces off it. Any other toy knocks it off, and so does the finger. All of it is in [night.md](night.md).
+- **The stairs** have two doors and two things: which room comes next, and what goes along (the best brick with its
+  toys, a shut door, firecrackers, jam, music boxes, a toy from the shelf).
 - After every room the bricks, the coins and the other toys stay behind. **Four toys fit into the suitcase.** They
   keep their upgrades and cost nothing in the next room. The page that asks shows the next room and what bends it,
   so the choice is a plan: a sharpshooter for the long lanes of the attic, or two tops for the flyers of the garden?
@@ -367,8 +371,9 @@ locked, so that everybody sees what waits behind the last room.
 - It pays four stars per room and ten for the whole night, has three achievements (night 1, 3 and 7) and is the goal
   that the menu offers right after the ending.
 
-`tools\balance.cmd 48 night-N`, whole nights held by the two good bots (`mazer` / `focus`): night 1 71% / 92%,
-night 3 52% / 92%, night 5 19% / 79%, night 8 4% / 52%. The waves alone last 14 to 20 minutes at normal speed; with
+`tools\balance.cmd 48 night-N`, whole nights held by the two good bots (`mazer` / `focus`): night 1 75% / 71%,
+night 5 21% / 58% (24 nights each, 0.24.0; before the caps 71% / 92% and 19% / 79%: one strong toy no longer carries a
+night). The waves alone last 14 to 20 minutes at normal speed; with
 building a night takes about forty.
 
 ## Weekly run
