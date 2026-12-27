@@ -47,6 +47,14 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Keep the GodotSteam binaries (many jobs at once were too much for the server)
+        uses: actions/cache@v4
+        with:
+          path: |
+            addons/godotsteam/win64
+            addons/godotsteam/linux64
+          key: godotsteam-${{ hashFiles('tools/fetch_godotsteam.sh') }}
+
       - name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
         run: sh tools/fetch_godotsteam.sh
 
@@ -102,8 +110,8 @@ jobs:
           path: build/
           retention-days: 14
 
-  # The tests of every folder in test/ run side by side: the played runs of balance/ alone take as long
-  # as everything else together.
+  # The tests of every folder in test/ run side by side: the played runs of balance/ alone take
+  # longer than everything else together, so they are four jobs.
   tests:
     name: Tests (${{ matrix.part }})
     runs-on: ubuntu-latest
@@ -111,12 +119,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [unit, integration, balance]
+        part: [unit, integration, balance/runs, balance/ladder_1, balance/ladder_2, balance/ladder_3]
     steps:
       - uses: actions/checkout@v4
 
       - name: No folder of tests is left out
-        run: test "$(ls test | sort | xargs)" = "balance fixtures integration unit"
+        run: |
+          test "$(ls test | sort | xargs)" = "balance fixtures integration unit"
+          test "$(ls test/balance | sort | xargs)" = "ladder_1 ladder_2 ladder_3 runs"
+
+      - name: Name of the report (a slash is not allowed)
+        run: echo "REPORT=$(echo '${{ matrix.part }}' | tr / -)" >> "$GITHUB_ENV"
 
       - name: Setup Godot
         uses: chickensoft-games/setup-godot@v2
@@ -124,6 +137,14 @@ jobs:
           version: ${{ env.GODOT_VERSION }}
           use-dotnet: false
           include-templates: false
+
+      - name: Keep the GodotSteam binaries (many jobs at once were too much for the server)
+        uses: actions/cache@v4
+        with:
+          path: |
+            addons/godotsteam/win64
+            addons/godotsteam/linux64
+          key: godotsteam-${{ hashFiles('tools/fetch_godotsteam.sh') }}
 
       - name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
         run: sh tools/fetch_godotsteam.sh
@@ -142,7 +163,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports-${{ matrix.part }}
+          name: test-reports-${{ env.REPORT }}
           path: reports/
           if-no-files-found: ignore
 
@@ -165,6 +186,14 @@ jobs:
 
       - name: Install virtual display
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-utils
+
+      - name: Keep the GodotSteam binaries (many jobs at once were too much for the server)
+        uses: actions/cache@v4
+        with:
+          path: |
+            addons/godotsteam/win64
+            addons/godotsteam/linux64
+          key: godotsteam-${{ hashFiles('tools/fetch_godotsteam.sh') }}
 
       - name: Fetch GodotSteam binaries (not in git, see docs/steam-integration.md)
         run: sh tools/fetch_godotsteam.sh

@@ -110,7 +110,7 @@ a floor, not a proof: it shows that a test exists, not that the test is good.
 
 ## Balance test
 
-`test/balance/balance_test.gd` plays whole runs headless with `TdBot` in every room at steps 0,
+`test/balance/` (four folders, one CI job each) plays whole runs headless with `TdBot` in every room at steps 0,
 3, 6 and 10 (16 runs each, on all cores) of the ladder and asserts that the normal game is winnable, that every band is
 harder than the one before and that the top is rarely won. It also checks run length, income,
 the free toy set (gets far, but with fewer lives) and the careless bot (random bricks,
