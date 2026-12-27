@@ -75,6 +75,18 @@ func test_a_tile_swaps_one_toy_and_five_are_not_enough() -> void:
 	assert_bool(game.sim.setup.allows_toy(ToyCatalog.Toy.FROG)).is_false()
 
 
+func test_the_page_says_what_the_kit_lacks_and_who_answers_whom() -> void:
+	var runner: GdUnitSceneRunner = await _game_with(true)
+	var game: Game = runner.scene()
+	var page: KitPage = game.evening.together.page
+	var board: KitBoard = page.find_child("Board", true, false)
+	assert_int(board.bugs.size()).is_greater(4)
+	assert_str(board.advice()).is_empty()
+	page.tiles[ToyCatalog.Toy.SOLDIER].pressed.emit()
+	assert_str(board.advice()).contains(tr("TOY_SOLDIER"))
+	await runner.simulate_frames(2)
+
+
 func test_a_young_profile_is_not_asked() -> void:
 	var runner: GdUnitSceneRunner = await _game_with(false)
 	var game: Game = runner.scene()

@@ -5,6 +5,8 @@ extends RefCounted
 
 enum Build { LONG_WAY, CORNER, WALL, HUNTERS }
 enum Flaw { NONE, SIZE, FLYERS, HURT, CHEAP }
+## What a kit should be able to do. Without one of them it can go, but it goes worse.
+enum Need { EARLY, SLOW, FLYERS, CROWD, SHELLS }
 
 const SIZE: int = 6
 const COUNT: int = 4
@@ -39,6 +41,35 @@ static func flaw(kit: Array[int], owned: Array[int]) -> Flaw:
 	if hurt < LEAST_HURT:
 		return Flaw.HURT
 	return Flaw.NONE if cheap > 0 else Flaw.CHEAP
+
+
+## The needs nothing in this kit answers, the most painful one first.
+static func lacks(kit: Array[int]) -> Array[Need]:
+	var missing: Array[Need] = []
+	for need: int in Need.size():
+		if not kit.any(ToyFacts.NEEDS[need].has):
+			missing.append(need as Need)
+	return missing
+
+
+## The toy that would help, -1 when the player owns none.
+static func helper(need: Need, owned: Array[int]) -> int:
+	for toy: int in ToyFacts.NEEDS[need]:
+		if owned.has(toy):
+			return toy
+	return -1
+
+
+## The best answer in the kit to a bug, -1 without one.
+static func answer(kit: Array[int], kind: int) -> int:
+	for toy: int in ToyFacts.ANSWERS.get(kind, []):
+		if kit.has(toy):
+			return toy
+	return -1
+
+
+static func need_key(need: int) -> String:
+	return "KIT_NEED_%s" % str(Need.keys()[need])
 
 
 static func flaw_key(what: Flaw) -> String:

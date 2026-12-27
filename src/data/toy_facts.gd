@@ -66,10 +66,10 @@ const KITS: Array[Array] = [
 	[
 		ToyCatalog.Toy.SOLDIER,
 		ToyCatalog.Toy.WATER,
+		ToyCatalog.Toy.DOLL,
 		ToyCatalog.Toy.ROBOT,
 		ToyCatalog.Toy.MARBLE,
-		ToyCatalog.Toy.LENS,
-		ToyCatalog.Toy.PLANE,
+		ToyCatalog.Toy.CLAY,
 	],
 	[
 		ToyCatalog.Toy.SOLDIER,
@@ -81,18 +81,18 @@ const KITS: Array[Array] = [
 	],
 	[
 		ToyCatalog.Toy.SOLDIER,
-		ToyCatalog.Toy.PLANE,
 		ToyCatalog.Toy.CLAY,
 		ToyCatalog.Toy.LENS,
 		ToyCatalog.Toy.WATER,
+		ToyCatalog.Toy.PLANE,
 		ToyCatalog.Toy.TRAIN,
 	],
 	[
 		ToyCatalog.Toy.SOLDIER,
+		ToyCatalog.Toy.WATER,
 		ToyCatalog.Toy.FROG,
 		ToyCatalog.Toy.JACK,
 		ToyCatalog.Toy.PLANE,
-		ToyCatalog.Toy.DOLL,
 		ToyCatalog.Toy.DRUM,
 	],
 ]
@@ -116,6 +116,14 @@ const KIT_FILL: Array[int] = [
 ## Toys that hurt flyers of any size, and toys that hurt at all.
 const REACH_UP: Array[int] = [
 	ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PLANE, ToyCatalog.Toy.LENS
+]
+## The toys that answer a need of a kit (KitCatalog.Need), the best helper first.
+const NEEDS: Array[Array] = [
+	[ToyCatalog.Toy.SOLDIER],
+	[ToyCatalog.Toy.WATER, ToyCatalog.Toy.CLAY],
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.FROG],
+	[ToyCatalog.Toy.MARBLE, ToyCatalog.Toy.TOP, ToyCatalog.Toy.TRAIN, ToyCatalog.Toy.PLANE],
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS, ToyCatalog.Toy.CLAY, ToyCatalog.Toy.TRAIN],
 ]
 const HARMLESS: Array[int] = [
 	ToyCatalog.Toy.WATER, ToyCatalog.Toy.DRUM, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.FROG
