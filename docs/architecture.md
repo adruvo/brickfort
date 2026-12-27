@@ -193,6 +193,7 @@ each other (`game_flow_test.gd` checks it).
 | `Evening`, `WaveCard` | The cards of a run (docs/cards.md): dealt from seed, room and step with a random stream of their own; `WavePlan.evening` is asked for the card of a wave. Without cards it is empty and the table is played as it stands |
 | `TdCards`, `TdAct` (`src/sim/acts/`) | The table with two cards, the rule of the card that is played, its gift. One small class per special card and guest: `lay()` in the build phase, `start()`, `spawned()`, `step()`, `finish()` in the wave. `TdAct` itself does nothing |
 | `NightRun`, `NightPlan`, `TdSuitcase` | The long night: `NightRun.next()` makes the sim of the next room and hands hearts, stickers and numbers on; `NightPlan` is a `WavePlan` whose waves come out of the normal run of the room; the suitcase gives its toys away for nothing (`TdSim.toys_left`, `toy_price`) |
+| `TdDeed`, `TdBotDeed` | The promise of a run (`WavePlan.deed`): counted while building, judged when a wave starts, and how a bot keeps it |
 | `KeepsakeCatalog` | The one thing taken along into a run; its effects are fields of `RunMods` (`carry()`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
@@ -231,11 +232,11 @@ view shows why.
 the ladder rules that change who comes, the full first waves of the steps 0 to 2; the endless run and
 the steps above ask `WaveTable.plain`), `CardCatalog` (the cards of an evening), `LuggageCatalog` (who carries what, by room and wave),
 `StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
-belts, pipes, stops of the wagon), `MoveCatalog` (what moves in the quiet rooms, and when), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stars
-unlock and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
+belts, pipes, stops of the wagon), `MoveCatalog` (what moves in the quiet rooms, and when), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stands on the shelf, what stars
+buy and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
 per room, records, the endless lists, weekly bests, puzzle marks, the saved run, daily bests,
 seen hints inside the save dictionary), `EndlessTable`, `TwistCatalog` (weekly rules),
-`PuzzleCatalog` / `LatePuzzles` / `GardenPuzzles` / `PuzzleDef`, `AchievementCatalog` / `AchievementBook`.
+`DeedCatalog` (the promises about the maze), `PuzzleCatalog` / `LatePuzzles` / `GardenPuzzles` / `PuzzleDef`, `AchievementCatalog` / `AchievementBook`.
 
 How a run starts and ends is plain data too: `RunRequest` says what the next game scene
 plays, `RunStart` turns it and the profile into a sim (and refuses what is not open),
@@ -244,8 +245,8 @@ plays, `RunStart` turns it and the profile into a sim (and refuses what is not o
 `RunReview` says why a run was lost, `HelpParcel` what the next try gets for it,
 `EndlessGoal` what an endless run leaves to aim for, `NightCatalog` the route, the rules and the numbers of
 the long night, and
-`NextStep` works out the one goal the menu and the results offer next. Right after a win an open
-room goes before a puzzle box.
+`NextStep` works out the one goal the menu and the results offer next. `Road` knows the keys and the doors, `ToyGifts`
+the toy after a run, `RoadGoals` the goals of the evening and the month ([road.md](road.md)).
 
 ### View (`src/game/`)
 
@@ -376,6 +377,11 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
 
 MainMenu                       NextCard (the next goal), four MenuTile, three icon buttons
   RoomSelectScreen / ShelfScreen / UpsellScreen
+  ToyGiftPage                  the toy after a run: one of two
+  DeedRow, DeedBadge           the three deeds of a room, and the one of the run beside the pause button;
+                               DeedPlay draws its places in chalk and warns once, DeedGlyph the drawings
+  GoalLines                    the goal of the evening and of the month under the big card
+  WindowWatch                  tells when the window is left or made small: the run pauses
   RoomCard, KeepsakeRow        one room (every card keeps room for the longest rule, so the
                                pictures and names line up), what is taken along
   ShelfView, ShelfPlace        the toy shelf as a real one in 3D with the models of the game, and the
@@ -430,7 +436,9 @@ little: most of a frame is script, so count what runs per bug first. Measured nu
 
 ### Save
 
-Save version 7 counts the lost runs per room (`rooms.<id>.losses`) and whether the player wants
+Save version 8 added `opened` (what was open before the doors had keys: nobody loses anything), `halves` (half keys),
+`trail` (the places of the last runs), `gifts` (toys that wait to be picked, and their order) and `rooms.<id>.deeds`.
+Version 7 counts the lost runs per room (`rooms.<id>.losses`) and whether the player wants
 the parcel (`help_off`). Version 6 added `records` (counters of the achievements), `endless` (eight best runs per
 room), `weekly`, `puzzles` (1 solved, 2 solved without a hint) and `achievements`. Version 5 added `rooms` (best wave, wins and highest won step per room) and `last` (the
 room and step chosen last). Version 4 added `profile.stars`, `profile.wins`, `profile.best_wave`, `unlocked`,

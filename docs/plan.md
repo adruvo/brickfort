@@ -41,7 +41,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5u. The maze has to move 0.21.0 | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | done |
 | 5v. Tonight's cards 0.20.0 | waves 7 to 19 are dealt from cards, a choice of two before four of them, a guest in the middle of a run; the dares went into it | done |
 | 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | next |
-| 5x. A longer road | toys before the ending, a first win that opens less at once, deeds, a short night | open |
+| 5x. A longer road 0.22.0 | toys before the ending, a first win that opens less at once, deeds, a short night: `docs/road.md` | done |
 | 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
@@ -283,6 +283,17 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.22.0
+
+- **The road** to the ending takes ten or eleven runs, all of it in `docs/road.md`: a toy after every run, chosen from
+  two, keys that open the doors, a short night after the bathroom, a puzzle box on the way.
+- **Deeds**: fifteen promises about the maze, three in every room. The three of a room turn its window golden.
+- **After the ending** ladder, deeds, boxes and nights take turns, and a step of the ladder is won once for the house.
+- **The menu** names three goals: this run, this evening, this month. Nothing of it runs out.
+- **The bathroom** has a fourth drain and moves after wave 18 too, the first worm of an endless run comes a wave later,
+  and a minimized window pauses the run.
+- **Known weakness**: the first long night is one sitting of 35 to 40 minutes with nothing new in the middle.
 
 ## Done in 0.21.0
 
@@ -684,7 +695,7 @@ the results was white on cream.
 ## Also open
 
 - Real purchase test on Google Play, StoreKit for iOS, a run on real phones (`docs/mobile.md`).
-- The 43 achievements and the five endless boards have to be created in Steamworks once the
+- The 45 achievements and the five endless boards have to be created in Steamworks once the
   app exists (`docs/release.md`); run `tools\steam_check.cmd` then.
 
 ## Needs the owner

@@ -30,8 +30,8 @@ for clarity, Toy Story for the room. Names, art, toys and numbers are our own.
 
 Both come from one build and one layout system. Free and demo players get the whole
 bedroom with difficulty steps 0 to 2, the daily run, the first 3 puzzle boxes, the tin soldier, the water pistol, the marble cannon
-with both branches each and, through the toy shelf, the robot, coin studs, carpet studs and
-sticker sheet A. The full game adds the kitchen, the bathroom, the attic and the garden, steps 3 to 10, the
+with both branches each, the robot as a gift after a run, the three deeds of the bedroom and, through the toy shelf, coin studs,
+carpet studs and sticker sheet A. The full game adds the kitchen, the bathroom, the attic and the garden, steps 3 to 10, the
 endless and the weekly run, the other puzzle boxes, the
 paper planes, the spinning top, the drum, the surprise box, the modelling clay, the magnifying
 glass, the toy train, the paint pot, the nesting doll, the hungry frog, fancy brick shapes and
@@ -50,7 +50,7 @@ The target for the first paid release. All designs, names and art are our own.
 | Difficulty steps per room | 10 | 10 |
 | Puzzle boxes (fixed bricks and toys) | 40 | 40 |
 | Modes | run, endless, daily, weekly, puzzles | all five |
-| Achievements | about 40 | 43 |
+| Achievements | about 40 | 45 |
 
 Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 
@@ -156,7 +156,7 @@ three places is refused.
 **The ending.** The first win in the garden is the end of the story: evening, the house from
 outside, the five windows of the rooms light up one after the other, the wagon with the toys
 rolls home, three short lines (`HouseScreen`, skippable at any moment). The last line is the
-reason to go on: winning step 5 of the ladder turns the window of that room golden. Every new
+reason to go on: winning step 5 of the ladder or keeping the three promises of a room turns its window golden. Every new
 golden window shows the house again, with five of them a golden star stands at the toy box in
 every room from then on, and the menu card names the next window (`NextStep`).
 
@@ -193,6 +193,7 @@ the next one closer. Nothing of this is hidden:
 - **The parcel.** Every lost run puts one gift into the parcel for the next run in that
   room: 2 bricks, 60 coins, a sticker, 5 lives. The results and the room select screen list
   them, a button leaves the parcel closed, the first win ends it (`HelpParcel`). Step 0 only.
+- **A toy after every run** that cleared five waves, one of two (`ToyGifts`, [road.md](road.md)).
 - **What is next.** The results show how many stars are missing to the next unlock.
 
 Over 48 simulated careers of a new player (starting toys, stars spent between runs) 42% win their
@@ -202,7 +203,7 @@ first run (23% in 0.14.0), the median first win comes in run 2 and eight of ten 
 ## Difficulty ladder
 
 Ten steps per room. Every step adds one rule and keeps the rules below it. Winning a step
-opens the next one in that room, a win pays 2 extra stars per step.
+opens the next one in every room that was won before, a win pays 2 extra stars per step.
 
 | Step | Rule | Health of the bugs |
 | --- | --- | --- |
@@ -229,7 +230,7 @@ room: the better of the two careful bots wins 6 to 8 of 100 runs there (`docs/te
 
 ## Endless run
 
-Opens per room with its first win. It does not repeat the twenty known waves: the run starts
+Opens with the third win, in every room that was won. It does not repeat the twenty known waves: the run starts
 with 420 coins, 6 bricks and a sticker, every wave climbs like 1.6 normal ones, a sticker
 comes after every second wave, the boss in wave 10 and then every 5 waves, with a second one
 from wave 20. From wave 10 on the late waves return in a new order with 9% more bugs and 2% more
@@ -327,7 +328,7 @@ gift) without changing what the player does.
 
 ## Keepsakes
 
-The first win in a room gives an old thing out of it. One may be taken along into a normal run; each gives
+A win in a room gives an old thing out of it, from the second win of a player on. One may be taken along into a normal run; each gives
 something and takes something, so a room that is known asks for another way to play (`KeepsakeCatalog`). A win with
 a keepsake puts a star on it for that room: twenty-five in all.
 
@@ -340,6 +341,11 @@ a keepsake puts a star on it for that room: twenty-five in all.
 | glass marble | garden | every toy hits 30% harder | only two toys of a kind |
 
 Daily, weekly and endless runs go without, so their scores stay comparable.
+
+## The road
+
+What a player gets and wants from run to run, the keys and the doors, the deeds, the short night and the three goals of
+the menu stand in [road.md](road.md) (`Road`, `ToyGifts`, `DeedCatalog`, `TdDeed`, `RoadGoals`).
 
 ## The long night
 
@@ -485,15 +491,13 @@ almost all change a rule, so a choice shows on the rug.
 ## Meta: the toy shelf
 
 Every run earns stars: one per two cleared waves, five for a win, up to four for lives kept
-and two per difficulty step of a won run. Stars buy permanent unlocks: coin studs 3, robot 6,
-carpet studs 8, sticker sheet A 10; in the full game also spinning top 9, paper planes 12,
-fancy bricks 12, drum 12, surprise box 14, modelling clay 14, sticker sheet B 15, magnifier 16, toy train
-18, sticker sheet C 18, hungry frog 18, sheet D 20, nesting doll 20, paint pot 22 and sheet E 24. A first lost
-run usually pays for the first unlock, so the first reward comes within minutes; inside a
-run the first sticker comes after wave 2, about two minutes in.
+and two per difficulty step of a won run. Toys have no price: they come one after the other after a run
+([road.md](road.md)). Stars buy the rest: coin studs 3, carpet studs 8, sticker sheet A 14; in the full game also
+fancy bricks 20 and the sticker sheets B 32, C 48, D 64 and E 80. A first lost run usually pays for the first of them;
+inside a run the first sticker comes after wave 2, about two minutes in.
 
 The shelf is a piece of furniture with every toy, brick and sheet standing on it. What is not owned yet stands in
-the dark with its price; the chosen thing turns slowly.
+the dark, with its price when it has one; the chosen thing turns slowly.
 
 ## After a run
 
@@ -516,8 +520,8 @@ version plays with its starting toys. The score
 ## Onboarding
 
 The main menu is one big card and four tiles, not a list. The card always names the next
-goal and starts it: the first run, 10 waves for the kitchen, the first win, the first puzzle,
-the next room, the next step, the endless run, the next box (`NextStep`). With a saved run the
+goal and starts it: the first run, the newest room, a deed, the short night, the long one, the next step, the endless
+run, the next box (`NextStep`). Two quiet lines under it name the goal of the evening and of the month (`RoadGoals`). With a saved run the
 card continues it. The results screen offers the same next goal as its main button.
 
 The player is building within two inputs: the card, then drag the first brick. Tips appear in

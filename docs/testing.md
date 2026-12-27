@@ -210,7 +210,12 @@ tools\career.cmd 64                 new players in the bedroom until their first
 tools\career.cmd 64 max-10 kitchen  the same in another room
 tools\career.cmd 64 free            with the limits of the free version
 tools\career.cmd 64 alone           without the gifts of the parcel
+tools\road.cmd 8 each               players who follow the big card of the menu to the ending, with a timeline
+tools\road.cmd 4 hours-8 one        the same on to hour eight
+tools\deeds.cmd 24 kitchen          does every deed force another maze? Its way against the usual one
 ```
+
+The numbers of the last two stand in [road.md](road.md).
 
 `tools/career.gd` gives `novice` a fresh profile, lets it play, spends the stars on the shelf
 like a player would and repeats until the first win. Measured on 2026-12-14, 64 careers per
@@ -330,6 +335,8 @@ tools\autoplay.cmd 390x844 cardpages-sk    the eight special cards as pages, and
 tools\autoplay.cmd 1920x1080 acts          every special card and guest: the build phase and three moments of its wave
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 maze       lifts by mouse, finger and pad, the woodworm, the move of every quiet room
+tools\autoplay.cmd 1920x1080 story      whatever the big card says, from the first launch to the ending
+tools\autoplay.cmd 390x844 road         the toy after a run, the goals of the menu, deeds, the short night
 tools\autoplay.cmd 1920x1080 night      a long night: the page, the suitcase, the packed toys, the saved run, the end
 tools\autoplay.cmd 1920x1080 modes      the second half of play: daily, endless and weekly run, every puzzle box
 tools\autoplay.cmd 1920x1080 filmlong    the start, the middle and the end of a heavy wave in two rooms, at 1x and 3x
@@ -689,6 +696,9 @@ crayon -10, all at the edge of the noise.
 For 0.21.0, 0.20.0 / 0.21.0 on 2026-12-24 and 25, two rounds, 4 to 7 other Godot processes, both held to 8 of 16 threads
 at a low priority, median ms of a frame: desktop 3.75 / 3.91 and 2.60 / 2.45, phone 5.99 / 5.90 and 3.96 / 3.55. No
 difference beside the noise of a busy PC.
+
+For 0.22.0, 0.21.0 / 0.22.0 on 2026-12-27, two rounds, the same limits, median ms of a frame: desktop 2.02 / 1.99 and
+2.02 / 2.04, phone 2.99 / 3.11 and 3.09 / 3.28.
 
 ## The finished exe
 
