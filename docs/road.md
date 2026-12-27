@@ -123,6 +123,9 @@ fifteen by chance.
 | terrace | 94% | 94% | 81% | 46% | 31% |
 | patch | 100% | 56% | 81% | 40% | 31% |
 
+With a kit of six toys (0.23.0, 12 runs each, `docs/together.md`) every deed was kept in 42 to 100% of the runs and won in 25
+to 67%, and shares 29 to 47% of its way with the usual run. The hardest one is now `all_pipe`: kept 42%, won 25%.
+
 Two bots of another mood share as little as that in the bedroom, the bathroom and the attic, so the number alone proves
 nothing there. What proves it is the second fact: the usual maze never keeps the promise.
 

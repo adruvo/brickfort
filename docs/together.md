@@ -10,7 +10,9 @@ something together that neither of them can do alone, and each of them asks for 
 - **One press is enough.** Six toys are chosen already: the last kit, or the first suggestion. Four suggestions, one for
   each way to win, lie beside them; one press takes one.
 - **Nothing to choose, no page.** Who owns six toys or fewer takes all of them. That is so in the first runs of every
-  player, so the page comes with the seventh toy, about in the fourth run.
+  player, so the page comes with the seventh toy, after the fourth run (`docs/road.md`).
+- **The first pair is there at once.** Everybody starts with the marble cannon and the water pistol, and the first
+  gift is the spinning top or the robot: whichever is taken, a pair can happen from the second run on.
 - **No dead kit.** A kit needs a toy that reaches flyers and hurts them, three that hurt at all, and one of those for 95
   coins or less. The page says what is missing, and the suggestions always have it.
 - **A pair that is known** is tied together on the page when both of its toys are in the kit.
@@ -20,7 +22,7 @@ something together that neither of them can do alone, and each of them asks for 
 | Normal, ladder, endless | Six of the toys that are owned |
 | Weekly | Six of all fourteen, for everybody |
 | Daily | The box of the day is the kit. It always holds one whole pair |
-| Long night | Packed before the first room, for the whole night. The suitcase carries the toys themselves |
+| Long and short night | Packed before the first room, for the whole night. The suitcase carries the toys themselves |
 | Puzzle boxes | None: every box brings its toys |
 
 ## Five pairs
@@ -31,7 +33,7 @@ still special in minute 200?
 ### Water pistol and robot: the spark
 
 Who was hit by water stays wet for 3 seconds. A beam that meets a wet bug **jumps on to the next wet bug** within 1.6
-cells, up to 6 times, and loses a quarter of its strength each time.
+cells, up to 8 times, and loses 15% of its strength each time.
 
 - *Where:* the beam goes straight, the spark goes around corners. So the water stands up the way, and the wet queue is
   as long as the lane between the two. A robot that sees one cell of the lane reaches all of it.
@@ -74,7 +76,7 @@ and hits everybody on the floor once for 80% of its damage. A top can do it once
 ### Surprise box and frog: the catch
 
 A bug that a surprise box throws past a frog is **caught in flight**, whatever health it has left. One for each tongue
-in every throw, also while the frog chews. No bosses, no closed shells.
+in every throw, also while the frog chews; then it starts to chew anew. No bosses, no closed shells.
 
 - *Where:* not beside each other. A box throws 5 cells back up the way, so the frog waits where the flight goes by, and a
   longer throw needs another place.
@@ -98,19 +100,54 @@ A pair that is not found yet is never hinted at by name, only by the number of e
 
 | Build | Maze | Kit | Pair |
 |---|---|---|---|
-| The long way | as long as it gets | water, robot, magnifier, soldier, doll, planes | the spark |
-| The killing corner | wound around the middle | top, marble cannon, water, drum, soldier, paint | the whip |
-| The wall | one long straight lane before the box | clay, magnifier, train, paint, soldier, doll | the track, the pot |
-| The hunters | short, open, toys at the flight lanes | frog, surprise box, planes, soldier, robot, drum | the catch |
+| The long way | as long as it gets | water, robot, marble cannon, magnifier, planes, soldier | the spark |
+| The killing corner | wound around the middle | top, marble cannon, water, train, paint, soldier | the whip, the track |
+| The wall | one long straight lane before the box | clay, magnifier, train, planes, water, soldier | the pot |
+| The hunters | short, open, toys at the flight lanes | frog, surprise box, planes, doll, drum, soldier | the catch |
 
 ## With the maze that moves
 
-- **A lifted brick** carries its toys along. Every pair is asked anew each time by distance and never remembered between
-  two toys, so a pair follows its bricks.
-- **A gnawed brick** takes its toys out for the rest of the wave: the pair stops, and what it left on the floor (track, pot) lives out its seconds.
-- **A pot** is a wall like the beach ball: it goes into `TdGrid` as a cell that is closed, `floor_changed()` tells everybody.
-  A worm gnaws bricks, never a pot. When a brick falls or the room moves, the pot asks again if it closes the last way, and bursts if so.
+The rules of the lift, the woodworm and the moving room are in [moving-maze.md](moving-maze.md).
+
+- **A lifted brick** carries its toys, so a pair can be carried as a whole or put together late: a frog on a brick is moved
+  to where the flight goes by, for nothing once in every build phase. Every pair is asked by distance each time and
+  never remembered between two toys, so it works from the new place at once.
+- **A gnawed brick**, or one the room pushed out, takes its toys out for the rest of the wave: the pair stops there. What it
+  left on the rug lives out its seconds: the track dries, the pot bursts, the marble rolls to the end of its way. When
+  the brick is laid again the toys stand on it as they were, and the pair with them.
+- **A pot is a wall for some seconds** like the beach ball is one for some waves: a closed cell of `TdGrid`, and
+  `floor_changed()` tells everybody. When a brick falls or a hole opens the pot is asked again, and bursts if it would
+  now close the last way.
+- **The worm and the pot**: a worm gnaws bricks, never a pot, and a pot does not change its mind. It keeps to the brick
+  that is marked and only looks again when the pot is gone. So the marks of the build phase stay true.
 - **Nothing of a pair is saved**: runs are saved between two waves only.
+
+## Measured
+
+2026-12-27, bedroom, cards by coin, `mazer` and `focus` together, 0.23.0 with the longer road.
+
+| Build | Step 3 | Step 5 | Its pair happened in (steps 3 and 5) |
+|---|---|---|---|
+| The long way | 49% | 23% | spark: 149 of 160 runs |
+| The killing corner | 49% | 21% | track: 137 of 160, whip: 90 of 160 |
+| The wall | 48% | 26% | pot: 158 of 160 |
+| The hunters | 49% | 26% | catch: 138 of 160 |
+
+- **Runs per number**: 80. Such a number may be off by 5 points either way, so the four are as good as equal.
+- **Every toy as the favourite** on step 3 (every second toy bought, drum and paint pot every fourth, because they only help
+  others), 48 runs each, the train 96: 28% to 56%, 43% on average. The train (28) and the doll (29) are the lowest, the
+  soldier (56) is the highest.
+- **In the kits**: every toy is in at least one of the four suggestions, so in a quarter of the kits or more.
+- **A judge of cards**: who tries both cards wins 63% on step 3, who always takes the plainer one 49%. With twice the gift
+  the hard card brought nothing (54 to 52), so it gives three times the gift now.
+- **A new player** in a room that was never won (`novice learning rooms kit`, 40 runs a room): 65, 53, 35, 45 and 55%. In the
+  bathroom and the garden the dealt waves are softer for them (`Evening.NEW_ROOM`).
+- **Careful players got no easier game**: with a kit and cards by coin they win 35% on step 3, with all fourteen
+  toys at hand 55%. Six toys leave holes, and the pairs are what fills them.
+- **The road** (`tools\road.cmd`): eight `mazer` see the ending after 9 to 13 runs, 11 in the middle, as in 0.22.0. Eight `novice`
+  need 12 to 21, 15 in the middle (0.22.0: 12 to 17, 14 in the middle). Two of them waited 46 and 51 minutes for
+  something new before the first win in the garden.
+- What bots do not say: whether people find the pairs, and whether they still smile at them after ten runs.
 
 ## Names
 

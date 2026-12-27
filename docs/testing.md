@@ -130,6 +130,9 @@ tools\balance.cmd 48 table rooms          without cards: the table as it stands
 tools\balance.cmd 64 novice free rooms learning cards  a new player in rooms that were never won
 tools\balance.cmd 40 rooms step-6 cards guest-weaver   every run gets this guest (locksmith, twins, lamp_moth)
 tools\balance.cmd 96 bathroom mazer cards each          one line per run: hearts after every wave, and its cards
+tools\balance.cmd 32 builds step-3 leaks pairs  the four builds with their kits, who got in, how often a pair happened
+tools\balance.cmd 32 build-wall alone     one build that never puts a pair together: what the pair is worth
+tools\balance.cmd 24 kits-soldier.top.marble.water.train.paint  a kit written out, more of them with +
 tools\balance.cmd 32 night-3               the third long night: how many rooms are held
 tools\balance.cmd 48 with-key rooms        a run with a keepsake (key, list, bucket, photo, marble)
 tools\balance.cmd 96 stickers rooms step-4  random stickers: taken against offered and passed
@@ -332,6 +335,9 @@ tools\autoplay.cmd 390x844 gallerycrowd    every bug in its thickest wave: can i
 tools\autoplay.cmd 390x844 cards           the card of a toy by finger, mouse and pad (also cards-sk)
 tools\autoplay.cmd 390x844 evening         the two cards before a wave: dealt, pushed aside, picked (also evening-sk)
 tools\autoplay.cmd 390x844 cardpages-sk    the eight special cards as pages, and the shut hole (also without -sk)
+tools\autoplay.cmd 390x844 kit-sk          the page of the six toys, the tray after it, the page of the pairs
+tools\autoplay.cmd 1920x1080 together      every pair at work, in steps (together_POT only one)
+tools\autoplay.cmd 1920x1080 filmtogether  the same without stops, for a film
 tools\autoplay.cmd 1920x1080 acts          every special card and guest: the build phase and three moments of its wave
 tools\autoplay.cmd 1280x800 film          60 frames of a heavy wave in a row: does the picture stand still?
 tools\autoplay.cmd 1920x1080 maze       lifts by mouse, finger and pad, the woodworm, the move of every quiet room
@@ -699,6 +705,9 @@ difference beside the noise of a busy PC.
 
 For 0.22.0, 0.21.0 / 0.22.0 on 2026-12-27, two rounds, the same limits, median ms of a frame: desktop 2.02 / 1.99 and
 2.02 / 2.04, phone 2.99 / 3.11 and 3.09 / 3.28.
+
+For 0.23.0, 0.22.0 / 0.23.0 the same day, three rounds in turns, average ms of a frame, the middle round: desktop 2.65 / 2.53,
+phone 5.48 / 3.76; worst frame 7.7 / 6.6 and 10.4 / 8.6. Other programs were at work, so the two are equal.
 
 ## The finished exe
 

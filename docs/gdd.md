@@ -397,23 +397,27 @@ branch changes the model. A toy bought in the current build phase sells for its 
 | --- | --- | --- | --- | --- |
 | Tin soldier | 50 | cheap single shots | Sharpshooter: long range, shoots through a line | Popgun: 3, later 4 bugs per shot |
 | Robot | 120 | slow beam through a line, ignores armor | Cross beam: four directions | Shock beam: holds what it hits |
-| Water pistol | 60 | slows | Ice water: every 6th jet freezes | Sprinkler: wets everything around |
+| Water pistol | 70 | slows | Ice water: every 6th jet freezes | Sprinkler: wets everything around |
 | Planes | 95 | very long range, flyers first | Squadron: 3, later 4 planes at different bugs | Bomber: one huge blast |
 | Marble cannon | 90 | lobbed splash, ground only | Bouncer: hops on to 2, later 4 bugs | Jam marbles: a puddle that slows and hurts |
 | Spinning top | 80 | hits everything next to it, flyers at 75% strength, goes through armor; bugs in its whirl wobble at 75% speed | Giant top: much wider | Frenzy: 4% faster with every pop until the wave ends |
-| Drum | 90 | support: toys in reach shoot 25% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
+| Drum | 90 | support: toys in reach shoot 28% faster | Bass drum: its beat hurts and stuns | Golden cymbals: pops nearby pay extra coins |
 | Surprise box | 100 | the lid waits until a bug stands right at the box, then it throws everybody around it 5 cells back the way they came, and they land hard. The same bug flies a quarter less far every time, so no box holds anybody for good. Not even a boss stays on its feet: it stumbles one step. Silverfish and the centipede cannot be thrown. Ground only | Boxing glove: throws them 7 to 9 cells | Confetti: hits harder and leaves them dizzy |
 | Modelling clay | 70 | lays up to 3 sticky lumps on the way in reach; whoever steps into one is held for a moment. Ground only | Sticky clay: 4, later 5 lumps that hold longer | Cracker clay: the lumps go off and hurt the group |
 | Magnifier | 90 | a steady ray that gets hotter the longer it stays on one bug, up to seven times as hot | Prism: 2, later 3 rays | Burning glass: sets bugs on fire, the fire jumps when one pops |
-| Toy train | 130 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
+| Toy train | 115 | leaves the box end of the way in reach and rides against the bugs, 9 steps far, ramming everybody once and pushing them a step back. Ground only | Freight train: hits harder, pushes 2, later 3 steps | Express: leaves more often and rides up to 20 steps |
 
-| Paint pot | 85 | hardly hurts: whoever it splashes takes 25% more from every toy for 4 seconds. It looks for dry bugs | Thinner: 35, later 55% more, and armor and shells do not count | Gold paint: painted bugs pay 1, later 2 coins more |
+| Paint pot | 85 | hardly hurts: whoever it splashes takes 30% more from every toy for 4 seconds. It looks for dry bugs | Thinner: 42, later 62% more, and armor and shells do not count | Gold paint: painted bugs pay 1, later 2 coins more |
 | Nesting doll | 70 | weak when bought, 8% stronger for every wave it stands, up to 5 waves. Ground only | Big sister: 10, later 12% per wave, for 14 waves | Little sisters: two at once, a sister more after every second wave, up to five |
-| Hungry frog | 90 | swallows small flyers whole and everybody who has less than 30% of its health left, then it chews for 2.2 s. No bosses, no closed shells | Glutton: half, later 65% of the health is enough | Long tongue: reaches 3.2, later 4.2 cells and takes 2, later 3 at once |
+| Hungry frog | 90 | swallows small flyers whole and everybody who has less than 30% of its health left, then it chews for 2 s. No bosses, no closed shells | Glutton: half, later 65% of the health is enough | Long tongue: reaches 3.2, later 4.2 cells and takes 2, later 3 at once |
 
 Each of the last three plays a part none of the others has: the paint pot makes other toys
 better against a target (the drum makes them faster), the doll is worth most when it is bought
 early, and the frog finishes what the others started.
+
+**Six toys go along** into a run, chosen in one press before wave 1, and **five pairs of toys do something together**
+that neither can do alone: robot and water, paint pot and train, clay and magnifier, top and marble cannon, surprise box
+and frog. The pairs are found by playing and noted on the shelf. All rules: [together.md](together.md).
 
 The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, A2, B1, B2).
 

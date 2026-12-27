@@ -189,6 +189,8 @@ each other (`game_flow_test.gd` checks it).
 | `TdEnemies` | All bugs as packed arrays (struct of arrays): movement along the distance field, slows, stuns and pushes, shells, roach sprints, champions, guards and tails of the bosses |
 | `TdHabits`, `TdTricks` | What bugs do by themselves (broods, stomps, rolling up, healing, charges); toys that do not simply shoot (surprise box, clay, magnifying glass, train, paint, dolls, frog) |
 | `TdPaint`, `TdHurt`, `TdAreas` | Wet paint on the bugs; what is left of a hit after armor, paint and stickers; slows, stuns, paint and gulps around a spot, and the damage of a beam or a bullet along a line |
+| `TdPairs`, `TdPots`, `TdRolls` | The five pairs of toys (docs/together.md), owned by `TdCombat.pairs`: spark, painted track and catch, clay pots that shut a cell of the grid (`TdGrid.shut`), whipped marbles. They are asked by distance every time and remember no toy |
+| `TdKit`, `TdBotKit` | The six toys of a run: owned, chosen, open or not. While `TdKit.is_open()` nothing can be bought and no wave starts. What the bots know of kits and pairs |
 | `TdSpots` | What the place of a toy gives it: studs, brick color, neighbours, stickers. Asked by `TdCombat.refresh()` |
 | `Evening`, `WaveCard` | The cards of a run (docs/cards.md): dealt from seed, room and step with a random stream of their own; `WavePlan.evening` is asked for the card of a wave. Without cards it is empty and the table is played as it stands |
 | `TdCards`, `TdAct` (`src/sim/acts/`) | The table with two cards, the rule of the card that is played, its gift. One small class per special card and guest: `lay()` in the build phase, `start()`, `spawned()`, `step()`, `finish()` in the wave. `TdAct` itself does nothing |
@@ -231,6 +233,7 @@ view shows why.
 `ToyCatalog`, `EnemyCatalog`, `WaveTable` (20 waves per room, sticker waves, hp scaling,
 the ladder rules that change who comes, the full first waves of the steps 0 to 2; the endless run and
 the steps above ask `WaveTable.plain`), `CardCatalog` (the cards of an evening), `LuggageCatalog` (who carries what, by room and wave),
+`KitCatalog` (the four suggested kits, what a kit must have), `PairCatalog` (the pairs, their toys and numbers), `PairBook` (found pairs and the last kit in the save),
 `StickerCatalog` (45, with the numbers of their rules), `RoomCatalog` (holes, toy box,
 belts, pipes, stops of the wagon), `MoveCatalog` (what moves in the quiet rooms, and when), `LadderCatalog` (the ten difficulty steps), `BrickCatalog` (11 shapes, 3 special studs), `MetaCatalog` (what stands on the shelf, what stars
 buy and which items belong to the full game), `MetaProgress` (stars, unlocks, progress
@@ -350,6 +353,9 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
     CardsPage, EveningCard     the two cards before a wave, a modal page that can be pushed aside to
                                look at the room. `EveningPlay` opens it, tells of the guest and gives the
                                events of the cards their sounds and words
+    KitPage, KitTile           six toys go along: four suggestions, the owned toys, what is missing.
+                               `TogetherPlay` opens it, shows a pair the first time and tells the shelf
+    PairPlate, PairsPage       the picture of a pair; the page of the five pairs behind the shelf
     HoleButton                 beside the start button when the wave comes through two doors: both holes
                                open, or one of them shut for half the gift
     PaceButton                 the speed, in the place of the start button while a wave runs

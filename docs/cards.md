@@ -17,7 +17,7 @@ the dares.
 |---|---|
 | `card` | `CardCatalog.Card`. The order is save format: append only |
 | `room`, `row` | The crowd that comes with it: a row of `WaveTable` (own room or the one next door) |
-| `hard` | One of the two cards of a choice: twice the health, twice the gift |
+| `hard` | One of the two cards of a choice: twice the health, three times the gift |
 | `gift`, `many` | Coins, bricks or hearts, and how many |
 
 **The hand** (`Evening`, src/sim/evening.gd) follows from the seed, the room and the step alone, with a random
@@ -35,7 +35,7 @@ today's row for a wave is its budget. A dealt crowd gets as many bugs as the bud
 card, and the bugs get the health of their card (`CardCatalog.HEALTH`, the number to tune). The health curve, the coins and the ladder rules stay where they are.
 
 **A room that was never won** is dealt more gently, because a new player still learns the toys. The dealt waves have
-75% of that health (`Evening.NEW_ROOM`), and there is one hard card in the whole run, before wave 14 or 17
+75% of that health, 65% in the bathroom, whose pipe takes a long way apart, and in the garden, the last door before the ending (`Evening.NEW_ROOM`), and there is one hard card in the whole run, before wave 14 or 17
 (`Evening.FIRST_HARD`). All other tables have two plain cards that differ in who comes and in the gift. A room that was
 won once is dealt in full.
 

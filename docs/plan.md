@@ -40,7 +40,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5t. Few and strong 0.19.0 | twelve toys in an endless run and finished ones that join, brick colors that can be told apart in a crowd, a phone screen that shows what is touched, frames as fast as in 0.17.0 | done |
 | 5u. The maze has to move 0.21.0 | a brick can be lifted, the woodworm gnaws at thin walls, a moving thing in the bedroom, the bathroom and the attic | done |
 | 5v. Tonight's cards 0.20.0 | waves 7 to 19 are dealt from cards, a choice of two before four of them, a guest in the middle of a run; the dares went into it | done |
-| 5w. Toys that act together | six toys taken along, five reactions between toys, four ways to win that are equally good | next |
+| 5w. Toys that act together 0.23.0 | six toys taken along, five pairs of toys that do something together, four ways to win that are about equally good | done |
 | 5x. A longer road 0.22.0 | toys before the ending, a first win that opens less at once, deeds, a short night: `docs/road.md` | done |
 | 5y. Finish and proof | one system of rules, layers checked by a test, logs of testers, bad players, store texts | open |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
@@ -283,6 +283,19 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.23.0
+
+- **Six toys go along** into a run, chosen in one press from four suggestions or one by one. Nobody with six toys or
+  fewer sees the page. On the phone the tray is one row, so the rug got room back. All of it is in `docs/together.md`.
+- **Five pairs of toys do something together**: spark, painted track, fired pot, whip and catch. Each asks for a place in
+  the maze, is seen and heard when it happens and is noted on the shelf once it was found.
+- **Four ways to win** with a kit each: the long way, the killing corner, the wall, the hunters.
+- **The first pair** can happen from the second run on, whichever toy is picked first.
+- **The harder card** gives three times the gift instead of twice, so it is worth it for somebody who judges well.
+- **Toy numbers**: planes weaker, the water pistol dearer; clay, train, paint, doll, surprise box and robot stronger. The album sticker gives 5% per kind of toy,
+  because a kit has six. Three puzzle boxes got new health.
+- **Known weakness**: the train and the doll are the weakest favourites, and nobody has seen yet whether people find all five pairs.
 
 ## Done in 0.22.0
 
