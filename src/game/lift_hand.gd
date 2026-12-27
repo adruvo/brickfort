@@ -7,6 +7,8 @@ const NONE: Vector2i = Vector2i(-1, -1)
 ## A press becomes a drag this far from where it began, in pixels. A thumb rolls more than a mouse.
 const DRAG_MOUSE: float = 9.0
 const DRAG_TOUCH: float = 24.0
+## Over so many times that way the brick catches up with the finger.
+const CATCH_UP: float = 4.0
 
 ## The brick in the hand, null for none.
 var brick: LyingBrick
@@ -15,12 +17,18 @@ var carried: bool = false
 
 var _cell: Vector2i = NONE
 var _from: Vector2 = Vector2.ZERO
+## From the top of the pressed brick to the rug under it, on the screen.
+var _down: Vector2 = Vector2.ZERO
 
 
 ## The button or the finger came down here.
-func press(sim: TdSim, cell: Vector2i, at: Vector2) -> void:
+func press(sim: TdSim, room: RoomView, cell: Vector2i, at: Vector2) -> void:
 	_cell = cell if sim.lift.brick_at(sim, cell) != null else NONE
 	_from = at
+	if _cell != NONE:
+		var top: Vector3 = RoomSpace.cell_center(cell, RoomSpace.BRICK_HEIGHT)
+		var under: Vector2 = room.screen_fraction(RoomSpace.cell_center(cell))
+		_down = (under - room.screen_fraction(top)) * room.get_viewport().get_visible_rect().size
 
 
 func release() -> void:
@@ -39,6 +47,17 @@ func dragged(at: Vector2, touch: bool) -> Vector2i:
 	if _cell == NONE or at.distance_to(_from) < (DRAG_TOUCH if touch else DRAG_MOUSE):
 		return NONE
 	return _cell
+
+
+## Where the finger points on the rug. A brick is pressed on its top and with a thumb that rolls:
+## right after that it stays where it lies, and it catches up on the way.
+func steady(at: Vector2, touch: bool) -> Vector2:
+	if brick == null or carried:
+		return at
+	var way: Vector2 = at - _from
+	var slip: float = DRAG_TOUCH if touch else DRAG_MOUSE
+	var share: float = clampf(1.0 - (way.length() - slip) / (slip * CATCH_UP), 0.0, 1.0)
+	return at + (_down - way.normalized() * slip) * share
 
 
 ## How far above the finger the brick floats: it rises with the way of the finger, so a small slip

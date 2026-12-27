@@ -134,7 +134,14 @@ func test_a_tap_on_a_toy_still_opens_it_and_x_lifts_its_brick() -> void:
 	assert_int(game.sim.lift.used).is_equal(0)
 
 
-func test_a_slip_of_the_thumb_moves_nothing_and_the_brick_rises_over_the_finger() -> void:
+## On every screen: the window of a headless run is as small as the tests before left it.
+func test_a_slip_of_the_thumb_moves_nothing_and_the_brick_rises_over_the_finger(
+	wide: int,
+	tall: int,
+	_test_parameters: Array = [[1280, 800], [1920, 1080], [844, 390], [390, 844]]
+) -> void:
+	var before: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(wide, tall)
 	var game: Game = await _run_at(scene_runner(GAME), 4)
 	var finger: int = InputEvent.DEVICE_ID_EMULATION
 	var down: InputEventMouseButton = InputEventMouseButton.new()
@@ -144,8 +151,9 @@ func test_a_slip_of_the_thumb_moves_nothing_and_the_brick_rises_over_the_finger(
 	down.pressed = true
 	game.build.handle_input(down)
 	game.build.handle_room_input(down)
-	_move(game, down.position, down.position + Vector2(30.0, 0.0), finger)
-	assert_that(game.build.origin).is_equal(Vector2i(3, 6))
+	for slip: Vector2 in [Vector2(30.0, 0.0), Vector2(-30.0, 0.0), Vector2(0.0, 30.0)]:
+		_move(game, down.position, down.position + slip, finger)
+		assert_that(game.build.origin).is_equal(Vector2i(3, 6))
 	_move(game, down.position, down.position + Vector2(0.0, 260.0), finger)
 	assert_object(game.build.lifts.brick).is_not_null()
 	var second: InputEventScreenTouch = InputEventScreenTouch.new()
@@ -155,6 +163,7 @@ func test_a_slip_of_the_thumb_moves_nothing_and_the_brick_rises_over_the_finger(
 	assert_bool(game.build.handle_input(second)).is_true()
 	assert_int(game.build.rotation).is_equal((turned + 1) % 4)
 	game.build.reset()
+	get_tree().root.size = before
 
 
 func test_the_second_lift_says_what_it_costs() -> void:

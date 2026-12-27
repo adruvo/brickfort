@@ -354,7 +354,7 @@ func handle_room_input(event: InputEvent) -> void:
 		var free: bool = mode == Mode.IDLE or (mode == Mode.TOY and not _touch)
 		_flicked = free and flick(_aim.under(self, FlickAim.TOUCH if _touch else FlickAim.MOUSE))
 		if mode == Mode.IDLE or mode == Mode.CURSOR:
-			lifts.press(sim, room.pick_cell(_aim.pointer), button.position)
+			lifts.press(sim, room, room.pick_cell(_aim.pointer), button.position)
 	if _flicked:
 		return
 	if mode == Mode.TOY and button.pressed and _touch:
@@ -396,7 +396,7 @@ func _drag(motion: InputEventMouseMotion) -> void:
 	if lifts.brick != null and _touch:
 		var high: float = hud.get_viewport_rect().size.y
 		_lift = maxf(_lift, lifts.rise(room, motion.position, _grab, rotation, high))
-	var at: Vector2 = motion.position - Vector2(0.0, _lift)
+	var at: Vector2 = lifts.steady(motion.position, _touch) - Vector2(0.0, _lift)
 	var cell: Vector2i = room.pick_cell(_fraction(at), false, EDGE_CELLS)
 	if TdGrid.in_bounds(cell):
 		_set_origin(cell - _grab)
