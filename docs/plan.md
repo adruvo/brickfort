@@ -287,6 +287,22 @@ An audit of 0.18.0 found the content large and the runs alike: the waves of a ro
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
 
+## Done in 0.28.0: clear heaps and small truths
+
+- **Heaps.** Every body in a heap has a pale line, an even dark back and a softly lit floor under it, and one body
+  stands for up to 24. Seven looks were laid side by side first; a rim or pale backs alone made it worse. Measured by the
+  walk `heaps` (waves 10, 12, 14 and 17, kit of six, late bugs too, bodies only): 1 to 10% hard to see in every room at
+  1280x800 and at 390x844; it fails from 12%. Before, five rooms had 8 to 14 and the water of the cellar 45. Where two
+  dark bodies touch, up to a third of the seam is still lost. The older walk `grey`, which counts lines and floor at the
+  edge of a body too, says 16 to 26%.
+- **In the cellar** bugs wade higher and light the water around them; a puddle of jam is paler, hairs have a dark line.
+- The launcher of the planes is lower and never wider than its cell; clay is slate instead of brown.
+- **Calls** (`TdCall`) and waves that start by themselves. Bugs that run where no toy sees them were built, measured
+  and taken out again: won runs got shorter than the ten minutes a run needs, even at 1.3 times the speed.
+- Phones: nothing under 11 points, a board along the upper edge on its side; messages stay as long as they take to read.
+- One bowed voice per room, so that at least -30 dB lie above 500 Hz (-39 before in the bedroom). Nobody has heard it.
+- A frame of 304 bugs costs 2.6 ms instead of 2.4, of 332 bugs in the phone profile 4.5 instead of 3.7.
+
 ## Done in 0.27.0
 
 - **The cellar**, a sixth place whose rule is the floor: water comes in and stands somewhere else every few waves. It opens

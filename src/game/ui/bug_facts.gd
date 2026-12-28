@@ -93,7 +93,7 @@ func _trick(kind: int, high: float) -> Label:
 	var text: Label = Label.new()
 	text.theme_type_variation = &"DimLabel"
 	text.text = BugCounsel.trait_key(kind)
-	text.add_theme_font_size_override("font_size", 28 if high >= 100.0 else 24)
+	Letters.put(text, 28 if high >= 100.0 else 24)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if high >= 100.0:
 		text.add_theme_constant_override("line_spacing", -4)
@@ -130,11 +130,11 @@ func _head(id: String, number: int, letters: int) -> HBoxContainer:
 	var title: Label = Label.new()
 	title.theme_type_variation = &"SmallBoldLabel"
 	title.text = "BUG_%s" % id
-	title.add_theme_font_size_override("font_size", letters)
+	Letters.put(title, letters)
 	head.add_child(title)
 	count.theme_type_variation = &"SmallBoldLabel"
 	count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	count.add_theme_font_size_override("font_size", letters)
+	Letters.put(count, letters)
 	count.add_theme_color_override("font_color", Palette.ACCENT)
 	count.text = "x%d" % number
 	head.add_child(count)
@@ -168,7 +168,7 @@ func _fill(kind: int, number: int, icons: ToyIcons, answers: Array[int], place: 
 	var line: Label = Label.new()
 	line.theme_type_variation = &"DimLabel"
 	line.text = "BUG_%s_TEXT" % id if place.x >= WIDE else BugCounsel.trait_key(kind)
-	line.add_theme_font_size_override("font_size", 30 if place.x >= WIDE and big else 26)
+	Letters.put(line, 30 if place.x >= WIDE and big else 26)
 	line.add_theme_constant_override("line_spacing", -4)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(line)
@@ -187,7 +187,7 @@ static func toys_block(icons: ToyIcons, answers: Array[int], side: float) -> Con
 	label.theme_type_variation = &"SmallBoldLabel"
 	label.text = "HUD_HELPS"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 24)
+	Letters.put(label, 24)
 	label.add_theme_color_override("font_color", Palette.positive())
 	stack.add_child(label)
 	stack.add_child(_toy_row(icons, answers, side))

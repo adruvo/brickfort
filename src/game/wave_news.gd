@@ -3,8 +3,9 @@ extends RefCounted
 ## What the lane of the tray tells as a wave begins, one thing after the other: a new bug, what
 ## somebody carries for the first time, and the finger of the player until it was used once.
 
-## How long one piece of news stays.
+## How long a short piece of news stays, longer ones as long as they take to read.
 const SECONDS: float = 4.5
+const PAUSE: float = 0.3
 ## The flick is told in the first waves of a run, twice in all: who does not want it has peace then.
 const FLICK_WAVES: int = 3
 const FLICK_TOLD: Array[String] = ["flick_told_1", "flick_told_2"]
@@ -35,7 +36,10 @@ static func tell(game: Game) -> void:
 	var sim: TdSim = game.sim
 	var news: PackedStringArray = of(sim)
 	var wave: int = sim.wave
+	var wait: float = 0.0
 	for index: int in news.size():
+		var from: float = wait
+		wait += maxf(SECONDS, Letters.reading(news[index])) + PAUSE
 		if index == 0:
 			game.hud.banner(news[index], SECONDS)
 			continue
@@ -43,7 +47,7 @@ static func tell(game: Game) -> void:
 			var same: bool = sim.phase == TdSim.Phase.WAVE and sim.wave == wave
 			if same and TdAreas.boss_of(sim.enemies) < 0:
 				game.hud.banner(news[index], SECONDS)
-		game.create_tween().tween_callback(later).set_delay((SECONDS + 0.3) * float(index))
+		game.create_tween().tween_callback(later).set_delay(from)
 
 
 ## The words for a bug the first time a run meets it, "" for old friends.

@@ -7,7 +7,7 @@ extends PanelContainer
 ## here as long as it is looked at (peek).
 
 const TALL: float = 86.0
-const LOW: float = 74.0
+const LOW: float = 92.0
 const FONT_SIZES: Array[int] = [28, 26, 24, 22, 20, 18]
 
 var _label: Label = Label.new()
@@ -48,10 +48,10 @@ func set_tall(tall: bool) -> void:
 	custom_minimum_size.y = TALL if tall else LOW
 
 
-## News for a few seconds; what was here before comes back after it.
+## News for a few seconds, longer when there is more to read; what was here before comes back.
 func announce(text: String, seconds: float) -> void:
 	_banner = text
-	_banner_left = seconds
+	_banner_left = maxf(seconds, Letters.reading(tr(text)))
 	_paint()
 
 
@@ -180,14 +180,15 @@ func _fit() -> void:
 	var room: Vector2 = size - get_theme_stylebox(&"panel").get_minimum_size()
 	var font: Font = _label.get_theme_font(&"font")
 	var chosen: int = FONT_SIZES[-1]
-	for letters: int in FONT_SIZES:
+	for size_of: int in FONT_SIZES:
+		var letters: int = Letters.of(size_of)
 		var box: Vector2 = font.get_multiline_string_size(
 			text, HORIZONTAL_ALIGNMENT_CENTER, room.x, letters
 		)
 		if box.y <= room.y:
 			chosen = letters
 			break
-	_label.add_theme_font_size_override("font_size", chosen)
+	Letters.put(_label, chosen)
 
 
 func _draw() -> void:

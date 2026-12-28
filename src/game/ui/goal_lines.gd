@@ -41,7 +41,7 @@ func _line(icon: HudIcon.Kind, label: Label) -> void:
 	row.add_child(HudIcon.create(icon, DOT))
 	label.theme_type_variation = &"DimLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.add_theme_font_size_override("font_size", LETTERS)
+	Letters.put(label, LETTERS)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

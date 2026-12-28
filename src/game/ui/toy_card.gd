@@ -127,7 +127,7 @@ func _place() -> void:
 		if long + cost + COIN + 32.0 <= room:
 			break
 	for label: Label in [_name, _price]:
-		label.add_theme_font_size_override("font_size", letters)
+		Letters.put(label, letters)
 	var line: float = font.get_height(letters)
 	var top: float = 10.0
 	_name.position = Vector2(left, top)
@@ -142,7 +142,7 @@ func _place() -> void:
 		var act: int = 30
 		while act > 22 and _width(small, _act.text, act) > wide:
 			act -= 2
-		_act.add_theme_font_size_override("font_size", act)
+		Letters.put(_act, act)
 		foot -= small.get_height(act)
 		_act.position = Vector2(left, foot)
 		_act.size = Vector2(wide, small.get_height(act))
@@ -150,7 +150,7 @@ func _place() -> void:
 	var tiny: int = 26
 	while tiny > 20 and _width(plain, _stats.text, tiny) > wide:
 		tiny -= 2
-	_stats.add_theme_font_size_override("font_size", tiny)
+	Letters.put(_stats, tiny)
 	foot -= plain.get_height(tiny)
 	_stats.position = Vector2(left, foot)
 	_stats.size = Vector2(wide, plain.get_height(tiny))
@@ -164,7 +164,7 @@ func _place() -> void:
 		if box.y <= foot - from:
 			chosen = size_now
 			break
-	_text.add_theme_font_size_override("font_size", chosen)
+	Letters.put(_text, chosen)
 	_text.position = Vector2(left, from)
 	_text.size = Vector2(wide, foot - from)
 	queue_redraw()

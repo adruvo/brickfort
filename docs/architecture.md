@@ -312,7 +312,9 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                every bug is posed anew about 30 times a second, a part of them in each
                                frame; between two poses it only walks on. Only the picture: the places
                                in the sim are the same
+    BugMeshes, BugBars         the model of every kind, and the health bars
     BugGangs, GangBadges       a heap of one kind as one bigger bug with a number
+    HeapLight                  one soft light on the floor per crowded cell; it swells and fades slowly
     LuggageLayer, LoadShots    what bugs carry, and what happens when they lose it
     FlickHand, FlickAim        the jointed wooden hand that points at the bug a flick would hit, and which one that is
     ToyTags                    how many bugs every toy popped, for a few seconds after a wave
@@ -339,6 +341,8 @@ Game (Control, game.tscn)      steps the sim, plays events, saves, opens overlay
                                `tray_changed` frames the room again
     HudTop                     lives, coins, wave and way on the upper board of the tray, the
                                flicks (`FlickBadge`) and pause over the room
+    HudBand                    numbers and lane along the upper edge, only on a phone on its side
+    WaveCalls                  the button of `TdCall`, and waves that start by themselves
     TrayBoard                  the lane for news, tips, status, the health of a boss and the bugs
                                left in the wave under way
     ToyShop, ToyButton         the niches: columns and height by the number of toys, what they give up
@@ -436,7 +440,11 @@ them crackled in late waves. A moment (a sound without a gap) always finds a pla
 
 One build serves phones in portrait and desktops in landscape. `ScreenFit` (hooked in
 `SceneRouter`) switches the content scale base between 1080x1920 and 1920x1080 when the
-window changes shape. `GameHud.layout()` moves the tray to the bottom (portrait) or to the
+window changes shape. It also knows a phone by its points (`is_small`) and tells `Letters`: there nothing is
+written smaller than 31 units, which is 11 points on a screen 390 wide or high. A size of its own is set with
+`Letters.put()`, never with `add_theme_font_size_override`; hand-drawn words ask `Letters.of()`. On a phone on
+its side `HudBand` takes the numbers and the message lane out of the tray and puts them on a board along the
+upper edge, so the tray has room for larger bugs and toys. `GameHud.layout()` moves the tray to the bottom (portrait) or to the
 right (landscape) and `RoomView.fit()` frames the rug inside the free rectangle; in
 landscape the camera looks from the side so the long axis of the rug runs across the
 screen. `BuildInput` turns direction keys accordingly.

@@ -95,7 +95,7 @@ func _fit_name() -> void:
 	)
 	if needed > wide - 2.0:
 		font_size = maxi(int(float(font_size) * (wide - 2.0) / needed), SMALLEST_NAME)
-		_name.add_theme_font_size_override("font_size", font_size)
+		Letters.put(_name, font_size)
 
 
 func _draw() -> void:
@@ -164,7 +164,7 @@ func _draw_marks(area: Rect2) -> void:
 func _draw_number(ink: Color) -> void:
 	var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
 	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
-	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, 30, ink)
+	draw_string(font, Vector2(16.0, 42.0), str(_index + 1), left, -1.0, Letters.of(30), ink)
 
 
 ## A closed wooden box: a plank lid stained in the color of the room, brass corners and a lock.

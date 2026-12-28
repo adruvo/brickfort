@@ -31,7 +31,7 @@ func _init() -> void:
 	row.add_child(words)
 	_task.theme_type_variation = &"SmallBoldLabel"
 	_task.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_task.add_theme_font_size_override("font_size", 26)
+	Letters.put(_task, 26)
 	# The lid gives the note its height, three lines fit beside it. A label that wraps would ask for a
 	# line per word before its first layout, and the note of the wave below would get no room.
 	_task.clip_text = true

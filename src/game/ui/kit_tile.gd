@@ -38,7 +38,7 @@ func _ready() -> void:
 	_name.text = ToyCatalog.short_key(toy)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.clip_text = true
-	_name.add_theme_font_size_override("font_size", 28)
+	Letters.put(_name, 28)
 	add_child(_name)
 	resized.connect(_place)
 	for sent: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:

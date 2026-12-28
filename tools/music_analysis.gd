@@ -95,7 +95,7 @@ static func longest_quiet(samples: PackedFloat32Array, level: float, rate: int) 
 	return float(longest) * 0.05
 
 
-## What is left of a sound above a pitch: a high pass of 24 dB per octave, as a small speaker is one.
+## What is left of a sound above a pitch: a high pass of 24 dB per octave, like a small speaker.
 static func above(samples: PackedFloat32Array, hertz: float, rate: int) -> PackedFloat32Array:
 	var out: PackedFloat32Array = samples.duplicate()
 	var turn: float = TAU * hertz / float(rate)

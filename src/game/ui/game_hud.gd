@@ -95,6 +95,7 @@ var board: TrayBoard = TrayBoard.new()
 var toy_card: ToyCard = ToyCard.new()
 var puzzle_note: PuzzleNote = PuzzleNote.new()
 
+var band: HudBand = HudBand.new()
 var _portrait: bool = true
 ## What was held when a bug or sticker was asked about; empty while nothing is told.
 var _told_during: Array = []
@@ -120,6 +121,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icons)
 	add_child(_body)
+	add_child(band)
 	add_child(top)
 	speed_button.pressed.connect(speed_pressed.emit)
 	pause_button.pressed.connect(pause_pressed.emit)
@@ -144,10 +146,15 @@ func furnish(room: int) -> void:
 func layout(portrait: bool) -> void:
 	_portrait = portrait
 	shop.turn(portrait)
+	band.take(not portrait and Letters.least > 0, [top.stats, board], _column())
 	board.set_tall(not portrait)
 	tower.set_portrait(portrait)
-	top.layout(portrait, 0.0 if portrait else tray_wide())
+	top.layout(portrait, 0.0 if portrait else tray_wide(), band.used)
 	top.limit = (size.x if portrait else tray_wide()) - TrayBody.FRAME * 2.0
+	if band.used:
+		var keys: float = tray_wide() + HudTop.KEYS_WIDE
+		band.place(size.x - keys, SafeArea.insets(self), _body.look)
+		top.limit = band.numbers_wide()
 	start_button.custom_minimum_size.y = START_HIGH_TALL if portrait else START_HIGH_WIDE
 	var offer: float = OFFER_HIGH if portrait else OFFER_HIGH_WIDE
 	offers.set_high(offer)
@@ -164,7 +171,7 @@ func layout(portrait: bool) -> void:
 	tower.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
 	_tray.grow_vertical = Control.GROW_DIRECTION_BEGIN if portrait else Control.GROW_DIRECTION_END
 	_place_tray()
-	_hint_panel.visible = not portrait and not _tray_closed
+	_hint_panel.visible = not portrait and not _tray_closed and not band.used
 	_hint_panel.set_anchors_and_offsets_preset(
 		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE
 	)
@@ -199,6 +206,7 @@ func close_tray() -> void:
 		return
 	_tray_closed = true
 	Juice.fade_out(top, 0.2)
+	Juice.fade_out(band, 0.2)
 	Juice.fade_out(_tray, 0.2).finished.connect(_tray.hide)
 	Juice.fade_out(_body, 0.2).finished.connect(_body.hide)
 
@@ -233,7 +241,8 @@ func free_rect() -> Rect2:
 		return Rect2(0.02, 0.0, 0.96, 1.0 - (_tray_high + edge.w + MARGIN) / full.y)
 	var side: float = (tray_wide() + MARGIN * 2.5 + edge.z) / full.x
 	var left: float = 0.012 + edge.x / full.x
-	return Rect2(left, 0.0, 1.0 - side - left, 0.93)
+	var over: float = (HudBand.HIGH + edge.y) / full.y if band.used else 0.0
+	return Rect2(left, over, 1.0 - side - left, 0.98 - over if band.used else 0.93)
 
 
 func refresh(sim: TdSim) -> void:
@@ -260,9 +269,9 @@ func refresh(sim: TdSim) -> void:
 		shop.grow(0.0)
 	else:
 		var frame: float = _tray.get_theme_stylebox(&"panel").get_minimum_size().y
-		var taken: float = (
-			HudTop.STATS_HIGH + TrayBoard.TALL + START_HIGH_WIDE + STRIP_ROOM + GAP * 4.0
-		)
+		var taken: float = START_HIGH_WIDE + STRIP_ROOM + GAP * 2.0
+		if not band.used:
+			taken += HudTop.STATS_HIGH + TrayBoard.TALL + GAP * 2.0
 		taken += (OFFER_HIGH_WIDE + GAP) * float(full) + PuzzleNote.TAKEN * float(boxed)
 		shop.grow(_tray_height() - frame - taken)
 	# Beside the rug the large cards fit, unless bricks and four rows of toys are there too, or the
@@ -528,8 +537,7 @@ func _build_tray() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", int(GAP))
 	_tray.add_child(column)
-	column.add_child(top.stats)
-	column.add_child(board)
+	band.take(false, [top.stats, board], column)
 	column.add_child(offers)
 	column.add_child(puzzle_note)
 	offers.piece_pressed.connect(piece_pressed.emit)

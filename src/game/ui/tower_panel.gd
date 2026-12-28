@@ -53,7 +53,7 @@ func _init() -> void:
 	for button: Button in [sell_button, close_button]:
 		button.custom_minimum_size.y = 92.0
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 26)
+		Letters.put(button, 26)
 		buttons.add_child(button)
 
 

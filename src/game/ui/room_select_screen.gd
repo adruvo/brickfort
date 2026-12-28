@@ -250,7 +250,7 @@ func _ladder() -> Control:
 	_parcel.name = "Parcel"
 	_parcel.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_parcel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_parcel.add_theme_font_size_override("font_size", 24)
+	Letters.put(_parcel, 24)
 	_parcel.custom_minimum_size = Vector2(0.0, 84.0)
 	_parcel.pressed.connect(_on_parcel)
 	middle.add_child(_parcel)
@@ -264,7 +264,7 @@ func _step_button(button: Button, node_name: String, text: String, step: int) ->
 	button.name = node_name
 	button.text = text
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	button.add_theme_font_size_override("font_size", 48)
+	Letters.put(button, 48)
 	button.custom_minimum_size = Vector2(104.0, 104.0)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(_on_step.bind(step))

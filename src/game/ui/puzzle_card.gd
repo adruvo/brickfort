@@ -50,9 +50,9 @@ func _build() -> void:
 	words.add_theme_constant_override("separation", 6)
 	_rows.add_child(words)
 	_over.add_theme_color_override("font_color", Palette.ACCENT)
-	_title.add_theme_font_size_override("font_size", 40)
+	Letters.put(_title, 40)
 	_title.add_theme_constant_override("line_spacing", -8)
-	_text.add_theme_font_size_override("font_size", 28)
+	Letters.put(_text, 28)
 	for line: Label in [_over, _title, _text]:
 		words.add_child(line)
 	for row: HBoxContainer in [_bugs, _toys]:
@@ -61,7 +61,7 @@ func _build() -> void:
 	_stars.custom_minimum_size = Vector2((STAR + 8.0) * float(MetaProgress.PUZZLE_CLEAN), STAR)
 	_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stars.draw.connect(_draw_stars)
-	_rule.add_theme_font_size_override("font_size", 24)
+	Letters.put(_rule, 24)
 	_rule.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var pay: HBoxContainer = HBoxContainer.new()

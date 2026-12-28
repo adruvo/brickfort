@@ -40,7 +40,7 @@ func refresh(sim: TdSim) -> void:
 
 func _long() -> float:
 	var font: Font = get_theme_font(&"font", &"StatLabel")
-	return font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS).x
+	return font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS)).x
 
 
 func _draw() -> void:
@@ -55,8 +55,12 @@ func _draw() -> void:
 	var ink: Color = Palette.TEXT_DIM if _lost else Palette.LIGHT
 	DeedGlyph.paint(self, _deed, Vector2(38.0, HIGH * 0.5), 22.0, ink)
 	var font: Font = get_theme_font(&"font", &"StatLabel")
-	var line: float = (HIGH - font.get_height(LETTERS)) * 0.5 + font.get_ascent(LETTERS)
-	draw_string(font, Vector2(70.0, line), _text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS, ink)
+	var line: float = (
+		(HIGH - font.get_height(Letters.of(LETTERS))) * 0.5 + font.get_ascent(Letters.of(LETTERS))
+	)
+	draw_string(
+		font, Vector2(70.0, line), _text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS), ink
+	)
 	# A tick or a cross: not color alone.
 	var at: Vector2 = Vector2(size.x - 24.0, HIGH * 0.5)
 	if _holds and not _lost:

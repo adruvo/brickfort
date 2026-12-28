@@ -74,7 +74,7 @@ func _lay() -> void:
 		_cards.append(card)
 	_table.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_table.offset_bottom = -100.0
-	_look.add_theme_font_size_override("font_size", 36 if tall else 28)
+	Letters.put(_look, 36 if tall else 28)
 	_place_look()
 	# The tray turns with the screen, maybe after this page.
 	_place_look.call_deferred()
@@ -144,7 +144,7 @@ func _line(look: StringName, text: String, letters: int) -> Label:
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", letters)
+	Letters.put(label, letters)
 	return label
 
 

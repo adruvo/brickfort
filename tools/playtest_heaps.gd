@@ -2,11 +2,23 @@ class_name PlaytestHeaps
 extends PlaytestRoad
 ## Heaps of bugs in the middle of a run, with a kit of six in every room: the moment of a wave with
 ## the most bugs on one spot, in color and in grey, and how much of the bodies is too close to what
-## lies behind them (tools\autoplay.cmd 1280x800 heaps). Stricter than grey: thicker heaps, less box.
+## lies behind them (tools\autoplay.cmd 1280x800 heaps). Stricter than grey: thicker heaps.
 
+const PAINT: String = """
+	if (paint > 0.5 && limb < 0.5) {
+		ALBEDO = vec3(0.0);
+		SPECULAR = 0.0;
+		EMISSION = paint < 1.5 ? vec3(1.0) : (paint < 2.5 ? vec3(0.0) : name);
+	}
+"""
+## A color of its own for every body.
+const NAMES: String = """
+	name = vec3(mod(float(INSTANCE_ID), 5.0), mod(float(INSTANCE_ID / 5), 5.0), 0.0) / 5.0;
+	name.b = fract(NODE_POSITION_WORLD.x * 0.37 + float(INSTANCE_ID) * 0.21);
+"""
 const HEAP_SEED: int = 4100
 const HEAP_BOT: int = 77
-const HEAP_WAVES: PackedInt32Array = [12, 17]
+const HEAP_WAVES: PackedInt32Array = [10, 12, 14, 17]
 ## So long before the thickest moment the picture starts, so that everybody found its place.
 const HEAP_LEAD: int = 75
 const HEAP_NEAR: float = 0.7
@@ -18,6 +30,8 @@ func _heaps() -> void:
 	RunRequest.all_toys = false
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	_know_everything()
+	# After the ending the late bugs walk in every room too.
+	MetaProgress.add_record(Save.data, LateBook.RUNS, LateCatalog.EVERY * LateCatalog.COUNT)
 	for room: int in RoomCatalog.COUNT:
 		await _heap_room(room)
 
@@ -214,17 +228,3 @@ func _save_heap(image: Image, label: String) -> void:
 	_shot_index += 1
 	var file: String = "%s/%02d_%s.png" % [OUT_DIR, _shot_index, label]
 	image.save_png(ProjectSettings.globalize_path(file))
-
-
-const PAINT: String = """
-	if (paint > 0.5 && limb < 0.5) {
-		ALBEDO = vec3(0.0);
-		SPECULAR = 0.0;
-		EMISSION = paint < 1.5 ? vec3(1.0) : (paint < 2.5 ? vec3(0.0) : name);
-	}
-"""
-## A color of its own for every body.
-const NAMES: String = """
-	name = vec3(mod(float(INSTANCE_ID), 5.0), mod(float(INSTANCE_ID / 5), 5.0), 0.0) / 5.0;
-	name.b = fract(NODE_POSITION_WORLD.x * 0.37 + float(INSTANCE_ID) * 0.21);
-"""

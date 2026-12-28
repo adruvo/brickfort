@@ -20,6 +20,8 @@ const MOST_CLOSE: float = 0.28
 func _grey() -> void:
 	Save.data["unlocked"] = Array(MetaCatalog.ids())
 	_know_everything()
+	# After the ending the late bugs walk in every room too.
+	MetaProgress.add_record(Save.data, LateBook.RUNS, LateCatalog.EVERY * LateCatalog.COUNT)
 	for room: int in RoomCatalog.COUNT:
 		await _grey_room(room)
 		if _failed:

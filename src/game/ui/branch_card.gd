@@ -41,7 +41,7 @@ func _init() -> void:
 	_price.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	row.add_child(_price)
 	_text.theme_type_variation = &"DimLabel"
-	_text.add_theme_font_size_override("font_size", 24)
+	Letters.put(_text, 24)
 	_text.add_theme_constant_override("line_spacing", -4)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.max_lines_visible = 2

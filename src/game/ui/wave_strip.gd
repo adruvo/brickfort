@@ -340,7 +340,7 @@ func _add_loads(things: Array[Vector2i], named: bool) -> void:
 		label.theme_type_variation = &"SmallBoldLabel"
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 24)
+		Letters.put(label, 24)
 		label.text = "%dx" % thing.y
 		if named:
 			label.text += " " + tr(LuggageCatalog.name_key(thing.x))
@@ -380,7 +380,7 @@ func _heads(toys: float) -> Control:
 	for part: int in 2:
 		var label: Label = Label.new()
 		label.theme_type_variation = &"SmallBoldLabel"
-		label.add_theme_font_size_override("font_size", 24)
+		Letters.put(label, 24)
 		label.add_theme_color_override(
 			"font_color", Palette.TEXT_DIM if part == 0 else Palette.positive()
 		)

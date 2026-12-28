@@ -25,7 +25,7 @@ func _init() -> void:
 	skip_button.name = "Skip"
 	skip_button.theme_type_variation = &"DrawerButton"
 	skip_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	skip_button.add_theme_font_size_override("font_size", 26)
+	Letters.put(skip_button, 26)
 	skip_button.pressed.connect(skip_pressed.emit)
 	add_child(skip_button)
 

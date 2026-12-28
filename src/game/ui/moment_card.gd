@@ -85,22 +85,22 @@ func add_second(picture: Texture2D) -> void:
 		label.size.x -= step
 	# The words have less room now: smaller letters before a line falls off the band.
 	var letters: int = 28
-	var font: Font = _line.get_theme_font(&"font")
-	while (
-		letters > 20
-		and (
-			(
-				font
-				. get_multiline_string_size(
-					_line.text, HORIZONTAL_ALIGNMENT_LEFT, _line.size.x, letters
-				)
-				. y
-			)
-			> _line.size.y
-		)
-	):
+	while letters > 20 and _line_high(letters) > _line.size.y:
 		letters -= 1
-	_line.add_theme_font_size_override("font_size", letters)
+	Letters.put(_line, letters)
+	# On a phone they stay as large as they are: the band grows instead.
+	var over: float = _line_high(letters) - _line.size.y
+	if over > 0.0:
+		_line.size.y += over
+		size.y += over
+		_band.size = size
+
+
+## The height the words need with these letters.
+func _line_high(letters: int) -> float:
+	var font: Font = _line.get_theme_font(&"font")
+	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	return font.get_multiline_string_size(_line.text, left, _line.size.x, Letters.of(letters)).y
 
 
 func _build(tone: Color, pictured: bool) -> void:
@@ -134,11 +134,11 @@ func _build(tone: Color, pictured: bool) -> void:
 		and font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > wide
 	):
 		letters -= 2
-	_title.add_theme_font_size_override("font_size", letters)
+	Letters.put(_title, letters)
 	_title.position.y = 6.0
 	_title.size.y = HIGH - 12.0 if single else 72.0
 	_line.visible = not single
-	_line.add_theme_font_size_override("font_size", 28)
+	Letters.put(_line, 28)
 	_line.position.y = 72.0
 	_line.size.y = HIGH - 82.0
 

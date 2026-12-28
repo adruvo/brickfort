@@ -123,14 +123,13 @@ func _build_rows() -> void:
 		scales.append("%d%%" % roundi(scale_option * 100.0))
 	_cycle("SETTINGS_UI_SCALE", scales, _nearest_scale(data.ui_scale), _on_ui_scale)
 
-	_section("SETTINGS_PLAY")
-	_switch("SETTINGS_AUTO_START", data.auto_start, Settings.set_auto_start)
 	_section("SETTINGS_ACCESSIBILITY")
 	var language: int = maxi(LANGUAGE_CODES.find(data.language), 0)
 	_cycle("SETTINGS_LANGUAGE", LANGUAGE_NAMES, language, _on_language)
 	_switch("SETTINGS_REDUCED_MOTION", data.reduced_motion, Settings.set_reduced_motion)
 	_switch("SETTINGS_COLOR_SAFE", data.color_safe_palette, Settings.set_color_safe_palette)
 	_switch("SETTINGS_FLASHES", data.flashes, Settings.set_flashes)
+	_switch("SETTINGS_AUTO_START", data.auto_start, Settings.set_auto_start)
 	if phone:
 		_switch("SETTINGS_HAPTICS", data.haptics, Settings.set_haptics)
 		_switch("SETTINGS_BATTERY", data.battery_saver, Settings.set_battery_saver)

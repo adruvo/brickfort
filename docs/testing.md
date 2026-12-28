@@ -369,7 +369,7 @@ is wider than its box, so cut text is found by numbers as well as by eye.
   Only bodies count: no shadow, and no hair or leg thinner than five pixels. In 0.24.0 between 17 and 27%
   were hard to see, by room and at both sizes, and 0.23.0 measured the same way has 17 to 28%: the darker bugs and pale
   lines of 0.24.0 are a matter of taste and did not move this number.
-- `heaps` (`tools/playtest_heaps.gd`): the worst ticks of waves 12 and 17 with a kit of six in every room. It paints the
+- `heaps` (`tools/playtest_heaps.gd`): the worst ticks of waves 10, 12, 14 and 17 with a kit of six in every room. It paints the
   bodies alone to know exactly which pixels are bug, and fails when 12% or more of a body lie within 8% of the
   lightness of what is behind it. This is not the measure of `grey`: that one also counts floor beside a
   bug whose shadow changed, so its numbers are higher for the same picture.

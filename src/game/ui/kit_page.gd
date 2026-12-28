@@ -87,7 +87,7 @@ func layout(portrait: bool, full: Vector2) -> void:
 	_grid.columns = 5 if portrait else 7
 	_ways.columns = 2 if portrait else 4
 	set_page_width(minf(full.x - 60.0, 960.0 if portrait else 1360.0))
-	_words.add_theme_font_size_override("font_size", 34 if portrait else 28)
+	Letters.put(_words, 34 if portrait else 28)
 	# Two lines, always: the tiles must not move under the finger.
 	_words.custom_minimum_size.y = 100.0 if portrait else 72.0
 	_low.vertical = portrait
@@ -165,7 +165,7 @@ func _refresh() -> void:
 		builds[build_id].theme_type_variation = (
 			&"PrimaryButton" if build_id == now else &"SmallButton"
 		)
-		builds[build_id].add_theme_font_size_override("font_size", 30)
+		Letters.put(builds[build_id], 30)
 	_board.refresh(_kit)
 	_count.text = "%d/%d" % [_kit.size(), KitCatalog.SIZE]
 	for child: Node in _pairs.get_children():

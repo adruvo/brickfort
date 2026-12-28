@@ -31,7 +31,9 @@ class Check:
 		text = word
 		has = there
 		var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
-		var long: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS).x
+		var long: float = (
+			font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS)).x
+		)
 		custom_minimum_size = Vector2(long + 38.0, 40.0)
 		queue_redraw()
 
@@ -47,9 +49,19 @@ class Check:
 			draw_line(at + Vector2(-8.0, -8.0), at + Vector2(8.0, 8.0), tone, 5.0, true)
 			draw_line(at + Vector2(-8.0, 8.0), at + Vector2(8.0, -8.0), tone, 5.0, true)
 		var font: Font = get_theme_font(&"font", &"SmallBoldLabel")
-		var line: float = 20.0 - font.get_height(LETTERS) * 0.5 + font.get_ascent(LETTERS)
+		var line: float = (
+			20.0 - font.get_height(Letters.of(LETTERS)) * 0.5 + font.get_ascent(Letters.of(LETTERS))
+		)
 		var ink: Color = Palette.TEXT_DIM if has else Palette.LIGHT
-		draw_string(font, Vector2(34.0, line), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS, ink)
+		draw_string(
+			font,
+			Vector2(34.0, line),
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1.0,
+			Letters.of(LETTERS),
+			ink
+		)
 
 
 static func create(sim: TdSim, icons: ToyIcons, owned: Array[int]) -> KitBoard:
@@ -103,7 +115,7 @@ func _ready() -> void:
 	_advice.theme_type_variation = &"AccentLabel"
 	_advice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_advice.add_theme_font_size_override("font_size", LETTERS)
+	Letters.put(_advice, LETTERS)
 	# The big button must not move under the finger.
 	_advice.custom_minimum_size.y = 40.0
 	add_child(_advice)

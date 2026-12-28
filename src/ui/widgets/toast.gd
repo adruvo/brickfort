@@ -48,6 +48,6 @@ func show_message(text: String) -> void:
 		Tween.EASE_OUT
 	)
 	_tween.set_parallel(false)
-	_tween.tween_interval(VISIBLE_SECONDS)
+	_tween.tween_interval(maxf(VISIBLE_SECONDS, Letters.reading(tr(text))))
 	_tween.tween_property(_panel, "modulate:a", 0.0, 0.3)
 	_tween.tween_callback(_panel.hide)

@@ -174,7 +174,7 @@ func _place() -> void:
 	var letters: int = 31
 	if plain:
 		letters = clampi(int(size.x * 0.24), 26, 34)
-	_price.add_theme_font_size_override("font_size", letters)
+	Letters.put(_price, letters)
 	var wide: float = _price.get_combined_minimum_size().x
 	var coin: float = COIN_SIDE + 4.0 if _coin.visible else 0.0
 	var picture: Rect2 = niche
@@ -212,7 +212,7 @@ func _place() -> void:
 	_name.visible = not plain or not known or armed or has_focus() or is_hovered()
 	_name.position = _tag.position + Vector2(2.0, 0.0)
 	_name.size = _tag.size - Vector2(4.0, 0.0)
-	_name.add_theme_font_size_override("font_size", _name_size(LETTERS))
+	Letters.put(_name, _name_size(LETTERS))
 	_paint_price()
 	queue_redraw()
 

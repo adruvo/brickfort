@@ -94,7 +94,7 @@ func _title() -> Label:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	title.text = tr(CardCatalog.name_key(card.card))
 	title.horizontal_alignment = _way()
-	title.add_theme_font_size_override("font_size", 56 if _wide else 50)
+	Letters.put(title, 56 if _wide else 50)
 	title.add_theme_color_override("font_color", Palette.ACCENT_TEXT)
 	return title
 
@@ -106,7 +106,7 @@ func _rule() -> Label:
 	rule.text = tr(CardCatalog.text_key(card.card))
 	rule.horizontal_alignment = _way()
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rule.add_theme_font_size_override("font_size", 36 if _wide else 30)
+	Letters.put(rule, 36 if _wide else 30)
 	# Three lines on every card, so that both have their bugs on the same height.
 	rule.custom_minimum_size.y = 0.0 if _wide else 118.0
 	return rule
@@ -132,7 +132,7 @@ func _row_of_bugs() -> Control:
 		count.theme_type_variation = &"SmallBoldLabel"
 		count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		count.text = "x%d" % _bugs[index].y
-		count.add_theme_font_size_override("font_size", 34 if _wide else 27)
+		Letters.put(count, 34 if _wide else 27)
 		one.add_child(count)
 		row.add_child(one)
 	return row
@@ -147,7 +147,9 @@ func _foot() -> Control:
 	hard.theme_type_variation = &"SmallBoldLabel"
 	hard.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	hard.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hard.add_theme_font_size_override("font_size", 32 if _wide else 26)
+	Letters.put(hard, 32 if _wide else 26)
+	if Letters.least > 0:
+		hard.add_theme_font_override("font", ThemeBuilder.slim())
 	hard.add_theme_color_override("font_color", Palette.negative())
 	if card.hard:
 		hard.text = tr("CARDS_HARD")
@@ -167,7 +169,7 @@ func _gift() -> Control:
 	var label: Label = Label.new()
 	label.theme_type_variation = &"StatLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.add_theme_font_size_override("font_size", letters)
+	Letters.put(label, letters)
 	row.add_child(label)
 	if _many == 0:
 		label.text = tr("CARDS_NO_GIFT")

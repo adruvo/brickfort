@@ -17,10 +17,10 @@ func _init() -> void:
 	column.add_theme_constant_override("separation", 0)
 	add_child(column)
 	_title.theme_type_variation = &"StatLabel"
-	_title.add_theme_font_size_override("font_size", 50)
+	Letters.put(_title, 50)
 	_goal.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_goal.theme_type_variation = &"KeycapLabel"
-	_goal.add_theme_font_size_override("font_size", 28)
+	Letters.put(_goal, 28)
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_goal.add_theme_constant_override("line_spacing", -3)
 	for label: Label in [_title, _goal]:

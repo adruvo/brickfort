@@ -35,7 +35,9 @@ static func create(
 	tile._title.text = title
 	tile._detail.theme_type_variation = &"DimLabel"
 	tile._detail.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	tile._detail.add_theme_font_size_override("font_size", 24)
+	Letters.put(tile._detail, 24)
+	if Letters.least > 0:
+		tile._detail.add_theme_font_override("font", ThemeBuilder.slim())
 	for label: Label in [tile._title, tile._detail]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.clip_text = true

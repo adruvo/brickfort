@@ -468,7 +468,7 @@ func test_wave_message_shows_in_the_bubble_then_the_tip_returns() -> void:
 	assert_str(game.hud.tip_key()).is_equal("Hello")
 	game.hud.show_tip("TIP_START")
 	assert_str(game.hud.tip_key()).is_equal("Hello")
-	await runner.simulate_frames(20)
+	game.hud.board._process(Letters.reading("Hello"))
 	assert_str(game.hud.tip_key()).is_equal("TIP_START")
 
 

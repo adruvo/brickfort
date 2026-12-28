@@ -52,7 +52,9 @@ func _draw() -> void:
 		return
 	var font: Font = get_theme_font(&"font", &"StatLabel")
 	var text: String = str(_price)
-	var long: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS).x
+	var long: float = (
+		font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS)).x
+	)
 	var wide: float = long + STAR * 2.0 + 28.0
 	var tag: Rect2 = Rect2((size.x - wide) * 0.5, size.y - TAG_HIGH - 2.0, wide, TAG_HIGH)
 	var paper: StyleBoxFlat = StyleBoxFlat.new()
@@ -64,7 +66,10 @@ func _draw() -> void:
 	var ink: Color = Palette.STAR if _within_reach else Palette.TEXT_DIM
 	var star: Vector2 = tag.position + Vector2(10.0 + STAR, TAG_HIGH * 0.5)
 	draw_colored_polygon(HudIcon.star_points(star, STAR, STAR * 0.45), ink)
-	var line: float = (TAG_HIGH - font.get_height(LETTERS)) * 0.5 + font.get_ascent(LETTERS)
+	var line: float = (
+		(TAG_HIGH - font.get_height(Letters.of(LETTERS))) * 0.5
+		+ font.get_ascent(Letters.of(LETTERS))
+	)
 	var at: Vector2 = tag.position + Vector2(STAR * 2.0 + 18.0, line)
 	var words: Color = Palette.LIGHT if _within_reach else Palette.TEXT_DIM
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, LETTERS, words)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS), words)

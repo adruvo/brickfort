@@ -10,7 +10,7 @@ func _init() -> void:
 	custom_minimum_size.x = 236.0
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	add_theme_font_size_override("font_size", 24)
+	Letters.put(self, 24)
 	visible = false
 
 

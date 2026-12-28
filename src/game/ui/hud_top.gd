@@ -9,6 +9,8 @@ const ICON: float = 44.0
 const LETTERS: int = 38
 const LETTERS_LEAST: int = 26
 const STATS_HIGH: float = 56.0
+## The pause button beside the tray with the room around it.
+const KEYS_WIDE: float = 140.0
 const SHADE: Color = Color("07080b")
 
 var speed_button: Button = Button.new()
@@ -19,7 +21,7 @@ var stats: HBoxContainer = HBoxContainer.new()
 ## How wide the row may get.
 var limit: float = 1000.0
 
-var _keys_row: HBoxContainer = HBoxContainer.new()
+var _keys_row: BoxContainer = BoxContainer.new()
 var _lives: Label = Label.new()
 var _coins: Label = Label.new()
 var _wave: Label = Label.new()
@@ -72,7 +74,11 @@ func _init() -> void:
 
 
 ## right: how much of the right side belongs to the tray.
-func layout(portrait: bool, right: float) -> void:
+## under: the flicks hang under the pause button, because the numbers and words lie beside it.
+func layout(portrait: bool, right: float, under: bool = false) -> void:
+	_keys_row.vertical = under
+	_keys_row.move_child(flicks, -1 if under else 0)
+	pause_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_portrait = portrait
 	# Beside the rug the bar of the tray sets the speed (PaceButton): one control, not two.
 	speed_button.visible = portrait
@@ -145,7 +151,7 @@ func _fit() -> void:
 	var letters: int = LETTERS
 	while letters >= LETTERS_LEAST:
 		for label: Label in _numbers:
-			label.add_theme_font_size_override("font_size", letters)
+			Letters.put(label, letters)
 		if stats.get_combined_minimum_size().x <= limit:
 			break
 		letters -= 2

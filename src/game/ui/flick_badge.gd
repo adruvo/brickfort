@@ -34,9 +34,14 @@ func _init() -> void:
 	word.text = "HUD_FLICKS"
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	word.add_theme_font_override("font", ThemeBuilder.slim())
-	word.add_theme_font_size_override("font_size", 24)
+	Letters.put(word, 24)
 	column.add_child(word)
-	add_child(column)
+	# The panel of the keys leaves no room at its right edge: here the words would touch it.
+	var edge: MarginContainer = MarginContainer.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.add_theme_constant_override("margin_right", 12)
+	edge.add_child(column)
+	add_child(edge)
 
 
 func refresh(sim: TdSim) -> void:
