@@ -348,6 +348,7 @@ func _on_room_chosen(room: int, rung: int, rooms: RoomSelectScreen) -> void:
 	RunRequest.rung = rung
 	RunRequest.keepsake = rooms.keepsakes().keepsake
 	RunRequest.deed = rooms.deeds().deed
+	RunRequest.whims = rooms.deeds().whims
 	_start_new_run(rooms.content(), rooms)
 
 

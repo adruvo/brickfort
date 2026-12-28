@@ -29,6 +29,7 @@ const WATER: Shader = preload("res://src/game/shaders/water.gdshader")
 const TIDE_MARK: Shader = preload("res://src/game/shaders/tide_mark.gdshader")
 const WAKE: Shader = preload("res://src/game/shaders/wake.gdshader")
 const WET_SIGN: Shader = preload("res://src/game/shaders/wet_sign.gdshader")
+const MOON_SIGN: Shader = preload("res://src/game/shaders/moon_sign.gdshader")
 const TRAY: Shader = preload("res://src/game/shaders/tray.gdshader")
 const GRAIN: Texture2D = preload("res://assets/textures/grain.png")
 ## The even light of icons and of the house at the end.
@@ -184,6 +185,10 @@ static func wake() -> ShaderMaterial:
 
 static func wet_sign() -> ShaderMaterial:
 	return shared("wet_sign", WET_SIGN, {})
+
+
+static func moon_sign() -> ShaderMaterial:
+	return shared("moon_sign", MOON_SIGN, {})
 
 
 static func bar() -> ShaderMaterial:

@@ -34,6 +34,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	var result: Dictionary[StringName, AudioStreamWAV] = {}
 	_toys(result)
 	_late_toys(result)
+	_whims(result)
 	_bugs(result)
 	_bosses(result)
 	_room_things(result)
@@ -205,6 +206,17 @@ static func _late_toys(to: Dictionary[StringName, AudioStreamWAV]) -> void:
 		. tone(390.0, 120.0, 0.09, 1.0)
 		. tone(140.0, 340.0, 0.07, 0.8, 0.1)
 		. stream(NORMAL)
+	)
+
+
+static func _whims(to: Dictionary[StringName, AudioStreamWAV]) -> void:
+	# A bite into something dry.
+	to[&"crumb"] = (
+		SfxVoice
+		. new(45)
+		. noise(4200.0, 1500.0, 0.04, 1.0)
+		. noise(3000.0, 1100.0, 0.05, 0.7, 0.045)
+		. stream(SOFT * 0.6)
 	)
 
 

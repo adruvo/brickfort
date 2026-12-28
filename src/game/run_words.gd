@@ -54,6 +54,7 @@ static func twists(sim: TdSim, translate: Callable) -> String:
 	if NightRun.plan_of(sim) != null:
 		lines.append(night_line(sim.plan.to_dict(), translate))
 	lines.append_array(rules(sim.plan.twists, translate))
+	lines.append_array(whims(sim.plan, sim.wave, translate))
 	return "\n".join(lines)
 
 
@@ -62,6 +63,18 @@ static func rules(bent: Array[int], translate: Callable) -> PackedStringArray:
 	for twist: int in bent:
 		var title: String = _say(translate, TwistCatalog.name_key(twist))
 		lines.append("%s: %s" % [title, _say(translate, TwistCatalog.text_key(twist))])
+	return lines
+
+
+## One that sleeps still is told by its name when the house stirs, before that only its wave.
+static func whims(plan: WavePlan, wave: int, translate: Callable) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
+	for whim: int in plan.whims:
+		if whim == plan.whims[-1] and wave < plan.wakes - WhimCatalog.NOTICE:
+			lines.append(_say(translate, "RUN_WHIM_LATER").format({"wave": plan.wakes}))
+			continue
+		var title: String = _say(translate, WhimCatalog.name_key(whim))
+		lines.append("%s: %s" % [title, _say(translate, WhimCatalog.text_key(whim))])
 	return lines
 
 

@@ -22,8 +22,9 @@ func bind(game: Game) -> void:
 	pause.get_parent().add_child(badge)
 	pause.get_parent().move_child(badge, 0)
 	badge.refresh(game.sim)
+	var bound: bool = DeedCatalog.is_valid(TdDeed.of(game.sim))
 	set_process(badge.visible)
-	if not badge.visible:
+	if not bound:
 		return
 	_draw_places()
 	if game.sim.wave == 1:
@@ -58,6 +59,8 @@ func _process(delta: float) -> void:
 		return
 	_left = EVERY
 	badge.refresh(_game.sim)
+	if not DeedCatalog.is_valid(TdDeed.of(_game.sim)):
+		return
 	if not _told and not TdDeed.is_kept(_game.sim):
 		_told = true
 		_game.hud.banner(tr("DEED_LOST"), 4.0)

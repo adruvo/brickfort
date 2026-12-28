@@ -64,6 +64,7 @@ var moments: RoomMoments = RoomMoments.new(fx)
 ## The brick in the hand, the marks of the woodworm and what moves in the quiet rooms.
 var moving: MoveLayer = MoveLayer.new()
 var late: LateLayer = LateLayer.new()
+var whims: WhimLayer = WhimLayer.new()
 
 var _sim: TdSim
 ## False until the first bind, so the markers of a loaded run do not pop in.
@@ -116,6 +117,7 @@ func _ready() -> void:
 		fx,
 		moving,
 		late,
+		whims,
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
@@ -199,6 +201,7 @@ func bind(sim: TdSim) -> void:
 	wagon.sync(sim.grid, TdMoves.wagon_stays(sim.plan, sim.wave) == 1, false)
 	moving.bind(self, sim)
 	cards.sync(sim)
+	whims.sync(sim)
 	show_current_path()
 	if not _bound:
 		add_child(FirstDraw.of(self))
@@ -224,6 +227,7 @@ func refresh() -> Vector2i:
 		moments.upgraded(cell)
 	wagon.sync(_sim.grid, TdMoves.wagon_stays(_sim.plan, _sim.wave) == 1)
 	cards.sync(_sim)
+	whims.sync(_sim)
 	show_current_path()
 	return Vector2i(fresh.size(), changed.size())
 
@@ -402,6 +406,7 @@ func frame(alpha: float, delta: float) -> void:
 	luggage.update(_sim.enemies, enemies, delta)
 	moving.update(delta)
 	late.update(_sim.enemies, delta)
+	whims.update(_sim, alpha)
 	hand.update(_sim.enemies, enemies, delta)
 	tags.update(delta)
 	fx.update(_sim.combat, alpha, delta)

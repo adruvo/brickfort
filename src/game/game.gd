@@ -322,6 +322,7 @@ func _on_wave_cleared(wave: int, bonus: int) -> void:
 			+ tr("TOAST_BEST_TOY").format({"toy": tr(ToyCatalog.name_key(best.x)), "count": best.y})
 		)
 	hud.banner(line + gift, 3.4)
+	WhimPlay.after_wave(self)
 	_after_wave.call_deferred()
 
 
@@ -572,6 +573,7 @@ func _on_again() -> void:
 	RunRequest.rung = sim.rung
 	RunRequest.keepsake = sim.setup.keepsake
 	RunRequest.deed = sim.plan.deed
+	RunRequest.whims = sim.plan.whims
 	if not start.daily_key.is_empty():
 		RunRequest.mode = RunRequest.Mode.DAILY
 	elif not start.week.is_empty():

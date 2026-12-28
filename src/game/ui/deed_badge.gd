@@ -1,12 +1,16 @@
 class_name DeedBadge
 extends Control
 ## How the deed of the run stands, beside the pause button: its drawing, the number it is about and
-## a tick or a cross. The words come at the start of the run and stand in the pause.
+## a tick or a cross. The words come at the start of the run and stand in the pause. In a run with
+## whims of the house (WhimCatalog) their drawings stand there instead.
 
 const HIGH: float = 88.0
 const LETTERS: int = 34
 
+const WHIM_WIDE: float = 62.0
+
 var _deed: int = DeedCatalog.NONE
+var _whims: Array[int] = []
 var _text: String = ""
 var _holds: bool = true
 var _lost: bool = false
@@ -20,8 +24,17 @@ func _init() -> void:
 
 func refresh(sim: TdSim) -> void:
 	var deed: int = TdDeed.of(sim)
-	visible = DeedCatalog.is_valid(deed)
+	visible = DeedCatalog.is_valid(deed) or not sim.plan.whims.is_empty()
 	if not visible:
+		return
+	if not DeedCatalog.is_valid(deed):
+		var known: Array[int] = sim.plan.whims.duplicate()
+		if sim.wave < sim.plan.wakes - WhimCatalog.NOTICE:
+			known[-1] = WhimCatalog.NONE
+		if _whims != known:
+			_whims = known
+			custom_minimum_size = Vector2(24.0 + WHIM_WIDE * float(_whims.size()), HIGH)
+			queue_redraw()
 		return
 	var count: int = TdDeed.count(sim)
 	var limit: int = DeedCatalog.LIMIT[deed]
@@ -43,6 +56,16 @@ func _long() -> float:
 	return font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letters.of(LETTERS)).x
 
 
+## Something sleeps still.
+func _ask(place: Vector2) -> void:
+	var font: Font = get_theme_font(&"font", &"StatLabel")
+	var letters: int = Letters.of(46)
+	var wide: float = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, letters).x
+	var line: float = font.get_ascent(letters) - font.get_height(letters) * 0.5
+	var from: Vector2 = place + Vector2(-wide * 0.5, line)
+	draw_string(font, from, "?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, letters, Palette.TEXT_DIM)
+
+
 func _draw() -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Color(ThemeBuilder.SLATE, 0.94)
@@ -50,8 +73,16 @@ func _draw() -> void:
 	box.set_border_width_all(3)
 	var tone: Color = Palette.positive() if _holds else Palette.negative()
 	tone = Palette.TEXT_DIM if _lost else tone
-	box.border_color = tone
+	box.border_color = tone if _whims.is_empty() else Palette.ACCENT
 	draw_style_box(box, Rect2(Vector2.ZERO, size))
+	for index: int in _whims.size():
+		var place: Vector2 = Vector2(12.0 + WHIM_WIDE * (float(index) + 0.5), HIGH * 0.5)
+		if _whims[index] == WhimCatalog.NONE:
+			_ask(place)
+			continue
+		WhimGlyph.paint(self, _whims[index], place, 23.0, Palette.LIGHT)
+	if not _whims.is_empty():
+		return
 	var ink: Color = Palette.TEXT_DIM if _lost else Palette.LIGHT
 	DeedGlyph.paint(self, _deed, Vector2(38.0, HIGH * 0.5), 22.0, ink)
 	var font: Font = get_theme_font(&"font", &"StatLabel")

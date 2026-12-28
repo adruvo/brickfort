@@ -104,6 +104,7 @@ func _door(index: int) -> StairsChoice:
 	# Only the last room of the night has its boss.
 	lines.append(rule if next.is_last_room() else rule.get_slice(" Boss:", 0))
 	lines.append_array(RunWords.rules(next.twists, tr))
+	lines.append_array(RunWords.whims(next, 1, tr))
 	return StairsChoice.create(picture.get_texture(), tr(RoomCatalog.name_key(next.room)), lines)
 
 

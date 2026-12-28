@@ -18,6 +18,7 @@ const _SOUND: Dictionary[int, StringName] = {
 	TdEvents.Kind.GATHERS: &"gathers",
 	TdEvents.Kind.TURNED: &"turned",
 	TdEvents.Kind.DRANK: &"gulp",
+	TdEvents.Kind.CRUMB: &"crumb",
 }
 
 var _graves: MultiMesh = MultiMesh.new()
@@ -82,6 +83,8 @@ static func show_event(fx: FxLayer, kind: int, at: Vector2, radius: float, full:
 			fx.ring(RoomSpace.world(at.x, at.y, 0.07), 1.5, Color("e8c777"), 0.6)
 			fx.burst(low, Color("dcc292"), 14, 2.8)
 			fx.number(RoomSpace.world(at.x, at.y, 2.2), "x3", Color("e8c777"), true)
+		TdEvents.Kind.CRUMB:
+			fx.burst(low, WhimLayer.CRUMB, roundi(4.0 * full), 1.5)
 		TdEvents.Kind.DRANK:
 			fx.ring(RoomSpace.world(at.x, at.y, 0.9), 0.8, Color("8f3a26"), 0.6)
 			fx.number(RoomSpace.world(at.x, at.y, 1.7), "zzz", Color("c9c2b2"))

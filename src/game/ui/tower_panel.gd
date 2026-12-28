@@ -102,6 +102,9 @@ func show_tower(sim: TdSim, tower: TdTower) -> void:
 func stats_text(sim: TdSim, tower: TdTower) -> String:
 	if tower.wet:
 		return tr("HUD_UNDER_WATER")
+	if tower.off:
+		var asleep: bool = sim.combat.moonlight and TdWhims.drowses(sim.grid, tower.cell)
+		return tr("HUD_DROWSY" if asleep else "HUD_QUARREL")
 	var values: Dictionary[String, String] = {
 		"damage": _number(sim.combat.damage_of(tower)),
 		"range": _number(sim.combat.reach_of(tower)),
