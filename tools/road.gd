@@ -13,7 +13,7 @@ const MOST_RUNS: int = 60
 ## Building, reading and looking around for every wave, in minutes, and a puzzle box as a whole.
 const BUILDING: float = 0.5
 const BOX: float = 5.0
-const LONGEST: float = 30.0
+const LONGEST: float = 20.0
 
 var _players: int = 8
 var _hours: float = 0.0
@@ -38,6 +38,10 @@ class Player:
 	var gap: float = 0.0
 	var gap_from: float = 0.0
 	var last_new: float = 0.0
+	## Every wait longer than LONGEST, from which minute on.
+	var waits: PackedStringArray = PackedStringArray()
+	## Kits of the runs after the ending: played and won.
+	var kits: Dictionary[String, Vector2i] = {}
 	## Bugs, special waves and guests met so far.
 	var met: Dictionary[String, bool] = {}
 	## Goals by kind: tried and reached, before the ending and after it, and the most lost in a row.
@@ -106,6 +110,7 @@ func _run(player: Player, step: NextStep, run_seed: int) -> void:
 		start.sim = _next_room(player, start.sim)
 	_first_time(player, start.sim)
 	_count_goal(player, start.sim)
+	_count_kit(player, start.sim)
 	_meet(player, start.sim)
 	var book: RunBook = RunBook.finish(player.data, start, true, DAY * player.runs)
 	player.minutes += float(start.sim.ticks) / 1800.0 + BUILDING * float(book.waves + 1)
@@ -136,6 +141,8 @@ func _run(player: Player, step: NextStep, run_seed: int) -> void:
 		words += " step %d" % start.sim.rung
 	elif start.sim.plan.endless:
 		words += " endless"
+	for whim: int in start.sim.plan.whims:
+		words += " %s" % WhimCatalog.IDS[whim]
 	words += " wave %d %s" % [book.waves, "won" if book.won else "lost"]
 	fresh.append_array(_spend_words(player))
 	_note(player, words, fresh)
@@ -160,6 +167,21 @@ func _count_goal(player: Player, sim: TdSim) -> void:
 	player.goals[kind] = row
 
 
+## Which kits carry the runs after the ending. Nights and boxes choose toys in another way.
+func _count_kit(player: Player, sim: TdSim) -> void:
+	if player.ending == 0 or NightRun.plan_of(sim) != null:
+		return
+	var names: PackedStringArray = PackedStringArray()
+	for toy: int in ToyCatalog.COUNT:
+		if sim.setup.toys[toy]:
+			names.append(ToyCatalog.IDS[toy])
+	if names.size() == ToyCatalog.COUNT:
+		return
+	var kit: String = " ".join(names)
+	var won: int = int(sim.phase == TdSim.Phase.WON)
+	player.kits[kit] = player.kits.get(kit, Vector2i.ZERO) + Vector2i(1, won)
+
+
 ## A rule nobody told this player before is new when the run begins: a step of the ladder, a deed,
 ## a night or an endless run.
 func _first_time(player: Player, sim: TdSim) -> void:
@@ -168,6 +190,8 @@ func _first_time(player: Player, sim: TdSim) -> void:
 		rule = "deed %s" % DeedCatalog.IDS[sim.plan.deed]
 	elif sim.plan.endless:
 		rule = "endless"
+	elif not sim.plan.whims.is_empty() and NightRun.plan_of(sim) == null:
+		rule = "whims %d" % WhimCatalog.mask(sim.plan.whims) if sim.plan.wakes == 1 else ""
 	elif NightRun.plan_of(sim) != null:
 		rule = "short night" if NightRun.plan_of(sim).is_short() else "long night"
 	if not rule.is_empty() and not player.met.has(rule):
@@ -190,6 +214,8 @@ func _meet(player: Player, sim: TdSim) -> void:
 		var card: WaveCard = sim.plan.evening.card(wave)
 		if card != null and card.card != CardCatalog.Card.CROWD:
 			names.append("card %d" % card.card)
+		if TdWhims.woke(sim.plan, wave):
+			names.append("whims %d" % WhimCatalog.mask(sim.plan.whims))
 		for thing: String in names:
 			if player.met.has(thing):
 				continue
@@ -214,6 +240,8 @@ func _new_at(player: Player, minute: float) -> void:
 	if minute - player.last_new > player.gap:
 		player.gap = minute - player.last_new
 		player.gap_from = player.last_new
+	if minute - player.last_new > LONGEST:
+		player.waits.append("%.0f from %.0f" % [minute - player.last_new, player.last_new])
 	player.last_new = maxf(player.last_new, minute)
 
 
@@ -274,9 +302,11 @@ func _report() -> int:
 				]
 			)
 		)
+		print("        waits over %.0f: %s" % [LONGEST, ", ".join(player.waits)])
 		if _options.has("each") or (_options.has("one") and index == 0):
 			print("\n".join(player.lines))
 	_report_goals()
+	_report_kits()
 	endings.sort()
 	@warning_ignore("integer_division")
 	var middle: int = endings[_players / 2]
@@ -288,7 +318,9 @@ func _report() -> int:
 func _report_goals() -> void:
 	var tried: int = 0
 	var reached: int = 0
-	for kind: String in [Falls.ROOM, Falls.STEP, Falls.PROMISE, Falls.NIGHT, Falls.SHORT_NIGHT]:
+	for kind: String in [
+		Falls.ROOM, Falls.STEP, Falls.PROMISE, Falls.WHIM, Falls.NIGHT, Falls.SHORT_NIGHT
+	]:
 		var sum: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0])
 		for player: Player in _rows:
 			var row: PackedInt32Array = player.goals.get(kind, sum)
@@ -309,6 +341,18 @@ func _report_goals() -> void:
 			% [reached, tried, roundi(100.0 * float(reached) / float(maxi(tried, 1)))]
 		)
 	)
+
+
+## The kits of all players after the ending, the most played one first.
+func _report_kits() -> void:
+	var all: Dictionary[String, Vector2i] = {}
+	for player: Player in _rows:
+		for kit: String in player.kits:
+			all[kit] = all.get(kit, Vector2i.ZERO) + player.kits[kit]
+	var names: Array[String] = all.keys()
+	names.sort_custom(func(one: String, two: String) -> bool: return all[one].x > all[two].x)
+	for kit: String in names.slice(0, 8):
+		print("kit %d/%d  %s" % [all[kit].y, all[kit].x, kit])
 
 
 ## The stairs of a long night: another door and another thing in every run. What was never seen

@@ -153,8 +153,9 @@ func _second_bosses() -> void:
 		await _shot("boss_%s" % EnemyCatalog.IDS[boss])
 
 
-func _late_game(room: int, run_seed: int) -> Game:
+func _late_game(room: int, run_seed: int, whims: Array[int] = []) -> Game:
 	RunRequest.reset()
+	RunRequest.whims = whims
 	RunRequest.room = room
 	RunRequest.forced_seed = run_seed
 	SceneRouter.go_to_game()

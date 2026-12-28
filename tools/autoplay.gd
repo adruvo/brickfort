@@ -1,7 +1,6 @@
-extends PlaytestHeaps
-## Scripted visual playtest. Plays the game with simulated mouse, keyboard and gamepad
-## events and saves a PNG after each step to out/autoplay/. Needs a real window (not
-## --headless): the screenshots come from the rendered viewport.
+extends PlaytestWhims
+## Scripted visual playtest: mouse, keyboard and gamepad events, and a PNG after each step in
+## out/autoplay/. Needs a real window (not --headless), the pictures come from the viewport.
 ##
 ##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks|first|late]
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
@@ -13,15 +12,14 @@ extends PlaytestHeaps
 ## modes: the second half of play: the daily, an endless and a weekly run, the puzzle boxes.
 ## endgame: a veteran's menu pages, the garden boss and ending, a weekly run, endless wave 31,
 ##        the end of the demo (PlaytestEndgame).
-## story: the whole game in one sitting on one save, from the first launch to the ending, then
-##        endless past wave 25 (PlaytestStory), about half an hour.
+## story: the whole game on one save and endless past wave 25, half an hour (PlaytestStory).
 ## touch: fingers only in portrait; pad: a gamepad only from the menu to the results
 ##        (PlaytestHands). padwin: a whole run won with a gamepad only (PlaytestPadWin).
 ## road:  a toy after a run, the goals of the menu, deeds, the short night (PlaytestRoad).
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling, the paper scraps.
-## kit, together, together_POT, filmtogether, reeltogether, grey, hour, heaps, second.
+## kit, together, together_POT, filmtogether, reeltogether, grey, hour, heaps, whims, second.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
@@ -115,6 +113,8 @@ func _ready() -> void:
 		await _grey()
 	elif argument == "heaps":
 		await _heaps()
+	elif argument == "whims":
+		await _whims()
 	elif argument == "hour":
 		await _hour()
 	elif argument.begins_with("second"):
