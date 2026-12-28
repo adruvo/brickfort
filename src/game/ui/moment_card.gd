@@ -83,24 +83,37 @@ func add_second(picture: Texture2D) -> void:
 	for label: Label in [_title, _line]:
 		label.position.x += step
 		label.size.x -= step
-	# The words have less room now: smaller letters before a line falls off the band.
+	_fit_words()
+
+
+## Smaller letters before a line falls off the band. Only in the tree a label knows its font.
+func _fit_words() -> void:
+	if not _line.visible or not is_inside_tree():
+		return
+	# Not the size of the label: that has grown over the edge of the band by itself.
+	var room: float = _band.size.y - 82.0
 	var letters: int = 28
-	while letters > 20 and _line_high(letters) > _line.size.y:
+	while letters > 20 and _line_high(letters) > room:
 		letters -= 1
 	Letters.put(_line, letters)
 	# On a phone they stay as large as they are: the band grows instead.
-	var over: float = _line_high(letters) - _line.size.y
+	var over: float = _line_high(letters) - room
 	if over > 0.0:
-		_line.size.y += over
+		_line.size.y = room + over
 		size.y += over
 		_band.size = size
+		if position.y > get_viewport_rect().size.y * 0.3:
+			position.y -= over
 
 
 ## The height the words need with these letters.
 func _line_high(letters: int) -> float:
 	var font: Font = _line.get_theme_font(&"font")
 	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
-	return font.get_multiline_string_size(_line.text, left, _line.size.x, Letters.of(letters)).y
+	var high: int = Letters.of(letters)
+	var whole: float = font.get_multiline_string_size(_line.text, left, _line.size.x, high).y
+	var gaps: int = maxi(roundi(whole / font.get_height(high)) - 1, 0)
+	return whole + float(gaps * _line.get_theme_constant(&"line_spacing"))
 
 
 func _build(tone: Color, pictured: bool) -> void:
@@ -150,6 +163,7 @@ func play_on(hud: Control, seconds: float) -> void:
 		hud.remove_child(old)
 		old.queue_free()
 	hud.add_child(self)
+	_fit_words()
 	play(seconds)
 
 
