@@ -20,7 +20,7 @@ enum Deed {
 	TERRACE,
 	PATCH,
 	DRY_GUNS,
-	WADERS,
+	LANDLUBBERS,
 	HANDS_OFF,
 }
 
@@ -44,13 +44,13 @@ const IDS: PackedStringArray = [
 	"terrace",
 	"patch",
 	"dry_guns",
-	"waders",
+	"landlubbers",
 	"hands_off",
 ]
 ## The most that keeps the promise.
 const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0]
 ## The first wave it counts in: before it nobody has the bricks for it.
-const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 7, 1]
+const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ## Promises about the toys, whatever the maze looks like.
 const ABOUT_TOYS: Array[int] = [
 	Deed.HANDFUL,
@@ -60,16 +60,16 @@ const ABOUT_TOYS: Array[int] = [
 	Deed.FOUR_KINDS,
 	Deed.DRY_GUNS,
 	Deed.HANDS_OFF,
+	Deed.LANDLUBBERS,
 ]
-## Steps through the water that the way has to have.
-const WET_STEPS: int = 9
-## Deeds up to 0.25.0 whose place another one took. Who did the old one has done the new one.
+## Deeds of older versions whose place another one took. Who did the old one has done the new one.
 const _BEFORE: Dictionary[String, int] = {
 	"open_middle": Deed.HANDFUL,
 	"all_pipe": Deed.HALF_WOUND,
 	"wet_strip": Deed.TWO_EACH,
 	"beam": Deed.FOUR_KINDS,
 	"scales": Deed.OFF_DUTY,
+	"waders": Deed.LANDLUBBERS,
 }
 ## Cells that stay free of bricks.
 const _AREAS: Dictionary[int, Array] = {

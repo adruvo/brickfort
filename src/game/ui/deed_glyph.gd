@@ -124,12 +124,12 @@ static func _place(on: CanvasItem, deed: int, c: Vector2, u: float, ink: Color) 
 			)
 			on.draw_circle(c + Vector2(-0.35, 0.1) * u, u * 0.36, ink, true, -1.0, true)
 			_wave(on, c + Vector2(0.0, 0.8) * u, u, ink, thick)
-		DeedCatalog.Deed.WADERS:
-			# A rubber boot in the water.
+		DeedCatalog.Deed.LANDLUBBERS:
+			# A boot on dry ground.
 			on.draw_colored_polygon(
 				_points(c, u, [-0.4, -1.0, 0.2, -1.0, 0.2, 0.0, 0.8, 0.2, 0.8, 0.5, -0.4, 0.5]), ink
 			)
-			_wave(on, c + Vector2(0.0, 0.85) * u, u, ink, thick)
+			on.draw_line(c + Vector2(-0.9, 0.85) * u, c + Vector2(0.9, 0.85) * u, ink, thick, true)
 		DeedCatalog.Deed.HANDS_OFF:
 			# A brick with an arrow up, struck out.
 			on.draw_rect(Rect2(c + Vector2(-0.7, 0.3) * u, Vector2(1.4, 0.6) * u), ink)

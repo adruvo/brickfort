@@ -71,6 +71,8 @@ static func _allows(sim: TdSim, toy: int) -> bool:
 			return there < DeedCatalog.LIMIT[DeedCatalog.Deed.TWO_EACH]
 		DeedCatalog.Deed.OFF_DUTY:
 			return toy != ToyCatalog.Toy.SOLDIER
+		DeedCatalog.Deed.LANDLUBBERS:
+			return not TideCatalog.SWIMMERS.has(toy)
 		DeedCatalog.Deed.FOUR_KINDS:
 			var kinds: Dictionary[int, bool] = {}
 			var flyers: bool = ToyCatalog.hits_flying(toy)

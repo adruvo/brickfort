@@ -1119,8 +1119,8 @@ KEEPSAKE_CANDLE,Candle end,Ohorok sviečky
 KEEPSAKE_CANDLE_TEXT,"Every toy sees half a cell farther, but shoots 15 % slower.","Každá hračka vidí o pol políčka ďalej, ale strieľa o 15 % pomalšie."
 DEED_DRY_GUNS,Dry powder,Suchý prach
 DEED_DRY_GUNS_TEXT,No toy stands under water when a wave starts.,Na začiatku vlny nestojí žiadna hračka pod vodou.
-DEED_WADERS,Waders,Brodenie
-DEED_WADERS_TEXT,From wave 7 on every way leads through at least 9 cells of water.,Od vlny 7 vedie každá cesta aspoň cez 9 políčok vody.
+DEED_LANDLUBBERS,Landlubbers,Suchozemci
+DEED_LANDLUBBERS_TEXT,No water pistol and no frog: the two that work under water stay in the box.,Žiadna vodná pištoľ a žiadna žaba: tie dve fungujúce pod vodou ostanú v krabici.
 DEED_HANDS_OFF,Hands off,Ruky preč
 DEED_HANDS_OFF_TEXT,A brick that lies is never lifted again.,Položená kocka sa už nikdy nezdvihne.
 CARD_MANTIS,The mantis,Modlivka

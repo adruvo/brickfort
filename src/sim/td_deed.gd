@@ -67,6 +67,11 @@ static func count_toys(deed: int, towers: Array[TdTower]) -> int:
 			return kinds.size()
 		DeedCatalog.Deed.OFF_DUTY:
 			return kinds.get(ToyCatalog.Toy.SOLDIER, 0)
+		DeedCatalog.Deed.LANDLUBBERS:
+			var swimmers: int = 0
+			for toy: int in TideCatalog.SWIMMERS:
+				swimmers += kinds.get(toy, 0)
+			return swimmers
 		DeedCatalog.Deed.TWO_EACH:
 			return 0 if kinds.is_empty() else kinds.values().max()
 	return many
@@ -95,11 +100,6 @@ static func _of_way(deed: int, grid: TdGrid, way: PackedInt32Array) -> int:
 			for index: int in way:
 				ridden += int(grid.belt[index] != RoomCatalog.Belt.NONE)
 			return ridden
-		DeedCatalog.Deed.WADERS:
-			var waded: int = 0
-			for index: int in way:
-				waded += grid.water[index]
-			return maxi(DeedCatalog.WET_STEPS - waded, 0)
 	return way.size() - 1
 
 
