@@ -149,7 +149,8 @@ func test_roach_king_knocks_toys_over_for_a_while() -> void:
 		EnemyCatalog.Kind.ROACH_KING, 7.5, 3.5, TdGrid.index_of(Vector2i(7, 4))
 	)
 	_enemies.brood_ticks[king] = 1
-	_enemies.step()
+	for tick: int in int(TdMoments.SECONDS * 30.0) + 2:
+		_enemies.step()
 	assert_bool(_events.has_kind(TdEvents.Kind.STOMP)).is_true()
 	combat.step()
 	assert_int(towers[0].stunned).is_greater(80)

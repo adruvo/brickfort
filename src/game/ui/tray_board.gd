@@ -90,7 +90,10 @@ func follow(sim: TdSim) -> void:
 	else:
 		var share: float = sim.enemies.hp[index] / sim.enemies.max_hp[index]
 		var id: String = EnemyCatalog.IDS[sim.enemies.kind[index]].to_upper()
-		show_boss(tr("BUG_%s" % id), share)
+		var words: String = tr("BUG_%s" % id)
+		if not sim.plan.is_puzzle():
+			words = "%s: %s" % [words, tr("BOSS_ASKS_%s" % id)]
+		show_boss(words, share)
 	if not fighting or sim.plan.is_puzzle():
 		_wave_total = 0
 		show_wave("", 0.0)

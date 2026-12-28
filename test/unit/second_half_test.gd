@@ -183,7 +183,7 @@ func test_the_second_bosses_do_what_their_card_says() -> void:
 		rolled = rolled or _enemies.guard[pill] < 1.0
 	assert_bool(rolled).is_true()
 	_enemies.spawn_at_entry(KIND.LONGHORN, 0)
-	for tick: int in 240:
+	for tick: int in 280:
 		_enemies.step()
 	assert_int(_count(TdEvents.Kind.CREAK)).is_greater(0)
 	assert_float(_enemies.late.hurry(_enemies.late.hurry_until - 1)).is_equal(
@@ -193,6 +193,8 @@ func test_the_second_bosses_do_what_their_card_says() -> void:
 	for tick: int in 60:
 		_enemies.step()
 	_enemies.damage(mole, _enemies.hp[mole] * 0.3)
+	for tick: int in 70:
+		_enemies.step()
 	assert_int(_count(TdEvents.Kind.DUG)).is_equal(1)
 	assert_float(_enemies.late.trip_of(mole)).is_less(0.0)
 

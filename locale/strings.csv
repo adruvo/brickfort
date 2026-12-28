@@ -223,7 +223,7 @@ BUG_SPIDER_TEXT,"Spiders: small, but very fast.","Pavúky: malé, ale veľmi rý
 BUG_BUNNY_TEXT,Dust bunnies fall apart into two smaller ones.,Chuchvalce prachu sa rozpadnú na dva menšie.
 BUG_BEETLE_TEXT,"Beetles have a hard shell. Use strong hits, not many small ones.",Fúzače majú tvrdý pancier. Pomôžu silné zásahy.
 BUG_WASP_TEXT,Wasps fly straight over your bricks. Marbles cannot hit them.,Osy letia rovno ponad kocky. Guľôčky ich netrafia.
-BUG_QUEEN_TEXT,She has come herself. Do not let her reach the toy box.,Prišla sama. Nepusť ju k debne.
+BUG_QUEEN_TEXT,She stops to lay ants. Flick her in that moment and she falls on her back.,"Zastaví sa, aby nakládla mravce. Vtedy do nej cvrnkni a prevráti sa na chrbát."
 HUD_NEXT,Next:,Príde:
 HUD_NOW,Left in this wave:,Zostáva v tejto vlne:
 ACTION_GAME_SPEED,Game speed,Rýchlosť hry
@@ -349,7 +349,7 @@ BUG_ROACH_KING,Roach king,Kráľ švábov
 BUG_ROACH_TEXT,Roaches. Hit one and it runs for a moment.,Šváby. Zasiahnutý šváb sa na chvíľu rozbehne.
 BUG_FRUIT_FLY_TEXT,Fruit flies come in swarms and fly over your bricks. Toys that hit many bugs help.,"Mušky lietajú v rojoch ponad kocky. Pomôžu hračky, ktoré zasiahnu viac naraz."
 BUG_SNAIL_TEXT,"A snail shell takes 8 hits, weak or strong. Fast toys crack it.","Ulita vydrží 8 zásahov, slabých aj silných. Rýchle hračky ju rozbijú."
-BUG_ROACH_KING_TEXT,"When he stamps, toys near him fall over.","Keď dupne, hračky blízko neho popadajú."
+BUG_ROACH_KING_TEXT,"He rears up, then he stamps and toys near him fall over. Flick him while he rears up.","Vztýči sa, potom dupne a hračky blízko popadajú. Cvrnkni doňho, kým je vztýčený."
 MENU_BEST,Best wave: {wave},Najlepšia vlna: {wave}
 MENU_ROOMS_WON,Rooms won: {won}/{total},Vyhrané: {won}/{total}
 MENU_ENDLESS_BEST,Endless: wave {wave},Bez konca: vlna {wave}
@@ -555,6 +555,28 @@ PARCEL_CLOSED,The parcel stays at home: {gifts}. Tap to take it.,Balíček ostá
 RESULT_STARS_WISH,{missing} more and you can get: {item}.,Ešte {missing} a môžeš mať: {item}.
 REVIEW_LEAKS,Got through: {bugs},Prešli: {bugs}
 REVIEW_BOSS,The boss was too strong. Fully upgrade a few toys and lead him past them twice.,Boss bol prisilný. Vylepši pár hračiek naplno a veď ho okolo nich dvakrát.
+BOSS_ASKS_QUEEN,Flick her before she lays,"Cvrnkni, kým nenakladie"
+REVIEW_BOSS_QUEEN,The queen laid ants {times} times. Flick her when she stops.,"Kráľovná nakládla mravce {times}-krát. Cvrnkni do nej, keď zastaví."
+BOSS_ASKS_ROACH_KING,Flick him as he rears up,"Cvrnkni, keď sa vztýči"
+REVIEW_BOSS_ROACH_KING,The roach king stamped {times} times. Flick him while he rears up.,"Kráľ švábov dupol {times}-krát. Cvrnkni doňho, kým je vztýčený."
+BOSS_ASKS_CENTIPEDE,"Flick the tail, or the head as it rears",Cvrnkaj do chvosta a do hlavy
+REVIEW_BOSS_CENTIPEDE,The tail protected the centipede. Tear its pieces off with flicks.,Stonožku chránil chvost. Odtrhávaj jej články cvrnkaním.
+BOSS_ASKS_STAG,Flick it as it charges,"Cvrnkni, keď sa rozbehne"
+REVIEW_BOSS_STAG,The stag charged {times} times. Flick it when it lowers its horns.,"Roháč sa rozbehol {times}-krát. Cvrnkni doňho, keď skloní parohy."
+BOSS_ASKS_DUNG_BEETLE,Flick him when he takes aim,"Cvrnkni, keď zamieri"
+REVIEW_BOSS_DUNG_BEETLE,The dung beetle threw or kicked {times} times. Flick him when he takes aim.,"Hovnivál hodil alebo kopol {times}-krát. Cvrnkni doňho, keď zamieri."
+BOSS_ASKS_BEDBUG,Flick it before it drinks,"Cvrnkni, kým sa nenapije"
+REVIEW_BOSS_BEDBUG,The bed bug drank {times} times and put toys to sleep. Flick it when it stops.,"Ploštica sa napila {times}-krát a uspala hračky. Cvrnkni do nej, keď zastaví."
+BOSS_ASKS_BLOWFLY,Flick it while it sits,"Cvrnkni, kým sedí"
+REVIEW_BOSS_BLOWFLY,The blowfly took off again {times} times. Flick it while it sits.,"Mäsiarka znova vzlietla {times}-krát. Cvrnkni do nej, kým sedí."
+BOSS_ASKS_ISOPOD,Flick it while it rolls,"Cvrnkni, kým sa kotúľa"
+REVIEW_BOSS_ISOPOD,The pill bug rolled past {times} times. Flick it while it rolls.,"Zvinavka sa prekotúľala {times}-krát. Cvrnkni do nej, kým sa kotúľa."
+BOSS_ASKS_LONGHORN,Flick it before it creaks,"Cvrnkni, kým nezavŕzga"
+REVIEW_BOSS_LONGHORN,The longhorn creaked {times} times. Flick it when it stops.,"Fúzač zavŕzgal {times}-krát. Cvrnkni doňho, keď zastaví."
+BOSS_ASKS_MOLE_CRICKET,Flick it before it digs in,"Cvrnkni, kým sa nezahrabe"
+REVIEW_BOSS_MOLE_CRICKET,The mole cricket dug under your maze {times} times. Flick it when it starts.,"Medvedík sa podhrabal {times}-krát. Cvrnkni doňho, keď začne."
+BOSS_ASKS_DIVER,Flick it when it comes up,"Cvrnkni, keď sa vynorí"
+REVIEW_BOSS_DIVER,The diving beetle came up for air {times} times. Flick it then.,Potápnik sa vynoril {times}-krát. Vtedy doňho cvrnkni.
 REVIEW_FLYERS,Most flew over the maze. Soldiers and water pistols on the line from the door stop them.,Väčšina preletela ponad bludisko. Zastavia ich vojačiky a pištole na čiare od dverí.
 REVIEW_ARMOR,"Their shells held. A few strong hits beat many weak ones: upgrade, or use marbles and the robot.","Ich panciere vydržali. Pár silných zásahov je viac ako veľa slabých: vylepšuj, alebo skús guľôčky a robota."
 REVIEW_SHORT_PATH,Their way was only {walk} steps (>>>). Every brick should make it longer.,Ich cesta mala len {walk} krokov (>>>). Každá kocka ju má predĺžiť.
@@ -578,11 +600,11 @@ BUG_LONGLEGS,Long-legs,Kosec
 BUG_STAG,Stag beetle,Roháč
 BUG_SILVERFISH_TEXT,"Silverfish are slippery: nothing slows, holds or pushes them.","Švehly sú klzké: nič ich nespomalí, nezdrží ani neodhodí."
 BUG_WOODLOUSE_TEXT,A hurt woodlouse rolls up for a moment and hardly feels a hit. Finish it fast.,Zranená žižavka sa na chvíľu zbalí do guľôčky a skoro nič necíti. Rýchlo ju dokonči.
-BUG_CENTIPEDE_TEXT,"Break its tail first, until then the head is well protected.","Najprv znič články, dovtedy je hlava dobre chránená."
+BUG_CENTIPEDE_TEXT,"Its tail protects the head. Flick a piece off, or flick the head when it rears up.","Chvost chráni hlavu. Odcvrkni článok, alebo cvrnkni do hlavy, keď sa vztýči."
 BUG_CENTI_PART_TEXT,The tail of the centipede.,Články stonožky.
 BUG_FIREFLY_TEXT,Fireflies fly over the bricks and heal everybody around them. Beat them first.,Svetlušky letia ponad kocky a liečia všetkých naokolo. Poraz ich ako prvé.
 BUG_LONGLEGS_TEXT,"Long-legs step straight over your bricks, but every toy can hit them.","Kosce prekračujú kocky a idú rovno k debni, ale trafí ich každá hračka."
-BUG_STAG_TEXT,It lowers its horns and charges. Hold it and the charge is over.,Skloní parohy a rozbehne sa. Zdrž ho a rozbeh sa skončí.
+BUG_STAG_TEXT,"It lowers its horns and charges. A flick throws it on its back, a toy that holds it ends the charge.","Skloní parohy a rozbehne sa. Cvrnknutie ho prevráti, hračka, ktorá ho zdrží, beh ukončí."
 TIP_PIPE,Bugs crawl through the pipe. Make its two ends lie badly for them.,"Chrobáky lezú aj potrubím. Postav bludisko tak, aby im skratka nepomohla."
 TIP_MIDDLE,Here the toy box is in the middle. Wind the way around it like a snail shell.,Debna je tu uprostred. Obtoč cestu okolo nej ako ulitu.
 HUD_ON_PIPE,The end of the pipe has to stay free.,Koniec potrubia musí ostať voľný.
@@ -678,7 +700,7 @@ BUG_DUNG_BEETLE,Dung beetle,Hovnivál
 BUG_EARWIG_TEXT,Earwigs know where the wagon goes next. They walk to the arrow and lie in wait there.,"Ucholaky vedia, kam vozík pôjde. Idú rovno k šípke a tam číhajú."
 BUG_CATERPILLAR_TEXT,Beat a caterpillar and a butterfly flies straight to the toy box. Beat it far away.,"Z porazenej húsenice vyletí motýľ, rovno k debni. Poraz ju čo najďalej."
 BUG_BUTTERFLY_TEXT,Butterflies come out of caterpillars and fly over your bricks.,Motýle vyletia z húseníc a preletia ponad kocky.
-BUG_DUNG_BEETLE_TEXT,When he is hurt he kicks the wagon and it rolls on in the middle of the wave.,"Keď ho zraníš, kopne do vozíka a ten sa presunie uprostred vlny."
+BUG_DUNG_BEETLE_TEXT,"He throws dung at your toys and, once hurt, kicks the wagon. Flick him when he takes aim.","Hádže trus po hračkách a zranený kopne do vozíka. Cvrnkni doňho, keď zamieri."
 TIP_WAGON,The toy box rolls on to the arrow after every third wave. Build where the ways to all three places run together.,"Debna sa po každej tretej vlne presunie k šípke. Stavaj tam, kadiaľ vedú cesty ku všetkým trom miestam."
 TOAST_WAGON,The wagon rolled on. Check your maze.,Vozík sa presunul. Pozri si bludisko.
 HUD_PATH_LATER,After the wagon moves: {from} -> {to},Po presune vozíka: {from} -> {to}
@@ -1151,22 +1173,22 @@ BUG_SEXTON,Sexton beetle,Hrobárik
 BUG_SEXTON_TEXT,He raises the bugs that fell where he walks by. Each one once.,"Kde prejde, tam vstanú padlé chrobáky. Každý iba raz."
 BUG_SEXTON_SHORT,Guest. Raises the fallen.,Hosť. Kriesi padlých.
 BUG_BEDBUG,Bed bug,Ploštica
-BUG_BEDBUG_TEXT,"Half dead, it splits into two. Both walk on.","Keď stratí polovicu zdravia, rozdelí sa na dve. Obe idú ďalej."
+BUG_BEDBUG_TEXT,"It drinks from the closest toy, which falls asleep. Flick it first. Half dead, it splits into two.",Pije z najbližšej hračky a tá zaspí. Cvrnkni skôr. V polovici zdravia sa rozdelí na dve.
 BUG_BEDBUG_SHORT,Boss. Splits in two.,Boss. Rozdelí sa na dve.
 BUG_BLOWFLY,Blowfly,Mäsiarka
-BUG_BLOWFLY_TEXT,It flies over the maze and sits down now and then. Only then can every toy reach it.,Letí ponad bludisko a občas si sadne. Len vtedy ju zasiahne každá hračka.
+BUG_BLOWFLY_TEXT,It flies over the maze and sits down now and then. Flick it while it sits.,"Letí ponad bludisko a občas si sadne. Cvrnkni do nej, kým sedí."
 BUG_BLOWFLY_SHORT,"Boss. Flies, then sits.",Boss. Letí a sadá si.
 BUG_ISOPOD,Giant pill bug,Obria zvinavka
-BUG_ISOPOD_TEXT,"It rolls up again and again, rolls fast and hardly feels a hit.","Znova a znova sa zvinie, rýchlo sa kotúľa a zásahy takmer necíti."
+BUG_ISOPOD_TEXT,"Rolled up, it hardly feels a hit. A flick tips the ball over and it lies on its back.",Zvinutá takmer necíti zásahy. Cvrnknutie guľu prevráti a ostane ležať na chrbte.
 BUG_ISOPOD_SHORT,Boss. Rolls up often.,Boss. Stále sa zvíja.
 BUG_LONGHORN,House longhorn,Fúzač krovový
-BUG_LONGHORN_TEXT,"When it creaks, all the others run.","Keď zavŕzga, všetci ostatní sa rozbehnú."
+BUG_LONGHORN_TEXT,"It takes a breath, then it creaks and all the others run. A flick silences it.","Nadýchne sa, potom zavŕzga a všetci ostatní sa rozbehnú. Cvrnknutie ho umlčí."
 BUG_LONGHORN_SHORT,Boss. Makes the others run.,Boss. Poháňa ostatných.
 BUG_MOLE_CRICKET,Mole cricket,Medvedík
-BUG_MOLE_CRICKET_TEXT,Three times it digs under your maze and comes up farther on.,Trikrát sa podhrabe popod bludisko a vynorí sa ďalej.
+BUG_MOLE_CRICKET_TEXT,"It digs and comes up farther on, very far once hurt. Flick it before it is gone.","Podhrabe sa a vynorí sa ďalej, zranený oveľa ďalej. Cvrnkni doňho, kým nezmizne."
 BUG_MOLE_CRICKET_SHORT,Boss. Digs on ahead.,Boss. Podhrabáva sa.
 BUG_DIVER,Diving beetle,Potápnik
-BUG_DIVER_TEXT,Under water it hardly feels a hit and swims fast. Get it where it is dry.,Pod vodou zásahy takmer necíti a pláva rýchlo. Zasiahni ho na suchu.
+BUG_DIVER_TEXT,"Under water it hardly feels a hit. When it comes up for air, flick it on its back.","Pod vodou zásahy takmer necíti. Keď sa vynorí nadýchnuť, prevráť ho cvrnknutím."
 BUG_DIVER_SHORT,Boss. Armored in water.,Boss. Vo vode chránený.
 KIT_WHO_STOPS,"Who comes, and who stops them","Kto príde a kto ho zastaví"
 SETTINGS_AUTO_START,Waves start by themselves,Vlny sa spúšťajú samy

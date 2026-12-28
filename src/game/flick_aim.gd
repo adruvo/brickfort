@@ -9,6 +9,8 @@ const TOUCH: float = 1.0
 const CURSOR: float = 1.5
 ## The part of a bug the pointer looks for is this high over its feet.
 const BODY: float = 0.3
+## Share of its distance that counts for a boss in its moment.
+const BOSS_WISH: float = 0.35
 
 ## Where the mouse is over the room, as a share of the screen.
 var pointer: Vector2 = Vector2(-1.0, -1.0)
@@ -31,6 +33,7 @@ func follow(build: BuildInput, by_mouse: bool) -> void:
 		hand.aim = beside(build.sim, build.room, build.cursor)
 	elif by_mouse and build.hud.free_rect().has_point(pointer):
 		hand.aim = under(build, MOUSE)
+	hand.ready_now = hand.ready_now or build.sim.flicks.is_free(build.sim, hand.aim)
 
 
 ## The bug under the pointer, -1 for none. A toy there comes first, and a brick for a toy
@@ -60,8 +63,9 @@ func under(build: BuildInput, reach: float) -> int:
 		var high: float = at.y + BODY
 		var dx: float = at.x - from.x - slope.x * high
 		var dz: float = at.z - from.z - slope.z * high
-		if dx * dx + dz * dz < least:
-			least = dx * dx + dz * dz
+		var gap: float = (dx * dx + dz * dz) * _wish(sim, slot)
+		if gap < least:
+			least = gap
 			best = slot
 	return best
 
@@ -77,6 +81,7 @@ static func beside(sim: TdSim, room: RoomView, cell: Vector2i) -> int:
 			continue
 		var at: Vector2 = Vector2(sim.enemies.x[slot], sim.enemies.y[slot])
 		var away: float = at.distance_to(Vector2(cell) + Vector2(0.5, 0.5))
+		away *= _wish(sim, slot)
 		if away < least:
 			least = away
 			best = slot
@@ -88,6 +93,12 @@ static func at_cursor(build: BuildInput) -> int:
 	if build.sim.combat.tower_at(build.cursor) != null:
 		return -1
 	return beside(build.sim, build.room, build.cursor)
+
+
+## A boss in its moment is easier to hit than the ants around it.
+static func _wish(sim: TdSim, slot: int) -> float:
+	var big: bool = EnemyCatalog.is_boss(sim.enemies.kind[slot])
+	return BOSS_WISH if big and sim.enemies.moments.asks(sim.enemies, slot) else 1.0
 
 
 static func _fights(sim: TdSim) -> bool:

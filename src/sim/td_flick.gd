@@ -44,18 +44,30 @@ func can_use(sim: TdSim) -> bool:
 	return sim.phase == TdSim.Phase.WAVE and charges > 0 and allowed(sim.plan)
 
 
+## The right answer to a boss costs nothing and needs no flick in the hand: nobody stands before a
+## boss without one because of an ant. A piece of a tail costs a flick like any bug.
+func is_free(sim: TdSim, slot: int) -> bool:
+	if sim.phase != TdSim.Phase.WAVE or not allowed(sim.plan) or not sim.enemies.is_alive(slot):
+		return false
+	var boss: bool = EnemyCatalog.is_boss(sim.enemies.kind[slot])
+	return boss and sim.enemies.moments.asks(sim.enemies, slot)
+
+
 ## Flicks this bug back. False when no flick is left or nobody is there.
 func use(sim: TdSim, slot: int) -> bool:
 	var enemies: TdEnemies = sim.enemies
 	var events: TdEvents = sim.events
-	if not can_use(sim) or not enemies.is_alive(slot):
+	var free: bool = is_free(sim, slot)
+	if not (free or can_use(sim)) or not enemies.is_alive(slot):
 		return false
-	charges -= 1
+	if not free:
+		charges -= 1
 	enemies.stats.source = -1
 	var kind: int = enemies.kind[slot]
 	var x: float = enemies.x[slot]
 	var y: float = enemies.y[slot]
 	var floats: bool = enemies.loads.carry[slot] == LuggageCatalog.Item.BALLOON
+	enemies.moments.flicked(enemies, events, slot)
 	var popped: bool = enemies.damage(slot, DAMAGE, true)
 	if not popped and not floats and enemies.push_back(slot, CELLS):
 		enemies.stun(slot, DIZZY)

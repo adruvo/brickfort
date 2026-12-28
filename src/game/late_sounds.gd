@@ -22,6 +22,22 @@ static func add(to: Dictionary[StringName, AudioStreamWAV]) -> void:
 		. strike(880.0, 0.06, 0.8, SfxVoice.WOOD)
 		. stream(ToyRoomSounds.SOFT)
 	)
+	# A boss stops and gathers itself: short, so that the ear looks up.
+	to[&"gathers"] = (
+		SfxVoice
+		. new(146)
+		. tone(170.0, 420.0, 0.3, 0.7, 0.0, SfxVoice.Wave.TRIANGLE, 12.0)
+		. strike(660.0, 0.12, 0.6, SfxVoice.WOOD, 0.26)
+		. stream(ToyRoomSounds.NORMAL)
+	)
+	to[&"turned"] = (
+		SfxVoice
+		. new(147)
+		. strike(196.0, 0.3, 1.0, SfxVoice.WOOD)
+		. strike(294.0, 0.3, 0.8, SfxVoice.WOOD, 0.08)
+		. strike(1175.0, 0.6, 0.5, SfxVoice.GLASS, 0.12)
+		. stream(ToyRoomSounds.LOUD)
+	)
 	to[&"creak"] = (
 		SfxVoice
 		. new(143)

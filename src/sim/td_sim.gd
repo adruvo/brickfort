@@ -324,6 +324,7 @@ func start_wave() -> bool:
 	enemies.loads.known = plan.known
 	enemies.loads.pack(plan.luggage(wave), queue.waiting())
 	flicks.start_wave()
+	enemies.moments.enabled = TdFlick.allowed(plan)
 	_wave_ticks = 0
 	_last_out = 0
 	enemies.hp_mult = plan.hp_scale(wave) * plan.evening.health(wave)

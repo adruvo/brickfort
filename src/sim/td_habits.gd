@@ -21,16 +21,21 @@ static func pause(kind: int) -> float:
 			return EnemyCatalog.CHARGE_PAUSE
 		EnemyCatalog.Kind.DUNG_BEETLE:
 			return EnemyCatalog.KICK_LOOK_SECONDS
+		EnemyCatalog.Kind.CENTIPEDE:
+			return TdMoments.RUN_PAUSE
 	return TdLate.pause(kind)
 
 
 ## One tick of a bug with a habit. Its clock is brood_ticks.
 static func turn(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> void:
 	enemies.brood_ticks[slot] -= 1
+	enemies.moments.walk_on(enemies, slot)
 	if enemies.brood_ticks[slot] > 0:
 		return
 	var kind: int = enemies.kind[slot]
 	enemies.brood_ticks[slot] = int(pause(kind) / DT)
+	if not _is_due(enemies, events, grid, slot) or enemies.moments.hold_on(enemies, events, slot):
+		return
 	var x: float = enemies.x[slot]
 	var y: float = enemies.y[slot]
 	match kind:
@@ -49,16 +54,45 @@ static func turn(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) 
 			enemies.dash_ticks[slot] = int(EnemyCatalog.CHARGE_SECONDS / DT)
 			events.push(TdEvents.Kind.CHARGE, 0.0, x, y)
 		EnemyCatalog.Kind.DUNG_BEETLE:
-			var kicks: int = enemies.kicks[slot]
-			if kicks >= EnemyCatalog.KICK_BELOW.size():
-				return
-			if enemies.hp[slot] > enemies.max_hp[slot] * EnemyCatalog.KICK_BELOW[kicks]:
+			if not is_wounded(enemies, slot):
+				TdLate.stomp(enemies, slot, -TdMoments.THROW_RADIUS, TdMoments.THROW_SLEEP)
 				return
 			enemies.kicks[slot] += 1
 			enemies.wagon_kicks += 1
 			events.push(TdEvents.Kind.KICK, 0.0, x, y)
+		EnemyCatalog.Kind.CENTIPEDE:
+			enemies.dash_ticks[slot] = int(TdMoments.RUN_SECONDS / DT)
 		_:
 			TdLate.turn(enemies, events, grid, slot)
+
+
+## Is it time for the thing of this boss? Some wait for a wound, the diving beetle for its breath.
+static func _is_due(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> bool:
+	var moments: TdMoments = enemies.moments
+	match enemies.kind[slot]:
+		EnemyCatalog.Kind.DUNG_BEETLE:
+			var throws: bool = moments.is_time(enemies, slot, TdMoments.THROW_PAUSE)
+			return throws or is_wounded(enemies, slot)
+		EnemyCatalog.Kind.MOLE_CRICKET:
+			var digs: bool = moments.is_time(enemies, slot, TdMoments.SHORT_DIG_PAUSE)
+			return digs or is_wounded(enemies, slot)
+		EnemyCatalog.Kind.DIVER:
+			return TdLate.wants_air(enemies, events, grid, slot)
+		EnemyCatalog.Kind.CENTIPEDE, EnemyCatalog.Kind.BEDBUG:
+			return moments.enabled
+	return true
+
+
+## Has the boss lost so much health that it kicks the wagon or digs deep, and not yet done it?
+static func is_wounded(enemies: TdEnemies, slot: int) -> bool:
+	var below: PackedFloat32Array
+	match enemies.kind[slot]:
+		EnemyCatalog.Kind.DUNG_BEETLE:
+			below = EnemyCatalog.KICK_BELOW
+		EnemyCatalog.Kind.MOLE_CRICKET:
+			below = LateCatalog.DIG_BELOW
+	var done: int = enemies.kicks[slot]
+	return done < below.size() and enemies.hp[slot] <= enemies.max_hp[slot] * below[done]
 
 
 ## The pace of a bug that runs, rests or rolls, as a factor. Counts its dash_ticks.
@@ -76,9 +110,12 @@ static func dash(enemies: TdEnemies, slot: int) -> float:
 			return EnemyCatalog.CURL_SPEED
 		EnemyCatalog.Kind.STAG:
 			return EnemyCatalog.CHARGE_SPEED
+		EnemyCatalog.Kind.CENTIPEDE:
+			return TdMoments.RUN_SPEED
 		EnemyCatalog.Kind.ISOPOD:
 			if done:
 				enemies.guard[slot] = 1.0
+				enemies.moments.missed[EnemyCatalog.Kind.ISOPOD] += 1
 			return LateCatalog.ROLL_SPEED
 	if done:
 		enemies.dash_ticks[slot] = -int(EnemyCatalog.ROACH_REST_SECONDS / DT)

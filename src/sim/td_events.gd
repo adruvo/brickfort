@@ -58,6 +58,9 @@ enum Kind {
 	CREAK,  ## b c = the longhorn, everybody runs
 	DUG,  ## b c = where the mole cricket went under the ground
 	CALLED,  ## a = coins of a call (TdCall), d = how many bugs come back with the next wave
+	GATHERS,  ## a = enemy kind, b c = a boss that is about to do its thing, d = seconds
+	TURNED,  ## a = enemy kind, b c = a boss on its back, d = seconds
+	DRANK,  ## b c = the toy a bed bug or a ball of dung put to sleep
 }
 
 const STRIDE: int = 5

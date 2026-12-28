@@ -14,6 +14,7 @@ var rules: RunRules = RunRules.new()
 var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
 var pops: TdPopRules = TdPopRules.new()
+var moments: TdMoments = TdMoments.new()
 ## Bugs the guard dog still throws out in this wave.
 ## Where a bug stamped in the last step: x, y, radius and seconds. TdCombat reads and clears it.
 var stomps: PackedFloat32Array = PackedFloat32Array()
@@ -154,6 +155,7 @@ func clear() -> void:
 	wagon_kicks = 0
 	stomps.clear()
 	pops.clear()
+	moments.clear()
 
 
 ## Spawns just outside the rug at an entry. Returns the slot.
@@ -389,8 +391,7 @@ func stun(slot: int, seconds: float) -> bool:
 	var share: float = grip * (BOSS_STUN_SHARE if EnemyCatalog.is_boss(kind[slot]) else 1.0)
 	stun_ticks[slot] = maxi(int(seconds * share / DT), 1)
 	stun_rest[slot] = stun_ticks[slot] * STUN_REST
-	if kind[slot] == EnemyCatalog.Kind.STAG:
-		dash_ticks[slot] = 0
+	moments.held(self, slot)
 	stats.count_help(stats.source)
 	return true
 

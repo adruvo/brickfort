@@ -12,9 +12,14 @@ const RING: float = 0.62
 const TINT: Color = Color("e2c98e")
 const EMPTY: Color = Color("7f858f")
 
+## The ring that closes around a boss while its moment lasts (TdMoments), wide and at its end.
+const MOMENT: Color = Color("ffcf5a")
+const WIDE: float = 1.75
+const CLOSED: float = 0.8
+
 ## Slot of the bug under the pointer, -1 for none.
 var aim: int = -1
-## False while no flick is left: the ring turns grey and the hand stays away.
+## False while no flick is left: the hand stays away, and the ring of a tail is grey.
 var ready_now: bool = true
 ## The view looks from here: the hand comes from the side of the player.
 var eye: Vector3 = Vector3.BACK
@@ -22,6 +27,8 @@ var eye: Vector3 = Vector3.BACK
 var _hand: MeshInstance3D = MeshInstance3D.new()
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _ring_material: ShaderMaterial
+var _moment: MeshInstance3D = MeshInstance3D.new()
+var _moment_material: ShaderMaterial
 ## Seconds since the last flick, and where it went.
 var _since: float = 9.0
 var _target: Vector3 = Vector3.ZERO
@@ -41,6 +48,12 @@ func _ready() -> void:
 	_ring.scale = Vector3.ONE * RING
 	_ring.visible = false
 	add_child(_ring)
+	_moment.mesh = plane
+	_moment_material = GameMaterials.ring(MOMENT, 0.16)
+	_moment.material_override = _moment_material
+	_moment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_moment.visible = false
+	add_child(_moment)
 
 
 func flick(at: Vector3) -> void:
@@ -50,6 +63,7 @@ func flick(at: Vector3) -> void:
 
 func update(enemies: TdEnemies, layer: EnemyLayer, delta: float) -> void:
 	_since += delta
+	_show_moment(enemies, layer)
 	var busy: bool = _since < SWING + BACK
 	var aims: bool = aim >= 0 and enemies.is_alive(aim)
 	_ring.visible = aims and not busy
@@ -74,3 +88,18 @@ func update(enemies: TdEnemies, layer: EnemyLayer, delta: float) -> void:
 	_hand.transform = Transform3D(
 		Basis.looking_at(from, Vector3.UP).scaled(Vector3.ONE * SIZE), _target + from * away
 	)
+
+
+## Gold for an answer that can be given. A boss in its moment always takes one, a tail costs a flick
+## and has all the time in the world.
+func _show_moment(enemies: TdEnemies, layer: EnemyLayer) -> void:
+	var slot: int = enemies.moments.who_asks(enemies)
+	_moment.visible = slot >= 0 and layer.is_shown(slot)
+	if not _moment.visible:
+		return
+	var under: Vector3 = layer.spot(slot)
+	var tail: bool = enemies.kind[slot] == EnemyCatalog.Kind.CENTI_PART
+	var size: float = CLOSED if tail else lerpf(CLOSED, WIDE, enemies.moments.left(enemies, slot))
+	_moment.scale = Vector3.ONE * size
+	_moment.position = Vector3(under.x, maxf(under.y, 0.0) + 0.07, under.z)
+	_moment_material.set_shader_parameter("color", MOMENT if ready_now or not tail else EMPTY)

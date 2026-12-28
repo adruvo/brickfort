@@ -82,7 +82,24 @@ static func pause(kind: int) -> float:
 			return LateCatalog.ROLL_PAUSE
 		EnemyCatalog.Kind.LONGHORN:
 			return LateCatalog.CREAK_PAUSE
+		EnemyCatalog.Kind.BEDBUG:
+			return TdMoments.DRINK_PAUSE
+		EnemyCatalog.Kind.MOLE_CRICKET:
+			return EnemyCatalog.KICK_LOOK_SECONDS
 	return 0.0
+
+
+## The diving beetle comes up for air every few seconds: then nothing protects it.
+static func wants_air(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> bool:
+	if enemies.moments.gathers(enemies, slot):
+		return true
+	enemies.kicks[slot] += 1
+	if float(enemies.kicks[slot]) * LateCatalog.TRAIL_LOOK < TdMoments.BREATH_PAUSE:
+		turn(enemies, events, grid, slot)
+		return false
+	enemies.kicks[slot] = 0
+	enemies.guard[slot] = 1.0
+	return true
 
 
 ## The clock of a habit ran out (TdHabits).
@@ -109,6 +126,8 @@ static func turn(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) 
 			_eat(enemies, events, slot)
 		EnemyCatalog.Kind.BLOWFLY:
 			var sits: bool = enemies.air[slot] != 0
+			if not sits and not enemies.moments.was_open(enemies, slot):
+				enemies.moments.missed[EnemyCatalog.Kind.BLOWFLY] += 1
 			enemies.air[slot] = 0 if sits else 1
 			enemies.pace[slot] = 0.0 if sits else EnemyCatalog.SPEED[EnemyCatalog.Kind.BLOWFLY]
 			if sits:
@@ -117,6 +136,15 @@ static func turn(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) 
 			enemies.dash_ticks[slot] = int(LateCatalog.ROLL_SECONDS / DT)
 			enemies.guard[slot] = LateCatalog.ROLL_DAMAGE
 			events.push(TdEvents.Kind.CURL, 0.0, x, y)
+		EnemyCatalog.Kind.BEDBUG:
+			if enemies.moments.enabled:
+				stomp(enemies, slot, -TdMoments.DRINK_RADIUS, TdMoments.DRINK_SLEEP)
+		EnemyCatalog.Kind.MOLE_CRICKET:
+			var deep: bool = TdHabits.is_wounded(enemies, slot)
+			enemies.kicks[slot] += int(deep)
+			if enemies.target_cell[slot] >= 0:
+				var far: int = LateCatalog.DIG_CELLS if deep else TdMoments.SHORT_DIG
+				_dig(enemies, events, grid, slot, far)
 		EnemyCatalog.Kind.LONGHORN:
 			late.hurry_until = enemies.tick + int(LateCatalog.CREAK_SECONDS / DT)
 			events.push(TdEvents.Kind.CREAK, 0.0, x, y)
@@ -141,14 +169,9 @@ static func hurt(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) 
 		EnemyCatalog.Kind.BEDBUG:
 			if done == 0 and left < LateCatalog.SPLIT_BELOW:
 				_split(enemies, events, slot)
-		EnemyCatalog.Kind.MOLE_CRICKET:
-			var dug: bool = done >= LateCatalog.DIG_BELOW.size()
-			if not dug and left < LateCatalog.DIG_BELOW[done] and enemies.target_cell[slot] >= 0:
-				enemies.kicks[slot] += 1
-				_dig(enemies, events, grid, slot)
 
 
-## Toys so close to this bug are out for a while (TdCombat).
+## Toys so close to this bug are out for a while (TdCombat). Below 0: only the closest one.
 static func stomp(enemies: TdEnemies, slot: int, radius: float, seconds: float) -> void:
 	for value: float in [enemies.x[slot], enemies.y[slot], radius, seconds]:
 		enemies.stomps.append(value)
@@ -291,9 +314,9 @@ static func _snap(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int)
 		events.push(TdEvents.Kind.SNAP, 0.0, from.x, from.y)
 
 
-static func _dig(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> void:
+static func _dig(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int, far: int) -> void:
 	var cell: int = enemies.target_cell[slot]
-	for step: int in LateCatalog.DIG_CELLS:
+	for step: int in far:
 		var next: int = grid.next_cell(cell)
 		if next < 0 or grid.dist[next] < 2:
 			break

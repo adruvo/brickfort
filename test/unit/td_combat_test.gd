@@ -107,7 +107,7 @@ func test_dust_bunny_splits_and_slots_are_reused() -> void:
 
 func test_queen_lays_ants_while_she_walks() -> void:
 	_enemies.spawn_at_entry(EnemyCatalog.Kind.QUEEN, 0)
-	for tick: int in int(EnemyCatalog.QUEEN_BROOD_SECONDS * 30.0) + 2:
+	for tick: int in int((EnemyCatalog.QUEEN_BROOD_SECONDS + TdMoments.SECONDS) * 30.0) + 2:
 		_enemies.step()
 	assert_int(_enemies.alive_count).is_equal(1 + EnemyCatalog.QUEEN_BROOD_SIZE)
 	assert_bool(EnemyCatalog.is_boss(EnemyCatalog.Kind.QUEEN)).is_true()

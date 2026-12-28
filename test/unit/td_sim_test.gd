@@ -390,9 +390,9 @@ func test_the_last_bugs_lose_their_patience() -> void:
 	var slot: int = sim.enemies.spawn_at_entry(EnemyCatalog.Kind.QUEEN, 0)
 	var calm: float = sim.enemies.speed_mult
 	sim.lives = 9999
-	sim.enemies.pace[slot] = 0.0
 	var told: int = 0
 	for tick: int in 400 * TdSim.TICKS_PER_SECOND:
+		sim.enemies.pace[slot] = 0.0
 		sim.step()
 		told += int(sim.events.has_kind(TdEvents.Kind.HURRY))
 		sim.events.clear()

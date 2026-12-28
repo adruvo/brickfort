@@ -129,9 +129,15 @@ func run(sim: TdSim, max_ticks: int = 200000) -> bool:
 
 ## Flicks the first bug once it comes close, with a spare one earlier.
 func play_wave(sim: TdSim) -> void:
-	if sim.ticks % FLICK_EVERY != 0 or not sim.flicks.can_use(sim):
+	if sim.ticks % FLICK_EVERY != 0:
 		return
 	var enemies: TdEnemies = sim.enemies
+	var boss: int = enemies.moments.who_asks(enemies)
+	if boss >= 0:
+		sim.flicks.use(sim, boss)
+		return
+	if not sim.flicks.can_use(sim):
+		return
 	var first: int = -1
 	for slot: int in enemies.count:
 		if enemies.alive[slot] == 0 or enemies.push_left[slot] > 0.0:

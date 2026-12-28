@@ -170,7 +170,7 @@ func test_long_legs_step_over_bricks_but_are_on_the_ground() -> void:
 func test_who_holds_the_stag_ends_its_charge() -> void:
 	_use(ATTIC)
 	var stag: int = _enemies.spawn_at_entry(EnemyCatalog.Kind.STAG, 0)
-	for tick: int in int(EnemyCatalog.CHARGE_PAUSE * 30.0) + 5:
+	for tick: int in int((EnemyCatalog.CHARGE_PAUSE + TdMoments.SECONDS) * 30.0) + 5:
 		_enemies.step()
 	assert_int(_count(TdEvents.Kind.CHARGE)).is_equal(1)
 	assert_int(_enemies.dash_ticks[stag]).is_greater(0)

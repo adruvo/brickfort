@@ -74,6 +74,7 @@ var grid: TdGrid
 
 var _meshes: BugMeshes
 var _bars: BugBars
+var _tilt: BossTilt = BossTilt.new()
 var _yaw: PackedFloat32Array = PackedFloat32Array()
 var _yaw_born: PackedInt32Array = PackedInt32Array()
 ## The place in the chess board every slot walks on, 0 to 3, and the one the next bug born in a
@@ -420,6 +421,9 @@ func _stand(slot: int, model: int, across: Vector2, size: float, at: Vector3) ->
 	if model >= BugMeshes.ROLLED:
 		basis *= Basis(Vector3.RIGHT, float(_tick + slot) * ROLL_SPEED)
 		origin += (Vector3.UP * size - basis * Vector3.UP) * 0.24
+	if boss:
+		origin.y += _tilt.lie(_bugs, slot, _delta) * BossTilt.THICK * size
+		basis *= _tilt.turn(slot)
 	if boss and not Juice.reduced_motion:
 		var age: float = float(_tick - _bugs.born_tick[slot]) + _alpha
 		origin.y += EnemyModels.drop_height(age)
@@ -439,7 +443,10 @@ func _look_of(slot: int, kind: int) -> Color:
 	if _bugs.dash_ticks[slot] > 0:
 		pace *= 2.0
 	var chill: float = 0.0
-	if _stun[slot] > 0:
+	if _boss_of_kind[kind] != 0 and _bugs.moments.is_open(_bugs, slot):
+		# On its back it kicks with all its legs.
+		pace *= 2.5
+	elif _stun[slot] > 0:
 		pace = 0.0
 		chill = 1.6
 	elif slowed:

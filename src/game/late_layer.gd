@@ -15,6 +15,9 @@ const _SOUND: Dictionary[int, StringName] = {
 	TdEvents.Kind.SPLIT: &"splat",
 	TdEvents.Kind.CREAK: &"creak",
 	TdEvents.Kind.DUG: &"dig",
+	TdEvents.Kind.GATHERS: &"gathers",
+	TdEvents.Kind.TURNED: &"turned",
+	TdEvents.Kind.DRANK: &"gulp",
 }
 
 var _graves: MultiMesh = MultiMesh.new()
@@ -75,6 +78,13 @@ static func show_event(fx: FxLayer, kind: int, at: Vector2, radius: float, full:
 		TdEvents.Kind.CREAK:
 			fx.ring(RoomSpace.world(at.x, at.y, 0.4), 4.0, Color("cfc3a4"), 0.6)
 			fx.number(RoomSpace.world(at.x, at.y, 2.4), "!", Color("bd4e42"), true)
+		TdEvents.Kind.TURNED:
+			fx.ring(RoomSpace.world(at.x, at.y, 0.07), 1.5, Color("e8c777"), 0.6)
+			fx.burst(low, Color("dcc292"), 14, 2.8)
+			fx.number(RoomSpace.world(at.x, at.y, 2.2), "x3", Color("e8c777"), true)
+		TdEvents.Kind.DRANK:
+			fx.ring(RoomSpace.world(at.x, at.y, 0.9), 0.8, Color("8f3a26"), 0.6)
+			fx.number(RoomSpace.world(at.x, at.y, 1.7), "zzz", Color("c9c2b2"))
 		TdEvents.Kind.DUG:
 			fx.ring(RoomSpace.world(at.x, at.y, 0.07), 1.3, Color("8d7657"), 0.5)
 			fx.burst(low, Color("5b4633"), 18, 3.2)

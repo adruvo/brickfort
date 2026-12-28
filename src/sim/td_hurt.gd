@@ -19,7 +19,7 @@ static func dealt(enemies: TdEnemies, slot: int, amount: float, pierce: bool) ->
 			result *= value
 	if enemies.late.cover[slot] > enemies.tick:
 		result *= LateCatalog.COVER_SHARE
-	return result * enemies.guard[slot]
+	return result * enemies.guard[slot] * enemies.moments.more(enemies, slot)
 
 
 ## Is the bug what a rule about hits asks for (Rule.When)?

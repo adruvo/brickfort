@@ -283,10 +283,28 @@ func _take_stomps() -> void:
 		return
 	for at: int in range(0, data.size(), 4):
 		var from: Vector2 = Vector2(data[at], data[at + 1])
+		var ticks: int = int(data[at + 3] / DT)
+		if data[at + 2] < 0.0:
+			_drink_from(from, -data[at + 2], ticks)
+			continue
 		for tower: TdTower in towers:
 			if tower.center().distance_to(from) <= data[at + 2]:
-				tower.stunned = maxi(tower.stunned, int(data[at + 3] / DT))
+				tower.stunned = maxi(tower.stunned, ticks)
 	_enemies.stomps.clear()
+
+
+## A bed bug or a ball of dung puts the closest toy to sleep.
+func _drink_from(from: Vector2, reach: float, ticks: int) -> void:
+	var closest: TdTower = null
+	for tower: TdTower in towers:
+		var away: float = tower.center().distance_to(from)
+		if away <= reach:
+			reach = away
+			closest = tower
+	if closest != null:
+		closest.stunned = maxi(closest.stunned, ticks)
+		var at: Vector2 = closest.center()
+		_events.push(TdEvents.Kind.DRANK, 0.0, at.x, at.y)
 
 
 func _fire(index: int, tower: TdTower) -> bool:
