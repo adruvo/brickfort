@@ -178,6 +178,10 @@ only the rooms and the button: the ladder and the endless run appear when they o
 A sixth place with water that rises and falls, four bugs, two guests and a second boss for every old room:
 [second-half.md](second-half.md). The menu, the shop page and the first five rooms never mention them before.
 
+Beside them the house gets whims: a biscuit every bug fetches first, toys that quarrel side by side, moonlight that keeps toys awake on
+dark bricks only, a scent where the last bugs fell. Each makes the usual floor wrong, a new one in the middle of a run:
+[late-game.md](late-game.md).
+
 ## The first hour
 
 The first runs have to teach, be lost late or won narrowly, and every lost one has to bring

@@ -47,6 +47,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5aa. The second half 0.26.0 | goals that come milder after two losses, keys for every win, promises as an offer, a kit page that warns | done |
 | 5ab. Things after the ending 0.27.0 | a cellar with water that moves, four bugs and two guests that arrive one by one, a second boss for every old room: `docs/second-half.md` | done |
 | 5ac. Bosses that ask 0.30.0 | a moment and an answer in every boss fight: `docs/bosses.md` | done |
+| 5ad. Hours five to twelve 0.31.0 | whims of the house that make the usual floor wrong: `docs/late-game.md` | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -287,6 +288,32 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.31.0: the house has whims
+
+- **Four whims after the ending**, three of them against a habit of every good floor (the quarrel, the moonlight, the scent), and a gentle one, the biscuit. A new one
+  sleeps until wave 11 and turns the floor over half way, with three lifts for free. Then two at once, and in the long nights: `docs/late-game.md`.
+- **Every card fits its box**: a test measures every pair, guest, boss, evening card and the words after a loss in both languages on two phones.
+- **The first evening of a late bug** is in the second half of a run, where a long evening had nothing new.
+- **Not reached**: waits over 20 minutes and somebody new between hours eight and twelve. See the hand-over.
+
+### Hand-over: Brickfort rests after 0.31.0
+
+What is open, the most worth for a player first:
+
+1. **Nobody new between hours eight and twelve, and waits that are too long.** Twelve careers of twelve hours: a novice still waits longer than 20
+   minutes about five times (31 at most), a good player six or seven times (44 at most), mostly in long nights without a stranger and in
+   runs of the ladder after hour ten. The dragonfly, the stick insect and the ant lion are designed in `docs/late-game.md`, not built.
+2. **A person has to play it.** Every number here comes from bots. Whether a whim is fun, and whether a wake-up in wave 11 feels fair, no bot says.
+3. **The biscuit does not ask for another floor**: the usual one wins with it as often. It needs a sharper idea or a successor.
+4. **Novices and a whim that is awake from the start**: quarrel 0%, moonlight 7%, scent 13%. Met on the road, where it wakes half way and comes softer
+   after losses, they win 31%.
+5. **A crash seen once in a long balance run** (a segmentation fault, before 0.31.0). Keep the log and the seed if it comes again.
+6. **Real phones and a Steam Deck** were never measured, only their settings on a desktop.
+7. **The shop window** (capsule, trailer, pictures, a demo of two rooms) is finished but not landed: branch `parked/shop-window`, one commit on 0.30.0, only in the
+   local repository. Its pictures have to be made again when the game is finished.
+
+Decisions for the owner: whether the kitchen opens for free, and the release itself.
 
 ## Done in 0.30.0: bosses that ask something
 

@@ -375,6 +375,8 @@ is wider than its box, so cut text is found by numbers as well as by eye.
   bug whose shadow changed, so its numbers are higher for the same picture.
 - `tools/quiet.gd -- [runs] [call]` (headless) plays whole runs and prints the longest stretches of a wave in which nothing
   falls, at its start, middle and end; with `call` the player calls the bugs as soon as they may.
+  On 0.30.0 (8 runs a room, 867 waves): nothing over 12 s at the start or in the middle of any wave (longest 9.0 and 6.5 s). At the
+  end, waves of a boss included: bedroom 0, kitchen 2, bathroom 0, attic 2, garden 1, cellar 4; most are a boss this bot leaves alone.
 - The walks `gallery`, `galleryrooms`, `gallerylife`, `gallerycrowd`, `late` and `grey` take the kit of six that lies there, so
   their pictures show what a run looks like. `first` stops with a failure when a page stays open before a wave.
 - `touch` (`tools/playtest_hands.gd`): screen touch and drag events only, in portrait. A grey
@@ -473,6 +475,9 @@ garden 4.5. In 0.19.0 it was 18.5, 5.6, 11.1, 8.9 and 3.8.
 ```
 tools\bench.cmd 300
 ```
+
+Measured for 0.31.0 on 2026-12-28 under the same guard, three rounds in turn, 0.30.0 / 0.31.0: High avg 2.93 / 2.88 ms, phone settings
+4.51 / 4.56, the sim in it 0.87 / 0.93.
 
 Measured for 0.25.0 on 2026-12-27 with a guard that keeps Godot on 8 of 16 threads, two rounds in turn, 0.24.0 / 0.25.0:
 High avg 2.15 / 2.17 ms, p95 2.86 / 3.00; phone settings avg 3.23 / 3.25, p95 4.26 / 4.04. With phone settings the sim costs
@@ -777,3 +782,4 @@ each side, all late bugs in a row and the second bosses (`secondcellar` and `sec
 bosses on one sheet, close. `secondmoments` shows every boss in its moment and on its back (docs/bosses.md).
 `tools/bosses.gd -- [runs]` (headless) plays every boss with and without a hand and prints the longest quiet stretch.
 `tools\balance.cmd 12 rooms late second` plays the rooms with all of them.
+`tools/whims.gd -- [runs]` (headless) measures the whims of the house (docs/late-game.md), and the walk `whims` shows them.

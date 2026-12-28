@@ -88,7 +88,7 @@ drowning 38%: the warning has given what it can. Lifting the bricks that would d
 **0.30.0**, 48 runs each and the same bot without a hand: garden 21, attic 8, cellar 15% with a gold pennant on the toy the floor lacks
 (`TdCounsel`; the novice heeds it six times out of ten). With the two gifts that are packed for the attic and the cellar before the first try
 (`HelpParcel.PACKED`) attic and cellar 23%. With a hand that flicks and answers the bosses: garden 33, attic 25, cellar 33%
-(measured before a toy's hold stopped spoiling the moment).
+(measured again on the finished 0.30.0: the same).
 48 runs are good for about six points either way.
 
 The cellar, step 0, 16 runs: the building bot wins 88%, while the room is still new to it 100%; novices 13% and 19%. In the first

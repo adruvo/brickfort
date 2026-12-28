@@ -189,6 +189,8 @@ each other (`game_flow_test.gd` checks it).
 | `TdCards`, `TdAct` (`src/sim/acts/`) | The table with two cards, the rule of the card that is played, its gift. One small class per special card and guest: `lay()` in the build phase, `start()`, `spawned()`, `step()`, `finish()` in the wave. `TdAct` itself does nothing |
 | `NightRun`, `NightPlan`, `TdSuitcase` | The long night: `NightRun.next()` makes the sim of the next room and hands hearts, stickers and numbers on; `NightPlan` is a `WavePlan` whose waves come out of the normal run of the room; the suitcase gives its toys away for nothing (`TdSim.toys_left`, `toy_price`) |
 | `TdDeed`, `TdBotDeed` | The promise of a run (`WavePlan.deed`): counted while building, judged when a wave starts, and how a bot keeps it |
+| `WhimCatalog`, `TdWhims`, `TdBotWhims` | The whims of the house after the ending (docs/late-game.md): `WavePlan.whims`, the last one awake from the wave `wakes`; rules like any other, the biscuit is a cell of the grid (`TdGrid.plate`) that `ahead_flow` leads to first. `WhimBook` keeps what was met and won |
+| `TdWalk` | The steps of a bug from cell to cell and the way of a flyer, called by `TdEnemies.step()` |
 | `KeepsakeCatalog` | The one thing taken along into a run; its effects are a list of rules (`KeepsakeCatalog.rules`) |
 | `TdLumps`, `TdTracks`, `TdFire`, `TdPush` | Lumps of clay on the way, trains under way, burning bugs, bugs that slide back |
 | `RunSave` | `TdSim.to_dict` / `from_dict` in one place |
@@ -404,7 +406,9 @@ MainMenu                       NextCard (the next goal), four MenuTile, three ic
   ToyGiftPage                  the toy after a run: one of two
   KitPage, KitTile, KitBoard   six toys for a run: suggestions, tiles, and which toy answers which bug
   DeedRow, DeedBadge           the three promises of a room, and the one of the run beside the pause button;
-                               DeedPlay draws its places in chalk and warns once, DeedGlyph the drawings
+                               DeedPlay draws its places in chalk and warns once, DeedGlyph the drawings.
+                               The whims stand in the same row and badge (WhimGlyph); WhimLayer puts them on the
+                               rug, WhimPlay tells when the house stirs and when one wakes
   GoalLines                    the goal of the evening and of the month under the big card
   WindowWatch                  tells when the window is left or made small: the run pauses
   RoomCard, KeepsakeRow        one room (every card keeps room for the longest rule, so the
@@ -465,7 +469,8 @@ little: most of a frame is script, so count what runs per bug first. Measured nu
 
 ### Save
 
-Without a new version 0.29.0 added the stranger (who comes) to a saved long night. Without a new version 0.27.0 added `late` and `second` to the plan of a run and `late_runs` and `late_<room>` to
+Without a new version 0.31.0 added `whims_met` and `whims_won` (sets of whims as numbers), `whims` and `wakes` to the plan of a run, `plate` and `scent` to
+its rug, and `whims` to a saved long night. Without a new version 0.29.0 added the stranger (who comes) to a saved long night. Without a new version 0.27.0 added `late` and `second` to the plan of a run and `late_runs` and `late_<room>` to
 `records` (runs after the ending, in all and per room). Without a new version 0.26.0 added `falls` (goals lost by kind) and `fall_row` (the last ones in a row), see `Falls`, and
 `rooms.<id>.waves`; a save without it counts its wins. Save version 8 added `opened` (what was open before the doors had keys: nobody loses anything), `halves` (half keys),
 `trail` (the places of the last runs), `gifts` (toys that wait to be picked, and their order) and `rooms.<id>.deeds`.

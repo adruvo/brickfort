@@ -68,7 +68,8 @@ Bathroom: the short night. Garden: the long one.
 suitcase, the boss at the end. It teaches the best late mode before the ending and has no harder nights after it.
 
 **After the ending** the card never offers the same thing twice in a row: a box after every other run and after every
-run that brought nothing new, a long night after every seventh, and between them the ladder, with a promise every third time. A step of
+run that brought nothing new, a long night after every seventh, a whim of the house in every second run ([late-game.md](late-game.md)), in turn
+with the first evening of a late bug, and between them the ladder, with a promise every third time. A step of
 the ladder is won once for the whole house, so nobody climbs step 3 five times; the climb goes to the room that is the
 farthest behind, and a lost one is offered one step lower. A promise that broke waits until four others had their turn.
 
