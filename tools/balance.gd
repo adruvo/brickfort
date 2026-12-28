@@ -325,6 +325,7 @@ func _run_night(index: int) -> void:
 func _run(index: int) -> void:
 	var plan: WavePlan = WavePlan.create(_room, _rung)
 	plan.endless = _options.has("endless")
+	plan.gifts = _number("gifts-", 0)
 	plan.twists = _twists
 	plan.moving = not _options.has("still")
 	plan.late = LateCatalog.COUNT if _options.has("late") else 0

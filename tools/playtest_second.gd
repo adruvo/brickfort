@@ -34,6 +34,9 @@ func _second(part: String) -> void:
 	if part == "look":
 		await _second_looks()
 		return
+	if part == "moments":
+		await _second_moments()
+		return
 	if part != "bugs":
 		await _second_rooms()
 		await _second_cellar()
@@ -225,3 +228,43 @@ func _drown_some(game: Game) -> void:
 	_expect(left < 3, "a soldier stands in the water")
 	game.build.reset()
 	game.build.changed.emit()
+
+
+## Every boss in its moment and after the right flick (docs/bosses.md): four pictures of it are
+## enough to see whether anybody can read it. The boss is put on the rug of a run in its middle.
+func _second_moments() -> void:
+	var game: Game = await _late_game(RoomCatalog.Room.BEDROOM, SECOND_SEED)
+	if game == null:
+		return
+	var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+	game.sim.lives = 999
+	_quiet_waves(game, bot, 12)
+	_take_sticker(game)
+	await _fight(game, bot, 30)
+	var bugs: TdEnemies = game.sim.enemies
+	for kind: int in EnemyCatalog.COUNT:
+		if not EnemyCatalog.is_boss(kind):
+			continue
+		var id: String = EnemyCatalog.IDS[kind]
+		var slot: int = bugs.spawn_at_entry(kind, 0)
+		for other: int in bugs.count:
+			if bugs.alive[other] != 0 and other != slot and bugs.leader[other] != slot:
+				TdAct.leave(bugs, other)
+		bugs.kicks[slot] = int(kind == EnemyCatalog.Kind.BEDBUG)
+		var ticks: int = 0
+		while ticks < GALLERY_TICKS and (ticks < 120 or bugs.moments.who_asks(bugs) < 0):
+			game.fast_forward(1)
+			ticks += 1
+			bugs.hp[slot] = bugs.max_hp[slot] * 0.65
+		await _wait(0.35)
+		var asks: int = bugs.moments.who_asks(bugs)
+		_expect(asks >= 0, "%s asks for something" % id)
+		await _shot("moment_%s" % id)
+		if asks < 0:
+			return
+		for piece: int in EnemyCatalog.TAIL_PARTS if kind == EnemyCatalog.Kind.CENTIPEDE else 1:
+			game.sim.flicks.charges = TdFlick.MOST
+			game.build.flick(bugs.moments.who_asks(bugs))
+		await _wait(0.7)
+		_expect(bugs.moments.is_open(bugs, slot), "%s lies on its back" % id)
+		await _shot("open_%s" % id)
