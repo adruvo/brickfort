@@ -27,11 +27,11 @@ static func build(room: Node3D, walls: Node3D, tall: Node3D) -> void:
 		"dusty": 0.1,
 	}
 	var rug: Dictionary = {
-		"style": 1,
-		"field": Color("7c7767"),
-		"field_b": Color("6c6b60"),
-		"trim": Color("3d4a45"),
-		"trim_b": Color("5d3a2b"),
+		"style": 5,
+		"field": Color("5b5f5b"),
+		"field_b": Color("4b5351"),
+		"trim": Color("2f3a34"),
+		"trim_b": Color("4a4038"),
 	}
 	RoomDecor.floors(room, ground, rug)
 	_walls(walls)

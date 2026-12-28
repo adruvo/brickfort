@@ -1109,9 +1109,10 @@ STAIRS_SHELF,{toy},{toy}
 STAIRS_SHELF_TEXT,It was not in your kit. It stays with you for the rest of the night.,Nemáš ju vo výbave. Ostane s tebou do konca noci.
 ROOM_CELLAR_NAME,Cellar,Pivnica
 ROOM_CELLAR_TEXT,"Water rises and falls. Bugs wade through it at half speed, but toys in the water are silent. Boss: the diving beetle.","Voda stúpa a klesá. Chrobáky sa ňou brodia polovičnou rýchlosťou, no hračky vo vode mlčia. Boss: potápnik."
-TIP_TIDE,"After this wave the water moves to the chalk line. Toys under water are silent, only the water pistol and the frog work there. Bricks can be lifted with their toys.","Po tejto vlne sa voda presunie po kriedovú čiaru. Hračky pod vodou mlčia, funguje tam len vodná pištoľ a žaba. Kocky sa dajú zdvihnúť aj s hračkami."
+TIP_TIDE,"The strokes on the floor show where the water will stand after this wave. Toys with a drop over them will be silent then, only the water pistol and the frog work under water. Bricks can be lifted with their toys.","Čiarky na podlahe ukazujú, kde bude voda stáť po tejto vlne. Hračky s kvapkou nad hlavou potom zmĺknu, pod vodou funguje len vodná pištoľ a žaba. Kocky sa dajú zdvihnúť aj s hračkami."
 TOAST_TIDE,The water stands somewhere else now.,Voda je teraz inde.
 TOAST_TIDE_SOON,After the next wave the water moves to the chalk line.,Po ďalšej vlne sa voda presunie po kriedovú čiaru.
+TIDE_AFTER,After wave {wave},Po vlne {wave}
 HUD_UNDER_WATER,Under water: this toy is silent now.,Pod vodou: táto hračka teraz mlčí.
 TOAST_UNDER_WATER,Toys under water and silent: {count},"Hračky pod vodou, ktoré mlčia: {count}"
 RESULT_LATE,Crept into the house: {thing}. You meet it in the next run.,Do domu sa vkradol nový chrobák: {thing}. Stretneš ho v ďalšej hre.

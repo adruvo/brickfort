@@ -1,5 +1,6 @@
 // What the maze stands on, in the measure of the grid, worked out from the world position: 0 an
-// old carpet, 1 a linen cloth, 2 a woven bath mat, 3 a faded quilt, 4 a woollen plaid. Every cell
+// old carpet, 1 a linen cloth, 2 a woven bath mat, 3 a faded quilt, 4 a woollen plaid, 5
+// the flagstones of the cellar with a gutter around them. Every cell
 // can be counted, and while a wave runs the print fades to one quiet tone under the bugs.
 shader_type spatial;
 
@@ -64,6 +65,7 @@ void fragment() {
 	float fine = near.g;
 	vec3 color;
 	vec2 slope = vec2(0.0);
+	float puddle = 0.0;
 	if (style == 0) {
 		color = mix(field, field_b, 0.42 * checker + 0.35 * big);
 		float knot = 1.0 - smoothstep(0.1, 0.13, abs(local.x) + abs(local.y));
@@ -142,6 +144,35 @@ void fragment() {
 		color = mix(band, cloth, inside);
 		color *= 0.72 + 0.26 * fine + 0.26 * big;
 		slope = local * smoothstep(0.3, 0.5, seam) * 0.8 * inside + (near.rg - 0.5) * 0.5;
+	} else if (style == 5) {
+		// One worn stone for every cell, laid by hand, with moss and lime in the joints.
+		float own = hash2(cell + 7.0);
+		vec2 shift = (vec2(hash2(cell + 1.0), hash2(cell + 2.0)) - 0.5) * 0.05;
+		vec2 off = abs(local + shift + (near.rg - 0.5) * 0.035);
+		float joint = smoothstep(0.445, 0.475, max(off.x, off.y) + 0.12 * max(off.x + off.y - 0.86, 0.0));
+		color = mix(field, field_b, own) * (0.86 + 0.16 * checker);
+		color *= 0.7 + 0.34 * mid + 0.24 * fine;
+		// Lime where the water stood for years, dark where it still does.
+		color = mix(color, field * 1.35, 0.35 * smoothstep(0.03, 0.0, abs(big - 0.55)) * (1.0 - calm));
+		color = mix(color, trim * 0.6, joint * 0.8);
+		slope = local * smoothstep(0.38, 0.47, max(off.x, off.y)) * 0.9;
+		// Four grates drain the floor, each as large as its stone.
+		vec2 grate = abs(abs(p) - vec2(3.0, 4.0));
+		float g = max(grate.x, grate.y);
+		if (g < 0.4) {
+			float slot = smoothstep(0.32, 0.5, abs(fract((p.x - 0.5) * 6.0) - 0.5) * 2.0);
+			vec3 iron = trim_b * (0.8 + 0.5 * fine);
+			color = mix(vec3(0.004), iron, max(slot, step(0.33, g)));
+		}
+		puddle = smoothstep(0.6, 0.66, big * 0.7 + mid * 0.3 + 0.05 * own) * (1.0 - joint * 0.4);
+		// The gutter: a channel under iron bars all around.
+		vec3 band = vec3(0.006, 0.01, 0.012);
+		float bars = smoothstep(0.55, 0.75, abs(fract(b.x * 3.0) - 0.5) * 2.0);
+		band = mix(band, trim_b * (0.75 + 0.5 * fine), bars * step(abs(border - 0.45), 0.26));
+		band = mix(field * 0.62 * (0.7 + 0.5 * mid), band, smoothstep(0.36, 0.33, abs(border - 0.45)));
+		color = mix(band, color, inside);
+		puddle *= inside;
+		color *= 1.0 - 0.55 * puddle;
 	} else {
 		// Wool: broad and thin stripes that cross, in step with the cells.
 		vec2 two = mod(cell, 2.0);
@@ -162,7 +193,7 @@ void fragment() {
 	// Where people walked for years it is thin and pale, along a way that has nothing to do with
 	// the maze, and it does not lie flat.
 	float way = abs(p.x + 1.4 * sin(p.y * 0.42 + 0.8) + 0.6);
-	float worn = smoothstep(1.5, 0.3, way + (big - 0.5) * 2.4) * inside;
+	float worn = smoothstep(1.5, 0.3, way + (big - 0.5) * 2.4) * inside * step(float(style), 4.5);
 	color = mix(color, vec3(dot(color, vec3(0.34, 0.5, 0.16))) * vec3(1.12, 1.06, 0.94), 0.34 * worn);
 	color *= 0.93 + 0.16 * noise2(p * 0.42 + 5.0);
 	// The lamp hangs over the middle, the corners lie in the evening.
@@ -175,6 +206,12 @@ void fragment() {
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.12;
 	EMISSION = color * creased * night_light(world_pos, vec3(0.0, 1.0, 0.0));
+	if (puddle > 0.0) {
+		// Left behind by the last tide: the fire and the lamp lie in it.
+		vec3 ray = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.0)).xyz;
+		float fire = clamp(dot(ray, normalize(glow_a.xyz - world_pos)), 0.0, 1.0);
+		EMISSION += puddle * (min(mirrored(ray, 0.2), vec3(0.8)) * 0.16 + glow_a_tint * pow(fire, 14.0) * 0.2 * lit) * (1.0 - 0.5 * calm);
+	}
 	NORMAL_MAP = vec3(0.5 + slope.x, 0.5 + slope.y, 1.0);
 	NORMAL_MAP_DEPTH = 0.6;
 }

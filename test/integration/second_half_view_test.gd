@@ -59,14 +59,24 @@ func test_the_water_comes_where_the_chalk_said_and_the_toy_in_it_is_silent() -> 
 		return
 	game.room.refresh()
 	assert_bool(ahead.grid.has_water).is_true()
-	assert_int(water.get_child_count()).is_equal(2)
-	assert_int(water.get_child(1).get_child_count()).is_greater(0)
+	assert_int(water.get_child_count()).is_equal(3)
+	assert_int(water.get_child(1).get_child_count()).is_greater(2)
+	var number: Label3D = water.find_child("TideWave", true, false)
+	assert_str(number.text).contains(str(TideCatalog.AFTER[1]))
 	var tower: TdTower = TdTower.new()
 	tower.toy = ToyCatalog.Toy.SOLDIER
 	tower.wet = true
 	assert_bool(tower.is_out()).is_true()
 	var panel: TowerPanel = auto_free(TowerPanel.new())
 	assert_str(panel.stats_text(game.sim, tower)).is_equal(tr("HUD_UNDER_WATER"))
+	var marks: WaterMarks = water.get_child(2)
+	marks.show_silent(game.sim)
+	assert_int(marks.signs.visible_instance_count).is_equal(0)
+	tower.cell = Vector2i(5, 7)
+	game.sim.combat.towers.append(tower)
+	marks.show_silent(game.sim)
+	assert_int(marks.signs.visible_instance_count).is_equal(1)
+	game.sim.combat.towers.erase(tower)
 	assert_float(WaterLayer.lift(ahead.grid, 5.5, 7.5)).is_less_equal(WaterLayer.FLOAT)
 
 

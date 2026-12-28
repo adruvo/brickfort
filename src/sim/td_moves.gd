@@ -3,6 +3,9 @@ extends RefCounted
 ## The moving maze of a run: when bricks can be lifted, when the woodworm comes and when the room
 ## itself moves (MoveCatalog has the tables). What the room hits comes back into the hand.
 
+## No two tides are farther apart than that.
+const TIDE_SEEN: int = 6
+
 ## The rug as it will be after the next move of the room, null for the one it is.
 var grid: TdGrid
 ## The bricks that come out of the wall with it.
@@ -182,6 +185,20 @@ func _way_out() -> int:
 					if TdGrid.in_bounds(near) and grid.dist[TdGrid.index_of(near)] >= 0:
 						beside = id
 	return best if best > 0 else beside
+
+
+## The next tide of the cellar: x how many rows it will cover, y the wave after which it comes. y is
+## 0 when the water stays where it is until the end.
+static func next_tide(plan: WavePlan, run_seed: int, wave: int) -> Vector2i:
+	if plan.room != RoomCatalog.Room.CELLAR:
+		return Vector2i.ZERO
+	var now: int = stage(plan, wave)
+	for later: int in range(wave, wave + TIDE_SEEN):
+		if later == plan.last_wave():
+			break
+		if stage(plan, later + 1) != now:
+			return Vector2i(TideCatalog.depth(run_seed, now + 1, plan.evening.eases()), later)
+	return Vector2i.ZERO
 
 
 ## Does the water of the cellar stand on this cell?

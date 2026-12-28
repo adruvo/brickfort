@@ -12,12 +12,17 @@ static func works(sim: TdSim, cell: Vector2i, toy: int) -> bool:
 	return not TdMoves.is_wet(sim.grid, cell) or TideCatalog.SWIMMERS.has(toy)
 
 
-## Would it still work after the next wave? Everybody who sees the chalk line can tell.
+## Would it still work after the next tide? Everybody who sees the marks on the floor can tell.
 static func chalk_says(sim: TdSim, cell: Vector2i, toy: int) -> bool:
-	if not sim.grid.has_water and sim.room != RoomCatalog.Room.CELLAR:
+	var tide: Vector2i = TdMoves.next_tide(sim.plan, sim.run_seed, sim.wave)
+	if tide.y == 0 or TideCatalog.SWIMMERS.has(toy):
 		return true
-	var ahead: TdMoves = TdMoves.ahead(sim)
-	return ahead == null or TideCatalog.SWIMMERS.has(toy) or not TdMoves.is_wet(ahead.grid, cell)
+	return not TideCatalog.is_under(sim.run_seed, tide.x, cell)
+
+
+## Is this toy silent now or after the next tide? The view shows a drop over it.
+static func drowns(sim: TdSim, tower: TdTower) -> bool:
+	return not works(sim, tower.cell, tower.toy) or not chalk_says(sim, tower.cell, tower.toy)
 
 
 ## The share of the next tides it works in, 0 when it is under water now.

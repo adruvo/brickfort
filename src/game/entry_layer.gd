@@ -57,7 +57,7 @@ func _ready() -> void:
 		arrow.material_override = GameMaterials.surface()
 		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mark.add_child(arrow)
-		_counts.append(_make_count(mark))
+		_counts.append(make_count(mark))
 		_marks.append(mark)
 		_rings.append(ring)
 		_arrows.append(arrow)
@@ -122,7 +122,7 @@ func count_text(entry: int) -> String:
 	return _counts[entry].text if _counts[entry].is_visible_in_tree() else ""
 
 
-static func _make_count(mark: Node3D) -> Label3D:
+static func make_count(mark: Node3D) -> Label3D:
 	var label: Label3D = Label3D.new()
 	label.font = ThemeDB.get_project_theme().get_font(&"font", &"StatLabel")
 	label.font_size = 72

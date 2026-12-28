@@ -61,7 +61,7 @@ func sync(later: PathLayer, entries: Array[int]) -> void:
 	var stage: int = TdMoves.stage(_sim.plan, _sim.wave)
 	var moved: bool = _stage >= 0 and stage != _stage
 	mover.sync(_sim, ahead, moved)
-	water.sync(_sim, ahead, moved)
+	water.sync(_sim, moved)
 	_stage = stage
 	var marks: Array[Vector3i] = TdWorm.marks_of(_sim) if building else _sim.worms.marks
 	if worms.sync(_sim.grid, marks) and building:
@@ -120,7 +120,7 @@ func play(events: TdEvents, index: int) -> void:
 
 
 func update(delta: float) -> void:
-	water.update(delta)
+	water.update(delta, _sim)
 	if _dirty:
 		_dirty = false
 		_room.refresh()

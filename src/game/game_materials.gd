@@ -26,6 +26,9 @@ const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
 const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
 const XRAY: Shader = preload("res://src/game/shaders/xray.gdshader")
 const WATER: Shader = preload("res://src/game/shaders/water.gdshader")
+const TIDE_MARK: Shader = preload("res://src/game/shaders/tide_mark.gdshader")
+const WAKE: Shader = preload("res://src/game/shaders/wake.gdshader")
+const WET_SIGN: Shader = preload("res://src/game/shaders/wet_sign.gdshader")
 const TRAY: Shader = preload("res://src/game/shaders/tray.gdshader")
 const GRAIN: Texture2D = preload("res://assets/textures/grain.png")
 ## The even light of icons and of the house at the end.
@@ -168,6 +171,19 @@ static func ground(look: Dictionary) -> ShaderMaterial:
 
 static func water() -> ShaderMaterial:
 	return shared("water", WATER, {"polish": 0.0})
+
+
+## What the next tide will cover or lay bare.
+static func tide_mark(comes: bool) -> ShaderMaterial:
+	return shared("tide_mark_%s" % comes, TIDE_MARK, {"comes": comes})
+
+
+static func wake() -> ShaderMaterial:
+	return shared("wake", WAKE, {})
+
+
+static func wet_sign() -> ShaderMaterial:
+	return shared("wet_sign", WET_SIGN, {})
 
 
 static func bar() -> ShaderMaterial:
