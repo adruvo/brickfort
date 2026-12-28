@@ -22,6 +22,7 @@ what they do not like. Until 0.25.0 only new things gave keys, and that made the
 | Short night | 4, and the bathroom was played |
 | Attic | 5 |
 | Garden | 8 |
+| Cellar | 10, and the ending was seen (`docs/second-half.md`) |
 
 **A promise is an offer.** It is about the maze or the toys, is chosen before a run in a room that was won, and is
 paid in advance: two bricks, 60 coins and a sticker at the start. The run is the same, the promise is not: *the way never has
@@ -36,6 +37,7 @@ break it. A broken promise is only that: the run goes on. (In the code and in sa
 | Bathroom | no second upgrade; at most two toys of a kind; the side beside the tub stays free |
 | Attic | no tin soldier; at most four kinds of toys; the end under the skylight stays free |
 | Garden | the places around the wagon stay free; the terrace stays free; the patch beside it stays free |
+| Cellar | no toy stands under water when a wave starts; every way leads through at least nine wet cells from wave 7 on; no brick is ever lifted |
 
 "Free" means free of bricks, and the place is drawn on the rug. Each has to force another maze than the usual one, or
 it goes: a bot that keeps the promise is compared with the same bot in the same run without it (`tools\deeds.cmd`), and
@@ -129,6 +131,11 @@ fifteen by chance.
 | parking | 88% | 69% | 81% | 41% | 31% |
 | terrace | 94% | 94% | 81% | 46% | 31% |
 | patch | 100% | 56% | 81% | 40% | 31% |
+| dry_guns | 75% | 56% | 69% | 51% | 47% |
+| waders | 75% | 56% | 69% | 49% | 47% |
+| hands_off | 100% | 88% | 69% | 48% | 47% |
+
+The three of the cellar are from 0.27.0. `waders` is the weakest promise: 44% of the usual runs keep it by chance. With five cells it was 81%.
 
 With a kit of six toys (0.23.0, 12 runs each, `docs/together.md`) every deed was kept in 42 to 100% of the runs and won in 25
 to 67%, and shares 29 to 47% of its way with the usual run. The hardest one is now `all_pipe`: kept 42%, won 25%.
@@ -196,6 +203,22 @@ every promise is paid in advance. 16 runs each, `mazer`, cards and kit:
 The way (`tools\road.cmd`, the building bot follows the big card, wins and losses as they fall): eight players reach
 the ending after 10 or 11 runs, one after 12, in about four hours, with all fourteen toys, never more than twice in a
 row in one room. The same walk through the real menus (`tools\autoplay.cmd 1920x1080 story`) took ten runs.
+
+**0.27.0**, six players each, ten hours, with the cellar, the late bugs and guests and the second bosses. The novice bot sees the
+chalk line of the water now, as everybody can; nothing else about the bots changed.
+
+| After the ending | Novices, 0.26.0 | Novices | Good bots, 0.26.0 | Good bots |
+| --- | --- | --- | --- | --- |
+| The cellar | | 6/10 | | 6/6 |
+| Steps | 19/43 | 16/38 | 19/39 | 21/34 |
+| Promises | 10/27 | 8/26 | 13/16 | 14/17 |
+| Long nights | 4/20 | 4/19 | 10/19 | 8/17 |
+| All goals after the ending | 37% | 37% | 57% | 66% |
+| Longest stretch without anything new, minutes | 27 to 43 | 24 to 38 | 34 to 43 | 29 to 42 |
+
+The 30 minutes are not reached: two of six novices and five of six good bots wait longer once or twice. A long night that is held takes 33
+minutes at one sitting, and after hour eight all late things have come. More of the same would only stretch it; what is
+missing is something new inside a long night and something for the ninth hour.
 
 **0.26.0**, six players each, ten hours (`tools\road.cmd 6 hours-10 each novice`, the same without `novice`). Goals reached of those
 tried, before and after the ending:

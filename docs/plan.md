@@ -45,6 +45,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5y. Finish 0.24.0 | a long night with a reason of its own, promises about toys, nobody waits long, bugs that can be told apart in every room | done |
 | 5z. Proof 0.25.0 | one system of rules, layers checked by a test, stickers that all ask something, measures | done |
 | 5aa. The second half 0.26.0 | goals that come milder after two losses, keys for every win, promises as an offer, a kit page that warns | done |
+| 5ab. Things after the ending 0.27.0 | a cellar with water that moves, four bugs and two guests that arrive one by one, a second boss for every old room: `docs/second-half.md` | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -285,6 +286,15 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.27.0
+
+- **The cellar**, a sixth place whose rule is the floor: water comes in and stands somewhere else every few waves. It opens
+  after the ending. `docs/second-half.md`.
+- **Four bugs and two guests** that nobody has met before the ending, one after the other.
+- **A second boss for each old room.**
+- **The kit page upright**: the row says what it means and is large enough to read on a phone.
+- **Walks fail** when a picture is not the size that was asked for.
 
 ## Done in 0.26.0
 

@@ -757,3 +757,13 @@ on 2026-12-24 for 0.18.0, with the events that a gamepad sends (`InputEventJoypa
 
 A second job runs the autoplay smoke walk under `xvfb` at 1280x800 and uploads the screenshots.
 It uses software rendering and is marked `continue-on-error`: it informs, it does not block.
+
+## A picture that is not whole proves nothing
+
+A window that does not fit on the monitor is cut without a word: 1080x1920 was 1080x1061 on a full HD screen, and
+the kit page was never seen upright. Since 0.27.0 every walk gets `--size=WxH` beside `--resolution` (`autoplay.cmd` and
+CI do it) and fails when a picture has another size, or when nobody said which. Phone pictures: 540x960 or 390x844.
+
+`tools\autoplay.cmd 1280x800 second` shows what comes after the ending: the rooms page, the cellar with its water from
+each side, all late bugs in a row and the second bosses (`secondcellar` and `secondbugs` do one half each).
+`tools\balance.cmd 12 rooms late second` plays the rooms with all of them.

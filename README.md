@@ -10,7 +10,7 @@ sound is made in code: the repository holds no textures and no audio files.
 
 ## State
 
-The content of 1.0 is in (2026-12-14): five rooms with their own rule, bugs and boss (the
+The content of 1.0 is in (2026-12-14): five rooms (and a sixth place after the ending, `docs/second-half.md`) with their own rule, bugs and boss (the
 bedroom, the kitchen with conveyor belts, the bathroom with a pipe, the attic with the toy box
 in the middle, the garden with the toy box on a wagon that rolls on) and an ending, 14 toys
 with 2 exclusive upgrade branches each, six of which go along into a run and five pairs do something together, 20 kinds of bugs, 30 stickers, 11

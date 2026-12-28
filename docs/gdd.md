@@ -164,6 +164,11 @@ The room select screen shows all rooms with a live picture, the best wave or the
 the difficulty steps. The very first run skips it. Before the first win in a room there is
 only the rooms and the button: the ladder and the endless run appear when they open.
 
+### The cellar and what else waits after the ending
+
+A sixth place with water that rises and falls, four bugs, two guests and a second boss for every old room:
+[second-half.md](second-half.md). The menu, the shop page and the first five rooms never mention them before.
+
 ## The first hour
 
 The first runs have to teach, be lost late or won narrowly, and every lost one has to bring

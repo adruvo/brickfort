@@ -2,7 +2,7 @@
 
 All music is composed for this game, written as notes and rendered by code. There are no audio files in
 the repository. `src/music/` is a module that does not know the game (our own, shared with Plumbline and
-Formic). `MusicBook` (menu, victory, defeat, ending) and `RoomScore` (the five rooms) in `src/data/` hold
+Formic). `MusicBook` (menu, victory, defeat, ending) and `RoomScore` (the five rooms) and `CellarScore` in `src/data/` hold
 the compositions, `MusicPlan` says which layers are heard when, `RoomMusic` (`src/game/`) watches the run.
 
 ```
