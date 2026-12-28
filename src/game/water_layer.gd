@@ -16,7 +16,8 @@ const FAR: float = 14.0
 const WIDE: float = 40.0
 
 var _sheet: MeshInstance3D
-var _marks: Node3D = Node3D.new()
+## Made with the sheet: in the other rooms nobody would ever free it.
+var _marks: Node3D
 var _side: int = 0
 var _marked: int = -1
 ## Rows from the side, now and where it goes.
@@ -33,6 +34,7 @@ func sync(sim: TdSim, ahead: TdMoves, animate: bool) -> void:
 	if _sheet == null:
 		_side = TideCatalog.side(sim.run_seed)
 		_sheet = RoomDecor.add(self, _mesh(), GameMaterials.water(), false)
+		_marks = Node3D.new()
 		add_child(_marks)
 	_wanted = float(_depth(sim.grid))
 	_pace = absf(_wanted - _rows) / SECONDS
