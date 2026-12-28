@@ -59,7 +59,7 @@ func score_ahead(bot: TdBot, cells: Array[Vector2i], without: int) -> float:
 
 ## After the new bricks lie and before the toys are bought.
 func lift(bot: TdBot, sim: TdSim) -> void:
-	if hand != Hand.NEVER:
+	if hand != Hand.NEVER and TdDeed.of(sim) != DeedCatalog.Deed.HANDS_OFF:
 		_lift(bot, sim)
 	var way: PackedInt32Array = PackedInt32Array()
 	for entry: int in sim.grid.open_entries:
@@ -213,8 +213,9 @@ func _fire(
 		var place: Vector2i = cells[at] if at >= 0 else tower.cell
 		if out.has(place):
 			continue
-		var seen: int = bot.coverage(place, points, sim.combat.reach_of(tower))
-		sum += SIGHT * float(seen) * float(1 + tower.level)
+		var seen: float = float(bot.coverage(place, points, sim.combat.reach_of(tower)))
+		seen *= TdBotTide.share(sim, place, tower.toy)
+		sum += SIGHT * seen * float(1 + tower.level)
 	return sum
 
 

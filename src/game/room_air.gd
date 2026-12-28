@@ -10,6 +10,7 @@ const WINDOWS: Array[Array] = [
 	[Vector2(6.4, 5.8)],
 	[Vector2(1.0, 3.6)],
 	[],
+	[Vector2(4.4, 3.0)],
 ]
 const MOON: Color = Color("6f97e0")
 const STRENGTH: float = 0.045

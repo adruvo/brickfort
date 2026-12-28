@@ -136,7 +136,7 @@ func to_dict() -> Dictionary:
 ## Nights saved before there were stairs go on in the order they had, and nobody knows a toy.
 func load_dict(data: Dictionary) -> void:
 	var saved: Dictionary = SimJson.dict_of(data.get("night"))
-	var way: Array[int] = SimJson.int_list(saved.get("route"), 0, RoomCatalog.COUNT - 1)
+	var way: Array[int] = SimJson.int_list(saved.get("route"), 0, RoomCatalog.HOUSE - 1)
 	var whole: bool = way.size() == rooms()
 	for place: int in way:
 		whole = whole and way.count(place) == 1

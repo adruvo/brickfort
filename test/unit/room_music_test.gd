@@ -15,6 +15,14 @@ func test_every_room_has_its_theme_with_all_layers() -> void:
 			assert_int(themes[room].layer_index(layer)).is_greater_equal(0)
 
 
+## The lowest place of the house has the lowest music.
+func test_the_cellar_is_the_lowest_room() -> void:
+	var cellar: MusicTheme = CellarScore.cellar()
+	assert_str(String(cellar.id)).is_equal(String(RoomMusic.theme_of(RoomCatalog.Room.CELLAR)))
+	for theme: MusicTheme in RoomScore.themes():
+		assert_int(cellar.root).is_less_equal(theme.root)
+
+
 ## Made to be heard for hours: the tune is a guest, and sometimes there is nothing at all.
 func test_the_tune_is_there_less_than_half_of_the_time() -> void:
 	assert_float(MusicPlan.share_of(1)).is_between(0.2, 0.45)

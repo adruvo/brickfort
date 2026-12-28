@@ -47,7 +47,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	book.week = start.week
 	book.endless = sim.plan.endless
 	var open_before: PackedStringArray = _open_things(data, full_game)
-	var home_before: bool = MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0
+	var home_before: bool = LateBook.is_home(data)
 	var golden_before: Array[int] = _golden(data)
 	var keys_before: int = Road.keys(data)
 	var event: bool = not start.daily_key.is_empty() or not start.week.is_empty()
@@ -84,7 +84,7 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.board = GameConfig.weekly_board(start.week)
 		book._count_event(data, "weeklies", MetaProgress.weekly_best(data, start.week))
 		book.new_best = MetaProgress.record_weekly(data, start.week, book.score)
-	if MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0:
+	if LateBook.is_home(data):
 		book.ending = not home_before
 	if TdDeed.is_done(sim) and MetaProgress.mark_deed(data, sim.plan.deed):
 		book.deed = sim.plan.deed
@@ -95,10 +95,14 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	var place: String = RoomCatalog.IDS[sim.room] if book.night < 0 else Road.NIGHT_PLACE
 	Road.walk(data, place, book.waves, keys_before, book.won)
 	Road.book(data, sim)
+	var late: int = LateBook.book(data, sim, home_before)
 	book._tell_keys(data, keys_before, full_game)
 	book.toy = ToyGifts.earn(data, book.waves, full_game, 2 if book.ending else 1)
 	MetaProgress.clear_run(data)
 	book._count(data, sim)
+	if late >= 0:
+		var bug: String = "BUG_%s" % EnemyCatalog.IDS[late].to_upper()
+		book.news.append({"key": "RESULT_LATE", "values": {"thing": bug}})
 	if DeedCatalog.is_valid(book.deed):
 		var name_key: String = DeedCatalog.name_key(book.deed)
 		book.news.append({"key": "RESULT_DEED", "values": {"thing": name_key}})

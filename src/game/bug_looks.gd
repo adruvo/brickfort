@@ -37,6 +37,19 @@ const BITS: Dictionary[int, Color] = {
 	EnemyCatalog.Kind.TWIN: Color("9c2a1c"),
 	EnemyCatalog.Kind.LAMP_MOTH: Color("a87a32"),
 	EnemyCatalog.Kind.WOODWORM: Color("cbb891"),
+	EnemyCatalog.Kind.SLUG: Color("4a423c"),
+	EnemyCatalog.Kind.CLICK_BEETLE: Color("6a4c26"),
+	EnemyCatalog.Kind.BOMBARDIER: Color("a8481c"),
+	EnemyCatalog.Kind.SHIELDBUG: Color("4c5a34"),
+	EnemyCatalog.Kind.STRIDER: Color("39444a"),
+	EnemyCatalog.Kind.MANTIS: Color("6f6a35"),
+	EnemyCatalog.Kind.SEXTON: Color("b8571a"),
+	EnemyCatalog.Kind.BEDBUG: Color("6e2c1c"),
+	EnemyCatalog.Kind.BLOWFLY: Color("1f5a48"),
+	EnemyCatalog.Kind.ISOPOD: Color("5c6468"),
+	EnemyCatalog.Kind.LONGHORN: Color("4a4442"),
+	EnemyCatalog.Kind.MOLE_CRICKET: Color("5a4028"),
+	EnemyCatalog.Kind.DIVER: Color("4a5530"),
 }
 ## The sound of a boss is its own.
 const POPS: Dictionary[int, int] = {
@@ -67,6 +80,13 @@ const POPS: Dictionary[int, int] = {
 	EnemyCatalog.Kind.TWIN: Pop.CRACK,
 	EnemyCatalog.Kind.LAMP_MOTH: Pop.PUFF,
 	EnemyCatalog.Kind.WOODWORM: Pop.SQUISH,
+	EnemyCatalog.Kind.SLUG: Pop.SQUISH,
+	EnemyCatalog.Kind.CLICK_BEETLE: Pop.CRACK,
+	EnemyCatalog.Kind.BOMBARDIER: Pop.CRACK,
+	EnemyCatalog.Kind.SHIELDBUG: Pop.CRACK,
+	EnemyCatalog.Kind.STRIDER: Pop.TICK,
+	EnemyCatalog.Kind.MANTIS: Pop.CRACK,
+	EnemyCatalog.Kind.SEXTON: Pop.CRACK,
 }
 ## Ants and roaches come in the thickest rows and get smaller, or their bodies would touch. So do
 ## long-legs, or their legs would close to one dark net.

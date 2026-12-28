@@ -5,11 +5,11 @@ extends RefCounted
 ## room gives the keepsake of that room, from the second win of the profile on. The order is part
 ## of the save format.
 
-enum Keepsake { KEY, LIST, BUCKET, PHOTO, MARBLE }
+enum Keepsake { KEY, LIST, BUCKET, PHOTO, MARBLE, CANDLE }
 
-const COUNT: int = 5
+const COUNT: int = 6
 const NONE: int = -1
-const IDS: PackedStringArray = ["key", "list", "bucket", "photo", "marble"]
+const IDS: PackedStringArray = ["key", "list", "bucket", "photo", "marble", "candle"]
 
 ## What each of them does (Rule).
 const _RULES: Array[Array] = [
@@ -23,6 +23,8 @@ const _RULES: Array[Array] = [
 	[[Rule.Kind.STICKERS_TAKEN, 1.0], [Rule.Kind.MOST_LIVES, 6.0]],
 	# The glass marble: few toys of a kind, and all of them stronger.
 	[[Rule.Kind.SAME_TOYS, 2.0], [Rule.Kind.DAMAGE, 1.3]],
+	# The candle end: every toy sees farther and takes its time.
+	[[Rule.Kind.REACH, 0.5], [Rule.Kind.RATE, 0.85]],
 ]
 
 

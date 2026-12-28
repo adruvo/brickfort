@@ -259,7 +259,7 @@ func update(combat: TdCombat, enemies: TdEnemies, delta: float) -> void:
 
 func _falls(tower: TdTower, key: int) -> bool:
 	var lost: bool = _ending < 0 and _ending_time > 0.15 + 0.13 * float(key % 9)
-	return tower.stunned > 0 or tower.resting or lost
+	return tower.stunned > 0 or tower.is_out() or lost
 
 
 ## An upgraded toy hops up, turns once around and lands.

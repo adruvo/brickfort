@@ -14,7 +14,7 @@ const DOOR_ENTRY: int = 1
 ## The big walls hang under this node. During a run in landscape the camera stands higher, so they
 ## go down by SINK of the room: windows and shelves then stand right behind the rug.
 const WALLS: NodePath = ^"Backdrop"
-const SINK: PackedFloat32Array = [2.6, 1.7, 2.3, 0.0, 0.0]
+const SINK: PackedFloat32Array = [2.6, 1.7, 2.3, 0.0, 0.0, 0.0]
 ## Things only portrait sees: it has room above the rug and two narrow strips beside it.
 const TALL: NodePath = ^"DressingTall"
 const DARK: Color = Color("06060a")
@@ -36,6 +36,8 @@ static func build(parent: Node3D, room: int = RoomCatalog.Room.BEDROOM) -> void:
 			AtticDecor.build(parent, walls, tall)
 		RoomCatalog.Room.GARDEN:
 			GardenDecor.build(parent, walls, tall)
+		RoomCatalog.Room.CELLAR:
+			CellarDecor.build(parent, walls, tall)
 		_:
 			BedroomDecor.build(parent, walls, tall)
 

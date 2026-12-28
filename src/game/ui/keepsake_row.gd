@@ -129,6 +129,16 @@ static func paint(on: CanvasItem, id: int, c: Vector2, u: float, ink: Color) -> 
 			on.draw_arc(
 				c + Vector2(0.62, -0.1) * u, u * 0.75, PI - 0.7, PI + 0.7, 16, ink, 3.0, true
 			)
+		KeepsakeCatalog.Keepsake.CANDLE:
+			on.draw_rect(Rect2(c + Vector2(-0.35, 0.0) * u, Vector2(0.7, 0.85) * u), ink)
+			on.draw_line(c + Vector2(-0.8, 0.92) * u, c + Vector2(0.8, 0.92) * u, ink, 5.0, true)
+			var flame: PackedVector2Array = [
+				c + Vector2(0.0, -1.0) * u,
+				c + Vector2(0.26, -0.45) * u,
+				c + Vector2(0.0, -0.12) * u,
+				c + Vector2(-0.26, -0.45) * u
+			]
+			on.draw_colored_polygon(flame, ink)
 		_:
 			for turn: int in 10:
 				var way: float = TAU * float(turn) / 10.0

@@ -57,7 +57,7 @@ const _WAVES: Array[Array] = [
 	[[_B, 3], [_J, 2]],
 	[[_R, 1], [_F, 3]],
 ]
-const _ROOM_SHIFT: PackedInt32Array = [0, 3, 1, 9, 2]
+const _ROOM_SHIFT: PackedInt32Array = [0, 3, 1, 9, 2, 4]
 
 
 ## What the bugs of a wave carry: Vector2i(item, how many), empty after the first waves.

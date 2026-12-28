@@ -15,6 +15,8 @@ static func copy(grid: TdGrid) -> TdGrid:
 	other.piece = grid.piece.duplicate()
 	other.stud = grid.stud.duplicate()
 	other.belt = grid.belt
+	other.water = grid.water.duplicate()
+	other.has_water = grid.has_water
 	other.has_belts = grid.has_belts
 	other.pipe = grid.pipe.duplicate()
 	other.has_pipe = grid.has_pipe

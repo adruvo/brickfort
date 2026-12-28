@@ -45,7 +45,7 @@ static func room_wins(data: Dictionary, room: int) -> int:
 ## only its own rooms.
 static func rooms_won(data: Dictionary, full_game: bool) -> Vector2i:
 	var result: Vector2i = Vector2i.ZERO
-	for room: int in RoomCatalog.COUNT:
+	for room: int in RoomCatalog.HOUSE:
 		if RoomCatalog.needs_full_game(room) and not full_game:
 			continue
 		result.y += 1
@@ -123,14 +123,14 @@ static func is_golden(data: Dictionary, room: int) -> bool:
 
 static func golden_rooms(data: Dictionary) -> int:
 	var total: int = 0
-	for room: int in RoomCatalog.COUNT:
+	for room: int in RoomCatalog.HOUSE:
 		total += int(is_golden(data, room))
 	return total
 
 
 ## Every window is golden: a golden star stands at the toy box from now on.
 static func house_is_golden(data: Dictionary) -> bool:
-	return golden_rooms(data) == RoomCatalog.COUNT
+	return golden_rooms(data) == RoomCatalog.HOUSE
 
 
 ## Room and ladder step the player started last, to offer them again.

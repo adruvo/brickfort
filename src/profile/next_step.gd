@@ -71,7 +71,8 @@ static func of(data: Dictionary, full_game: bool) -> NextStep:
 static func _on_the_road(data: Dictionary, full_game: bool) -> NextStep:
 	var room: int = _new_room(data, full_game, true)
 	var tired: int = _new_room(data, full_game, false)
-	if Road.next_door(data, full_game) < 0 and tired < 0:
+	var home: bool = full_game and LateBook.is_home(data)
+	if tired < 0 and (home or Road.next_door(data, full_game) < 0):
 		return null
 	var small: int = Road.fitting_box(data, full_game)
 	if Road.dry(data) > 0 and small >= 0 and not Road.is_rested(data):
@@ -99,6 +100,11 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 	var box: int = Road.fitting_box(data, full_game)
 	if MetaProgress.puzzles_solved(data).is_empty() and box >= 0:
 		return _with_puzzle(_make(Kind.FIRST_PUZZLE), box)
+	var below: int = RoomCatalog.Room.CELLAR
+	if MetaCatalog.room_open(data, below, full_game) and MetaProgress.room_wins(data, below) == 0:
+		var again: bool = Road.in_a_row(data, RoomCatalog.IDS[below]) > 0
+		if not again and not Falls.is_worn(data, Falls.ROOM):
+			return _win(data, below)
 	var nights: bool = NightBook.is_open(data, full_game)
 	if nights and MetaProgress.record(data, NightCatalog.RECORD) == 0:
 		return _make(Kind.TRY_NIGHT)
@@ -229,7 +235,7 @@ func sentence(translate: Callable) -> String:
 
 ## The newest open room without a win, -1 without one. fresh: not one the player was just in twice.
 static func _new_room(data: Dictionary, full_game: bool, fresh: bool) -> int:
-	for id: int in range(RoomCatalog.COUNT - 1, -1, -1):
+	for id: int in range(RoomCatalog.HOUSE - 1, -1, -1):
 		if not MetaCatalog.room_open(data, id, full_game) or MetaProgress.room_wins(data, id) > 0:
 			continue
 		if not fresh or not Road.is_tired_of(data, id):

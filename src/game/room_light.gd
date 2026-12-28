@@ -9,20 +9,35 @@ extends RefCounted
 const LAMP_WAY: Vector3 = Vector3(-0.16, 0.86, 0.48)
 ## The light of the lamp, its strength, and the light that is everywhere.
 const LAMP: Array[Color] = [
-	Color("ffc98f"), Color("ffd2a0"), Color("ffe3c4"), Color("ffc183"), Color("ffc88c")
+	Color("ffc98f"),
+	Color("ffd2a0"),
+	Color("ffe3c4"),
+	Color("ffc183"),
+	Color("ffc88c"),
+	Color("ffcf9a")
 ]
-const LAMP_ENERGY: PackedFloat32Array = [1.62, 1.5, 1.5, 1.65, 1.6]
+const LAMP_ENERGY: PackedFloat32Array = [1.62, 1.5, 1.5, 1.65, 1.6, 1.55]
 const AIR: Array[Color] = [
-	Color("8b93ad"), Color("8f98ac"), Color("8fa3b3"), Color("9a8f94"), Color("8597b8")
+	Color("8b93ad"),
+	Color("8f98ac"),
+	Color("8fa3b3"),
+	Color("9a8f94"),
+	Color("8597b8"),
+	Color("8a9aa0")
 ]
-const AIR_ENERGY: PackedFloat32Array = [0.42, 0.4, 0.42, 0.42, 0.46]
+const AIR_ENERGY: PackedFloat32Array = [0.42, 0.4, 0.42, 0.42, 0.46, 0.42]
 ## How dark the shadows are while building and in a wave: those of forty toys would be mistaken for
 ## bugs (RoomView.hush).
 const SHADE: float = 0.86
 const SHADE_CALM: float = 0.5
 ## The dark behind everything.
 const DEPTH: Array[Color] = [
-	Color("0b0d14"), Color("0c0f13"), Color("0b1116"), Color("100c0b"), Color("0a0f18")
+	Color("0b0d14"),
+	Color("0c0f13"),
+	Color("0b1116"),
+	Color("100c0b"),
+	Color("0a0f18"),
+	Color("0a0d0e")
 ]
 ## What the shaders have to know. pool: the middle of the light on the floor and its reach.
 const ROOMS: Array[Dictionary] = [
@@ -89,6 +104,17 @@ const ROOMS: Array[Dictionary] = [
 		"rim_tint": Vector3(0.2, 0.32, 0.5),
 		"glow_a": Vector4(-8.6, 2.9, 6.4, 5.0),
 		"glow_a_tint": Vector3(1.6, 0.86, 0.36),
+	},
+	{
+		"pool": Vector3(-0.4, 0.0, 12.0),
+		"pool_floor": 0.27,
+		"moon_tint": Vector3(0.07, 0.11, 0.14),
+		"lamp_tint": Vector3(1.0, 0.72, 0.44),
+		"env_high": Vector3(0.12, 0.16, 0.17),
+		"env_low": Vector3(0.06, 0.045, 0.035),
+		"rim_tint": Vector3(0.2, 0.3, 0.34),
+		"glow_a": Vector4(-7.4, 1.3, 5.6, 5.6),
+		"glow_a_tint": Vector3(1.9, 0.72, 0.2),
 	},
 ]
 ## Even light of a picture: the shop, the shelf, the house at the end.

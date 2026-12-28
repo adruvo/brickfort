@@ -22,6 +22,8 @@ var hard: bool = false
 ## CardCatalog.Gift and how much of it.
 var gift: int = CardCatalog.Gift.NONE
 var many: int = 0
+## A bug from after the ending that takes a part of the crowd (LateCatalog), -1 for none.
+var late: int = -1
 ## The hole the player shut for this wave (CardCatalog.Card.TWO_DOORS), -1 for none. Set it with
 ## shut_hole().
 var shut: int = -1
@@ -68,6 +70,7 @@ func may_split() -> bool:
 				CardCatalog.Card.QUEUE,
 				CardCatalog.Card.LOCKSMITH,
 				CardCatalog.Card.WEAVER,
+				CardCatalog.Card.SEXTON,
 			]
 			. has(card)
 		)
@@ -88,6 +91,10 @@ func _made(base: Array, full: bool) -> Array:
 	var others: Array = base if row == 0 else WaveTable.row(row, room, full)
 	var share: float = budget * CardCatalog.CROWD[card] / maxf(WaveTable.weight(others), 1.0)
 	others = WaveTable.scaled(others, share)
+	if late >= 0:
+		var part: float = budget * CardCatalog.CROWD[card] * LateCatalog.SHARE
+		others = WaveTable.scaled(others, 1.0 - LateCatalog.SHARE)
+		others += [_line(late, part, 12.0, 2.5, door)]
 	var rows: Array = others
 	match card:
 		CardCatalog.Card.PARADE:
@@ -123,6 +130,10 @@ func _made(base: Array, full: bool) -> Array:
 			rows += [[twin, 1, 1.0, 2.0, 0], [twin, 1, 1.0, 2.0, 1]]
 		CardCatalog.Card.LAMP_MOTH:
 			rows += [[EnemyCatalog.Kind.LAMP_MOTH, 1, 1.0, 1.0, door]]
+		CardCatalog.Card.MANTIS:
+			rows += [[EnemyCatalog.Kind.MANTIS, 1, 1.0, 3.0, door]]
+		CardCatalog.Card.SEXTON:
+			rows = _through(others, door) + [[EnemyCatalog.Kind.SEXTON, 1, 1.0, 9.0, door]]
 	return rows
 
 

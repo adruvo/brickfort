@@ -50,6 +50,13 @@ enum Kind {
 	ROLL,  ## a b = from, c d = to: a whipped marble rolled on by one cell
 	POT,  ## b c = a fired pot that burst, d = how far the shards fly
 	HURRY,  ## the bugs that are left lose their patience
+	SNAP,  ## b c = a click beetle that jumps over the wall
+	BLAST,  ## b c = the bombardier, d = radius in which toys are blinded
+	EATEN,  ## a = enemy kind, b c = who the mantis ate
+	RISEN,  ## a = enemy kind, b c = who the sexton raised
+	SPLIT,  ## b c = the bed bug that is two now
+	CREAK,  ## b c = the longhorn, everybody runs
+	DUG,  ## b c = where the mole cricket went under the ground
 }
 
 const STRIDE: int = 5

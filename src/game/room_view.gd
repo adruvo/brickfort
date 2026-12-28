@@ -63,6 +63,7 @@ var camera: Camera3D = Camera3D.new()
 var moments: RoomMoments = RoomMoments.new(fx)
 ## The brick in the hand, the marks of the woodworm and what moves in the quiet rooms.
 var moving: MoveLayer = MoveLayer.new()
+var late: LateLayer = LateLayer.new()
 
 var _sim: TdSim
 ## False until the first bind, so the markers of a loaded run do not pop in.
@@ -114,6 +115,7 @@ func _ready() -> void:
 		tags,
 		fx,
 		moving,
+		late,
 	]:
 		add_child(layer)
 	trophy.mesh = WagonLayer.trophy_mesh()
@@ -357,6 +359,7 @@ func play_event(events: TdEvents, index: int) -> void:
 			moments.boss_arrives(RoomSpace.world(x, y, 0.08))
 		_:
 			LoadShots.ground(self, events.kind_at(index), int(a), Vector2(x, y), d)
+			LateLayer.show_event(fx, events.kind_at(index), Vector2(x, y), d, full)
 
 
 ## A pop is the reward of a hit: the crowd calms the hits around it but not the pop itself, and
@@ -391,12 +394,14 @@ func frame(alpha: float, delta: float) -> void:
 	trophy.position = box + Vector3(0.0, 0.5, 0.0)
 	if not Juice.reduced_motion:
 		trophy.rotation.y += delta * 1.2
+	enemies.grid = _sim.grid
 	enemies.update(_sim.enemies, alpha, delta)
 	cards.update(_sim, enemies, delta)
 	if cards.shade(_sim, _map, delta):
 		GameMaterials.show_map(room, _map)
 	luggage.update(_sim.enemies, enemies, delta)
 	moving.update(delta)
+	late.update(_sim.enemies, delta)
 	hand.update(_sim.enemies, enemies, delta)
 	tags.update(delta)
 	fx.update(_sim.combat, alpha, delta)

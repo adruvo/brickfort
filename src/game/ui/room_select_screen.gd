@@ -88,7 +88,8 @@ func _ready() -> void:
 	_card_box.add_theme_constant_override("h_separation", 14)
 	_card_box.add_theme_constant_override("v_separation", 14)
 	column.add_child(_card_box)
-	for id: int in RoomCatalog.COUNT:
+	# Nobody speaks of the cellar before the ending.
+	for id: int in RoomCatalog.COUNT if LateBook.is_home(Save.data) else RoomCatalog.HOUSE:
 		var room_card: RoomCard = RoomCard.create(id, _is_open(id))
 		room_card.pressed.connect(_on_card.bind(id))
 		_card_box.add_child(room_card)

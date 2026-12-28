@@ -1,5 +1,5 @@
 class_name PlaytestHour
-extends PlaytestGrey
+extends PlaytestSecond
 ## One hour of play in one sitting, room after room with the bot, every wave drawn: does the game
 ## keep more and more, and how long is the way to the menu? (tools\autoplay.cmd 1280x800 hour)
 ## The waves run eight times as fast, so the hour takes about seven minutes.

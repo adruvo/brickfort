@@ -4,7 +4,7 @@ extends RefCounted
 ## lost run that got far half a one, so nobody is stuck. The keys open the doors for good.
 
 ## Keys for the door of every room, and for the short night.
-const DOORS: PackedInt32Array = [0, 1, 3, 5, 8]
+const DOORS: PackedInt32Array = [0, 1, 3, 5, 8, 10]
 const NIGHT_KEYS: int = 4
 ## A lost run past this many waves is worth half a key.
 const HALF_FROM: int = 8
@@ -49,6 +49,8 @@ static func was_open(data: Dictionary, thing: String) -> bool:
 static func door_open(data: Dictionary, room: int) -> bool:
 	if MetaProgress.room_wins(data, room) > 0:
 		return true
+	if room == RoomCatalog.Room.CELLAR and not LateBook.is_home(data):
+		return false
 	return keys(data) >= DOORS[room] or was_open(data, "room:%s" % RoomCatalog.IDS[room])
 
 
@@ -70,9 +72,9 @@ static func short_night_open(data: Dictionary, full_game: bool) -> bool:
 	return full_game and (keys(data) >= NIGHT_KEYS and seen)
 
 
-## The next door that is still shut, -1 when all are open.
+## The next door that is still shut, -1 when all are open. The cellar is spoken of after the ending.
 static func next_door(data: Dictionary, full_game: bool) -> int:
-	for room: int in RoomCatalog.COUNT:
+	for room: int in RoomCatalog.COUNT if LateBook.is_home(data) else RoomCatalog.HOUSE:
 		if RoomCatalog.needs_full_game(room) and not full_game:
 			continue
 		if not door_open(data, room):
@@ -152,7 +154,7 @@ static func box_ahead(data: Dictionary, full_game: bool) -> int:
 	if not full_game:
 		return -1
 	var solved: Array = MetaProgress.puzzles_solved(data)
-	for room: int in range(RoomCatalog.COUNT - 1, 0, -1):
+	for room: int in range(RoomCatalog.HOUSE - 1, 0, -1):
 		if door_open(data, room):
 			var fresh: bool = MetaProgress.room_wins(data, room) == 0
 			return (

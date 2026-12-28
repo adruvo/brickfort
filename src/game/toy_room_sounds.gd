@@ -41,6 +41,7 @@ static func all() -> Dictionary[StringName, AudioStreamWAV]:
 	_luggage(result)
 	CardSounds.add(result)
 	MazeSounds.add(result)
+	LateSounds.add(result)
 	PairSounds.add(result)
 	return result
 

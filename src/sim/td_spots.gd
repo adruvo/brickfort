@@ -14,6 +14,7 @@ const COLORS: Dictionary[int, int] = {
 
 static func refresh(combat: TdCombat, grid: TdGrid, enemies: TdEnemies, tower: TdTower) -> void:
 	var rules: RunRules = combat.rules
+	tower.wet = TdMoves.is_wet(grid, tower.cell) and not TideCatalog.SWIMMERS.has(tower.toy)
 	tower.damage_mult = rules.of(Rule.Kind.DAMAGE)
 	if tower.boosted:
 		tower.damage_mult *= ToyCatalog.BOOST_DAMAGE

@@ -41,7 +41,7 @@ func _veteran_save() -> void:
 		"brick", "toy", "start", "belt", "pipe", "middle", "wagon", "upgrade", "door", "maze"
 	]:
 		MetaProgress.mark_hint(Save.data, hint)
-	var rungs: Array[int] = [7, 5, 4, 3, 1]
+	var rungs: Array[int] = [7, 5, 4, 3, 1, 0]
 	for room: int in RoomCatalog.COUNT:
 		var id: String = RoomCatalog.IDS[room]
 		Save.data["rooms"][id] = {

@@ -58,6 +58,9 @@ var has_belts: bool = false
 ## through a pipe is as long as a step to the next cell.
 var pipe: PackedInt32Array = PackedInt32Array()
 var has_pipe: bool = false
+## 1 for the cells under water in the cellar (TideCatalog).
+var water: PackedByteArray = PackedByteArray()
+var has_water: bool = false
 ## The two ends of the tunnel (cell indices), NO_TUNNEL without one.
 var tunnel: Vector2i = NO_TUNNEL
 ## The floor cell a clay pot closes for a while (TdPots), -1 without one.
@@ -71,6 +74,7 @@ func _init(room: int = RoomCatalog.Room.BEDROOM) -> void:
 	goal = RoomCatalog.goal(room)
 	entries = RoomCatalog.entries(room)
 	belt.resize(SIZE)
+	water.resize(SIZE)
 	brick.resize(SIZE)
 	piece.resize(SIZE)
 	stud.resize(SIZE)
@@ -346,10 +350,10 @@ func shortest_path(field: PackedInt32Array = dist) -> int:
 	return best
 
 
-## What the walk costs from an entry, in steps of open floor: a step against a belt counts
-## double, a step with it about half. Without belts this is the path length.
+## What the walk costs from an entry, in steps of open floor: a step through water or against a
+## belt counts double, a step with it about half. Without both this is the path length.
 func walk_cost(entry: int, field: PackedInt32Array = dist) -> int:
-	if not has_belts:
+	if not has_belts and not has_water:
 		return path_length(entry, field)
 	var at: int = index_of(entries[entry])
 	if field[at] < 0:
@@ -358,8 +362,9 @@ func walk_cost(entry: int, field: PackedInt32Array = dist) -> int:
 	var next: int = next_cell(at, field)
 	while next >= 0:
 		var way: Vector2i = cell_of(next) - cell_of(at)
-		total += 0.5 / belt_factor(at, float(way.x), float(way.y))
-		total += 0.5 / belt_factor(next, float(way.x), float(way.y))
+		for cell: int in [at, next]:
+			var pace: float = belt_factor(cell, float(way.x), float(way.y))
+			total += 0.5 / (pace * (TideCatalog.WADE if water[cell] != 0 else 1.0))
 		at = next
 		next = next_cell(at, field)
 	return roundi(total)

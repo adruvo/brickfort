@@ -18,10 +18,12 @@ enum Card {
 	WEAVER,
 	TWINS,
 	LAMP_MOTH,
+	MANTIS,
+	SEXTON,
 }
 enum Gift { NONE, COINS, BRICKS, LIVES }
 
-const COUNT: int = 13
+const COUNT: int = 15
 const IDS: PackedStringArray = [
 	"crowd",
 	"parade",
@@ -36,6 +38,8 @@ const IDS: PackedStringArray = [
 	"weaver",
 	"twins",
 	"lamp_moth",
+	"mantis",
+	"sexton",
 ]
 const GIFT_IDS: PackedStringArray = ["none", "coins", "bricks", "lives"]
 const SPECIALS: Array[int] = [
@@ -49,6 +53,8 @@ const SPECIALS: Array[int] = [
 	Card.LIGHTS_OUT,
 ]
 const GUESTS: Array[int] = [Card.LOCKSMITH, Card.WEAVER, Card.TWINS, Card.LAMP_MOTH]
+## The guests that come only after the ending (LateCatalog).
+const LATE_GUESTS: Array[int] = [Card.MANTIS, Card.SEXTON]
 ## The bug a card is about, -1 for the ones that are about how the others come.
 const STAR: PackedInt32Array = [
 	-1,
@@ -64,16 +70,18 @@ const STAR: PackedInt32Array = [
 	EnemyCatalog.Kind.WEAVER,
 	EnemyCatalog.Kind.TWIN,
 	EnemyCatalog.Kind.LAMP_MOTH,
+	EnemyCatalog.Kind.MANTIS,
+	EnemyCatalog.Kind.SEXTON,
 ]
 
 # The numbers of the rules, tuned with tools\balance.cmd cards.
 ## Health of the bugs that come with a card.
 const HEALTH: PackedFloat32Array = [
-	1.15, 1.85, 1.15, 1.6, 1.0, 1.9, 1.25, 0.95, 0.92, 1.2, 0.75, 1.5, 1.0
+	1.15, 1.85, 1.15, 1.6, 1.0, 1.9, 1.25, 0.95, 0.92, 1.2, 0.75, 1.5, 1.0, 1.0, 1.0
 ]
 ## Share of the budget of a wave that is spent on the crowd beside the bugs a card is about.
 const CROWD: PackedFloat32Array = [
-	1.0, 0.0, 0.9, 0.0, 0.9, 0.0, 1.0, 0.9, 0.75, 0.65, 0.65, 0.65, 0.65
+	1.0, 0.0, 0.9, 0.0, 0.9, 0.0, 1.0, 0.9, 0.75, 0.65, 0.65, 0.65, 0.65, 0.8, 0.75
 ]
 ## The hard card of a choice: this much more health and this many times the gift.
 const HARD: Array = [[Rule.Kind.BUG_HP, 2.0]]
@@ -89,6 +97,8 @@ const GIFTS: PackedInt32Array = [
 	Gift.LIVES,
 	Gift.BRICKS,
 	Gift.COINS,
+	Gift.NONE,
+	Gift.NONE,
 	Gift.NONE,
 	Gift.NONE,
 	Gift.NONE,
@@ -110,7 +120,7 @@ static func rules(card: int) -> Array:
 
 
 static func is_guest(card: int) -> bool:
-	return GUESTS.has(card)
+	return GUESTS.has(card) or LATE_GUESTS.has(card)
 
 
 ## How much of its gift a card gives in this wave.

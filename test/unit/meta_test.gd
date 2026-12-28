@@ -148,11 +148,11 @@ func test_rooms_and_ladder_steps_open_by_playing_and_by_the_full_game() -> void:
 
 func test_rooms_won_counts_rooms_not_runs_and_only_rooms_of_the_version() -> void:
 	var data: Dictionary = SaveMigrations.defaults()
-	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(0, RoomCatalog.COUNT))
+	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(0, RoomCatalog.HOUSE))
 	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.BEDROOM, 0)
 	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.BEDROOM, 1)
 	MetaProgress.record_run(data, 20, true, 5, 10, RoomCatalog.Room.KITCHEN, 0)
-	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(2, RoomCatalog.COUNT))
+	assert_that(MetaProgress.rooms_won(data, true)).is_equal(Vector2i(2, RoomCatalog.HOUSE))
 	# The free version has the bedroom only.
 	assert_that(MetaProgress.rooms_won(data, false)).is_equal(Vector2i(1, 1))
 
@@ -162,7 +162,7 @@ func test_last_choice_is_remembered_and_repaired() -> void:
 	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i.ZERO)
 	MetaProgress.set_last_choice(data, RoomCatalog.Room.KITCHEN, 3)
 	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(1, 3))
-	data["last"] = {"room": "cellar", "rung": 99}
+	data["last"] = {"room": "balcony", "rung": 99}
 	assert_object(MetaProgress.last_choice(data)).is_equal(Vector2i(0, LadderCatalog.MAX))
 
 

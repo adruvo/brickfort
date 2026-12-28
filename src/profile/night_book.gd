@@ -5,7 +5,7 @@ extends RefCounted
 
 
 static func is_open(data: Dictionary, full_game: bool) -> bool:
-	return full_game and MetaProgress.room_wins(data, RoomCatalog.Room.GARDEN) > 0
+	return full_game and LateBook.is_home(data)
 
 
 ## Nights held from the first room to the last.

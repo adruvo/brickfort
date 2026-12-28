@@ -26,11 +26,11 @@ static func evening(data: Dictionary, full_game: bool, translate: Callable) -> S
 static func month(data: Dictionary, full_game: bool, translate: Callable) -> String:
 	if not full_game:
 		return ""
-	var values: Dictionary = {"have": MetaProgress.golden_rooms(data), "need": RoomCatalog.COUNT}
+	var values: Dictionary = {"have": MetaProgress.golden_rooms(data), "need": RoomCatalog.HOUSE}
 	if not MetaProgress.house_is_golden(data):
 		return str(translate.call("GOAL_HOUSE")).format(values)
 	var top: int = 0
-	for room: int in RoomCatalog.COUNT:
+	for room: int in RoomCatalog.HOUSE:
 		top += int(MetaProgress.room_rung(data, room) >= LadderCatalog.MAX)
 	values["have"] = top
-	return str(translate.call("GOAL_TOP" if top < RoomCatalog.COUNT else "GOAL_ALL")).format(values)
+	return str(translate.call("GOAL_TOP" if top < RoomCatalog.HOUSE else "GOAL_ALL")).format(values)

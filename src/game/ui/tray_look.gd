@@ -29,6 +29,8 @@ static func of(room: int) -> TrayLook:
 			look._paint("261d17", "15100d", "6e5a38", "4c3d30", "1b1410", 1.0)
 		RoomCatalog.Room.GARDEN:
 			look._paint("1e231b", "11140f", "555a48", "3d4637", "161a13", 0.8)
+		RoomCatalog.Room.CELLAR:
+			look._paint("231c1a", "141010", "5a4a40", "443631", "191413", 0.7)
 		_:
 			look._paint("1d1c20", "121216", "4a4640", "3b3b44", "16161a", 0.5)
 	return look

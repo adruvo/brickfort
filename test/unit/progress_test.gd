@@ -80,7 +80,7 @@ func test_every_achievement_has_a_source_texts_and_a_reachable_goal() -> void:
 	assert_int(seen.size()).is_equal(AchievementCatalog.ITEMS.size())
 	assert_int(AchievementCatalog.goal("shelf_all")).is_equal(MetaCatalog.ids().size())
 	assert_int(AchievementCatalog.goal("puzzle_40")).is_equal(PuzzleCatalog.count())
-	assert_int(AchievementCatalog.goal("golden_all")).is_equal(RoomCatalog.COUNT)
+	assert_int(AchievementCatalog.goal("golden_all")).is_equal(RoomCatalog.HOUSE)
 	assert_int(AchievementCatalog.progress(empty, "nothing")).is_equal(0)
 	# The endless run in every room counts the room that got the least far.
 	MetaProgress.record_endless(empty, BEDROOM, 25, 3000, "x")

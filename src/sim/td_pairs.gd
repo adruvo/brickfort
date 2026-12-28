@@ -94,6 +94,14 @@ func soak(enemies: TdEnemies, slot: int) -> void:
 	_wet_born[slot] = enemies.born_tick[slot]
 
 
+## Everybody who walks through the water of the cellar gets wet.
+func soak_walkers(enemies: TdEnemies, grid: TdGrid) -> void:
+	for slot: int in enemies.count:
+		var cell: Vector2i = Vector2i(floori(enemies.x[slot]), floori(enemies.y[slot]))
+		if enemies.air[slot] == 0 and TdGrid.in_bounds(cell) and TdMoves.is_wet(grid, cell):
+			soak(enemies, slot)
+
+
 func is_soaked(enemies: TdEnemies, slot: int) -> bool:
 	return (
 		slot < _wet.size()
@@ -230,7 +238,7 @@ func heat(combat: TdCombat, enemies: TdEnemies, tower: TdTower, seconds: float) 
 ## A marble landed here. Returns true when a top whipped it on.
 func whip(combat: TdCombat, enemies: TdEnemies, at: Vector2, amount: float, row: int) -> bool:
 	for tower: TdTower in combat.towers:
-		if tower.toy != ToyCatalog.Toy.TOP or tower.stunned > 0 or tower.resting:
+		if tower.toy != ToyCatalog.Toy.TOP or tower.stunned > 0 or tower.is_out():
 			continue
 		if _whip_at.get(tower.row, 0) > enemies.tick:
 			continue
@@ -282,7 +290,7 @@ func _snap(combat: TdCombat, enemies: TdEnemies, slot: int, throw_number: int) -
 	var at: Vector2 = Vector2(enemies.x[slot], enemies.y[slot])
 	for index: int in combat.towers.size():
 		var frog: TdTower = combat.towers[index]
-		if frog.toy != ToyCatalog.Toy.FROG or frog.stunned > 0 or frog.resting:
+		if frog.toy != ToyCatalog.Toy.FROG or frog.stunned > 0 or frog.is_out():
 			continue
 		if frog.center().distance_to(at) > combat.reach_of(frog):
 			continue

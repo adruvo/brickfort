@@ -1,6 +1,6 @@
 class_name RoomScore
 extends RefCounted
-## The music of the five rooms, see MusicBook. Every room has the same seven layers:
+## The music of the six rooms, see MusicBook. Every room has the same seven layers:
 ##   bed     the air of the room, nearly always there
 ##   tune    what the old music box became in this room, twice as long as the bed
 ##   answer  a few tones from far away, with a length of its own
@@ -29,7 +29,7 @@ const LOUD: Dictionary[StringName, float] = {
 
 
 static func themes() -> Array[MusicTheme]:
-	return [bedroom(), kitchen(), bathroom(), attic(), garden()]
+	return [bedroom(), kitchen(), bathroom(), attic(), garden(), CellarScore.cellar()]
 
 
 static func _theme(

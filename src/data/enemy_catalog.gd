@@ -35,9 +35,22 @@ enum Kind {
 	TWIN,
 	LAMP_MOTH,
 	WOODWORM,
+	SLUG,
+	CLICK_BEETLE,
+	BOMBARDIER,
+	SHIELDBUG,
+	STRIDER,
+	MANTIS,
+	SEXTON,
+	BEDBUG,
+	BLOWFLY,
+	ISOPOD,
+	LONGHORN,
+	MOLE_CRICKET,
+	DIVER,
 }
 
-const COUNT: int = 31
+const COUNT: int = 44
 const IDS: PackedStringArray = [
 	"ant",
 	"spider",
@@ -70,6 +83,19 @@ const IDS: PackedStringArray = [
 	"twin",
 	"lamp_moth",
 	"woodworm",
+	"slug",
+	"click_beetle",
+	"bombardier",
+	"shieldbug",
+	"strider",
+	"mantis",
+	"sexton",
+	"bedbug",
+	"blowfly",
+	"isopod",
+	"longhorn",
+	"mole_cricket",
+	"diver",
 ]
 const HP: PackedFloat32Array = [
 	18.0,
@@ -102,7 +128,20 @@ const HP: PackedFloat32Array = [
 	420.0,
 	210.0,
 	300.0,
-	200.0
+	200.0,
+	90.0,
+	62.0,
+	75.0,
+	110.0,
+	40.0,
+	420.0,
+	360.0,
+	1650.0,
+	800.0,
+	1350.0,
+	1750.0,
+	1450.0,
+	1500.0
 ]
 const SPEED: PackedFloat32Array = [
 	1.1,
@@ -135,7 +174,20 @@ const SPEED: PackedFloat32Array = [
 	0.4,
 	0.7,
 	1.4,
-	0.85
+	0.85,
+	0.65,
+	1.0,
+	0.85,
+	0.7,
+	0.8,
+	0.8,
+	0.6,
+	0.45,
+	0.5,
+	0.42,
+	0.42,
+	0.45,
+	0.45
 ]
 const BOUNTY: PackedInt32Array = [
 	2,
@@ -168,7 +220,20 @@ const BOUNTY: PackedInt32Array = [
 	60,
 	30,
 	60,
-	14
+	14,
+	7,
+	6,
+	8,
+	8,
+	5,
+	60,
+	60,
+	150,
+	150,
+	150,
+	150,
+	150,
+	150
 ]
 const ARMOR: PackedFloat32Array = [
 	0.0,
@@ -201,11 +266,67 @@ const ARMOR: PackedFloat32Array = [
 	0.0,
 	1.0,
 	0.0,
-	0.0
+	0.0,
+	0.0,
+	1.0,
+	2.0,
+	4.0,
+	0.0,
+	0.0,
+	2.0,
+	2.0,
+	0.0,
+	3.0,
+	4.0,
+	3.0,
+	3.0
 ]
 ## Toys stolen from the toy box when this enemy reaches it.
 const LIVES: PackedInt32Array = [
-	1, 1, 2, 2, 1, 8, 1, 1, 1, 2, 8, 1, 2, 8, 1, 1, 1, 8, 1, 2, 1, 8, 1, 1, 1, 2, 4, 4, 2, 4, 2
+	1,
+	1,
+	2,
+	2,
+	1,
+	8,
+	1,
+	1,
+	1,
+	2,
+	8,
+	1,
+	2,
+	8,
+	1,
+	1,
+	1,
+	8,
+	1,
+	2,
+	1,
+	8,
+	1,
+	1,
+	1,
+	2,
+	4,
+	4,
+	2,
+	4,
+	2,
+	2,
+	1,
+	2,
+	2,
+	1,
+	4,
+	4,
+	8,
+	8,
+	8,
+	8,
+	8,
+	8
 ]
 const FLYING: Array[bool] = [
 	false,
@@ -238,6 +359,19 @@ const FLYING: Array[bool] = [
 	false,
 	false,
 	true,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	true,
+	false,
+	false,
+	false,
 	false
 ]
 ## The daddy long-legs and the weaver step over every brick and walk straight to the toy box. They
@@ -279,13 +413,69 @@ const WIDE: Array[bool] = [
 	false,
 	false,
 	false,
+	false,
+	true,
+	false,
+	false,
+	true,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
+	false,
 	false
 ]
 ## Cells a wide bug keeps behind the one in front of it.
 const WIDE_GAP: float = 0.5
 ## Hits the shell swallows before the snail can be hurt, however strong they are.
 const SHELL: PackedInt32Array = [
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	8,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0
 ]
 ## Dust bunnies fall apart into this many dustlings.
 const SPLIT_COUNT: int = 2
@@ -337,9 +527,21 @@ const WAGON_PUSH: float = 3.0
 const GNAW_SECONDS: float = 7.0
 const GNAW_WORTH: int = 8
 const _BOSSES: Array[int] = [
-	Kind.QUEEN, Kind.ROACH_KING, Kind.CENTIPEDE, Kind.STAG, Kind.DUNG_BEETLE
+	Kind.QUEEN,
+	Kind.ROACH_KING,
+	Kind.CENTIPEDE,
+	Kind.STAG,
+	Kind.DUNG_BEETLE,
+	Kind.BEDBUG,
+	Kind.BLOWFLY,
+	Kind.ISOPOD,
+	Kind.LONGHORN,
+	Kind.MOLE_CRICKET,
+	Kind.DIVER,
 ]
-const _GUESTS: Array[int] = [Kind.LOCKSMITH, Kind.WEAVER, Kind.TWIN, Kind.LAMP_MOTH]
+const _GUESTS: Array[int] = [
+	Kind.LOCKSMITH, Kind.WEAVER, Kind.TWIN, Kind.LAMP_MOTH, Kind.MANTIS, Kind.SEXTON
+]
 ## The other bugs a card is about.
 const _ACTORS: Array[int] = [Kind.DRUMMER, Kind.THIEF, Kind.MOTH, Kind.MOLE]
 # How much armor, a hit on the shell and pace count in threat().
@@ -357,6 +559,11 @@ const _HARDER: Dictionary[int, float] = {
 	Kind.FIREFLY: 2.0,
 	Kind.LONGLEGS: 1.8,
 	Kind.CATERPILLAR: 1.4,
+	Kind.SLUG: 1.5,
+	Kind.CLICK_BEETLE: 1.5,
+	Kind.BOMBARDIER: 1.4,
+	Kind.SHIELDBUG: 1.7,
+	Kind.STRIDER: 1.7,
 }
 
 

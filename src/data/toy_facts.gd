@@ -208,4 +208,30 @@ const ANSWERS: Dictionary[int, Array] = {
 	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.FROG, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS],
 	EnemyCatalog.Kind.WOODWORM:
 	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.JACK, ToyCatalog.Toy.TOP, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.SLUG:
+	[ToyCatalog.Toy.WATER, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS, ToyCatalog.Toy.ROBOT],
+	EnemyCatalog.Kind.CLICK_BEETLE:
+	[ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.PLANE, ToyCatalog.Toy.WATER, ToyCatalog.Toy.LENS],
+	EnemyCatalog.Kind.BOMBARDIER:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS],
+	EnemyCatalog.Kind.SHIELDBUG:
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS, ToyCatalog.Toy.TRAIN, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.STRIDER:
+	[ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.TOP, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.MANTIS:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS, ToyCatalog.Toy.PAINT],
+	EnemyCatalog.Kind.SEXTON:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.CLAY, ToyCatalog.Toy.LENS],
+	EnemyCatalog.Kind.BEDBUG:
+	[ToyCatalog.Toy.MARBLE, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.TRAIN],
+	EnemyCatalog.Kind.BLOWFLY:
+	[ToyCatalog.Toy.PLANE, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.LENS, ToyCatalog.Toy.ROBOT],
+	EnemyCatalog.Kind.ISOPOD:
+	[ToyCatalog.Toy.CLAY, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS],
+	EnemyCatalog.Kind.LONGHORN:
+	[ToyCatalog.Toy.PAINT, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS, ToyCatalog.Toy.MARBLE],
+	EnemyCatalog.Kind.MOLE_CRICKET:
+	[ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.PAINT, ToyCatalog.Toy.TRAIN, ToyCatalog.Toy.PLANE],
+	EnemyCatalog.Kind.DIVER:
+	[ToyCatalog.Toy.PAINT, ToyCatalog.Toy.ROBOT, ToyCatalog.Toy.LENS, ToyCatalog.Toy.PLANE],
 }

@@ -4,7 +4,6 @@ extends PlaytestRoad
 ## --headless): the screenshots come from the rendered viewport.
 ##
 ##   tools\autoplay.cmd [WxH] [smoke|play|demo|looks|first|late]
-## Every scenario with "-sk" at the end walks in Slovak, with "-still" in reduced motion.
 ## smoke: menu, settings, the first bricks and toys, one wave, pause, back to the menu.
 ## play:  smoke, then resume from the save, lose a run, spend stars on the shelf, win a run with
 ##        the bot at 8x speed, then the other rooms, every mode, the boxes and the achievements.
@@ -22,8 +21,7 @@ extends PlaytestRoad
 ## maze:  the maze that moves: lifts, the woodworm and the rooms (PlaytestMaze).
 ## looks: every toy variant side by side and the kitchen, for a quick look at the art.
 ## moments: frame sequences of an upgrade, a boss arriving and falling, the paper scraps.
-## kit, together, together_POT, filmtogether, reeltogether: PlaytestTogether. grey, hour: Playtest*.
-## Exit code 0 means every step saw what it expected.
+## kit, together, together_POT, filmtogether, reeltogether, grey, hour, second.
 
 const SETTINGS_PATH: String = "user://autoplay_settings.cfg"
 const SAVE_PATH: String = "user://autoplay_save.json"
@@ -31,7 +29,7 @@ const WIN_SEED: int = 1007
 const WIN_BOT_SEED: int = 84
 const ROOM_BOT_SEED: int = 79
 
-## Scenario name from --autoplay=NAME, with "-sk" at the end the same in Slovak.
+## From --autoplay=NAME, with "-sk" at the end the same in Slovak, with "-still" in reduced motion.
 var argument: String = "smoke"
 
 
@@ -119,6 +117,8 @@ func _ready() -> void:
 		await _grey()
 	elif argument == "hour":
 		await _hour()
+	elif argument.begins_with("second"):
+		await _second(argument.trim_prefix("second"))
 	elif argument == "road":
 		await _road()
 	elif argument == "story":
@@ -394,7 +394,7 @@ func _room_select() -> void:
 	await _click(_center(rooms.easier_button()))
 	await _key(KEY_ESCAPE)
 	await _wait(0.4)
-	for room: int in range(RoomCatalog.Room.KITCHEN, RoomCatalog.COUNT):
+	for room: int in range(RoomCatalog.Room.KITCHEN, RoomCatalog.HOUSE):
 		await _room_run(room)
 		if _failed:
 			return
@@ -436,7 +436,7 @@ func _room_run(room: int) -> void:
 	# Won or lost, the walk goes on through the next door.
 	var opened: Array = Save.data["opened"]
 	opened.append("endless")
-	if room + 1 < RoomCatalog.COUNT:
+	if room + 1 < RoomCatalog.HOUSE:
 		opened.append("room:%s" % RoomCatalog.IDS[room + 1])
 	await _click(_center(game.results().menu_button()))
 	await _wait(1.5)

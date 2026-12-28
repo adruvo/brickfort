@@ -15,6 +15,8 @@ const NAP_TICKS: int = 12
 const TICKS_IDLE: int = 30
 ## Cells a toy sees in the dark.
 const DARK_REACH: float = 2.0
+## How often the bugs in the water of the cellar are made wet.
+const SOAK_TICKS: int = 15
 const STRIDE: int = 13
 const F_X: int = 0
 const F_Y: int = 1
@@ -142,7 +144,7 @@ func refresh() -> void:
 	for tower: TdTower in towers:
 		TdSpots.refresh(self, _grid, _enemies, tower)
 	for drum: TdTower in towers:
-		if drum.toy != ToyCatalog.Toy.DRUM or drum.resting:
+		if drum.toy != ToyCatalog.Toy.DRUM or drum.is_out():
 			continue
 		var reach: float = reach_of(drum)
 		var share: float = ToyCatalog.special(drum.toy, drum.variant())
@@ -243,9 +245,11 @@ func clear_shots() -> void:
 func step() -> void:
 	wave_ticks += 1
 	_take_stomps()
+	if _grid.has_water and wave_ticks % SOAK_TICKS == 0:
+		pairs.soak_walkers(_enemies, _grid)
 	for index: int in towers.size():
 		var tower: TdTower = towers[index]
-		if tower.stunned > 0 or tower.resting:
+		if tower.stunned > 0 or tower.is_out():
 			tower.stunned = maxi(tower.stunned - 1, 0)
 			continue
 		tower.cooldown -= 1
@@ -272,16 +276,16 @@ func step() -> void:
 	stats.source = -1
 
 
-## The roach king stamped: toys nearby fall over.
+## The roach king stamped or a bombardier fired: toys nearby are out for a while.
 func _take_stomps() -> void:
 	var data: PackedFloat32Array = _enemies.stomps
 	if data.is_empty():
 		return
-	for at: int in range(0, data.size(), 2):
+	for at: int in range(0, data.size(), 4):
 		var from: Vector2 = Vector2(data[at], data[at + 1])
 		for tower: TdTower in towers:
-			if tower.center().distance_to(from) <= EnemyCatalog.STOMP_RADIUS:
-				tower.stunned = int(EnemyCatalog.STOMP_STUN_SECONDS / DT)
+			if tower.center().distance_to(from) <= data[at + 2]:
+				tower.stunned = maxi(tower.stunned, int(data[at + 3] / DT))
 	_enemies.stomps.clear()
 
 

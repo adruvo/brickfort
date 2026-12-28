@@ -16,7 +16,7 @@ func before_test() -> void:
 
 func test_room_lookups() -> void:
 	assert_int(RoomCatalog.room_of("kitchen")).is_equal(KITCHEN)
-	assert_int(RoomCatalog.room_of("cellar")).is_equal(-1)
+	assert_int(RoomCatalog.room_of("balcony")).is_equal(-1)
 	assert_bool(RoomCatalog.is_valid(RoomCatalog.COUNT)).is_false()
 	assert_bool(RoomCatalog.needs_full_game(RoomCatalog.Room.BEDROOM)).is_false()
 	assert_bool(RoomCatalog.needs_full_game(KITCHEN)).is_true()

@@ -47,6 +47,9 @@ static func stage(plan: WavePlan, wave: int) -> int:
 		return 0
 	if plan is NightPlan:
 		return int(wave > MoveCatalog.NIGHT_AFTER)
+	if plan.room == RoomCatalog.Room.CELLAR:
+		# The water is the room: it comes from the first time on, only not so far.
+		return MoveCatalog.stage(plan.room, wave, plan.endless)
 	if plan.evening.eases():
 		# Late and only once for somebody who still learns the room.
 		return int(MoveCatalog.stage(plan.room, wave, false) > 1)
@@ -94,6 +97,9 @@ static func lay(on: TdGrid, plan: WavePlan, run_seed: int, wave: int) -> void:
 	var at: int = stage(plan, wave)
 	var ball: Array[Vector2i] = MoveCatalog.ball(plan.room, run_seed, at)
 	on.set_room(MoveCatalog.entries(plan.room, run_seed, at), ball)
+	if plan.room == RoomCatalog.Room.CELLAR:
+		var rows: int = TideCatalog.depth(run_seed, at, plan.evening.eases())
+		_flood(on, TideCatalog.cells(run_seed, rows))
 	var ends: Array[Vector2i] = MoveCatalog.pipe(plan.room, run_seed, at, plan.drains)
 	if ends.size() == 2 and on.pipe[TdGrid.index_of(ends[0])] != TdGrid.index_of(ends[1]):
 		on.set_pipe(ends)
@@ -113,6 +119,7 @@ static func move(sim: TdSim) -> bool:
 	for id: int in _after(sim.grid, sim.plan, sim.run_seed, sim.wave).falls:
 		LooseBrick.take(sim, id, TdSim.Gone.PUSHED)
 	lay(sim.grid, sim.plan, sim.run_seed, sim.wave)
+	sim.combat.refresh()
 	sim.events.push(TdEvents.Kind.FLOOR_MOVED, float(stage(sim.plan, sim.wave)))
 	return true
 
@@ -175,3 +182,15 @@ func _way_out() -> int:
 					if TdGrid.in_bounds(near) and grid.dist[TdGrid.index_of(near)] >= 0:
 						beside = id
 	return best if best > 0 else beside
+
+
+## Does the water of the cellar stand on this cell?
+static func is_wet(grid: TdGrid, cell: Vector2i) -> bool:
+	return grid.has_water and grid.water[TdGrid.index_of(cell)] != 0
+
+
+static func _flood(on: TdGrid, cells: Array[Vector2i]) -> void:
+	on.water.fill(0)
+	for cell: Vector2i in cells:
+		on.water[TdGrid.index_of(cell)] = 1
+	on.has_water = not cells.is_empty()

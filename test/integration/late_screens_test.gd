@@ -72,7 +72,7 @@ func test_the_end_of_the_demo_shows_the_rooms_it_opens() -> void:
 	var upsell: UpsellScreen = UpsellScreen.new()
 	_open(upsell)
 	await await_idle_frame()
-	assert_int(upsell.room_count()).is_equal(RoomCatalog.COUNT - 1)
+	assert_int(upsell.room_count()).is_equal(RoomCatalog.HOUSE - 1)
 	assert_str(_texts(upsell)).contains(RoomCatalog.name_key(RoomCatalog.Room.GARDEN))
 	upsell.close()
 

@@ -66,6 +66,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) == room:
 		if Road.deeds_open(data, room, full_game):
 			normal.deed = deed
+	LateBook.let_in(data, normal)
 	start.sim = TdSim.new(run_seed, setup, 0, 0, normal)
 	return start
 
@@ -74,11 +75,11 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 static func daily_room(unix_time: int, full_game: bool) -> int:
 	@warning_ignore("integer_division")
 	var days: int = unix_time / 86400
-	return days % RoomCatalog.COUNT if full_game else RoomCatalog.Room.BEDROOM
+	return days % RoomCatalog.HOUSE if full_game else RoomCatalog.Room.BEDROOM
 
 
 static func weekly_room(week_name: String) -> int:
-	return posmod(SimRng.seed_from_string("room-%s" % week_name), RoomCatalog.COUNT)
+	return posmod(SimRng.seed_from_string("room-%s" % week_name), RoomCatalog.HOUSE)
 
 
 static func date_key(unix_time: int) -> String:

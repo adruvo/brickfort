@@ -75,6 +75,8 @@ func _ready() -> void:
 	progress.theme_type_variation = &"SmallBoldLabel"
 	progress.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	progress.text = _progress()
+	# Six cards in a row leave no room for both numbers in one line.
+	progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	progress.add_theme_color_override("font_color", TrayLook.CREAM)
 	head.add_child(progress)
 	if MetaProgress.is_golden(Save.data, id):

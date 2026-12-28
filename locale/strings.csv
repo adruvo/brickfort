@@ -1107,4 +1107,63 @@ STAIRS_MUSIC,Two music boxes,Dve hracie skrinky
 STAIRS_MUSIC_TEXT,In every wave of the next room {count} bugs carry one. Beat them and everybody dances.,V každej vlne ďalšej miestnosti ich nesú {count} chrobáky. Poraz ich a všetci tancujú.
 STAIRS_SHELF,{toy},{toy}
 STAIRS_SHELF_TEXT,It was not in your kit. It stays with you for the rest of the night.,Nemáš ju vo výbave. Ostane s tebou do konca noci.
+ROOM_CELLAR_NAME,Cellar,Pivnica
+ROOM_CELLAR_TEXT,"Water rises and falls. Bugs wade through it at half speed, but toys in the water are silent. Boss: the diving beetle.","Voda stúpa a klesá. Chrobáky sa ňou brodia polovičnou rýchlosťou, no hračky vo vode mlčia. Boss: potápnik."
+TIP_TIDE,"After this wave the water moves to the chalk line. Toys under water are silent, only the water pistol and the frog work there. Bricks can be lifted with their toys.","Po tejto vlne sa voda presunie po kriedovú čiaru. Hračky pod vodou mlčia, funguje tam len vodná pištoľ a žaba. Kocky sa dajú zdvihnúť aj s hračkami."
+TOAST_TIDE,The water stands somewhere else now.,Voda je teraz inde.
+TOAST_TIDE_SOON,After the next wave the water moves to the chalk line.,Po ďalšej vlne sa voda presunie po kriedovú čiaru.
+HUD_UNDER_WATER,Under water: this toy is silent now.,Pod vodou: táto hračka teraz mlčí.
+TOAST_UNDER_WATER,Toys under water and silent: {count},"Hračky pod vodou, ktoré mlčia: {count}"
+RESULT_LATE,Crept into the house: {thing}. You meet it in the next run.,Do domu sa vkradol nový chrobák: {thing}. Stretneš ho v ďalšej hre.
+KEEPSAKE_CANDLE,Candle end,Ohorok sviečky
+KEEPSAKE_CANDLE_TEXT,"Every toy sees half a cell farther, but shoots 15 % slower.","Každá hračka vidí o pol políčka ďalej, ale strieľa o 15 % pomalšie."
+DEED_DRY_GUNS,Dry powder,Suchý prach
+DEED_DRY_GUNS_TEXT,No toy stands under water when a wave starts.,Na začiatku vlny nestojí žiadna hračka pod vodou.
+DEED_WADERS,Waders,Brodenie
+DEED_WADERS_TEXT,From wave 7 on every way leads through at least 9 cells of water.,Od vlny 7 vedie každá cesta aspoň cez 9 políčok vody.
+DEED_HANDS_OFF,Hands off,Ruky preč
+DEED_HANDS_OFF_TEXT,A brick that lies is never lifted again.,Položená kocka sa už nikdy nezdvihne.
+CARD_MANTIS,The mantis,Modlivka
+CARD_MANTIS_TEXT,She eats the bugs beside her and grows with every meal. What she eats pays nothing.,Zožiera chrobáky vedľa seba a s každým rastie. Za zožraté nedostaneš nič.
+CARD_SEXTON,The sexton,Hrobárik
+CARD_SEXTON_TEXT,He comes late. Bugs that fell get up again where he walks by.,"Prichádza neskoro. Kde prejde, tam padlé chrobáky znova vstanú."
+BUG_SLUG,Slug,Slizniak
+BUG_SLUG_TEXT,It leaves a trail of slime. Everybody behind it is much faster on it.,Necháva slizkú stopu. Všetci za ním sú na nej oveľa rýchlejší.
+BUG_SLUG_SHORT,Its trail makes others fast.,Zrýchľuje iných stopou.
+BUG_CLICK_BEETLE,Click beetle,Kováčik
+BUG_CLICK_BEETLE_TEXT,"Hurt, it snaps over the next wall and saves itself the detour. Once.","Keď ho zraníš, preskočí najbližšiu stenu a vyhne sa okľuke. Iba raz."
+BUG_CLICK_BEETLE_SHORT,Jumps over a wall once.,Raz preskočí stenu.
+BUG_BOMBARDIER,Bombardier,Prskavec
+BUG_BOMBARDIER_TEXT,"Hurt, it fires a hot cloud. Toys close by cannot see for a while.","Keď ho zraníš, vystrelí horúci oblak. Hračky nablízku chvíľu nevidia."
+BUG_BOMBARDIER_SHORT,Blinds near toys.,Oslepí hračky nablízku.
+BUG_SHIELDBUG,Shield bug,Bzdocha
+BUG_SHIELDBUG_TEXT,Who walks beside it takes only half of every hit. Pop it first.,"Kto ide vedľa nej, znesie z každého zásahu len polovicu. Poraz ju prvú."
+BUG_SHIELDBUG_SHORT,Halves hits on others.,Chráni tých vedľa.
+BUG_STRIDER,Water strider,Korčuliarka
+BUG_STRIDER_TEXT,It skates over water twice as fast as it runs on the floor.,"Po vode kĺže dvakrát rýchlejšie, ako beží po podlahe."
+BUG_STRIDER_SHORT,Fast on water.,Na vode je rýchla.
+BUG_MANTIS,Mantis,Modlivka
+BUG_MANTIS_TEXT,She eats the bugs beside her and takes over their health.,Zožiera chrobáky vedľa seba a berie si ich zdravie.
+BUG_MANTIS_SHORT,Guest. Eats and grows.,Hosť. Žerie a rastie.
+BUG_SEXTON,Sexton beetle,Hrobárik
+BUG_SEXTON_TEXT,He raises the bugs that fell where he walks by. Each one once.,"Kde prejde, tam vstanú padlé chrobáky. Každý iba raz."
+BUG_SEXTON_SHORT,Guest. Raises the fallen.,Hosť. Kriesi padlých.
+BUG_BEDBUG,Bed bug,Ploštica
+BUG_BEDBUG_TEXT,"Half dead, it splits into two. Both walk on.","Keď stratí polovicu zdravia, rozdelí sa na dve. Obe idú ďalej."
+BUG_BEDBUG_SHORT,Boss. Splits in two.,Boss. Rozdelí sa na dve.
+BUG_BLOWFLY,Blowfly,Mäsiarka
+BUG_BLOWFLY_TEXT,It flies over the maze and sits down now and then. Only then can every toy reach it.,Letí ponad bludisko a občas si sadne. Len vtedy ju zasiahne každá hračka.
+BUG_BLOWFLY_SHORT,"Boss. Flies, then sits.",Boss. Letí a sadá si.
+BUG_ISOPOD,Giant pill bug,Obria zvinavka
+BUG_ISOPOD_TEXT,"It rolls up again and again, rolls fast and hardly feels a hit.","Znova a znova sa zvinie, rýchlo sa kotúľa a zásahy takmer necíti."
+BUG_ISOPOD_SHORT,Boss. Rolls up often.,Boss. Stále sa zvíja.
+BUG_LONGHORN,House longhorn,Fúzač krovový
+BUG_LONGHORN_TEXT,"When it creaks, all the others run.","Keď zavŕzga, všetci ostatní sa rozbehnú."
+BUG_LONGHORN_SHORT,Boss. Makes the others run.,Boss. Poháňa ostatných.
+BUG_MOLE_CRICKET,Mole cricket,Medvedík
+BUG_MOLE_CRICKET_TEXT,Three times it digs under your maze and comes up farther on.,Trikrát sa podhrabe popod bludisko a vynorí sa ďalej.
+BUG_MOLE_CRICKET_SHORT,Boss. Digs on ahead.,Boss. Podhrabáva sa.
+BUG_DIVER,Diving beetle,Potápnik
+BUG_DIVER_TEXT,Under water it hardly feels a hit and swims fast. Get it where it is dry.,Pod vodou zásahy takmer necíti a pláva rýchlo. Zasiahni ho na suchu.
+BUG_DIVER_SHORT,Boss. Armored in water.,Boss. Vo vode chránený.
 KIT_WHO_STOPS,"Who comes, and who stops them","Kto príde a kto ho zastaví"

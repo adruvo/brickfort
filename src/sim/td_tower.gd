@@ -24,6 +24,8 @@ var shots: int = 0
 var stunned: int = 0
 ## It sleeps: a night moth sits on it (MothsAct).
 var resting: bool = false
+## It stands under water in the cellar and does not like that (TideCatalog.SWIMMERS).
+var wet: bool = false
 ## Frenzy of the spinning top, 0 to ToyCatalog.FRENZY_MAX. Ends with the wave.
 var frenzy: float = 0.0
 ## Magnifying glass: the bugs in its light, the strongest ray first, and how hot it is, from 0
@@ -46,6 +48,11 @@ var reach_bonus: float = 0.0
 ## Extra fire rate from the best drum nearby, and the RunStats row of that drum.
 var hurry: float = 0.0
 var drum_row: int = -1
+
+
+## Does it do nothing, whoever comes?
+func is_out() -> bool:
+	return resting or wet
 
 
 func center() -> Vector2:

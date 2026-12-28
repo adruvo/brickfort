@@ -19,6 +19,7 @@ extends SceneTree
 ## kit (the bot chooses six toys), build-ID (always this build: build-wall), builds (a line for
 ## every build), alone (it never puts a pair together), pairs (how often each pair happened),
 ## leaks (who got in), kits-soldier.top...+soldier.clay... (these six toys, line by line),
+## late (all bugs and guests from after the ending are here), second (the second boss of the room),
 ## favors (a line for every toy as the favourite), stickers (random sticker picks and the
 ## share of won runs for every sticker that was taken).
 
@@ -326,6 +327,8 @@ func _run(index: int) -> void:
 	plan.endless = _options.has("endless")
 	plan.twists = _twists
 	plan.moving = not _options.has("still")
+	plan.late = LateCatalog.COUNT if _options.has("late") else 0
+	plan.second = _options.has("second") and _room < RoomCatalog.HOUSE
 	var sim: TdSim = TdSim.new(_number("seed-", 1000) + index, _setup(), _room, _rung, plan)
 	var bot: TdBot = TdBot.new(77 + index, _style)
 	bot.favorite = _favorite

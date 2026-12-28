@@ -6,11 +6,21 @@ extends Button
 const SMALLEST_NAME: int = 16
 ## Floor of each room.
 const GROUND: Array[Color] = [
-	Color("3a4657"), Color("5b5f62"), Color("4a5f66"), Color("5c4a3e"), Color("4b5540")
+	Color("3a4657"),
+	Color("5b5f62"),
+	Color("4a5f66"),
+	Color("5c4a3e"),
+	Color("4b5540"),
+	Color("4d4643")
 ]
 ## The lid of the boxes of each room.
 const LID: Array[Color] = [
-	Color("26344a"), Color("5a3f22"), Color("24464c"), Color("4a2f26"), Color("33432a")
+	Color("26344a"),
+	Color("5a3f22"),
+	Color("24464c"),
+	Color("4a2f26"),
+	Color("33432a"),
+	Color("3b2c29")
 ]
 const BELT: Color = Color("23262b")
 const PIPE: Color = Color("7d8a94")

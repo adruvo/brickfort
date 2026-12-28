@@ -8,8 +8,9 @@ const CAPACITY: int = 420
 const BOSS_CAPACITY: int = 6
 const BAR_CAPACITY: int = 190
 ## The models after the last of BugLooks.models(): a snail whose shell broke, a rolled woodlouse.
-const BARE_SNAIL: int = 30
-const ROLLED: int = 31
+const BARE_SNAIL: int = EnemyCatalog.COUNT - 1
+const ROLLED: int = EnemyCatalog.COUNT
+const ROLLED_BIG: int = EnemyCatalog.COUNT + 1
 const ROLL_SPEED: float = 0.35
 const POSED: int = -1
 const HIDDEN: int = -2
@@ -55,6 +56,9 @@ const FALL_SPEED: float = 3.4
 ## Bugs dance on the spot: how far they turn and how high they hop.
 const DANCE_TURN: float = 0.7
 const DANCE_HOP: float = 0.16
+## A click beetle over a wall, and how deep a mole cricket goes.
+const SNAP_HIGH: float = 1.5
+const DIG_DEEP: float = 1.9
 
 ## The same by kind: read for every bug in every frame.
 static var _mesh_of_kind: PackedInt32Array = PackedInt32Array()
@@ -66,6 +70,11 @@ static var _height_of_kind: PackedFloat32Array = PackedFloat32Array(EnemyModels.
 static var _flash_of_kind: PackedFloat32Array = PackedFloat32Array(EnemyModels.FLASH_OF_KIND)
 static var _speed_of_kind: PackedFloat32Array = PackedFloat32Array(EnemyCatalog.SPEED)
 
+## The balls of the bugs that roll up.
+static var _ball_of: Dictionary[int, int] = {
+	EnemyCatalog.Kind.WOODLOUSE: ROLLED, EnemyCatalog.Kind.ISOPOD: ROLLED_BIG
+}
+
 ## Slot of the bug closest to the toy box, -1 without one, and the way to the camera (RoomView).
 var front: int = -1
 var eye: Vector3 = Vector3.UP
@@ -76,6 +85,8 @@ var badges: GangBadges = GangBadges.new()
 var last_moments: GoneBugs = GoneBugs.new()
 ## Slots of the bugs that walk on the thread of the weaver, high over the bricks (CardLayer).
 var on_thread: Dictionary[int, bool] = {}
+## Where the water stands, for the ones that wade.
+var grid: TdGrid
 
 var _multis: Array[MultiMesh] = []
 var _bars: MultiMesh = MultiMesh.new()
@@ -132,6 +143,7 @@ func _ready() -> void:
 		_add_model(EnemyModels.mesh(kind), BOSS_CAPACITY if few else CAPACITY, above)
 	_add_model(EnemyModels.bare_snail(), CAPACITY)
 	_add_model(EnemyModels.rolled_woodlouse(), CAPACITY)
+	_add_model(SecondBossModels.rolled_isopod(), BOSS_CAPACITY)
 	_used.resize(_multis.size())
 	_next_place.resize(TdGrid.SIZE)
 	_bars.transform_format = MultiMesh.TRANSFORM_3D
@@ -242,9 +254,9 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var mesh_slot: int = _mesh_of_kind[kind]
 		if kind == EnemyCatalog.Kind.SNAIL and enemies.shell[slot] <= 0:
 			mesh_slot = BARE_SNAIL
-		var rolled: bool = kind == EnemyCatalog.Kind.WOODLOUSE and enemies.guard[slot] < 1.0
+		var rolled: bool = enemies.guard[slot] < 1.0 and _ball_of.has(kind)
 		if rolled:
-			mesh_slot = ROLLED
+			mesh_slot = _ball_of[kind]
 		var used: int = _used[mesh_slot]
 		var multi: MultiMesh = _multis[mesh_slot]
 		if used >= multi.instance_count:
@@ -302,6 +314,15 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		var height: float = _height_of_kind[kind]
 		if height > 0.0:
 			height += sin(float(tick + slot * 7) * 0.2) * 0.08
+			if boss:
+				height *= TdLate.height_share(enemies, slot)
+		if grid != null and grid.has_water and height <= 0.0:
+			height += WaterLayer.lift(grid, at_x[slot], at_y[slot])
+		var trip: float = enemies.late.trip_of(slot)
+		if trip > 0.0:
+			height += sin(PI * trip) * SNAP_HIGH
+		elif trip < 0.0:
+			height -= clampf(sin(-PI * trip) * 3.0, 0.0, 1.0) * DIG_DEEP
 		var left: float = pushed[slot]
 		var hangs: bool = on_thread.has(slot)
 		var carries: bool = carry[slot] != 0 or hangs
@@ -342,7 +363,9 @@ func update(enemies: TdEnemies, alpha: float, delta: float) -> void:
 		)
 		_seen_at[slot] = origin
 		_offset[slot] = origin - Vector3(x, 0.0, y)
-		_model[slot] = POSED if boss or rolled or carries or _lift[slot] > 0.0 else mesh_slot
+		_model[slot] = (
+			POSED if boss or rolled or carries or trip != 0.0 or _lift[slot] > 0.0 else mesh_slot
+		)
 		if slot == front and not boss:
 			origin += eye * FRONT_LIFT
 		# Turned about the vertical axis and scaled, written out.

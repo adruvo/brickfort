@@ -50,6 +50,10 @@ var deed: int = DeedCatalog.NONE:
 		deed = value
 		_rules = null
 var deed_lost: int = 0
+## After the ending: how many of the late bugs have arrived (LateCatalog), and whether the second
+## boss closes the room.
+var late: int = 0
+var second: bool = false
 ## Toys the bugs know: they bounce off a bottle cap (NightPlan).
 var known: Array[int] = []
 
@@ -198,7 +202,7 @@ func bounty_mult() -> int:
 
 ## A boss that visits early pays little: it comes to hurt, not to help.
 func boss_bounty(wave: int) -> int:
-	var full: int = EnemyCatalog.BOUNTY[WaveTable.boss_of(room)]
+	var full: int = EnemyCatalog.BOUNTY[WaveTable.boss_of(room, second)]
 	return full if endless or wave >= WaveTable.COUNT else GUEST_BOUNTY
 
 
@@ -272,6 +276,8 @@ func to_dict() -> Dictionary:
 		"drains": drains,
 		"deed": DeedCatalog.IDS[deed] if DeedCatalog.is_valid(deed) else "",
 		"deed_lost": deed_lost,
+		"late": late,
+		"second": second,
 	}
 
 
@@ -285,6 +291,8 @@ func load_dict(data: Dictionary) -> void:
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) != room:
 		deed = DeedCatalog.NONE
 	deed_lost = maxi(SimJson.int_of(data.get("deed_lost")), 0)
+	late = clampi(SimJson.int_of(data.get("late")), 0, LateCatalog.COUNT)
+	second = is_same(data.get("second"), true)
 	soft = clampi(SimJson.int_of(data.get("soft")), 0, SoftCatalog.MOST)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
@@ -294,7 +302,8 @@ func load_dict(data: Dictionary) -> void:
 func _row(wave: int) -> Array:
 	if endless:
 		return EndlessTable.groups(wave, room)
-	return WaveTable.row(wave, room, rules().on(Rule.Kind.NO_WARM_UP))
+	var row: Array = WaveTable.row(wave, room, rules().on(Rule.Kind.NO_WARM_UP))
+	return WaveTable.with_second_boss(row, room) if second and wave == WaveTable.COUNT else row
 
 
 func _groups(wave: int) -> Array:
@@ -316,9 +325,8 @@ func _with_rules(base: Array, wave: int) -> Array:
 		return base
 	var both: int = rules().number(Rule.Kind.OPEN_DOORS_FROM)
 	var result: Array = WaveTable.through_both_doors(base) if both > 0 and wave >= both else base
-	var boss: int = WaveTable.boss_of(room)
 	if wave == rules().number(Rule.Kind.BOSS_IN_WAVE):
-		result = result + [[boss, 1, 1.0, 5.0, 0]]
+		result = result + [[WaveTable.boss_of(room, second), 1, 1.0, 5.0, 0]]
 	if wave == WaveTable.COUNT and rules().on(Rule.Kind.TWO_BOSSES):
-		result = result + [[boss, 1, 1.0, 8.0, 1]]
+		result = result + [[WaveTable.boss_of(room, second), 1, 1.0, 8.0, 1]]
 	return result

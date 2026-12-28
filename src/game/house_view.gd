@@ -22,6 +22,7 @@ const WINDOWS: Array[Rect2] = [
 	Rect2(1.9, 2.95, 1.1, 1.1),
 	Rect2(0.0, 4.45, 0.95, 0.95),
 	Rect2(4.1, 1.55, 0.6, 0.7),
+	Rect2(2.4, 0.34, 0.8, 0.34),
 ]
 const ROLL_SECONDS: float = 7.5
 const FIRST_LIGHT: float = 1.2
@@ -30,7 +31,9 @@ const NEXT_LIGHT: float = 0.9
 const DOLLY: float = 3.5
 
 ## Which rooms shine golden, by RoomCatalog.Room.
-var golden: Array[bool] = [false, false, false, false, false]
+var golden: Array[bool] = [false, false, false, false, false, false]
+## The window at the foot of the wall stays dark until somebody has been down there.
+var cellar_lit: bool = false
 ## The wagon rolls home; without it the house stands alone.
 var with_wagon: bool = true
 var camera: Camera3D = Camera3D.new()
@@ -102,6 +105,8 @@ func update(delta: float) -> void:
 	for room: int in _panes.size():
 		var since: float = _time - FIRST_LIGHT - NEXT_LIGHT * float(room)
 		var lit: float = clampf(since * 2.5, 0.0, 1.0)
+		if room == RoomCatalog.Room.CELLAR and not cellar_lit:
+			lit = 0.0
 		var tone: Color = GOLDEN if golden[room] else LIT
 		_panes[room].albedo_color = DARK.lerp(tone, lit)
 		_lights[room].light_energy = lit * (2.6 if golden[room] else 1.3)
@@ -125,7 +130,7 @@ func update(delta: float) -> void:
 ## How many windows are lit by now.
 func lit_count() -> int:
 	var total: int = 0
-	for room: int in _panes.size():
+	for room: int in RoomCatalog.COUNT if cellar_lit else RoomCatalog.HOUSE:
 		total += 1 if _time > FIRST_LIGHT + NEXT_LIGHT * float(room) else 0
 	return total
 
@@ -261,8 +266,9 @@ static func _house() -> ArrayMesh:
 	kit.finish(MeshKit.Finish.BRASS)
 	kit.ball(Vector3(1.5, 1.12, 1.16), Vector3.ONE * 0.055, GameColors.GOLD, 8, 5)
 	kit.finish(MeshKit.Finish.WOOD)
-	for room: int in RoomCatalog.COUNT - 1:
-		_frame(kit, room)
+	for room: int in RoomCatalog.COUNT:
+		if room != RoomCatalog.Room.GARDEN:
+			_frame(kit, room)
 	return kit.commit()
 
 

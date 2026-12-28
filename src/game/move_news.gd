@@ -8,11 +8,13 @@ const _ID: Dictionary[int, String] = {
 	RoomCatalog.Room.BEDROOM: "BALL",
 	RoomCatalog.Room.BATHROOM: "PLUG",
 	RoomCatalog.Room.ATTIC: "HATCH",
+	RoomCatalog.Room.CELLAR: "TIDE",
 }
 const _SOUND: Dictionary[int, StringName] = {
 	RoomCatalog.Room.BEDROOM: &"ball_roll",
 	RoomCatalog.Room.BATHROOM: &"plug",
 	RoomCatalog.Room.ATTIC: &"hatch",
+	RoomCatalog.Room.CELLAR: &"tide",
 }
 
 
@@ -82,6 +84,11 @@ static func after_wave(game: Game, again: bool = false) -> bool:
 		lines.append(_tr("TOAST_%s_SOON" % _ID[sim.room]))
 	if TdLift.gifts(sim) > 1:
 		lines.append(_tr("TOAST_FREE_LIFTS").format({"count": TdLift.gifts(sim)}))
+	var silent: int = 0
+	for tower: TdTower in sim.combat.towers:
+		silent += int(tower.wet)
+	if silent > 0:
+		lines.append(_tr("TOAST_UNDER_WATER").format({"count": silent}))
 	if gnawed > 0:
 		lines.append(_tr("TOAST_GNAWED").format({"count": gnawed}))
 	if pushed > 0:

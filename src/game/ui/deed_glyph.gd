@@ -117,6 +117,29 @@ static func _place(on: CanvasItem, deed: int, c: Vector2, u: float, ink: Color) 
 			on.draw_colored_polygon(shade, ink)
 			on.draw_line(c + Vector2(0.0, -0.2) * u, c + Vector2(0.0, 0.8) * u, ink, thick, true)
 			on.draw_line(c + Vector2(-0.8, 0.88) * u, c + Vector2(0.8, 0.88) * u, ink, thick, true)
+		DeedCatalog.Deed.DRY_GUNS:
+			# A gun barrel on its wheel, over the water.
+			on.draw_line(
+				c + Vector2(-0.5, 0.0) * u, c + Vector2(0.8, -0.6) * u, ink, u * 0.36, true
+			)
+			on.draw_circle(c + Vector2(-0.35, 0.1) * u, u * 0.36, ink, true, -1.0, true)
+			_wave(on, c + Vector2(0.0, 0.8) * u, u, ink, thick)
+		DeedCatalog.Deed.WADERS:
+			# A rubber boot in the water.
+			on.draw_colored_polygon(
+				_points(c, u, [-0.4, -1.0, 0.2, -1.0, 0.2, 0.0, 0.8, 0.2, 0.8, 0.5, -0.4, 0.5]), ink
+			)
+			_wave(on, c + Vector2(0.0, 0.85) * u, u, ink, thick)
+		DeedCatalog.Deed.HANDS_OFF:
+			# A brick with an arrow up, struck out.
+			on.draw_rect(Rect2(c + Vector2(-0.7, 0.3) * u, Vector2(1.4, 0.6) * u), ink)
+			on.draw_line(c + Vector2(0.0, 0.2) * u, c + Vector2(0.0, -0.9) * u, ink, thick, true)
+			for side: float in [-1.0, 1.0]:
+				var barb: Vector2 = c + Vector2(side * 0.35, -0.5) * u
+				on.draw_line(c + Vector2(0.0, -0.9) * u, barb, ink, thick, true)
+			on.draw_line(
+				c + Vector2(-0.95, 0.95) * u, c + Vector2(0.95, -0.95) * u, ink, thick, true
+			)
 		DeedCatalog.Deed.PATCH:
 			# A carrot.
 			on.draw_colored_polygon(
@@ -128,6 +151,14 @@ static func _place(on: CanvasItem, deed: int, c: Vector2, u: float, ink: Color) 
 			for x: float in [-0.45, 0.0, 0.45]:
 				var top: Vector2 = c + Vector2(x, -1.0 + absf(x) * 0.3) * u
 				on.draw_line(c + Vector2(0.0, -0.35) * u, top, ink, thick, true)
+
+
+static func _wave(on: CanvasItem, middle: Vector2, u: float, ink: Color, thick: float) -> void:
+	var line: PackedVector2Array = PackedVector2Array()
+	for step: int in 17:
+		var t: float = float(step) / 16.0
+		line.append(middle + Vector2(t * 2.0 - 1.0, sin(t * TAU * 2.0) * 0.12) * u)
+	on.draw_polyline(line, ink, thick, true)
 
 
 ## Pairs of numbers as points around the middle.

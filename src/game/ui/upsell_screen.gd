@@ -108,7 +108,7 @@ func _rooms() -> Control:
 	row.name = "Rooms"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
-	for room: int in range(RoomCatalog.Room.KITCHEN, RoomCatalog.COUNT):
+	for room: int in range(RoomCatalog.Room.KITCHEN, RoomCatalog.HOUSE):
 		var card: VBoxContainer = VBoxContainer.new()
 		card.add_theme_constant_override("separation", 2)
 		row.add_child(card)

@@ -36,7 +36,20 @@ const FLASH_OF_KIND: PackedFloat32Array = [
 	0.35,
 	0.4,
 	0.35,
-	0.6
+	0.6,
+	0.5,
+	0.7,
+	0.6,
+	0.45,
+	0.9,
+	0.35,
+	0.35,
+	0.2,
+	0.2,
+	0.2,
+	0.2,
+	0.2,
+	0.2
 ]
 
 ## Size multiplier of each kind when drawn (the queen and dustlings reuse other meshes).
@@ -71,7 +84,20 @@ const DRAW_SCALE: PackedFloat32Array = [
 	1.35,
 	1.55,
 	1.5,
-	1.55
+	1.55,
+	1.5,
+	1.5,
+	1.45,
+	1.35,
+	1.4,
+	1.6,
+	1.6,
+	1.35,
+	1.4,
+	1.45,
+	1.35,
+	1.35,
+	1.4
 ]
 ## Height the kind is drawn at above the floor.
 const DRAW_HEIGHT: PackedFloat32Array = [
@@ -105,6 +131,19 @@ const DRAW_HEIGHT: PackedFloat32Array = [
 	0.0,
 	0.0,
 	1.75,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	0.0,
+	1.6,
+	0.0,
+	0.0,
+	0.0,
 	0.0
 ]
 ## Height of the health bar above the floor.
@@ -139,7 +178,20 @@ const BAR_HEIGHT: PackedFloat32Array = [
 	1.25,
 	0.75,
 	2.4,
-	0.85
+	0.85,
+	0.7,
+	0.7,
+	0.75,
+	0.75,
+	0.75,
+	1.5,
+	1.0,
+	1.3,
+	2.9,
+	1.7,
+	1.9,
+	1.6,
+	1.4
 ]
 
 ## A boss drops in: ticks until it lands (the second drum of its call), and from how high.
@@ -208,6 +260,32 @@ static func mesh(kind: int) -> ArrayMesh:
 			GuestModels.lamp_moth(kit)
 		EnemyCatalog.Kind.WOODWORM:
 			LateCrawlerModels.woodworm(kit)
+		EnemyCatalog.Kind.SLUG:
+			LateModels.slug(kit)
+		EnemyCatalog.Kind.CLICK_BEETLE:
+			LateModels.click_beetle(kit)
+		EnemyCatalog.Kind.BOMBARDIER:
+			LateModels.bombardier(kit)
+		EnemyCatalog.Kind.SHIELDBUG:
+			LateModels.shieldbug(kit)
+		EnemyCatalog.Kind.STRIDER:
+			LateModels.strider(kit)
+		EnemyCatalog.Kind.MANTIS:
+			LateModels.mantis(kit)
+		EnemyCatalog.Kind.SEXTON:
+			LateModels.sexton(kit)
+		EnemyCatalog.Kind.BEDBUG:
+			SecondBossModels.bedbug(kit)
+		EnemyCatalog.Kind.BLOWFLY:
+			SecondBossModels.blowfly(kit)
+		EnemyCatalog.Kind.ISOPOD:
+			SecondBossModels.isopod(kit)
+		EnemyCatalog.Kind.LONGHORN:
+			SecondBossModels.longhorn(kit)
+		EnemyCatalog.Kind.MOLE_CRICKET:
+			SecondBossModels.mole_cricket(kit)
+		EnemyCatalog.Kind.DIVER:
+			SecondBossModels.diver(kit)
 		_:
 			CrawlerModels.lint(kit)
 	return kit.commit()

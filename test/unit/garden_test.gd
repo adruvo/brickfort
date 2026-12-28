@@ -114,7 +114,7 @@ func test_the_first_win_of_the_garden_is_the_ending_and_step_five_is_gold() -> v
 	assert_bool(MetaProgress.house_is_golden(data)).is_false()
 	for room: String in RoomCatalog.IDS:
 		data["rooms"][room] = {"best_wave": 20, "wins": 3, "rung": LadderCatalog.GOLD}
-	assert_int(MetaProgress.golden_rooms(data)).is_equal(RoomCatalog.COUNT)
+	assert_int(MetaProgress.golden_rooms(data)).is_equal(RoomCatalog.HOUSE)
 	assert_bool(MetaProgress.house_is_golden(data)).is_true()
 	data["rooms"]["attic"]["rung"] = LadderCatalog.GOLD - 1
 	assert_bool(MetaProgress.house_is_golden(data)).is_false()

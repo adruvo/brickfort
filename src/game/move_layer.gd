@@ -14,6 +14,7 @@ const DUST: Color = Color("cdae7a")
 var lifted: LiftView = LiftView.new()
 var worms: WormMarks = WormMarks.new()
 var mover: RoomMover = RoomMover.new()
+var water: WaterLayer = WaterLayer.new()
 ## The rug after the next move of the room, null without one.
 var ahead: TdMoves
 
@@ -32,7 +33,7 @@ var _age: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
-	for part: Node3D in [worms, mover, lifted]:
+	for part: Node3D in [worms, mover, water, lifted]:
 		add_child(part)
 	_pieces.transform_format = MultiMesh.TRANSFORM_3D
 	_pieces.use_colors = true
@@ -58,7 +59,9 @@ func sync(later: PathLayer, entries: Array[int]) -> void:
 	var building: bool = _sim.phase == TdSim.Phase.BUILD
 	ahead = TdMoves.ahead(_sim)
 	var stage: int = TdMoves.stage(_sim.plan, _sim.wave)
-	mover.sync(_sim, ahead, _stage >= 0 and stage != _stage)
+	var moved: bool = _stage >= 0 and stage != _stage
+	mover.sync(_sim, ahead, moved)
+	water.sync(_sim, ahead, moved)
 	_stage = stage
 	var marks: Array[Vector3i] = TdWorm.marks_of(_sim) if building else _sim.worms.marks
 	if worms.sync(_sim.grid, marks) and building:
@@ -117,6 +120,7 @@ func play(events: TdEvents, index: int) -> void:
 
 
 func update(delta: float) -> void:
+	water.update(delta)
 	if _dirty:
 		_dirty = false
 		_room.refresh()

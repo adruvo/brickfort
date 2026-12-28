@@ -17,6 +17,8 @@ static func dealt(enemies: TdEnemies, slot: int, amount: float, pierce: bool) ->
 		if _is(enemies, slot, when):
 			var value: float = rule[1]
 			result *= value
+	if enemies.late.cover[slot] > enemies.tick:
+		result *= LateCatalog.COVER_SHARE
 	return result * enemies.guard[slot]
 
 

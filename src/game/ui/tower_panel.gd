@@ -100,6 +100,8 @@ func show_tower(sim: TdSim, tower: TdTower) -> void:
 
 ## "Damage 8, range 2.6", with what the toy dealt so far; a drum shows its tempo instead.
 func stats_text(sim: TdSim, tower: TdTower) -> String:
+	if tower.wet:
+		return tr("HUD_UNDER_WATER")
 	var values: Dictionary[String, String] = {
 		"damage": _number(sim.combat.damage_of(tower)),
 		"range": _number(sim.combat.reach_of(tower)),

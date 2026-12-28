@@ -33,7 +33,7 @@ const FIRST_HARD: PackedInt32Array = [14, 17]
 ## Health of the dealt waves in a room that was never won: somebody who still learns the toys has
 ## enough to do with bugs that come in another order every time. By room: the pipe of the bathroom
 ## takes away the detour that a new player relies on.
-const NEW_ROOM: PackedFloat32Array = [0.75, 0.75, 0.65, 0.75, 0.65]
+const NEW_ROOM: PackedFloat32Array = [0.75, 0.75, 0.65, 0.75, 0.65, 0.75]
 
 var mode: Mode = Mode.RUN
 ## Wave to the side (0 or 1) the player took.
@@ -142,14 +142,17 @@ func _deal_run(plan: WavePlan, knows_room: bool) -> void:
 	var rules: RunRules = plan.rules()
 	var text: String = "evening-%d-%s-%d" % [_seed, RoomCatalog.IDS[room], plan.rung]
 	var rng: SimRng = SimRng.new(SimRng.seed_from_string(text))
-	var guest_card: int = CardCatalog.GUESTS[rng.pick_index(CardCatalog.GUESTS.size())]
+	var guests: Array[int] = _guests(plan.late)
+	var guest_card: int = guests[rng.pick_index(guests.size())]
+	if EnemyCatalog.is_guest(LateCatalog.newest(plan.late)):
+		guest_card = guests[-1]
 	var guest_wave: int = GUEST_WAVES[rng.pick_index(GUEST_WAVES.size())]
 	if rules.on(Rule.Kind.BOSS_IN_WAVE):
 		guest_wave = GUEST_WAVES[-1]
 	var crowds: Array[WaveCard] = _crowds(room, rng)
 	var specials: Array[int] = CardCatalog.SPECIALS.duplicate()
 	var second: int = SECOND_GUEST_WAVE if rules.on(Rule.Kind.SECOND_GUEST) else 0
-	var other: int = CardCatalog.GUESTS[(guest_card - CardCatalog.GUESTS[0] + 1) % 4]
+	var other: int = guests[(guests.find(guest_card) + 1) % guests.size()]
 	var moth: int = CardCatalog.Card.LAMP_MOTH
 	if guest_card == moth or (second > 0 and other == moth):
 		specials.erase(CardCatalog.Card.LIGHTS_OUT)
@@ -180,11 +183,37 @@ func _deal_run(plan: WavePlan, knows_room: bool) -> void:
 		elif wave == second:
 			crowd = WaveCard.special(other, crowd, rng.range_int(0, 1))
 		_dealt[wave] = crowd
+	_let_late_in(plan.late, rng.range_int(0, 1) if plan.late > 0 else 0)
 	if not knows_room:
 		return
 	for wave: int in range(2, FIRST_WAVE):
 		if rng.chance(CHANGED_LESSON):
 			_dealt[wave] = WaveCard.crowd(next_door(room), wave)
+
+
+## The guests of a run: after the ending the late ones too, the newest last.
+static func _guests(late: int) -> Array[int]:
+	var cards: Array[int] = CardCatalog.GUESTS.duplicate()
+	for kind: int in LateCatalog.come(late, true):
+		cards.append(CardCatalog.STAR.find(kind))
+	return cards
+
+
+## After the ending some crowds have a late bug among them, the first one always the newest.
+func _let_late_in(late: int, from_door: int) -> void:
+	var bugs: Array[int] = LateCatalog.come(late, false)
+	if bugs.is_empty():
+		return
+	var rng: SimRng = SimRng.new(SimRng.seed_from_string("late-%d" % _seed))
+	var first: bool = true
+	for wave: int in range(FIRST_WAVE, LAST_WAVE + 1):
+		var crowd: WaveCard = _dealt.get(wave)
+		if crowd == null or crowd.card != CardCatalog.Card.CROWD:
+			continue
+		if first or rng.chance(LateCatalog.CHANCE):
+			crowd.late = bugs[-1] if first else bugs[rng.pick_index(bugs.size())]
+			crowd.door = from_door
+			first = false
 
 
 ## Whoever lost a room does not sit through the same six waves again: bugs from next door come.

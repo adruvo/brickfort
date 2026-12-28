@@ -25,6 +25,7 @@ const LENS: Shader = preload("res://src/game/shaders/lens.gdshader")
 const STREAK: Shader = preload("res://src/game/shaders/streak.gdshader")
 const FLASH: Shader = preload("res://src/game/shaders/flash.gdshader")
 const XRAY: Shader = preload("res://src/game/shaders/xray.gdshader")
+const WATER: Shader = preload("res://src/game/shaders/water.gdshader")
 const TRAY: Shader = preload("res://src/game/shaders/tray.gdshader")
 const GRAIN: Texture2D = preload("res://assets/textures/grain.png")
 ## The even light of icons and of the house at the end.
@@ -33,7 +34,7 @@ const NO_ROOM: int = -1
 const TOY_LEAD: float = 0.5
 const PALE_LINE: Color = Color("fff4d6")
 ## How dark the pale bugs are in every room (RoomCatalog.Room), after how pale its floor is.
-const DUSK: PackedFloat32Array = [0.6, 0.6, 1.0, 0.85, 0.4]
+const DUSK: PackedFloat32Array = [0.6, 0.6, 1.0, 0.85, 0.4, 0.6]
 
 static var _cache: Dictionary[String, ShaderMaterial] = {}
 static var _room: int = NO_ROOM
@@ -149,6 +150,10 @@ static func rug(look: Dictionary) -> ShaderMaterial:
 
 static func ground(look: Dictionary) -> ShaderMaterial:
 	return shared("ground", GROUND, look)
+
+
+static func water() -> ShaderMaterial:
+	return shared("water", WATER, {"polish": 0.0})
 
 
 static func bar() -> ShaderMaterial:

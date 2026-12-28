@@ -19,9 +19,12 @@ enum Deed {
 	PARKING,
 	TERRACE,
 	PATCH,
+	DRY_GUNS,
+	WADERS,
+	HANDS_OFF,
 }
 
-const COUNT: int = 15
+const COUNT: int = 18
 const NONE: int = -1
 const PER_ROOM: int = 3
 const IDS: PackedStringArray = [
@@ -40,15 +43,26 @@ const IDS: PackedStringArray = [
 	"parking",
 	"terrace",
 	"patch",
+	"dry_guns",
+	"waders",
+	"hands_off",
 ]
 ## The most that keeps the promise.
-const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0]
+const LIMIT: PackedInt32Array = [30, 12, 0, 0, 0, 0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0]
 ## The first wave it counts in: before it nobody has the bricks for it.
-const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+const FROM_WAVE: PackedInt32Array = [1, 1, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 7, 1]
 ## Promises about the toys, whatever the maze looks like.
 const ABOUT_TOYS: Array[int] = [
-	Deed.HANDFUL, Deed.HALF_WOUND, Deed.TWO_EACH, Deed.OFF_DUTY, Deed.FOUR_KINDS
+	Deed.HANDFUL,
+	Deed.HALF_WOUND,
+	Deed.TWO_EACH,
+	Deed.OFF_DUTY,
+	Deed.FOUR_KINDS,
+	Deed.DRY_GUNS,
+	Deed.HANDS_OFF,
 ]
+## Steps through the water that the way has to have.
+const WET_STEPS: int = 9
 ## Deeds up to 0.25.0 whose place another one took. Who did the old one has done the new one.
 const _BEFORE: Dictionary[String, int] = {
 	"open_middle": Deed.HANDFUL,

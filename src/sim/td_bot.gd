@@ -326,7 +326,9 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 				wanted = choice[0]
 			var spots: Array[Vector2i] = []
 			for cell: Vector2i in _free_bricks(sim):
-				if coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3:
+				var near: bool = coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3
+				var dry: bool = TdBotTide.works(sim, cell, wanted)
+				if near and dry and TdBotTide.chalk_says(sim, cell, wanted):
 					spots.append(cell)
 			if spots.is_empty():
 				break
@@ -488,6 +490,7 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
 		if style == Style.MAZER or style == Style.FOCUS:
 			seen += kit.bonus(sim, cell, toy)
+		seen = int(float(seen) * TdBotTide.share(sim, cell, toy))
 		if seen > best_seen:
 			best_seen = seen
 			best = cell
@@ -529,6 +532,7 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 			continue
 		# A branch that was started is finished before the next one begins.
 		var seen: int = coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
+		seen = int(float(seen) * TdBotTide.share(sim, tower.cell, tower.toy))
 		if tower.level >= ToyCatalog.MAX_LEVEL:
 			# Winding a finished toy comes after everything else, also after saving for a twin.
 			if TdJoin.is_full(sim) and sim.coins < price + TdBotLate.SAVE_FOR_TWIN:

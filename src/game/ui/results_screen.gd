@@ -49,7 +49,7 @@ static func create(run_book: RunBook, sim: TdSim) -> ResultsScreen:
 	screen.stats = sim.combat.stats
 	screen._room = sim.room
 	screen._rung = sim.rung
-	screen._boss = WaveTable.boss_of(sim.room)
+	screen._boss = WaveTable.boss_of(sim.room, sim.plan.second)
 	if run_book.endless:
 		screen._goal = EndlessGoal.of(Save.data, sim, run_book.new_best)
 	return screen

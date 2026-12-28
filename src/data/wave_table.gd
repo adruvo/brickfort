@@ -28,8 +28,18 @@ const X: int = EnemyCatalog.Kind.STAG
 const E: int = EnemyCatalog.Kind.EARWIG
 const P: int = EnemyCatalog.Kind.CATERPILLAR
 const D: int = EnemyCatalog.Kind.DUNG_BEETLE
+const Z: int = EnemyCatalog.Kind.STRIDER
 const BEDROOM: int = RoomCatalog.Room.BEDROOM
-const _BOSSES: Array[int] = [Q, K, C, X, D]
+const _BOSSES: Array[int] = [Q, K, C, X, D, EnemyCatalog.Kind.DIVER]
+## Who closes a room after the ending, in turns with the first one.
+const _SECOND_BOSSES: Array[int] = [
+	EnemyCatalog.Kind.BEDBUG,
+	EnemyCatalog.Kind.BLOWFLY,
+	EnemyCatalog.Kind.ISOPOD,
+	EnemyCatalog.Kind.LONGHORN,
+	EnemyCatalog.Kind.MOLE_CRICKET,
+	EnemyCatalog.Kind.DIVER,
+]
 
 ## The first waves are for learning: their bugs have less health, all of it from this wave on.
 ## From step 3 of the ladder they start stronger, but still below the late waves: the top of
@@ -39,7 +49,7 @@ const WARM_UP_HP: float = 0.4
 const WARM_UP_HP_LADDER: float = 0.65
 
 ## Health factor of a room over the bedroom.
-const ROOM_HP: PackedFloat32Array = [1.06, 1.03, 1.16, 0.88, 1.02]
+const ROOM_HP: PackedFloat32Array = [1.06, 1.03, 1.16, 0.88, 1.02, 1.0]
 
 const _BEDROOM: Array[Array] = [
 	[[A, 6, 1.1, 0.0, 0]],
@@ -154,7 +164,30 @@ const _GARDEN: Array[Array] = [
 	[[P, 18, 1.65, 0.0, 0], [T, 12, 2.0, 3.0, 1], [E, 24, 0.95, 14.0, 0], [A, 30, 0.6, 20.0, 1]],
 	[[D, 1, 1.65, 3.0, 0], [A, 20, 1.4, 0.0, 1], [E, 12, 2.7, 14.0, 1], [P, 6, 4.05, 20.0, 0]],
 ]
-const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN]
+## The cellar: what lives in the damp, and striders that skate over the water while the others wade.
+const _CELLAR: Array[Array] = [
+	[[V, 8, 0.95, 0.0, 0]],
+	[[V, 8, 0.9, 0.0, 0], [Z, 3, 1.2, 4.0, 0]],
+	[[O, 2, 3.0, 0.0, 0], [Z, 4, 1.2, 3.0, 0]],
+	[[V, 12, 0.65, 0.0, 0], [S, 6, 0.9, 3.0, 0]],
+	[[N, 2, 3.5, 0.0, 0], [Z, 6, 1.0, 3.0, 0]],
+	[[R, 7, 1.1, 0.0, 0], [V, 8, 0.8, 3.0, 0]],
+	[[O, 4, 2.4, 0.0, 0], [Z, 8, 0.8, 3.0, 0]],
+	[[S, 16, 0.55, 0.0, 0], [R, 8, 1.0, 4.0, 1]],
+	[[Z, 14, 0.6, 0.0, 1], [N, 5, 2.4, 2.0, 0], [V, 12, 0.6, 6.0, 0]],
+	[[L, 8, 1.6, 0.0, 0], [O, 9, 1.6, 3.0, 1]],
+	[[R, 20, 0.65, 0.0, 0], [Z, 16, 0.55, 5.0, 1]],
+	[[V, 30, 0.38, 0.0, 1], [N, 7, 1.9, 3.0, 0], [T, 5, 2.0, 7.0, 0]],
+	[[O, 14, 1.2, 0.0, 0], [Z, 20, 0.5, 4.0, 1]],
+	[[S, 30, 0.35, 0.0, 1], [L, 10, 1.5, 4.0, 0], [T, 6, 1.8, 8.0, 0]],
+	[[N, 12, 1.5, 0.0, 0], [V, 32, 0.36, 3.0, 1]],
+	[[Z, 34, 0.35, 0.0, 0], [R, 22, 0.6, 5.0, 1]],
+	[[O, 20, 1.0, 0.0, 1], [L, 12, 1.3, 4.0, 0], [S, 20, 0.45, 9.0, 0]],
+	[[T, 14, 1.2, 0.0, 0], [Z, 34, 0.33, 4.0, 1], [V, 24, 0.4, 10.0, 0]],
+	[[N, 14, 1.3, 0.0, 0], [R, 30, 0.45, 3.0, 1], [Z, 20, 0.4, 10.0, 0], [O, 6, 1.6, 14.0, 1]],
+	[[EnemyCatalog.Kind.DIVER, 1, 1.0, 2.0, 0], [Z, 20, 0.9, 0.0, 1], [O, 8, 2.2, 8.0, 1]],
+]
+const _TABLES: Array[Array] = [_BEDROOM, _KITCHEN, _BATHROOM, _ATTIC, _GARDEN, _CELLAR]
 ## The first waves of the normal game and of the first two steps of the ladder: more bugs that come
 ## faster, so the first minutes have a crowd to shoot at and not six ants in a row. From the third
 ## step on and in the endless run the rows above alone count.
@@ -195,8 +228,15 @@ const _FIRST_GARDEN: Array[Array] = [
 	[[A, 13, 0.55, 0.0, 0], [E, 2, 2.2, 3.5, 0]],
 	[[E, 6, 1.35, 0.0, 0], [P, 2, 2.8, 3.5, 0]],
 ]
+const _FIRST_CELLAR: Array[Array] = [
+	[[V, 9, 0.85, 0.0, 0]],
+	[[V, 10, 0.75, 0.0, 0], [Z, 3, 1.2, 4.0, 0]],
+	[[O, 2, 3.0, 0.0, 0], [Z, 5, 1.0, 3.0, 0]],
+	[[V, 14, 0.55, 0.0, 0], [S, 7, 0.8, 3.0, 0]],
+	[[N, 2, 3.5, 0.0, 0], [Z, 8, 0.8, 3.0, 0]],
+]
 const _FIRST: Array[Array] = [
-	_FIRST_BEDROOM, _FIRST_KITCHEN, _FIRST_BATHROOM, _FIRST_ATTIC, _FIRST_GARDEN
+	_FIRST_BEDROOM, _FIRST_KITCHEN, _FIRST_BATHROOM, _FIRST_ATTIC, _FIRST_GARDEN, _FIRST_CELLAR
 ]
 ## The seventeenth wave of the kitchen for the same steps: with few toys its fruit flies were a
 ## wall.
@@ -307,9 +347,20 @@ static func scaled(wave_groups: Array, share: float) -> Array:
 	return result
 
 
-## The boss that closes a room.
-static func boss_of(room: int) -> int:
-	return _BOSSES[room]
+## The boss that closes a room, the first one or the second.
+static func boss_of(room: int, second: bool = false) -> int:
+	return _SECOND_BOSSES[room] if second else _BOSSES[room]
+
+
+## The groups with the second boss of the room in the place of the first.
+static func with_second_boss(wave_groups: Array, room: int) -> Array:
+	var result: Array = []
+	for group: Array in wave_groups:
+		var fresh: Array = group.duplicate()
+		if group[0] == _BOSSES[room]:
+			fresh[0] = _SECOND_BOSSES[room]
+		result.append(fresh)
+	return result
 
 
 static func gives_sticker(wave: int) -> bool:

@@ -18,10 +18,10 @@ const WORM_EVERY: int = 3
 const WORMS_TWO: int = 17
 const WORM_DELAY: float = 2.0
 ## The room moves after these waves, and in an endless run so often after the last of them.
-const _AFTER: Array[Array] = [[6, 11, 15], [], [5, 11, 15, 18], [9, 15], []]
+const _AFTER: Array[Array] = [[6, 11, 15], [], [5, 11, 15, 18], [9, 15], [], TideCatalog.AFTER]
 ## The last of them that counts there: the fourth move of the bathroom is for a run with an end.
 const _ENDLESS_LAST: int = 15
-const _EVERY: PackedInt32Array = [5, 0, 5, 7, 0]
+const _EVERY: PackedInt32Array = [5, 0, 5, 7, 0, TideCatalog.EVERY]
 ## In a long night it moves once in every room, after this wave.
 const NIGHT_AFTER: int = 3
 ## Drains of the bathroom that take turns. Runs saved before 0.22.0 are played to their end with
@@ -75,7 +75,7 @@ static func stage(room: int, wave: int, endless: bool) -> int:
 	var count: int = 0
 	var last: int = 0
 	for after: int in _AFTER[room]:
-		if endless and after > _ENDLESS_LAST:
+		if endless and after > _ENDLESS_LAST and room != RoomCatalog.Room.CELLAR:
 			break
 		last = after
 		count += int(wave > after)

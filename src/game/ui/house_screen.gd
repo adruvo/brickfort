@@ -30,6 +30,7 @@ static func for_book(book: RunBook, data: Dictionary, translate: Callable) -> Ho
 	screen._house.with_wagon = book.ending
 	for room: int in RoomCatalog.COUNT:
 		screen._house.golden[room] = MetaProgress.is_golden(data, room)
+	screen._house.cellar_lit = MetaProgress.room_wins(data, RoomCatalog.Room.CELLAR) > 0
 	if book.ending:
 		for part: int in [1, 2, 3]:
 			var words: String = translate.call("HOUSE_END_%d" % part)
@@ -51,7 +52,7 @@ static func for_book(book: RunBook, data: Dictionary, translate: Callable) -> Ho
 			"HOUSE_GOLD_ALL" if MetaProgress.house_is_golden(data) else "HOUSE_GOLD_2"
 		)
 		screen.lines.append(
-			count.format({"have": MetaProgress.golden_rooms(data), "need": RoomCatalog.COUNT})
+			count.format({"have": MetaProgress.golden_rooms(data), "need": RoomCatalog.HOUSE})
 		)
 	return screen
 

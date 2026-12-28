@@ -15,7 +15,7 @@ var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
 var pops: TdPopRules = TdPopRules.new()
 ## Bugs the guard dog still throws out in this wave.
-## Where a boss stamped in the last step: x and y per stamp. TdCombat reads and clears it.
+## Where a bug stamped in the last step: x, y, radius and seconds. TdCombat reads and clears it.
 var stomps: PackedFloat32Array = PackedFloat32Array()
 
 var count: int = 0
@@ -90,6 +90,7 @@ var wagon_kicks: int = 0
 ## The paint on the bugs, and what they carry.
 var paint: TdPaint = TdPaint.new()
 var loads: TdLuggage = TdLuggage.new()
+var late: TdLate = TdLate.new()
 ## True when the last few bugs of a wave are on the rug and nobody else comes (the broom).
 var last_few: bool = false
 ## Gap between the last search of first_in_range and the closest bug of all, in cells.
@@ -149,6 +150,7 @@ func clear() -> void:
 	kicks.clear()
 	paint.clear()
 	loads.clear()
+	late.clear()
 	wagon_kicks = 0
 	stomps.clear()
 	pops.clear()
@@ -193,6 +195,7 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	ahead[slot] = 1 if EnemyCatalog.AHEAD.has(enemy_kind) and not _grid.stops.is_empty() else 0
 	kicks[slot] = 0
 	loads.carry[slot] = 0
+	late.born(slot)
 	paint.until[slot] = 0
 	elite[slot] = 0
 	stun_ticks[slot] = 0
@@ -221,6 +224,9 @@ func step() -> void:
 	var flyer_speed: float = rules.of(Rule.Kind.FLYER_SPEED)
 	var belts: bool = _grid.has_belts
 	var broom: float = rules.of(Rule.Kind.LAST_SPEED) if last_few else 1.0
+	broom *= late.hurry(tick)
+	var soft: bool = _grid.has_water or late.has_trail
+	var trips: bool = not late.trips.is_empty()
 	pops.explode(self, _events)
 	_queue.line_up(self)
 	# The same arrays under local names: this loop runs for every bug, and members are slow.
@@ -246,7 +252,7 @@ func step() -> void:
 	var middle_y: PackedFloat32Array = _grid.middle_y
 	var slow_zone: PackedByteArray = _grid.slow_zone
 	# Most rugs have neither a slow stud nor a belt: then nobody asks which cell a bug is in.
-	var floors: bool = belts or slow_zone.has(1)
+	var floors: bool = belts or soft or slow_zone.has(1)
 	var flow: PackedInt32Array = _grid.flow
 	var way: PackedInt32Array = _grid.dist
 	var way_ahead: PackedInt32Array = _grid.ahead_dist
@@ -257,6 +263,8 @@ func step() -> void:
 		var from_y: float = at_y[slot]
 		last_x[slot] = from_x
 		last_y[slot] = from_y
+		if trips and late.travel(self, _grid, slot):
+			continue
 		if pushed[slot] > 0.0:
 			TdPush.slide(self, _grid, slot)
 			progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot], ahead[slot] != 0)
@@ -282,7 +290,7 @@ func step() -> void:
 		if dashes[slot] != 0:
 			speed *= TdHabits.dash(self, slot)
 		if habits[slot] != 0:
-			TdHabits.turn(self, _events, slot)
+			TdHabits.turn(self, _events, _grid, slot)
 		var target: int = targets[slot]
 		if target < 0:
 			speed *= flyer_speed if air[slot] != 0 else 1.0
@@ -297,6 +305,8 @@ func step() -> void:
 			here += clampi(floori(from_x), 0, TdGrid.WIDTH - 1)
 			if slow_zone[here] != 0:
 				speed *= TdGrid.SLOW_ZONE_FACTOR
+			if soft:
+				speed *= late.floor_pace(self, _grid, slot, here)
 			if belts and _grid.belt[here] != 0:
 				speed *= _grid.belt_factor(here, dx, dy)
 		var stride: float = speed * DT
@@ -334,7 +344,7 @@ func damage(slot: int, amount: float, pierce: bool = false) -> bool:
 	hp[slot] -= dealt
 	if hp[slot] > 0.0:
 		if dash_ticks[slot] == 0:
-			TdHabits.hurt(self, _events, slot)
+			TdHabits.hurt(self, _events, _grid, slot)
 		if stats.source >= 0 and stats.source < chilly.size() and chilly[stats.source] != 0:
 			slow(slot, StickerCatalog.GREEN_CRAYON_KEEP, StickerCatalog.GREEN_CRAYON_TICKS)
 		return false
@@ -490,6 +500,7 @@ func _take_slot() -> int:
 	kicks.append(0)
 	paint.grow()
 	loads.carry.append(0)
+	late.grow()
 	return count - 1
 
 
@@ -564,7 +575,7 @@ func _die(slot: int) -> void:
 	var enemy_kind: int = kind[slot]
 	var bounty: int = EnemyCatalog.BOUNTY[enemy_kind] * bounty_mult
 	if EnemyCatalog.is_boss(enemy_kind):
-		bounty = boss_bounty
+		bounty = roundi(float(boss_bounty) * TdLate.bounty_share(self, slot))
 		boss_kills += 1
 	kills += 1
 	bounty += pops.popped(self, slot) + loads.drop(self, _events, slot)
@@ -575,6 +586,7 @@ func _die(slot: int) -> void:
 	var at_x: float = x[slot]
 	var at_y: float = y[slot]
 	var target: int = target_cell[slot]
+	late.died(self, slot)
 	_remove(slot)
 	if enemy_kind == EnemyCatalog.Kind.BUNNY:
 		for index: int in EnemyCatalog.SPLIT_COUNT:

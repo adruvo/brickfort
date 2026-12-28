@@ -21,11 +21,11 @@ static func pause(kind: int) -> float:
 			return EnemyCatalog.CHARGE_PAUSE
 		EnemyCatalog.Kind.DUNG_BEETLE:
 			return EnemyCatalog.KICK_LOOK_SECONDS
-	return 0.0
+	return TdLate.pause(kind)
 
 
 ## One tick of a bug with a habit. Its clock is brood_ticks.
-static func turn(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
+static func turn(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> void:
 	enemies.brood_ticks[slot] -= 1
 	if enemies.brood_ticks[slot] > 0:
 		return
@@ -40,8 +40,7 @@ static func turn(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 				var target: int = enemies.target_cell[slot]
 				enemies.spawn(EnemyCatalog.Kind.ANT, x + side, y - side, target)
 		EnemyCatalog.Kind.ROACH_KING:
-			enemies.stomps.append(x)
-			enemies.stomps.append(y)
+			TdLate.stomp(enemies, slot, EnemyCatalog.STOMP_RADIUS, EnemyCatalog.STOMP_STUN_SECONDS)
 			events.push(TdEvents.Kind.STOMP, 0.0, x, y, EnemyCatalog.STOMP_RADIUS)
 		EnemyCatalog.Kind.FIREFLY:
 			if _heal_around(enemies, slot):
@@ -58,6 +57,8 @@ static func turn(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 			enemies.kicks[slot] += 1
 			enemies.wagon_kicks += 1
 			events.push(TdEvents.Kind.KICK, 0.0, x, y)
+		_:
+			TdLate.turn(enemies, events, grid, slot)
 
 
 ## The pace of a bug that runs, rests or rolls, as a factor. Counts its dash_ticks.
@@ -75,13 +76,17 @@ static func dash(enemies: TdEnemies, slot: int) -> float:
 			return EnemyCatalog.CURL_SPEED
 		EnemyCatalog.Kind.STAG:
 			return EnemyCatalog.CHARGE_SPEED
+		EnemyCatalog.Kind.ISOPOD:
+			if done:
+				enemies.guard[slot] = 1.0
+			return LateCatalog.ROLL_SPEED
 	if done:
 		enemies.dash_ticks[slot] = -int(EnemyCatalog.ROACH_REST_SECONDS / DT)
 	return EnemyCatalog.ROACH_DASH_SPEED
 
 
 ## A hit that did not pop a rested bug: a roach runs, a woodlouse may roll up.
-static func hurt(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
+static func hurt(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int) -> void:
 	match enemies.kind[slot]:
 		EnemyCatalog.Kind.ROACH:
 			enemies.dash_ticks[slot] = int(EnemyCatalog.ROACH_DASH_SECONDS / DT)
@@ -91,6 +96,8 @@ static func hurt(enemies: TdEnemies, events: TdEvents, slot: int) -> void:
 			enemies.dash_ticks[slot] = int(EnemyCatalog.CURL_SECONDS / DT)
 			enemies.guard[slot] = EnemyCatalog.CURL_DAMAGE
 			events.push(TdEvents.Kind.CURL, 0.0, enemies.x[slot], enemies.y[slot])
+		_:
+			TdLate.hurt(enemies, events, grid, slot)
 
 
 ## The parts of a centipede wait in the hole behind its head and follow it out.

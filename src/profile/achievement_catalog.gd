@@ -67,7 +67,7 @@ const ITEMS: Array[Dictionary] = [
 	{"id": "night_3", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 15},
 	{"id": "night_7", "from": Source.RECORD, "arg": NightCatalog.RECORD, "goal": 35},
 	{"id": "deed_1", "from": Source.DEEDS, "arg": "", "goal": 1},
-	{"id": "deed_all", "from": Source.DEEDS, "arg": "", "goal": DeedCatalog.COUNT},
+	{"id": "deed_all", "from": Source.DEEDS, "arg": "", "goal": 15},
 ]
 ## A win with this many toys or fewer counts as "few".
 const FEW_TOYS: int = 12
@@ -122,12 +122,12 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.room_wins(data, RoomCatalog.room_of(argument))
 		Source.ROOMS_WON:
 			var won: int = 0
-			for room: int in RoomCatalog.COUNT:
+			for room: int in RoomCatalog.HOUSE:
 				won += 1 if MetaProgress.room_wins(data, room) > 0 else 0
 			return won
 		Source.RUNG, Source.RUNG_ALL_ROOMS:
 			var rungs: Array[int] = []
-			for room: int in RoomCatalog.COUNT:
+			for room: int in RoomCatalog.HOUSE:
 				rungs.append(MetaProgress.room_rung(data, room))
 			var best: int = rungs.max() if from == Source.RUNG else rungs.min()
 			return best
@@ -139,14 +139,14 @@ static func _count(data: Dictionary, from: Source, argument: String) -> int:
 			return MetaProgress.puzzles_solved(data).size()
 		Source.DEEDS:
 			var deeds: int = 0
-			for room: int in RoomCatalog.COUNT:
+			for room: int in RoomCatalog.HOUSE:
 				deeds += MetaProgress.deeds_done(data, room).size()
 			return deeds
 		Source.GOLDEN:
 			return MetaProgress.golden_rooms(data)
 		Source.ENDLESS_ALL_ROOMS:
 			var lowest: int = MetaProgress.endless_room_wave(data, 0)
-			for room: int in RoomCatalog.COUNT:
+			for room: int in RoomCatalog.HOUSE:
 				lowest = mini(lowest, MetaProgress.endless_room_wave(data, room))
 			return lowest
 	return MetaProgress.puzzles_clean(data)

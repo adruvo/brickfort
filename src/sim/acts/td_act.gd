@@ -37,6 +37,8 @@ static func of(dealt: WaveCard) -> TdAct:
 			act = TwinsAct.new()
 		CardCatalog.Card.LAMP_MOTH:
 			act = LampMothAct.new()
+		CardCatalog.Card.SEXTON:
+			act = SextonAct.new()
 		_:
 			act = TdAct.new()
 	act.card = dealt

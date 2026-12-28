@@ -39,6 +39,14 @@ static func is_done(sim: TdSim) -> bool:
 
 
 static func count(sim: TdSim) -> int:
+	match sim.plan.deed:
+		DeedCatalog.Deed.HANDS_OFF:
+			return sim.lift.used
+		DeedCatalog.Deed.DRY_GUNS:
+			var wet: int = 0
+			for tower: TdTower in sim.combat.towers:
+				wet += int(TdMoves.is_wet(sim.grid, tower.cell))
+			return wet
 	if DeedCatalog.ABOUT_TOYS.has(sim.plan.deed):
 		return count_toys(sim.plan.deed, sim.combat.towers)
 	return count_on(sim.plan.deed, sim.grid, sim.grid.dist, sim.grid.piece)
@@ -87,6 +95,11 @@ static func _of_way(deed: int, grid: TdGrid, way: PackedInt32Array) -> int:
 			for index: int in way:
 				ridden += int(grid.belt[index] != RoomCatalog.Belt.NONE)
 			return ridden
+		DeedCatalog.Deed.WADERS:
+			var waded: int = 0
+			for index: int in way:
+				waded += grid.water[index]
+			return maxi(DeedCatalog.WET_STEPS - waded, 0)
 	return way.size() - 1
 
 
