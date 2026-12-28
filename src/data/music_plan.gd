@@ -38,6 +38,7 @@ static func levels(
 	if not fighting:
 		return {
 			&"bed": plan.x,
+			&"voice": 1.0 if plan.x > 0.0 else 0.0,
 			&"tune": plan.y,
 			&"answer": plan.z,
 			&"clock": 0.0,
@@ -50,6 +51,7 @@ static func levels(
 		late = maxf(late, 0.6)
 	return {
 		&"bed": 0.85,
+		&"voice": 1.0,
 		# The tune goes on softly now and then, the late waves leave no room for it.
 		&"tune": plan.y * 0.6 * (1.0 - late),
 		&"answer": 0.0,

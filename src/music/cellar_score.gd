@@ -77,7 +77,10 @@ static func cellar() -> MusicTheme:
 		MusicBook.part(&"tom", -10, 0.52, ["0 . . 0 . . 0? .", "0 . 0? . 0 . . 0?"]).wet(0.45)
 	)
 	theme.layers = [
-		_layer(&"bed", [_air(&"pad", 0, 0.17), drops]),
+		_layer(&"bed", [_air(&"pad", 0, 0.17), drops]).as_loud_as(0.049),
+		_voice(
+			0.079, ["4 - - - - - - -", "3 - - - 4 - - -", "2 - - - - - - -", "- - - - - . . ."], 2
+		),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [far], ANSWER_BARS),
 		_layer(&"clock", [pump, _ticks(0.07, ["0 . . . -4 . . ."])]),

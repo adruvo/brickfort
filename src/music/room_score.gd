@@ -1,7 +1,8 @@
 class_name RoomScore
 extends RefCounted
-## The music of the six rooms, see MusicBook. Every room has the same seven layers:
+## The music of the six rooms, see MusicBook. Every room has the same eight layers:
 ##   bed     the air of the room, nearly always there
+##   voice   one bowed voice in the middle, over the bed: small speakers play nothing below 500 Hz
 ##   tune    what the old music box became in this room, twice as long as the bed
 ##   answer  a few tones from far away, with a length of its own
 ##   clock   somebody wound something up: it runs while a wave does
@@ -18,7 +19,8 @@ const DUSTY: PackedInt32Array = [0, 2, 3, 5, 7, 8, 11]
 const ANSWER_BARS: int = 11
 ## Loudness of the layers in every room, see MusicLayer.loud.
 const LOUD: Dictionary[StringName, float] = {
-	&"bed": 0.0675,
+	&"bed": 0.058,
+	&"voice": 0.08,
 	&"tune": 0.087,
 	&"answer": 0.045,
 	&"clock": 0.036,
@@ -55,6 +57,12 @@ static func _air(voice: StringName, octave: int, gain: float) -> MusicPart:
 	return MusicBook.part(voice, octave, gain, ["2+3+4 -*", "- -*"]).chordal().placed(0.0, 0.9).wet(
 		0.4
 	)
+
+
+## The voice that is left on a phone: long tones of the chord, a bar or more each, and a breath.
+static func _voice(loud: float, bars: PackedStringArray, octave: int = 1) -> MusicLayer:
+	var part: MusicPart = MusicBook.part(&"bow", octave, 0.3, bars).chordal().wet(0.55)
+	return _layer(&"voice", [part]).as_loud_as(loud)
 
 
 ## The ticking of a clockwork, the second stroke of a pair a little lower.
@@ -143,6 +151,7 @@ static func bedroom() -> MusicTheme:
 	)
 	theme.layers = [
 		_layer(&"bed", [_air(&"pad", 0, 0.2), hands]),
+		_voice(0.092, ["4 - - - 5 - - -", "- - - - 4 - - -", "5 - - - - - - -", "4 - - - - - . ."]),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [far], ANSWER_BARS),
 		_layer(&"clock", [_ticks(0.12, ["0 . -4 . 0 . -4 ."]), _pulse(&"kalimba", 0, 0.2)]),
@@ -257,6 +266,7 @@ static func kitchen() -> MusicTheme:
 	var stomp: MusicPart = MusicBook.part(&"tom", -8, 0.5, ["0 . 0? 0 . .", "0 . . 0 . 3?"])
 	theme.layers = [
 		_layer(&"bed", [_air(&"pad", 0, 0.2), hands]),
+		_voice(0.128, ["6 - - 7 - -", "- - - 6 - -", "5 - - - - -", "6 - - - - ."]),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [pots], 17),
 		_layer(
@@ -359,6 +369,7 @@ static func bathroom() -> MusicTheme:
 	)
 	theme.layers = [
 		_layer(&"bed", [_air(&"pad", 0, 0.2), pipe]),
+		_voice(0.054, ["4 - - - - - - -", "5 - - - 4 - - -", "3 - - - - - - -", "- - - - . . . ."]),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [drops], ANSWER_BARS),
 		_layer(&"clock", [leak, _ticks(0.07, ["0 . . . -4 . . ."])]),
@@ -448,6 +459,7 @@ static func attic() -> MusicTheme:
 	)
 	theme.layers = [
 		_layer(&"bed", [ground, _air(&"pad", 0, 0.13)]),
+		_voice(0.08, ["5 - - - - - - -", "4 - - - 5 - - -", "6 - - - 5 - - -", "- - - - - - . ."]),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [creak, lost], ANSWER_BARS),
 		_layer(&"clock", [wheel, _ticks(0.09, ["0 . . -4 . . 0 ."])]),
@@ -554,6 +566,7 @@ static func garden() -> MusicTheme:
 	)
 	theme.layers = [
 		_layer(&"bed", [_air(&"pad", 0, 0.17), wind, harp]),
+		_voice(0.088, ["6 - - - - - 7 -", "5 - - - - - - -", "6 - - - 7 - - -", "5 - - - - . . ."]),
 		_layer(&"tune", [tune], chords.size() * 2),
 		_layer(&"answer", [box], ANSWER_BARS),
 		_layer(&"clock", [wheel, _ticks(0.09, ["0 . -4 . 0 . -4 ."])]),

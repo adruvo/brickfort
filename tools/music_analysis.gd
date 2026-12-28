@@ -95,6 +95,31 @@ static func longest_quiet(samples: PackedFloat32Array, level: float, rate: int) 
 	return float(longest) * 0.05
 
 
+## What is left of a sound above a pitch: a high pass of 24 dB per octave, as a small speaker is one.
+static func above(samples: PackedFloat32Array, hertz: float, rate: int) -> PackedFloat32Array:
+	var out: PackedFloat32Array = samples.duplicate()
+	var turn: float = TAU * hertz / float(rate)
+	for damping: float in [0.5412, 1.3066]:
+		var alpha: float = sin(turn) / (2.0 * damping)
+		var whole: float = 1.0 + alpha
+		var b0: float = (1.0 + cos(turn)) * 0.5 / whole
+		var a1: float = -2.0 * cos(turn) / whole
+		var a2: float = (1.0 - alpha) / whole
+		var x1: float = 0.0
+		var x2: float = 0.0
+		var y1: float = 0.0
+		var y2: float = 0.0
+		for frame: int in out.size():
+			var x0: float = out[frame]
+			var y0: float = b0 * (x0 - 2.0 * x1 + x2) - a1 * y1 - a2 * y2
+			x2 = x1
+			x1 = x0
+			y2 = y1
+			y1 = y0
+			out[frame] = y0
+	return out
+
+
 ## Loudest half second, RMS.
 static func loudest_moment(samples: PackedFloat32Array, rate: int) -> float:
 	@warning_ignore("integer_division")

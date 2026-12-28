@@ -52,10 +52,35 @@ func test_loudness_is_sane_next_to_the_sounds() -> void:
 		var wave: float = _decibel(stems, MusicPlan.levels(1, 10, true, 20, false), frames)
 		var boss: float = _decibel(stems, MusicPlan.levels(1, 20, true, 20, true), frames)
 		var text: String = "%s: %.1f, %.1f, %.1f dB" % [theme.id, calm, wave, boss]
+		prints("loudness", text)
 		assert_float(calm).override_failure_message(text).is_between(-33.0, -24.0)
 		assert_float(wave - calm).override_failure_message(text).is_between(-1.0, 5.0)
 		assert_float(boss - wave).override_failure_message(text).is_between(0.0, 6.0)
 		assert_float(boss).override_failure_message(text).is_less(-19.0)
+
+
+## A phone plays nothing below 500 Hz: what is left above it has to be heard there too.
+func test_a_small_speaker_has_something_to_play() -> void:
+	for theme: MusicTheme in MusicBook.themes():
+		if theme.layer_index(&"march") < 0:
+			continue
+		var stems: Array[MusicStem] = _stems_of(theme)
+		var frames: int = stems[theme.layer_index(&"tune")].frames()
+		for levels: Dictionary[StringName, float] in [
+			MusicPlan.levels(0, 1, false, 20, false),
+			MusicPlan.levels(1, 1, false, 20, false),
+			MusicPlan.levels(1, 10, true, 20, false),
+			MusicPlan.levels(1, 20, true, 20, true),
+		]:
+			var sound: PackedFloat32Array = MusicAnalysis.mix(stems, false, levels, frames)
+			var high: PackedFloat32Array = MusicAnalysis.above(sound, 500.0, MusicVoices.RATE)
+			var loud: float = linear_to_db(MusicAnalysis.rms(high))
+			prints("above 500 Hz", theme.id, snappedf(loud, 0.1))
+			(
+				assert_float(loud)
+				. override_failure_message("%s has %.1f dB above 500 Hz" % [theme.id, loud])
+				. is_greater_equal(-30.0)
+			)
 
 
 func _decibel(stems: Array[MusicStem], levels: Dictionary[StringName, float], frames: int) -> float:

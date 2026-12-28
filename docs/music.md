@@ -31,11 +31,14 @@ enough for hours.
 
 ## How it plays
 
-- A room has seven layers over the same chords: `bed`, `tune`, `answer`, `clock`, `march`, `strain`, `boss`.
-  Building is the first three, a wave grows out of them: the clockwork starts, the march comes in and gets
+- A room has eight layers over the same chords: `bed`, `voice`, `tune`, `answer`, `clock`, `march`, `strain`, `boss`.
+  Building is the first four, a wave grows out of them: the clockwork starts, the march comes in and gets
   fuller up to wave 9, `strain` joins from wave 15 on or when few lives are left, `boss` while a boss or a guest walks.
   A guest knocks three times first and a low string answers (`CardSounds`, `guest_in`).
   Nothing stops and nothing starts anew, the levels move over 3.5 seconds.
+- **A phone speaker plays little below 500 Hz.** `voice` is one bowed voice an octave or two over the bed, there
+  whenever the bed is. A test holds what a room has above 500 Hz at -30 dB (RMS, 24 dB per octave) or more, while
+  building and in every wave. These are measures; no ear has checked the voice, on a phone or elsewhere.
 - **It is not there all the time.** `MusicPlan.PLAN` is thirteen stretches of 37 seconds: the tune is heard in
   four of them, far answers in five, and in two there is nothing at all.
 - The layers of a theme have different lengths. All of them meet again at the same bar after 21 to 37
