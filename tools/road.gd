@@ -177,7 +177,10 @@ func _first_time(player: Player, sim: TdSim) -> void:
 
 ## New things inside of a run: the first time a bug walks in or a special wave is dealt.
 func _meet(player: Player, sim: TdSim) -> void:
-	if NightRun.plan_of(sim) != null:
+	var night: NightPlan = NightRun.plan_of(sim)
+	if night != null:
+		if night.met_stranger(sim.waves_cleared + 1):
+			_meet_in_night(player, sim, night)
 		return
 	var long: float = float(sim.ticks) / 1800.0 + BUILDING * float(sim.waves_cleared + 1)
 	for wave: int in range(1, sim.waves_cleared + 2):
@@ -192,6 +195,18 @@ func _meet(player: Player, sim: TdSim) -> void:
 				continue
 			player.met[thing] = true
 			_new_at(player, player.minutes + long * float(wave - 1) / float(sim.waves_cleared + 1))
+
+
+## Somebody who came half way through a long night.
+func _meet_in_night(player: Player, sim: TdSim, night: NightPlan) -> void:
+	var thing: String = EnemyCatalog.IDS[night.stranger]
+	if player.met.has(thing):
+		return
+	player.met[thing] = true
+	var waves: int = night.waves_before + sim.waves_cleared + 1
+	var long: float = float(sim.ticks) / 1800.0 + BUILDING * float(waves)
+	var before: int = night.stranger_leg() * NightCatalog.WAVES + NightCatalog.STRANGER_WAVE - 1
+	_new_at(player, player.minutes + long * float(before) / float(waves))
 
 
 ## Something new at this minute: how long was it quiet before?

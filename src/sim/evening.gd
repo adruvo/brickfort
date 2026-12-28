@@ -63,6 +63,7 @@ static func deal(
 		evening._seed = night.night_seed
 		evening._leg = night.step()
 		evening._night = night.night
+		evening._seat(night)
 	elif plan.endless:
 		evening.mode = Mode.ENDLESS
 	else:
@@ -72,6 +73,14 @@ static func deal(
 		if saw_room and not knows_room:
 			evening._second_start(plan.room)
 	return evening
+
+
+## A guest nobody has met comes into a long night with its card, for its rule and its words.
+func _seat(night: NightPlan) -> void:
+	if EnemyCatalog.is_guest(night.stranger) and night.leg == night.stranger_leg():
+		var theirs: int = CardCatalog.STAR.find(night.stranger)
+		var crowd: WaveCard = WaveCard.crowd(night.room, 0)
+		_dealt[NightCatalog.STRANGER_WAVE] = WaveCard.special(theirs, crowd, 0)
 
 
 ## Is this a room that was never won? Then it is dealt more gently, and it moves only once.

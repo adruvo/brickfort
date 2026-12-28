@@ -120,6 +120,7 @@ static func next(
 	var onward: NightPlan = behind(sim, door)
 	onward.thing = thing
 	onward.known = known_next(sim)
+	onward.stranger = plan.stranger
 	onward.first_row = sim.combat.stats.toy.size()
 	var setup: RunSetup = RunSetup.from_dict(sim.setup.to_dict())
 	if thing == StairsCatalog.Thing.DOOR:

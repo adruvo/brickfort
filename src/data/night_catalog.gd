@@ -27,6 +27,11 @@ const SHORT_FROM_WAVE: PackedInt32Array = [5, 10, 15]
 const SHORT_COINS: PackedInt32Array = [280, 420, 620]
 const SHORT_BRICKS: PackedInt32Array = [5, 7, 9]
 const SHORT_HEALTH: PackedFloat32Array = [0.9, 0.8, 0.7]
+## Where somebody new comes in: the place of the room in the night and its wave, about half way.
+## So many when they come in a crowd.
+const STRANGER_LEG: int = 2
+const STRANGER_WAVE: int = 4
+const STRANGERS: int = 4
 const BRICKS_AFTER: int = 2
 const STICKER_AFTER: int = 3
 const HEALTH: PackedFloat32Array = [1.0, 0.95, 0.85, 0.8, 0.75]

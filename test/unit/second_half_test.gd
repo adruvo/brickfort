@@ -264,3 +264,84 @@ func _count(kind: TdEvents.Kind) -> int:
 	for index: int in _events.count():
 		found += 1 if _events.kind_at(index) == kind else 0
 	return found
+
+
+## The marks on the floor speak of the next tide as soon as the last one is over.
+func test_the_next_tide_is_known_long_before() -> void:
+	var sim: TdSim = TdSim.new(3, RunSetup.everything(), CELLAR)
+	var tide: Vector2i = TdMoves.next_tide(sim.plan, sim.run_seed, 1)
+	assert_int(tide.y).is_equal(TideCatalog.AFTER[0])
+	assert_int(tide.x).is_equal(TideCatalog.depth(sim.run_seed, 1, sim.plan.evening.eases()))
+	assert_int(TdMoves.next_tide(sim.plan, sim.run_seed, WaveTable.COUNT).y).is_equal(0)
+	var attic: WavePlan = WavePlan.create(RoomCatalog.Room.ATTIC, 0)
+	assert_int(TdMoves.next_tide(attic, 3, 1).y).is_equal(0)
+	for index: int in TdGrid.SIZE:
+		var cell: Vector2i = TdGrid.cell_of(index)
+		var dry: bool = TdBotTide.chalk_says(sim, cell, ToyCatalog.Toy.SOLDIER)
+		assert_bool(dry).is_equal(not TideCatalog.is_under(sim.run_seed, tide.x, cell))
+
+
+## Half way through a long night comes somebody this player has not met, and only once.
+func test_a_stranger_comes_in_the_middle_of_a_long_night() -> void:
+	var data: Dictionary = SaveMigrations.defaults()
+	MetaProgress.record_run(data, WaveTable.COUNT, true, 5, 10, RoomCatalog.Room.GARDEN, 0)
+	var plan: NightPlan = NightPlan.of(5, 1, 0)
+	LateBook.invite(data, plan)
+	var first: int = plan.stranger
+	assert_int(first).is_equal(WaveTable.boss_of(RoomCatalog.Room.BEDROOM, true))
+	assert_bool(plan.met_stranger(NightCatalog.WAVES)).is_false()
+	plan.leg = NightCatalog.STRANGER_LEG
+	plan.take(plan.route)
+	assert_bool(plan.met_stranger(NightCatalog.STRANGER_WAVE)).is_true()
+	assert_bool(_comes(plan, NightCatalog.STRANGER_WAVE, first)).is_true()
+	assert_bool(_comes(plan, NightCatalog.STRANGER_WAVE - 1, first)).is_false()
+	var copy: NightPlan = NightPlan.of(5, 1, NightCatalog.STRANGER_LEG)
+	copy.load_dict(plan.to_dict())
+	assert_int(copy.stranger).is_equal(first)
+	var sim: TdSim = TdSim.new(5, RunSetup.everything(), 0, 0, plan)
+	sim.waves_cleared = NightCatalog.STRANGER_WAVE
+	LateBook.book(data, sim, true)
+	assert_bool(LateBook.has_second_boss(data, RoomCatalog.Room.BEDROOM)).is_false()
+	LateBook.invite(data, plan)
+	assert_int(plan.stranger).is_equal(LateCatalog.ORDER[1])
+	MetaProgress.add_record(data, LateBook.RUNS, 100)
+	for room: int in RoomCatalog.HOUSE:
+		MetaProgress.add_record(data, "late_%s" % RoomCatalog.IDS[room], 1)
+	LateBook.invite(data, plan)
+	assert_int(plan.stranger).is_equal(-1)
+
+
+## A guest is a stranger with a card: without one its rule would be missing.
+func test_a_guest_comes_into_the_night_with_its_card() -> void:
+	for card: int in CardCatalog.LATE_GUESTS:
+		var plan: NightPlan = NightPlan.of(5, 1, NightCatalog.STRANGER_LEG)
+		plan.stranger = CardCatalog.STAR[card]
+		var setup: RunSetup = RunSetup.everything()
+		setup.cards = true
+		var sim: TdSim = TdSim.new(5, setup, 0, 0, plan)
+		assert_bool(_comes(plan, NightCatalog.STRANGER_WAVE, plan.stranger)).is_true()
+		sim.wave = NightCatalog.STRANGER_WAVE
+		sim.cards.lay(sim)
+		assert_int(sim.cards.act.card.card).is_equal(card)
+		sim.cards.spawned(sim, sim.enemies.spawn_at_entry(plan.stranger, 0))
+		assert_int(sim.events.count()).is_greater(0)
+
+
+func _comes(plan: NightPlan, wave: int, kind: int) -> bool:
+	for entry: Vector2i in plan.summary(wave):
+		if entry.x == kind:
+			return true
+	return false
+
+
+## A promise that was won under its old name stays won.
+func test_landlubbers_count_the_two_toys_that_swim() -> void:
+	var deed: int = DeedCatalog.Deed.LANDLUBBERS
+	var towers: Array[TdTower] = []
+	for toy: int in [ToyCatalog.Toy.WATER, ToyCatalog.Toy.SOLDIER, ToyCatalog.Toy.FROG]:
+		var tower: TdTower = TdTower.new()
+		tower.toy = toy
+		towers.append(tower)
+	assert_int(TdDeed.count_toys(deed, towers)).is_equal(2)
+	assert_int(DeedCatalog.done_of("waders")).is_equal(deed)
+	assert_int(DeedCatalog.deed_of("landlubbers")).is_equal(deed)

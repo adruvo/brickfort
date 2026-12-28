@@ -10,6 +10,9 @@ var night_seed: int = 0
 var route: Array[int] = []
 ## Waves cleared in the rooms before this one.
 var waves_before: int = 0
+## Somebody this player has never met (LateBook.invite), who comes in the middle of a long night, -1
+## for nobody.
+var stranger: int = -1
 ## StairsCatalog.Thing that came along from the stairs.
 var thing: int = StairsCatalog.Thing.NONE
 ## The rows of RunStats from here on belong to this room.
@@ -127,6 +130,7 @@ func to_dict() -> Dictionary:
 		"seed": str(night_seed),
 		"route": route,
 		"known": known,
+		"stranger": stranger,
 		"thing": StairsCatalog.IDS[thing],
 		"first_row": first_row,
 	}
@@ -144,9 +148,32 @@ func load_dict(data: Dictionary) -> void:
 		take(way)
 	super(data)
 	known = SimJson.int_list(saved.get("known"), 0, ToyCatalog.COUNT - 1)
+	stranger = SimJson.int_of(saved.get("stranger", -1))
+	if stranger < EnemyCatalog.Kind.SLUG or stranger >= EnemyCatalog.COUNT:
+		stranger = -1
 	thing = StairsCatalog.thing_of(str(saved.get("thing", "")))
 	first_row = maxi(SimJson.int_of(saved.get("first_row")), 0)
 
 
+## Has the stranger walked in, when this wave runs or is over?
+func met_stranger(wave: int) -> bool:
+	var here: bool = leg == stranger_leg() and wave >= NightCatalog.STRANGER_WAVE
+	return stranger >= 0 and (here or leg > stranger_leg())
+
+
+func stranger_leg() -> int:
+	return mini(NightCatalog.STRANGER_LEG, rooms() - 1)
+
+
 func _row(wave: int) -> Array:
 	return super(table_wave(wave))
+
+
+func _groups(wave: int) -> Array:
+	var base: Array = super(wave)
+	if stranger < 0 or leg != stranger_leg() or wave != NightCatalog.STRANGER_WAVE:
+		return base
+	if EnemyCatalog.is_guest(stranger):
+		return base
+	var alone: bool = stranger >= EnemyCatalog.Kind.BEDBUG
+	return base + [[stranger, 1 if alone else NightCatalog.STRANGERS, 1.6, 2.0, 0]]

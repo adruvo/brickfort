@@ -52,6 +52,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 		return start
 	if mode == RunRequest.Mode.NIGHT and NightBook.is_open(data, full_game):
 		start.sim = NightRun.start(run_seed, NightBook.next(data), setup, soft)
+		LateBook.invite(data, NightRun.plan_of(start.sim))
 		return start
 	if mode == RunRequest.Mode.SHORT_NIGHT and Road.short_night_open(data, full_game):
 		start.sim = NightRun.start(run_seed, NightCatalog.SHORT_NIGHT, setup, soft)
