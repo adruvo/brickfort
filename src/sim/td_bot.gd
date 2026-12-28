@@ -66,6 +66,8 @@ var style: Style = Style.MAZER
 var flicks: bool = false
 ## A new player looks at the pennant in the shop now and then.
 var reads: bool = true
+## Does it build for the whims of the house (TdBotWhims)?
+var knows_whims: bool = true
 var bought: int = 0
 ## What it does with bricks that lie, and with the woodworm.
 var maze: TdBotMaze = TdBotMaze.new()
@@ -105,6 +107,7 @@ func twin() -> TdBot:
 	other.flicks = flicks
 	other.bought = bought
 	other.favorite = favorite
+	other.knows_whims = knows_whims
 	other.maze.hand = maze.hand
 	other.maze.answers = maze.answers
 	other.kit = kit
@@ -245,7 +248,7 @@ func maze_score(sim: TdSim, cells: Array[Vector2i], without: int = 0) -> float:
 
 
 func field_score(grid: TdGrid, field: PackedInt32Array) -> float:
-	var walk: float = float(grid.shortest_walk(field))
+	var walk: float = float(TdBotWhims.walk(self, grid, field))
 	if style == Style.NOVICE:
 		return walk
 	if style != Style.FOCUS:
@@ -253,7 +256,7 @@ func field_score(grid: TdGrid, field: PackedInt32Array) -> float:
 	var near: int = 0
 	var middle: Vector2 = Vector2(TdGrid.WIDTH, TdGrid.HEIGHT) * 0.5
 	for entry: int in TdGrid.ENTRY_COUNT:
-		for index: int in grid.path_cells(entry, field):
+		for index: int in TdBotWhims.way(self, grid, entry, field):
 			var at: Vector2 = Vector2(TdGrid.cell_of(index)) + Vector2(0.5, 0.5)
 			near += 1 if at.distance_to(middle) <= FOCUS_RADIUS else 0
 	return walk + float(near) * 0.5
@@ -445,7 +448,7 @@ func path_points(sim: TdSim) -> Array[Vector2]:
 		# A hole counts when somebody comes out of it in this wave or the next two.
 		if sim.wave <= 3 and not sim.plan.uses_entry(sim.wave + 2, entry):
 			continue
-		var way: PackedInt32Array = sim.grid.path_cells(entry)
+		var way: PackedInt32Array = TdBotWhims.way(self, sim.grid, entry, sim.grid.dist)
 		# A tight group on the way nobody takes yet loses the run in its first wave.
 		if style == Style.FOCUS and sim.wave <= 3 and sim.plan.uses_entry(sim.wave, entry):
 			way += way
@@ -503,7 +506,7 @@ func _best_free_brick(sim: TdSim, path: Array[Vector2], toy: int) -> Vector2i:
 			seen += mini(_toys_nearby(sim, cell, 1.1), 2) * 2
 		if style == Style.MAZER or style == Style.FOCUS:
 			seen += kit.bonus(sim, cell, toy)
-		seen = int(float(seen) * TdBotTide.share(sim, cell, toy))
+		seen = int(float(seen) * TdBotWhims.share(self, sim, cell, toy))
 		if seen > best_seen:
 			best_seen = seen
 			best = cell
@@ -545,7 +548,7 @@ func _upgrade_best(sim: TdSim, path: Array[Vector2]) -> bool:
 			continue
 		# A branch that was started is finished before the next one begins.
 		var seen: int = coverage(tower.cell, path, sim.combat.reach_of(tower)) + tower.level * 12
-		seen = int(float(seen) * TdBotTide.share(sim, tower.cell, tower.toy))
+		seen = int(float(seen) * TdBotWhims.share(self, sim, tower.cell, tower.toy))
 		if tower.level >= ToyCatalog.MAX_LEVEL:
 			# Winding a finished toy comes after everything else, also after saving for a twin.
 			if TdJoin.is_full(sim) and sim.coins < price + TdBotLate.SAVE_FOR_TWIN:

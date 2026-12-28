@@ -15,7 +15,6 @@ var stats: RunStats = RunStats.new()
 var puddles: TdPuddles = TdPuddles.new()
 var pops: TdPopRules = TdPopRules.new()
 var moments: TdMoments = TdMoments.new()
-## Bugs the guard dog still throws out in this wave.
 ## Where a bug stamped in the last step: x, y, radius and seconds. TdCombat reads and clears it.
 var stomps: PackedFloat32Array = PackedFloat32Array()
 
@@ -92,6 +91,7 @@ var wagon_kicks: int = 0
 var paint: TdPaint = TdPaint.new()
 var loads: TdLuggage = TdLuggage.new()
 var late: TdLate = TdLate.new()
+var whims: TdWhims = TdWhims.new()
 ## True when the last few bugs of a wave are on the rug and nobody else comes (the broom).
 var last_few: bool = false
 ## Gap between the last search of first_in_range and the closest bug of all, in cells.
@@ -194,7 +194,8 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 	guard[slot] = 1.0
 	leader[slot] = -1
 	moved[slot] = 0.0
-	ahead[slot] = 1 if EnemyCatalog.AHEAD.has(enemy_kind) and not _grid.stops.is_empty() else 0
+	var walks_on: bool = EnemyCatalog.AHEAD.has(enemy_kind) and not _grid.stops.is_empty()
+	ahead[slot] = int(walks_on or TdWhims.is_hungry(_grid, enemy_kind, target))
 	kicks[slot] = 0
 	loads.carry[slot] = 0
 	late.born(slot)
@@ -219,16 +220,15 @@ func spawn(enemy_kind: int, at_x: float, at_y: float, target: int) -> int:
 ## Moves every enemy by one tick. Lost lives land in pending_lives.
 func step() -> void:
 	tick += 1
-	var goal: int = TdGrid.index_of(_grid.goal)
-	var next_goal: int = TdGrid.index_of(_grid.next_stop())
 	var goal_x: float = float(_grid.goal.x) + 0.5
 	var goal_y: float = float(_grid.goal.y) + 0.5
 	var flyer_speed: float = rules.of(Rule.Kind.FLYER_SPEED)
 	var belts: bool = _grid.has_belts
 	var broom: float = rules.of(Rule.Kind.LAST_SPEED) if last_few else 1.0
 	broom *= late.hurry(tick)
-	var soft: bool = _grid.has_water or late.has_trail
+	var soft: bool = _grid.has_water or late.has_trail or not _grid.scent.is_empty()
 	var trips: bool = not late.trips.is_empty()
+	whims.shield = _grid.plate >= 0 or not _grid.scent.is_empty()
 	pops.explode(self, _events)
 	_queue.line_up(self)
 	# The same arrays under local names: this loop runs for every bug, and members are slow.
@@ -256,6 +256,7 @@ func step() -> void:
 	# Most rugs have neither a slow stud nor a belt: then nobody asks which cell a bug is in.
 	var floors: bool = belts or soft or slow_zone.has(1)
 	var flow: PackedInt32Array = _grid.flow
+	var flow_ahead: PackedInt32Array = _grid.ahead_flow
 	var way: PackedInt32Array = _grid.dist
 	var way_ahead: PackedInt32Array = _grid.ahead_dist
 	for slot: int in count:
@@ -274,7 +275,7 @@ func step() -> void:
 		if heads[slot] >= 0:
 			steps_done[slot] += steps_done[heads[slot]]
 			if steps_done[slot] > 0.0:
-				_walk(slot, steps_done[slot], goal)
+				TdWalk.walk(self, _grid, _events, slot, steps_done[slot])
 				steps_done[slot] = 0.0
 			continue
 		steps_done[slot] = 0.0
@@ -296,7 +297,7 @@ func step() -> void:
 		var target: int = targets[slot]
 		if target < 0:
 			speed *= flyer_speed if air[slot] != 0 else 1.0
-			_fly(slot, speed * DT, goal_x, goal_y)
+			TdWalk.fly(self, slot, speed * DT, goal_x, goal_y)
 			continue
 		var target_x: float = middle_x[target]
 		var target_y: float = middle_y[target]
@@ -313,11 +314,12 @@ func step() -> void:
 				speed *= _grid.belt_factor(here, dx, dy)
 		var stride: float = speed * DT
 		if broad[slot] != 0:
-			stride = _queue.stride(self, slot, flow[target], stride)
+			var beyond: int = flow_ahead[target] if to_stop[slot] != 0 else flow[target]
+			stride = _queue.stride(self, slot, beyond, stride)
 		steps_done[slot] = stride
 		var gap: float = sqrt(dx * dx + dy * dy)
 		if gap <= stride:
-			_walk(slot, stride, next_goal if to_stop[slot] != 0 else goal)
+			TdWalk.walk(self, _grid, _events, slot, stride)
 			continue
 		# Between two cells, as nearly always: what _walk() does, without the calls.
 		at_x[slot] += dx / gap * stride
@@ -457,6 +459,10 @@ func damage_area(
 	return TdAreas.burst(self, at_x, at_y, radius, amount, ground, flying)
 
 
+func floor_here() -> TdGrid:
+	return _grid
+
+
 func is_alive(slot: int) -> bool:
 	return slot >= 0 and slot < count and alive[slot] != 0
 
@@ -505,57 +511,6 @@ func _take_slot() -> int:
 	return count - 1
 
 
-func _walk(slot: int, distance: float, goal: int) -> void:
-	var left: float = distance
-	var target: int = target_cell[slot]
-	var flow: PackedInt32Array = _grid.ahead_flow if ahead[slot] != 0 else _grid.flow
-	for guard: int in 4:
-		var target_x: float = float(target % TdGrid.WIDTH) + 0.5
-		@warning_ignore("integer_division")
-		var target_y: float = float(target / TdGrid.WIDTH) + 0.5
-		var dx: float = target_x - x[slot]
-		var dy: float = target_y - y[slot]
-		var gap: float = sqrt(dx * dx + dy * dy)
-		if gap > left:
-			x[slot] += dx / gap * left
-			y[slot] += dy / gap * left
-			break
-		x[slot] = target_x
-		y[slot] = target_y
-		left -= gap
-		if target == goal:
-			_leak(slot)
-			return
-		var next: int = flow[target]
-		if next < 0:
-			break
-		if _grid.has_pipe and _grid.pipe[target] == next:
-			# Gone in here, out at the other end.
-			x[slot] = float(next % TdGrid.WIDTH) + 0.5
-			@warning_ignore("integer_division")
-			y[slot] = float(next / TdGrid.WIDTH) + 0.5
-			prev_x[slot] = x[slot]
-			prev_y[slot] = y[slot]
-			_events.push(TdEvents.Kind.PIPE, 0.0, x[slot], y[slot])
-		target = next
-	target_cell[slot] = target
-	progress[slot] = _grid.way_left(target_cell[slot], x[slot], y[slot], ahead[slot] != 0)
-
-
-func _fly(slot: int, distance: float, goal_x: float, goal_y: float) -> void:
-	var dx: float = goal_x - x[slot]
-	var dy: float = goal_y - y[slot]
-	var gap: float = sqrt(dx * dx + dy * dy)
-	if gap <= distance:
-		x[slot] = goal_x
-		y[slot] = goal_y
-		_leak(slot)
-		return
-	x[slot] += dx / gap * distance
-	y[slot] += dy / gap * distance
-	progress[slot] = gap - distance
-
-
 func _remove(slot: int) -> void:
 	alive[slot] = 0
 	alive_count -= 1
@@ -564,7 +519,7 @@ func _remove(slot: int) -> void:
 	_free.append(slot)
 
 
-func _leak(slot: int) -> void:
+func leak(slot: int) -> void:
 	var lives: int = EnemyCatalog.LIVES[kind[slot]]
 	pending_lives += lives
 	leaked[kind[slot]] += 1
@@ -588,11 +543,16 @@ func _die(slot: int) -> void:
 	var at_y: float = y[slot]
 	var target: int = target_cell[slot]
 	late.died(self, slot)
+	whims.died(self, slot)
+	var hungry: int = ahead[slot]
 	_remove(slot)
 	if enemy_kind == EnemyCatalog.Kind.BUNNY:
 		for index: int in EnemyCatalog.SPLIT_COUNT:
 			var side: float = 0.18 if index % 2 == 0 else -0.18
-			spawn(EnemyCatalog.Kind.DUSTLING, at_x + side, at_y + side * 0.5, target)
+			var crumb: int = spawn(
+				EnemyCatalog.Kind.DUSTLING, at_x + side, at_y + side * 0.5, target
+			)
+			ahead[crumb] = hungry
 	elif enemy_kind == EnemyCatalog.Kind.CATERPILLAR:
 		# It spreads its wings where it was popped and flies straight to the box.
 		spawn(EnemyCatalog.Kind.BUTTERFLY, at_x, at_y, -1)

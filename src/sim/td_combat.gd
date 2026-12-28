@@ -43,6 +43,8 @@ var fire: TdFire = TdFire.new()
 var pairs: TdPairs
 ## 1 for every cell without light, empty while the whole rug is lit (LightsOutAct, LampMothAct).
 var dark: PackedByteArray = PackedByteArray()
+## Toys on pale bricks drowse (TdWhims).
+var moonlight: bool = false
 ## Ticks since the wave began (the wind-up key looks at it).
 var wave_ticks: int = 0
 
@@ -144,7 +146,7 @@ func refresh() -> void:
 	for tower: TdTower in towers:
 		TdSpots.refresh(self, _grid, _enemies, tower)
 	for drum: TdTower in towers:
-		if drum.toy != ToyCatalog.Toy.DRUM or drum.is_out():
+		if drum.toy != ToyCatalog.Toy.DRUM or drum.is_out() or drum.off:
 			continue
 		var reach: float = reach_of(drum)
 		var share: float = ToyCatalog.special(drum.toy, drum.variant())
@@ -166,7 +168,7 @@ func refresh() -> void:
 func reach_of(tower: TdTower) -> float:
 	var reach: float = ToyCatalog.reach(tower.toy, tower.variant()) + tower.reach_bonus
 	if not dark.is_empty() and dark[TdGrid.index_of(tower.cell)] != 0:
-		return minf(reach, DARK_REACH)
+		reach = minf(reach, DARK_REACH)
 	return reach
 
 
@@ -178,7 +180,8 @@ func damage_of(tower: TdTower) -> float:
 
 
 func rate_of(tower: TdTower) -> float:
-	return tower.rate_mult * (1.0 + tower.hurry) * (1.0 + tower.frenzy)
+	var slow: float = WhimCatalog.SLOW_PACE if tower.off else 1.0
+	return tower.rate_mult * (1.0 + tower.hurry) * (1.0 + tower.frenzy) * slow
 
 
 func cooldown_ticks(tower: TdTower) -> int:

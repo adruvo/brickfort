@@ -1198,3 +1198,19 @@ CALL_DRIVE,Drive them on,Popohnať ich
 CALL_TOLD_NEXT,The last ones come back first in the next wave. +{coins},Posledné sa vrátia ako prvé v ďalšej vlne. +{coins}
 CALL_TOLD_REST,Everybody comes at once. +{coins},Idú všetky naraz. +{coins}
 CALL_TOLD_DRIVE,The bugs walk faster now. +{coins},Chrobáky teraz idú rýchlejšie. +{coins}
+WHIM_BISCUIT,The biscuit,Sušienka
+WHIM_BISCUIT_TEXT,"Every bug on foot fetches a crumb of the biscuit first. With it, it is well again, fast and tough: stop it before that.","Každý chrobák, čo nelieta, si najprv zoberie omrvinku zo sušienky. S ňou je zdravý, rýchly a odolný: zastav ho skôr."
+WHIM_QUARREL,The quarrel,Hádka
+WHIM_QUARREL_TEXT,Toys that stand side by side quarrel and work slowly.,"Hračky, ktoré stoja tesne vedľa seba, sa hádajú a pracujú pomaly."
+WHIM_SCENT,The scent,Pach
+WHIM_SCENT_TEXT,"Where most bugs fell, the next wave is warned: there they run and hardly feel a hit.","Kde padlo najviac chrobákov, tam je ďalšia vlna varovaná: beží a zásahy takmer necíti."
+HUD_DROWSY,"Pale brick in the moonlight: this toy drowses and works slowly.","Svetlá kocka v mesačnom svite: táto hračka drieme a pracuje pomaly."
+NEXT_WHIM,"{room}, a whim of the house. {whim0}: {rule}","{room}, vrtoch domu. {whim0}: {rule}"
+NEXT_WHIMS,"{room}, a whim of the house: {whim0}. Half way a second one wakes.","{room}, vrtoch domu: {whim0}. V polovici sa prebudí druhý."
+RESULT_WHIM,Won in spite of a whim: {thing},Výhra navzdory vrtochu: {thing}
+TOAST_WHIM_SOON,"The house stirs. From wave {wave} on, {whim}: {rule}","Dom sa prebúdza. Od vlny {wave} platí {whim}: {rule}"
+RUN_WHIM_LATER,From wave {wave} on: a whim of the house.,Od vlny {wave}: vrtoch domu.
+NEXT_WHIM_NEW,{room}. Something in the house stirs tonight: half way the rules turn over.,{room}. Dom sa dnes v noci prebúdza: v polovici sa pravidlá obrátia.
+WHIM_MOONLIGHT,The moonlight,Mesačný svit
+WHIM_MOONLIGHT_TEXT,"Toys are awake only on blue, green and purple bricks. On red, yellow and white ones they drowse.","Hračky sú hore len na modrých, zelených a fialových kockách. Na červených, žltých a bielych driemu."
+HUD_QUARREL,It quarrels with the toy beside it and works slowly.,Háda sa s hračkou vedľa seba a pracuje pomaly.

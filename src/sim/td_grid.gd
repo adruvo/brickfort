@@ -63,6 +63,11 @@ var water: PackedByteArray = PackedByteArray()
 var has_water: bool = false
 ## The two ends of the tunnel (cell indices), NO_TUNNEL without one.
 var tunnel: Vector2i = NO_TUNNEL
+## The cell with the biscuit, -1 without one: bugs on foot go there first (WhimCatalog). ahead_dist
+## and ahead_flow then lead to it, and count the rest of the way to the box as well.
+var plate: int = -1
+## 1 for the cells where bugs are warned, empty without the scent.
+var scent: PackedByteArray = PackedByteArray()
 ## The floor cell a clay pot closes for a while (TdPots), -1 without one.
 var shut: int = -1
 
@@ -105,7 +110,7 @@ static func in_bounds(cell: Vector2i) -> bool:
 
 
 func is_reserved(cell: Vector2i) -> bool:
-	return cell == goal or entries.has(cell) or stops.has(cell)
+	return cell == goal or entries.has(cell) or stops.has(cell) or index_of(cell) == plate
 
 
 ## The toy box stands on a wagon that rolls along these places.
@@ -128,6 +133,8 @@ func set_room(holes: Array[Vector2i], under_ball: Array[Vector2i]) -> void:
 
 
 func next_stop() -> Vector2i:
+	if plate >= 0:
+		return cell_of(plate)
 	return goal if stops.is_empty() else stops[(stop + 1) % stops.size()]
 
 
@@ -265,6 +272,8 @@ func is_open(field: PackedInt32Array = dist) -> bool:
 	for entry: int in open_entries:
 		if field[index_of(entries[entry])] < 0:
 			return false
+	if plate >= 0 and field[plate] < 0:
+		return false
 	for place_of_box: Vector2i in stops:
 		if field[index_of(place_of_box)] < 0:
 			return false
@@ -321,8 +330,8 @@ func rebuild() -> void:
 	dist = _flood(wall, goal)
 	for index: int in SIZE:
 		flow[index] = next_cell(index)
-	if not stops.is_empty():
-		ahead_dist = _flood(wall, next_stop())
+	if plate >= 0 or not stops.is_empty():
+		ahead_dist = _by_plate(dist) if plate >= 0 else _flood(wall, next_stop())
 		for index: int in SIZE:
 			ahead_flow[index] = next_cell(index, ahead_dist)
 	slow_zone.fill(0)
@@ -339,7 +348,22 @@ func rebuild() -> void:
 
 ## Steps from the entry to the toy box in the given field (default: the current one).
 func path_length(entry: int, field: PackedInt32Array = dist) -> int:
-	return field[index_of(entries[entry])]
+	var at: int = index_of(entries[entry])
+	return field[at] if plate < 0 else _by_plate(field)[at]
+
+
+## The field of who fetches a crumb first, out of one that leads to the box: the steps to the
+## biscuit and on from there.
+func _by_plate(field: PackedInt32Array) -> PackedInt32Array:
+	var blocked: PackedByteArray = PackedByteArray()
+	blocked.resize(SIZE)
+	for index: int in SIZE:
+		blocked[index] = int(field[index] < 0)
+	var way: PackedInt32Array = _flood(blocked, cell_of(plate))
+	for index: int in SIZE:
+		if way[index] >= 0:
+			way[index] += field[plate]
+	return way
 
 
 ## The shorter of the two entry paths: the weakest side of the maze.
@@ -359,14 +383,12 @@ func walk_cost(entry: int, field: PackedInt32Array = dist) -> int:
 	if field[at] < 0:
 		return -1
 	var total: float = 0.0
-	var next: int = next_cell(at, field)
-	while next >= 0:
+	for next: int in path_cells(entry, field).slice(1):
 		var way: Vector2i = cell_of(next) - cell_of(at)
 		for cell: int in [at, next]:
 			var pace: float = belt_factor(cell, float(way.x), float(way.y))
 			total += 0.5 / (pace * (TideCatalog.WADE if water[cell] != 0 else 1.0))
 		at = next
-		next = next_cell(at, field)
 	return roundi(total)
 
 
@@ -402,6 +424,11 @@ func path_cells(entry: int, field: PackedInt32Array = dist) -> PackedInt32Array:
 	var at: int = index_of(entries[entry])
 	if field[at] < 0:
 		return result
+	if plate >= 0:
+		var first: PackedInt32Array = _by_plate(field)
+		while at != plate and at >= 0:
+			result.append(at)
+			at = next_cell(at, first)
 	while at >= 0:
 		result.append(at)
 		at = next_cell(at, field)

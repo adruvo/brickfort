@@ -13,6 +13,8 @@ var waves_before: int = 0
 ## Somebody this player has never met (LateBook.invite), who comes in the middle of a long night, -1
 ## for nobody.
 var stranger: int = -1
+## Whims of the house this player has met (WhimBook): they bend rooms of the later nights.
+var whims_known: Array[int] = []
 ## StairsCatalog.Thing that came along from the stairs.
 var thing: int = StairsCatalog.Thing.NONE
 ## The rows of RunStats from here on belong to this room.
@@ -36,6 +38,13 @@ func take(way: Array[int]) -> void:
 	room = route[leg]
 	var twist: int = NightCatalog.twists(night_seed, night)[room]
 	twists.assign([twist] if twist >= 0 else [])
+	_rules = null
+	var bent: Array[int] = NightCatalog.twists(night_seed, night)
+	var whim: int = WhimCatalog.of_night(night_seed, night, whims_known, bent)[room]
+	var found: Array[int] = []
+	if whim >= 0:
+		found.append(whim)
+	whims = found
 
 
 func is_short() -> bool:
@@ -131,6 +140,7 @@ func to_dict() -> Dictionary:
 		"route": route,
 		"known": known,
 		"stranger": stranger,
+		"whims": whims_known,
 		"thing": StairsCatalog.IDS[thing],
 		"first_row": first_row,
 	}
@@ -144,6 +154,7 @@ func load_dict(data: Dictionary) -> void:
 	var whole: bool = way.size() == rooms()
 	for place: int in way:
 		whole = whole and way.count(place) == 1
+	whims_known = SimJson.int_list(saved.get("whims"), 0, WhimCatalog.COUNT - 1)
 	if whole:
 		take(way)
 	super(data)

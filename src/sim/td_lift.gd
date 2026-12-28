@@ -2,7 +2,7 @@ class_name TdLift
 extends RefCounted
 ## The hand of the player on a brick that lies: picked up, turned and laid somewhere else, with the
 ## toys on it. Until it lies in a new place nothing has happened. The first one of a build phase is
-## free, and the first three when the room moved.
+## free, and the first three when the room moved or a whim woke.
 
 ## Bricks lifted in this build phase.
 var used: int = 0
@@ -16,7 +16,8 @@ func price(sim: TdSim) -> int:
 
 ## How many of this build phase cost nothing: more when the room moved just now.
 static func gifts(sim: TdSim) -> int:
-	return MoveCatalog.FREE_AFTER_MOVE if TdMoves.just_moved(sim.plan, sim.wave) else 1
+	var turned: bool = TdMoves.just_moved(sim.plan, sim.wave) or TdWhims.woke(sim.plan, sim.wave)
+	return MoveCatalog.FREE_AFTER_MOVE if turned else 1
 
 
 func is_open(sim: TdSim) -> bool:

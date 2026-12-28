@@ -64,6 +64,8 @@ func floor_pace(enemies: TdEnemies, grid: TdGrid, slot: int, cell: int) -> float
 		pace = TideCatalog.SKATE if at_home else TideCatalog.WADE
 	if trail[cell] > enemies.tick and kind != EnemyCatalog.Kind.SLUG:
 		pace *= LateCatalog.TRAIL_SPEED
+	if not grid.scent.is_empty() and grid.scent[cell] != 0:
+		pace *= WhimCatalog.SCENT_SPEED
 	return pace
 
 
@@ -195,7 +197,9 @@ func travel(enemies: TdEnemies, grid: TdGrid, slot: int) -> bool:
 	if grid.dist[cell] < 0:
 		cell = grid.floor_near(enemies.x[slot], enemies.y[slot])
 	enemies.target_cell[slot] = cell
-	enemies.progress[slot] = grid.way_left(cell, enemies.x[slot], enemies.y[slot])
+	enemies.progress[slot] = grid.way_left(
+		cell, enemies.x[slot], enemies.y[slot], enemies.ahead[slot] != 0
+	)
 	return true
 
 
@@ -301,13 +305,14 @@ static func _snap(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int)
 	if enemies.target_cell[slot] < 0:
 		return
 	var best: int = -1
-	var least: int = grid.dist[enemies.target_cell[slot]] - LateCatalog.SNAP_WORTH
+	var way: PackedInt32Array = grid.ahead_dist if enemies.ahead[slot] != 0 else grid.dist
+	var least: int = way[enemies.target_cell[slot]] - LateCatalog.SNAP_WORTH
 	for index: int in TdGrid.SIZE:
-		if grid.dist[index] < 1 or grid.dist[index] > least:
+		if way[index] < 1 or way[index] > least:
 			continue
 		var to: Vector2 = Vector2(grid.middle_x[index], grid.middle_y[index])
 		if to.distance_to(from) <= LateCatalog.SNAP_REACH:
-			least = grid.dist[index] - 1
+			least = way[index] - 1
 			best = index
 	if best >= 0:
 		_send(enemies, grid, slot, best, LateCatalog.SNAP_SECONDS, false)
@@ -316,8 +321,9 @@ static func _snap(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int)
 
 static func _dig(enemies: TdEnemies, events: TdEvents, grid: TdGrid, slot: int, far: int) -> void:
 	var cell: int = enemies.target_cell[slot]
+	var way: PackedInt32Array = grid.ahead_dist if enemies.ahead[slot] != 0 else grid.dist
 	for step: int in far:
-		var next: int = grid.next_cell(cell)
+		var next: int = grid.next_cell(cell, way)
 		if next < 0 or grid.dist[next] < 2:
 			break
 		cell = next

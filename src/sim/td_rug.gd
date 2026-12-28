@@ -21,6 +21,8 @@ static func copy(grid: TdGrid) -> TdGrid:
 	other.pipe = grid.pipe.duplicate()
 	other.has_pipe = grid.has_pipe
 	other.ball = grid.ball.duplicate()
+	other.plate = grid.plate
+	other.scent = grid.scent.duplicate()
 	other.rebuild()
 	return other
 
@@ -35,7 +37,17 @@ static func cells_of(grid: TdGrid, id: int) -> Array[Vector2i]:
 
 
 static func to_dict(grid: TdGrid) -> Dictionary:
-	return {"brick": Array(grid.brick), "stud": Array(grid.stud), "piece": Array(grid.piece)}
+	var smells: Array[int] = []
+	for index: int in grid.scent.size():
+		if grid.scent[index] != 0:
+			smells.append(index)
+	return {
+		"brick": Array(grid.brick),
+		"stud": Array(grid.stud),
+		"piece": Array(grid.piece),
+		"scent": smells,
+		"plate": grid.plate,
+	}
 
 
 ## Restores the bricks. Returns false when the data does not describe a valid rug.
@@ -53,6 +65,11 @@ static func load_dict(grid: TdGrid, data: Dictionary) -> bool:
 	for reserved: Vector2i in [grid.goal] + grid.entries + grid.stops + grid.ball:
 		if grid.brick[TdGrid.index_of(reserved)] != 0:
 			return false
+	if grid.plate >= 0:
+		grid.plate = clampi(SimJson.int_of(data.get("plate")), 0, TdGrid.SIZE - 1)
+	if grid.plate >= 0 and grid.brick[grid.plate] != 0:
+		return false
+	TdWhims.put_scent(grid, SimJson.int_list(data.get("scent"), 0, TdGrid.SIZE - 1))
 	for index: int in TdGrid.SIZE:
 		if grid.pipe[index] >= 0 and grid.brick[index] != 0:
 			return false

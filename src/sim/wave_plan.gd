@@ -35,6 +35,21 @@ var soft: int = 0:
 	set(value):
 		soft = value
 		_rules = null
+## WhimCatalog.Whim of this run, one or two after the ending.
+var whims: Array[int] = []:
+	set(value):
+		whims = value
+		_rules = null
+## The wave the last of them wakes before, 1 when all are awake from the start.
+var wakes: int = 1:
+	set(value):
+		wakes = value
+		_rules = null
+## The wave it is, for the whims (TdWhims.lay).
+var now: int = 1:
+	set(value):
+		now = value
+		_rules = null
 ## The wave of a puzzle box, empty for every other run.
 var puzzle_groups: Array = []
 var puzzle_hp: float = 1.0
@@ -88,6 +103,7 @@ func rule_lists() -> Array[Array]:
 	var lists: Array[Array] = [HelpParcel.rules(gifts), KeepsakeCatalog.rules(keepsake)]
 	lists.append(DeedCatalog.rules(deed))
 	lists.append(SoftCatalog.rules(soft))
+	lists.append(WhimCatalog.rules(TdWhims.awake(self)))
 	if not endless:
 		lists.append(LadderCatalog.rules(rung, room))
 		for twist: int in twists:
@@ -277,6 +293,8 @@ func to_dict() -> Dictionary:
 		"deed": DeedCatalog.IDS[deed] if DeedCatalog.is_valid(deed) else "",
 		"deed_lost": deed_lost,
 		"late": late,
+		"whims": whims.duplicate(),
+		"wakes": wakes,
 		"second": second,
 	}
 
@@ -292,10 +310,21 @@ func load_dict(data: Dictionary) -> void:
 		deed = DeedCatalog.NONE
 	deed_lost = maxi(SimJson.int_of(data.get("deed_lost")), 0)
 	late = clampi(SimJson.int_of(data.get("late")), 0, LateCatalog.COUNT)
+	whims = _whims_of(SimJson.int_list(data.get("whims"), 0, WhimCatalog.COUNT - 1))
+	wakes = clampi(SimJson.int_of(data.get("wakes")), 1, WaveTable.COUNT)
 	second = is_same(data.get("second"), true)
 	soft = clampi(SimJson.int_of(data.get("soft")), 0, SoftCatalog.MOST)
 	gifts = clampi(SimJson.int_of(data.get("gifts")), 0, HelpParcel.MAX)
 	twists = SimJson.int_list(data.get("twists"), 0, TwistCatalog.COUNT - 1)
+
+
+## Whims out of a save that this room can have.
+func _whims_of(saved: Array[int]) -> Array[int]:
+	var fitting: Array[int] = []
+	for whim: int in saved.slice(0, WhimCatalog.TOGETHER):
+		if WhimCatalog.fits(room, whim) and not fitting.has(whim):
+			fitting.append(whim)
+	return fitting
 
 
 ## The row of the table for a wave.

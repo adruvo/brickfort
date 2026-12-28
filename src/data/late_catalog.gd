@@ -4,7 +4,7 @@ extends RefCounted
 ## other, and what they and the second bosses do in numbers. The habits are in TdLate and in the
 ## acts.
 
-## The order they arrive in. The newest one is in every run until the next one comes.
+## The order they arrive in. The newest one is in every run until the next one comes, from DEBUT on.
 const ORDER: Array[int] = [
 	EnemyCatalog.Kind.SLUG,
 	EnemyCatalog.Kind.MANTIS,
@@ -16,6 +16,8 @@ const ORDER: Array[int] = [
 const COUNT: int = 6
 ## Runs after the ending from one to the next.
 const EVERY: int = 2
+## The newest one is never there before this wave.
+const DEBUT: int = 8
 ## Share of a crowd that is one of them, and how often a crowd has any beside the first one.
 const SHARE: float = 0.35
 const CHANCE: float = 0.55

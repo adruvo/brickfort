@@ -34,6 +34,7 @@ static func doors(sim: TdSim) -> Array[int]:
 static func behind(sim: TdSim, door: int = 0) -> NightPlan:
 	var plan: NightPlan = plan_of(sim)
 	var onward: NightPlan = NightPlan.of(plan.night_seed, plan.night, plan.leg + 1, plan.soft)
+	onward.whims_known = plan.whims_known
 	var way: Array[int] = plan.route.duplicate()
 	way.insert(onward.leg, way.pop_at(onward.leg + clampi(door, 0, doors(sim).size() - 1)))
 	onward.take(way)

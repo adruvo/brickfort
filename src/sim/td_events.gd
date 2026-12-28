@@ -61,6 +61,7 @@ enum Kind {
 	GATHERS,  ## a = enemy kind, b c = a boss that is about to do its thing, d = seconds
 	TURNED,  ## a = enemy kind, b c = a boss on its back, d = seconds
 	DRANK,  ## b c = the toy a bed bug or a ball of dung put to sleep
+	CRUMB,  ## a = enemy kind, b c = who took a crumb of the biscuit (WhimCatalog)
 }
 
 const STRIDE: int = 5

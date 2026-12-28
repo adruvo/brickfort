@@ -208,7 +208,8 @@ static func _guests(late: int) -> Array[int]:
 	return cards
 
 
-## After the ending some crowds have a late bug among them, the first one always the newest.
+## After the ending some crowds have a late bug among them. The newest comes half way through the
+## night: that is when a run needs somebody new.
 func _let_late_in(late: int, from_door: int) -> void:
 	var bugs: Array[int] = LateCatalog.come(late, false)
 	if bugs.is_empty():
@@ -219,10 +220,14 @@ func _let_late_in(late: int, from_door: int) -> void:
 		var crowd: WaveCard = _dealt.get(wave)
 		if crowd == null or crowd.card != CardCatalog.Card.CROWD:
 			continue
-		if first or rng.chance(LateCatalog.CHANCE):
-			crowd.late = bugs[-1] if first else bugs[rng.pick_index(bugs.size())]
+		var debut: bool = first and wave >= LateCatalog.DEBUT
+		if debut or rng.chance(LateCatalog.CHANCE):
+			var pool: int = bugs.size() - int(first and not debut)
+			if pool == 0:
+				continue
+			crowd.late = bugs[-1] if debut else bugs[rng.pick_index(pool)]
 			crowd.door = from_door
-			first = false
+			first = first and not debut
 
 
 ## Whoever lost a room does not sit through the same six waves again: bugs from next door come.

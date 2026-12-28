@@ -58,6 +58,11 @@ enum Kind {
 	SECOND_GUEST,
 	CARD_GIFTS,
 	EMPTY_WAVE_FEE,
+	# The whims of the house after the ending (WhimCatalog).
+	BISCUIT,
+	QUARREL,
+	MOONLIGHT,
+	SCENT,
 }
 
 ## What has to be true for a rule about a toy (DAMAGE, RATE, REACH, CHILL) or a hit (HIT).
@@ -92,7 +97,7 @@ enum When {
 ## How two values of the same kind come together.
 enum Join { TIMES, PLUS, LEAST, ON }
 
-const COUNT: int = 44
+const COUNT: int = 48
 
 const _TIMES: Array[int] = [
 	Kind.BUG_HP,

@@ -19,6 +19,8 @@ static func dealt(enemies: TdEnemies, slot: int, amount: float, pierce: bool) ->
 			result *= value
 	if enemies.late.cover[slot] > enemies.tick:
 		result *= LateCatalog.COVER_SHARE
+	if enemies.whims.shield:
+		result *= TdWhims.share(enemies, slot)
 	return result * enemies.guard[slot] * enemies.moments.more(enemies, slot)
 
 

@@ -26,6 +26,8 @@ var stunned: int = 0
 var resting: bool = false
 ## It stands under water in the cellar and does not like that (TideCatalog.SWIMMERS).
 var wet: bool = false
+## It drowses in the moonlight or quarrels (TdWhims): it works on at WhimCatalog.SLOW_PACE.
+var off: bool = false
 ## Frenzy of the spinning top, 0 to ToyCatalog.FRENZY_MAX. Ends with the wave.
 var frenzy: float = 0.0
 ## Magnifying glass: the bugs in its light, the strongest ray first, and how hot it is, from 0

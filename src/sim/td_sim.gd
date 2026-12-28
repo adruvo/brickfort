@@ -99,6 +99,7 @@ func _init(
 	enemies = TdEnemies.new(grid, events)
 	combat = TdCombat.new(enemies, events, grid)
 	_use_rules()
+	TdWhims.lay(self)
 	lives = plan.start_lives()
 	coins = plan.start_coins()
 	brick_picks = plan.start_bricks()
@@ -527,6 +528,7 @@ func _clear_wave() -> void:
 	cards.act.finish(self)
 	combat.clear_shots()
 	combat.grow_up()
+	TdWhims.remember(self)
 	var bonus: int = _wave_bonus()
 	_earn(bonus)
 	events.push(TdEvents.Kind.WAVE_CLEARED, float(wave), 0.0, 0.0, float(bonus))
@@ -579,6 +581,7 @@ func _lay_floor() -> void:
 	grid.set_belts(RoomCatalog.belts(room, run_seed, plan.belts_turned(wave)))
 	grid.set_stops(RoomCatalog.stops(room, run_seed), plan.box_moves(wave))
 	TdMoves.lay(grid, plan, run_seed, wave)
+	TdWhims.lay(self)
 
 
 func _offer_size() -> int:
