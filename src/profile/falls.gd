@@ -1,11 +1,13 @@
 class_name Falls
 extends RefCounted
-## How often a player lost each kind of goal: a new room, a step, a promise, a night. After two of a
-## kind the same goal comes softer (SoftCatalog), and after two in a row something else comes first.
+## How often a player lost each kind of goal: a new room, a step, a promise, a whim, a night. After
+## two of a kind the same goal comes softer (SoftCatalog), and after two in a row something else
+## comes first.
 
 const ROOM: String = "room"
 const STEP: String = "step"
 const PROMISE: String = "promise"
+const WHIM: String = "whim"
 const NIGHT: String = "night"
 const SHORT_NIGHT: String = "short_night"
 const ENOUGH: int = 2
@@ -20,6 +22,8 @@ static func kind_of(sim: TdSim) -> String:
 		return ""
 	if DeedCatalog.is_valid(sim.plan.deed):
 		return PROMISE
+	if not sim.plan.whims.is_empty():
+		return WHIM
 	return STEP if sim.rung > 0 else ROOM
 
 

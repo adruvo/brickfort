@@ -19,6 +19,7 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	var rung: int = RunRequest.rung
 	var keepsake: int = RunRequest.keepsake
 	var deed: int = RunRequest.deed
+	var whims: Array[int] = RunRequest.whims
 	var box: int = RunRequest.puzzle
 	var soft: int = RunRequest.soft
 	var run_seed: int = RunRequest.forced_seed if RunRequest.forced_seed != 0 else entropy
@@ -67,6 +68,9 @@ static func create(data: Dictionary, full_game: bool, unix_time: int, entropy: i
 	if DeedCatalog.is_valid(deed) and DeedCatalog.room_of(deed) == room:
 		if Road.deeds_open(data, room, full_game):
 			normal.deed = deed
+	if rung == 0 and not DeedCatalog.is_valid(normal.deed):
+		normal.whims = WhimBook.allowed(data, whims, room, full_game)
+		normal.wakes = WhimBook.wakes(data, normal.whims)
 	LateBook.let_in(data, normal)
 	start.sim = TdSim.new(run_seed, setup, 0, 0, normal)
 	return start

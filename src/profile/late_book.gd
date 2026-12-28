@@ -35,6 +35,8 @@ static func let_in(data: Dictionary, plan: WavePlan) -> void:
 ## all have been met the night is as it always was.
 static func invite(data: Dictionary, plan: NightPlan) -> void:
 	var next: int = arrived(data)
+	plan.whims_known = WhimBook.known(data)
+	plan.take(plan.route)
 	plan.stranger = LateCatalog.ORDER[next] if _is_due(data) else _strange_boss(data)
 	if plan.stranger < 0 and next < LateCatalog.COUNT:
 		plan.stranger = LateCatalog.ORDER[next]

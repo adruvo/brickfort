@@ -18,6 +18,7 @@ enum Kind {
 	DEED,
 	SHORT_NIGHT,
 	GIFT,
+	WHIM,
 }
 
 ## Climb this far before the menu points at the endless run.
@@ -26,6 +27,8 @@ const ENDLESS_AFTER_RUNG: int = 1
 ## a long night after so many.
 const BOX_EVERY: int = 2
 const NIGHT_EVERY: int = 7
+## A whim of the house comes in every second run, in turn with somebody new (LateCatalog.EVERY).
+const WHIM_EVERY: int = 2
 ## Every so many goals beside the new rooms are a promise, the others are steps.
 const PROMISE_EVERY: int = 3
 ## The kind of goal behind a step (Falls).
@@ -34,6 +37,7 @@ const GOALS: Dictionary[Kind, String] = {
 	Kind.WIN_ROOM: Falls.ROOM,
 	Kind.CLIMB: Falls.STEP,
 	Kind.DEED: Falls.PROMISE,
+	Kind.WHIM: Falls.WHIM,
 	Kind.TRY_NIGHT: Falls.NIGHT,
 	Kind.BEAT_NIGHT: Falls.NIGHT,
 	Kind.SHORT_NIGHT: Falls.SHORT_NIGHT,
@@ -44,6 +48,10 @@ var room: int = RoomCatalog.Room.BEDROOM
 var rung: int = 0
 ## DeedCatalog.Deed, NONE for none.
 var deed: int = DeedCatalog.NONE
+## WhimCatalog.Whim, one or two.
+var whims: Array[int] = []
+## One of them is new to the player and wakes half way.
+var stirs: bool = false
 ## Index of the puzzle box, -1 for none.
 var puzzle: int = -1
 ## How soft it comes after losses of its kind (SoftCatalog).
@@ -118,6 +126,9 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 		return _with_puzzle(_make(Kind.PUZZLE), box)
 	if nights and runs % NIGHT_EVERY == 0 and Road.in_a_row(data, Road.NIGHT_PLACE) == 0:
 		return _make(Kind.BEAT_NIGHT, 0, 0, NightBook.held(data), NightBook.next(data))
+	var whim: NextStep = _whim(data, full_game)
+	if whim != null:
+		return whim
 	var between: NextStep = _step_or_promise(data, full_game)
 	if between != null:
 		return between
@@ -130,6 +141,23 @@ static func _after_the_road(data: Dictionary, full_game: bool) -> NextStep:
 		return _make(Kind.BEAT_NIGHT, 0, 0, NightBook.held(data), NightBook.next(data))
 	var goal: int = MetaProgress.endless_best_wave(data) + 1
 	return _make(Kind.BEAT_ENDLESS, MetaProgress.last_choice(data).x, 0, 0, goal)
+
+
+## The whims whose turn it is, null when it is not theirs: in the runs in which no late bug has its
+## first evening. A new one is never put off, one that was lost twice in a row is.
+static func _whim(data: Dictionary, full_game: bool) -> NextStep:
+	var next: Array[int] = WhimBook.next(data)
+	var place: int = WhimBook.room_for(data, next, full_game)
+	if next.is_empty() or place < 0:
+		return null
+	var fresh: bool = not WhimBook.fresh(data).is_empty()
+	var turn: bool = MetaProgress.record(data, LateBook.RUNS) % WHIM_EVERY == WHIM_EVERY - 1
+	if not turn or (not fresh and Falls.is_worn(data, Falls.WHIM)):
+		return null
+	var step: NextStep = _make(Kind.WHIM, place)
+	step.whims = next
+	step.stirs = fresh
+	return step
 
 
 ## A step of the ladder, or a promise every so often: an offer beside the way and not the way.
@@ -187,6 +215,10 @@ func text_key() -> String:
 		return "NEXT_WIN_ROOM_NEW"
 	if kind == Kind.CLIMB and rung == LadderCatalog.GOLD:
 		return "NEXT_CLIMB_GOLD"
+	if kind == Kind.WHIM and whims.size() > 1:
+		return "NEXT_WHIMS"
+	if kind == Kind.WHIM and stirs:
+		return "NEXT_WHIM_NEW"
 	return "NEXT_%s" % str(Kind.keys()[kind])
 
 
@@ -199,6 +231,7 @@ func request() -> bool:
 	RunRequest.room = room
 	RunRequest.rung = rung
 	RunRequest.deed = deed
+	RunRequest.whims = whims
 	RunRequest.soft = soft
 	if kind == Kind.TRY_ENDLESS or kind == Kind.BEAT_ENDLESS:
 		RunRequest.mode = RunRequest.Mode.ENDLESS
@@ -225,6 +258,9 @@ func sentence(translate: Callable) -> String:
 	if DeedCatalog.is_valid(deed):
 		values["deed"] = translate.call(DeedCatalog.name_key(deed))
 		values["rule"] = translate.call(DeedCatalog.text_key(deed))
+	for index: int in whims.size():
+		values["whim%d" % index] = translate.call(WhimCatalog.name_key(whims[index]))
+		values["rule"] = translate.call(WhimCatalog.text_key(whims[0]))
 	line = line.format(values)
 	if soft == 0:
 		return line

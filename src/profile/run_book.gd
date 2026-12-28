@@ -27,6 +27,8 @@ var gifts: int = 0
 var ending: bool = false
 ## The deed that was done with this run for the first time, NONE for none.
 var deed: int = DeedCatalog.NONE
+## A set of whims was won with for the first time (WhimBook).
+var whims: Array[int] = []
 ## The run brought a toy (ToyGifts).
 var toy: bool = false
 ## The room whose window just turned golden, -1 for none.
@@ -88,6 +90,8 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 		book.ending = not home_before
 	if TdDeed.is_done(sim) and MetaProgress.mark_deed(data, sim.plan.deed):
 		book.deed = sim.plan.deed
+	if WhimBook.book(data, sim):
+		book.whims = sim.plan.whims
 	for room: int in _golden(data):
 		book.golden = room if not golden_before.has(room) else book.golden
 	if book.won and not event and book.night < 0:
@@ -106,6 +110,8 @@ static func finish(data: Dictionary, start: RunStart, full_game: bool, unix_time
 	if DeedCatalog.is_valid(book.deed):
 		var name_key: String = DeedCatalog.name_key(book.deed)
 		book.news.append({"key": "RESULT_DEED", "values": {"thing": name_key}})
+	for whim: int in book.whims:
+		book.news.append({"key": "RESULT_WHIM", "values": {"thing": WhimCatalog.name_key(whim)}})
 	for opened: String in _open_things(data, full_game):
 		if not open_before.has(opened):
 			open_before.append(opened)

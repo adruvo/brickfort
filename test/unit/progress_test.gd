@@ -263,10 +263,12 @@ func test_next_step_of_the_free_version_ends_at_the_full_game() -> void:
 
 func test_every_next_step_has_texts_and_requests_its_run() -> void:
 	for id: String in NextStep.Kind.keys():
+		var whims: Array[int] = [WhimCatalog.Whim.BISCUIT]
 		var step: NextStep = NextStep.new()
 		step.kind = NextStep.Kind[id]
 		step.puzzle = 1 if id.contains("PUZZLE") else -1
 		step.deed = DeedCatalog.Deed.SHORT_WAY if id == "DEED" else DeedCatalog.NONE
+		step.whims = whims if id == "WHIM" else step.whims
 		assert_str(step.sentence(tr)).is_not_equal(step.text_key())
 		assert_str(step.sentence(tr)).not_contains("{")
 		assert_str(tr(step.button_key())).is_not_equal(step.button_key())

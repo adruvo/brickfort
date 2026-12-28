@@ -14,6 +14,8 @@ func _lists() -> Array[Array]:
 	for sticker: int in StickerCatalog.all():
 		lists.append(StickerCatalog.rules(sticker))
 	lists.append(HelpParcel.rules(HelpParcel.MAX))
+	for whim: int in WhimCatalog.COUNT:
+		lists.append(WhimCatalog.rules([whim]))
 	return lists
 
 
