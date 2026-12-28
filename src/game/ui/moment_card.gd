@@ -106,6 +106,18 @@ func _fit_words() -> void:
 			position.y -= over
 
 
+## How far its words run out of the band, in pixels: the title to the side or the line below it.
+func spills() -> float:
+	var font: Font = _title.get_theme_font(&"font")
+	var letters: int = _title.get_theme_font_size(&"font_size")
+	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	var wide: float = font.get_string_size(_title.text, left, -1, letters).x - _title.size.x
+	if not _line.visible:
+		return wide
+	var size_now: int = _line.get_meta(Letters.META)
+	return maxf(wide, _line.position.y + _line_high(size_now) - _band.size.y)
+
+
 ## The height the words need with these letters.
 func _line_high(letters: int) -> float:
 	var font: Font = _line.get_theme_font(&"font")
