@@ -287,6 +287,17 @@ An audit of 0.18.0 found the content large and the runs alike: the waves of a ro
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
 
+## Done in 0.29.0
+
+- **Water that reads as water** in the cellar: a teal sheet with ripples and a bright shore, rings around everything that
+  stands in it, a sign over every silent toy, and the next tide marked on the floor before it comes.
+- **A stone floor** with grates, a gutter and puddles under the first waves.
+- **A stranger in the long night**: somebody this player has not met yet comes to the third room. `docs/night.md`.
+- **`landlubbers`** instead of `waders`, a promise that chance kept too often.
+- **Waves in which nothing falls for more than 12 seconds**, measured again for a player who calls (`tools/quiet.gd -- 8 call`):
+  9 of 867, six of them fights with a boss, the longest 78 seconds with the roach king.
+- **Known weakness**: after hour eight nobody new comes any more. `docs/road.md`.
+
 ## Done in 0.28.0: clear heaps and small truths
 
 - **Heaps.** Every body in a heap has a pale line, an even dark back and a softly lit floor under it, and one body

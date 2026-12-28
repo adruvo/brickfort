@@ -37,7 +37,7 @@ break it. A broken promise is only that: the run goes on. (In the code and in sa
 | Bathroom | no second upgrade; at most two toys of a kind; the side beside the tub stays free |
 | Attic | no tin soldier; at most four kinds of toys; the end under the skylight stays free |
 | Garden | the places around the wagon stay free; the terrace stays free; the patch beside it stays free |
-| Cellar | no toy stands under water when a wave starts; every way leads through at least nine wet cells from wave 7 on; no brick is ever lifted |
+| Cellar | no toy stands under water when a wave starts; no water pistol and no frog, the two toys that work under water; no brick is ever lifted |
 
 "Free" means free of bricks, and the place is drawn on the rug. Each has to force another maze than the usual one, or
 it goes: a bot that keeps the promise is compared with the same bot in the same run without it (`tools\deeds.cmd`), and
@@ -111,31 +111,31 @@ come after the next runs instead of costing stars.
 
 ## What was measured
 
-Deeds (`tools\deeds.cmd`, 16 runs each, the building bot, waves 10, 14 and 18 together). No usual run kept any of the
-fifteen by chance.
+Deeds (`tools\deeds.cmd`, 16 runs each, the building bot, waves 10, 14 and 18 together), all eighteen measured again for 0.29.0.
 
-| Deed | Kept | Won | Won without it | Way shared with the usual run | Two usual runs share |
-| --- | --- | --- | --- | --- | --- |
-| short_way | 94% | 81% | 81% | 48% | 43% |
-| open_middle | 100% | 81% | 81% | 44% | 43% |
-| islands | 75% | 75% | 81% | 42% | 43% |
-| dry_feet | 94% | 81% | 94% | 37% | 49% |
-| pantry | 100% | 88% | 94% | 48% | 49% |
-| clean_edge | 75% | 56% | 94% | 36% | 49% |
-| all_pipe | 81% | 75% | 81% | 42% | 41% |
-| wet_strip | 100% | 81% | 81% | 47% | 41% |
-| tub | 100% | 94% | 81% | 41% | 41% |
-| scales | 63% | 63% | 75% | 41% | 41% |
-| beam | 88% | 69% | 75% | 43% | 41% |
-| half | 100% | 81% | 75% | 42% | 41% |
-| parking | 88% | 69% | 81% | 41% | 31% |
-| terrace | 94% | 94% | 81% | 46% | 31% |
-| patch | 100% | 56% | 81% | 40% | 31% |
-| dry_guns | 75% | 56% | 69% | 51% | 47% |
-| waders | 75% | 56% | 69% | 49% | 47% |
-| hands_off | 100% | 88% | 69% | 48% | 47% |
+| Deed | Kept | Won | Kept by chance | Won without it | Way shared with the usual run | Two usual runs share |
+| --- | --- | --- | --- | --- | --- | --- |
+| short_way | 88% | 88% | 0% | 94% | 42% | 40% |
+| handful | 100% | 75% | 0% | 94% | 41% | 40% |
+| islands | 69% | 56% | 0% | 94% | 42% | 40% |
+| dry_feet | 100% | 88% | 0% | 75% | 36% | 48% |
+| pantry | 100% | 81% | 0% | 75% | 43% | 48% |
+| clean_edge | 88% | 63% | 0% | 75% | 40% | 48% |
+| half_wound | 100% | 56% | 6% | 31% | 43% | 40% |
+| two_each | 100% | 75% | 0% | 31% | 40% | 40% |
+| tub | 88% | 75% | 0% | 31% | 44% | 40% |
+| off_duty | 100% | 63% | 0% | 63% | 38% | 37% |
+| four_kinds | 100% | 75% | 0% | 63% | 41% | 37% |
+| half | 100% | 81% | 0% | 63% | 40% | 37% |
+| parking | 94% | 75% | 0% | 69% | 36% | 34% |
+| terrace | 100% | 88% | 0% | 69% | 36% | 34% |
+| patch | 94% | 75% | 0% | 69% | 35% | 34% |
+| dry_guns | 75% | 56% | 6% | 69% | 51% | 47% |
+| landlubbers | 100% | 75% | 0% | 69% | 49% | 47% |
+| hands_off | 100% | 88% | 6% | 69% | 48% | 47% |
 
-The three of the cellar are from 0.27.0. `waders` is the weakest promise: 44% of the usual runs keep it by chance. With five cells it was 81%.
+`landlubbers` took the place of `waders` in 0.29.0: 44% of the usual runs kept that one by chance, and with more steps it was
+hardly winnable (12 steps: kept 19%, won 6%). Three promises are kept by chance in one of 16 runs, all others never.
 
 With a kit of six toys (0.23.0, 12 runs each, `docs/together.md`) every deed was kept in 42 to 100% of the runs and won in 25
 to 67%, and shares 29 to 47% of its way with the usual run. The hardest one is now `all_pipe`: kept 42%, won 25%.
@@ -203,6 +203,23 @@ every promise is paid in advance. 16 runs each, `mazer`, cards and kit:
 The way (`tools\road.cmd`, the building bot follows the big card, wins and losses as they fall): eight players reach
 the ending after 10 or 11 runs, one after 12, in about four hours, with all fourteen toys, never more than twice in a
 row in one room. The same walk through the real menus (`tools\autoplay.cmd 1920x1080 story`) took ten runs.
+
+**0.29.0**, the same six players each, with the next tide marked on the floor, `landlubbers` and the stranger in the long night. The
+yardstick changed twice: the novice bot reads the marks for the next tide, and somebody met for the first time inside a
+night counts from that minute on, not from the end of the night.
+
+| After the ending | Novices, 0.27.0 | Novices | Good bots, 0.27.0 | Good bots |
+| --- | --- | --- | --- | --- |
+| The cellar | 6/10 | 6/10 | 6/6 | 6/6 |
+| Steps | 16/38 | 17/39 | 21/34 | 20/33 |
+| Promises | 8/26 | 8/26 | 14/17 | 14/17 |
+| Long nights | 4/19 | 2/19 | 8/17 | 9/17 |
+| All goals after the ending | 37% | 35% | 66% | 67% |
+| Longest stretch without anything new, minutes | 24 to 38 | 24 to 33 | 29 to 42 | 23 to 42 |
+
+One of six novices and three of six good bots still wait longer than 30 minutes once. **What is left after hour eight**: nobody
+new. All bugs, guests and second bosses have come by then, so a night in the ninth hour has no stranger. What remains is
+steps, promises, nights, golden windows and the sticker sheets: goals, but no first times.
 
 **0.27.0**, six players each, ten hours, with the cellar, the late bugs and guests and the second bosses. The novice bot sees the
 chalk line of the water now, as everybody can; nothing else about the bots changed.

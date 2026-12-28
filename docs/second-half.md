@@ -20,10 +20,13 @@ as they are: their floors and scores are compared between players.
 
 **The rule nobody knows from upstairs: the floor changes.** Water comes in from one side, in a
 straight line, and stands somewhere else after every second or third wave. The seed picks the side (front,
-back or right). A chalk line on the rug says where it will stand after the next wave.
+back or right). As soon as one tide is over the floor shows the next one: blue strokes where the water
+will come, sand-colored dashes where it will leave, a chalk line at its end and the wave after which it
+moves (`TdMoves.next_tide`).
 
 - A bug wades at half its speed. Water is a slow lane, and the way of the bugs counts it double.
-- A toy under water is silent. The water pistol and the frog do not mind.
+- A toy under water is silent and carries a sign, a drop struck through. The water pistol and the
+  frog do not mind.
 - Bricks can be lifted with their toys, so the player follows the shore line or builds where it is
   always dry.
 - The water strider lives here: slow on the floor, fast on the water.
@@ -36,12 +39,15 @@ Why not a staircase over two floors: the camera stands still and shows one rug. 
 a second picture, and a phone has no room for it.
 
 It looks like what it is: old bricks, a vault, a boiler with a glow behind its door, coal, barrels,
-one barred window at the height of the street. The water is dark and still; it moves only between two
-waves. Where bugs wade, the water around them is lit (`HeapLight`). The window of the cellar at the foot of the house (`HouseView`) is dark until it is won. The
+one barred window at the height of the street. The floor is one worn stone for every cell, with four
+grates and a gutter, and puddles the last tide left. The water is a teal sheet with slow ripples: it mirrors
+the fire of the boiler, ends in a bright wet line, draws rings around everything that stands or wades in it
+and leaves a dark wet floor behind. Studs are seen through it. It moves only between two
+waves. Where bugs wade, the water around them is lit as well (`HeapLight`). The window of the cellar at the foot of the house (`HouseView`) is dark until it is won. The
 sixth window is not needed for the golden house.
 
-Three promises: no toy stands under water when a wave begins (`dry_guns`), every way leads through at
-least nine cells of water from wave 7 on (`waders`), a brick that lies is never lifted (`hands_off`). The keepsake is
+Three promises: no toy stands under water when a wave begins (`dry_guns`), no water pistol and
+no frog, the two that work under water (`landlubbers`), a brick that lies is never lifted (`hands_off`). The keepsake is
 a candle end: every toy sees half a cell farther and is 15% slower.
 
 ## Late bugs and guests
@@ -72,6 +78,10 @@ page after a run names who has crept in.
 Early guests and the first of two bosses on the high steps of the ladder stay the first boss.
 
 ## Numbers
+
+For novices, 48 runs each (0.29.0): with the next tide marked on the floor 35% while the room is new, 29% on the same seeds
+when only the next wave shows it. Once the lessons are over 17% against 13%, as in the garden (17%) and the attic (10%). Without any
+drowning 38%: the warning has given what it can. Lifting the bricks that would drown made it worse (17%).
 
 The cellar, step 0, 16 runs: the building bot wins 88%, while the room is still new to it 100%; novices 13% and 19%. In the first
 runs there the water comes two rows less far, until the room is won once. The late bugs and second bosses together change what

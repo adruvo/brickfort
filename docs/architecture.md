@@ -200,7 +200,7 @@ each other (`game_flow_test.gd` checks it).
 | `LooseBrick`, `TdSim.loose` | A brick that a worm or the room took off the rug, with its toys and their seats. It is the first offer of the next build phase |
 | `TdWorm` | The woodworms: which brick costs each of them the most steps (`look`), the marks for the build phase, the gnawing |
 | `TdMoves`, `MoveCatalog` | When bricks can be lifted, when worms come, when ball, plug and trapdoor move and what falls out then. `ahead()` is the rug after the next move, for the view, the tips and the bot |
-| `TideCatalog` | Where the water of the cellar stands after which wave, from the seed alone. `TdMoves` floods the rug, `TdBotTide` is what the bots think of it |
+| `TideCatalog` | Where the water of the cellar stands after which wave, from the seed alone. `TdMoves` floods the rug, `TdBotTide` is what the bots think of it `TdMoves.next_tide()` is where it stands next, for the marks on the floor. `WaterLayer` draws sheet, wet floor and marks, `WaterMarks` the rings around bugs and the signs over toys |
 | `LateCatalog`, `TdLate`, `SextonAct` | The four bugs and two guests after the ending: which run brings which, and what they do ([second-half.md](second-half.md)) |
 | `TdRug` | A `TdGrid` as a whole: a copy to try something on, the save format, the cells of one brick |
 | `BrickPiece`, `RunSetup`, `RunRules` | An offered piece; what a profile may use in a run; `RunRules` holds every rule in force and is the one place where they are joined (see Rules below) |
@@ -463,7 +463,7 @@ little: most of a frame is script, so count what runs per bug first. Measured nu
 
 ### Save
 
-Without a new version 0.27.0 added `late` and `second` to the plan of a run and `late_runs` and `late_<room>` to
+Without a new version 0.29.0 added the stranger (who comes) to a saved long night. Without a new version 0.27.0 added `late` and `second` to the plan of a run and `late_runs` and `late_<room>` to
 `records` (runs after the ending, in all and per room). Without a new version 0.26.0 added `falls` (goals lost by kind) and `fall_row` (the last ones in a row), see `Falls`, and
 `rooms.<id>.waves`; a save without it counts its wins. Save version 8 added `opened` (what was open before the doors had keys: nobody loses anything), `halves` (half keys),
 `trail` (the places of the last runs), `gifts` (toys that wait to be picked, and their order) and `rooms.<id>.deeds`.

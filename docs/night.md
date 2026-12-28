@@ -22,6 +22,10 @@ the last one.** Everything below follows from that sentence, and nothing of it i
 4. **The suitcase** stays as it was: a few toys with their upgrades. But what is packed is now an answer to 1. Whoever
    packs four of the known toy meets the caps with nothing that knocks them off.
 
+5. **Somebody nobody has met yet** (0.29.0). In the third room, in its fourth wave and so about half way, a stranger walks
+   in: the late bug that would creep in with this run anyway, or the second boss of an old room before the player met it
+   there, weaker as every boss that visits early (`LateBook.invite`). When all have been met, nobody comes any more.
+
 **The short night** has the caps and the things, but its rooms come in their fixed order: it is played early, and one door
 less is one question less.
 
