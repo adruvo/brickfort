@@ -259,6 +259,8 @@ func _gallery_evening() -> void:
 	if game == null:
 		return
 	for wave: int in Evening.CHOICES:
+		# With twenty hearts the bot may lose before the last table, and then there are no cards.
+		game.sim.lives = 999
 		_quiet_waves(game, TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER), wave)
 		_take_sticker(game)
 		game.evening.offer()

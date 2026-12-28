@@ -14,6 +14,7 @@ const TURNS: Dictionary[int, float] = {
 }
 ## Where the camera stands, seen from the middle of the thing.
 const EYE: Vector3 = Vector3(0.0, 2.1, 3.4)
+const CLOSE_TURN: float = 0.45
 const LONG_FEELERS: Array[int] = [
 	EnemyCatalog.Kind.ROACH_KING,
 ]
@@ -85,6 +86,20 @@ static func _seen(meshes: Array[ArrayMesh], turn: float) -> Rect2:
 				found = Rect2(spot, Vector2.ZERO) if first else found.expand(spot)
 				first = false
 	return found
+
+
+## A large picture of the front of a bug, for the sheet of the walk (PlaytestSecond).
+func close_up(kind: int) -> Texture2D:
+	var bug: MeshInstance3D = MeshInstance3D.new()
+	bug.mesh = EnemyModels.mesh(kind)
+	bug.material_override = GameMaterials.bug_picture()
+	var box: AABB = bug.mesh.get_aabb()
+	var middle: Vector3 = box.get_center()
+	var frame: float = maxf(box.size.y, minf(box.size.x, box.size.z)) * 0.95
+	var viewport: SubViewport = _render(bug, frame, middle.y, CLOSE_TURN)
+	viewport.size = Vector2i(SIZE, SIZE) * 3
+	bug.position = -Vector3(0.0, 0.0, box.end.z - frame * 0.42).rotated(Vector3.UP, CLOSE_TURN)
+	return viewport.get_texture()
 
 
 func _render(model: Node3D, frame: float, middle: float, turn: float = TURN) -> SubViewport:

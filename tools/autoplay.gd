@@ -285,8 +285,8 @@ func _play() -> void:
 	game.time_boost = 6
 	var seen_sticker: bool = false
 	while game.results() == null and not _failed:
-		if game.sticker_picker() != null:
-			if not seen_sticker:
+		if game.is_choosing():
+			if game.sticker_picker() != null and not seen_sticker:
 				seen_sticker = true
 				await _wait(0.4)
 				await _shot("sticker_choice")

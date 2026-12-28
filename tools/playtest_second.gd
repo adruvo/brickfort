@@ -5,6 +5,17 @@ extends PlaytestGrey
 ## (tools\autoplay.cmd 1280x800 second, or secondcellar, secondbugs for a part)
 
 const SECOND_SEED: int = 30
+## Frames that are measured with and without water, and what it may cost in milliseconds.
+const WATER_FRAMES: int = 240
+const WATER_BUDGET: float = 0.5
+const FACES_WIDE: int = 4
+const SECOND_BOSSES: Array[int] = [
+	EnemyCatalog.Kind.BEDBUG,
+	EnemyCatalog.Kind.BLOWFLY,
+	EnemyCatalog.Kind.ISOPOD,
+	EnemyCatalog.Kind.LONGHORN,
+	EnemyCatalog.Kind.MOLE_CRICKET,
+]
 ## Waves of the cellar that are shown: dry with the first chalk line, low, high and the boss.
 const CELLAR_WAVES: Array[int] = [2, 5, 12, 20]
 
@@ -17,6 +28,12 @@ func _second(part: String) -> void:
 	for deed: int in RoomCatalog.HOUSE * DeedCatalog.PER_ROOM:
 		MetaProgress.mark_deed(Save.data, deed)
 	MetaProgress.add_record(Save.data, LateBook.RUNS, LateCatalog.EVERY * LateCatalog.COUNT)
+	if part == "faces":
+		await _second_faces()
+		return
+	if part == "look":
+		await _second_looks()
+		return
 	if part != "bugs":
 		await _second_rooms()
 		await _second_cellar()
@@ -80,6 +97,38 @@ func _second_parade() -> void:
 	await _shot("late_bugs")
 
 
+## Everybody who comes only after the ending on one sheet, close and low, face to the front.
+func _second_faces() -> void:
+	SceneRouter.go_to_menu()
+	await _wait(1.5)
+	var icons: ToyIcons = ToyIcons.new()
+	get_tree().current_scene.add_child(icons)
+	var page: ColorRect = ColorRect.new()
+	page.color = Color("1b2024")
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	page.z_index = 100
+	get_tree().current_scene.add_child(page)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = FACES_WIDE
+	page.add_child(grid)
+	var side: float = get_viewport().get_visible_rect().size.x / float(FACES_WIDE) - 4.0
+	for kind: int in LateCatalog.ORDER + SECOND_BOSSES:
+		var picture: TextureRect = TextureRect.new()
+		picture.texture = icons.close_up(kind)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = Vector2(
+			side, get_viewport().get_visible_rect().size.y / 3.0 - 6.0
+		)
+		var word: Label = Label.new()
+		word.text = "BUG_%s" % EnemyCatalog.IDS[kind].to_upper()
+		picture.add_child(word)
+		grid.add_child(picture)
+	await _wait(1.0)
+	await _shot("faces")
+	page.queue_free()
+
+
 func _second_bosses() -> void:
 	for room: int in RoomCatalog.COUNT:
 		var game: Game = await _late_game(room, SECOND_SEED + room)
@@ -121,3 +170,58 @@ func _fight(game: Game, bot: TdBot, ticks: int) -> void:
 	await _wait(1.2)
 	game.hud.end_banner()
 	await _wait(0.5)
+
+
+## The water close to its boiler and far from it, with toys that are silent in it.
+func _second_looks() -> void:
+	for side: int in [1, 0]:
+		var game: Game = await _late_game(RoomCatalog.Room.CELLAR, SECOND_SEED + side)
+		var bot: TdBot = TdBot.new(LATE_BOT_SEED, TdBot.Style.MAZER)
+		game.sim.lives = 999
+		if side == 1:
+			await _shot("empty")
+		_quiet_waves(game, bot, 12)
+		_take_sticker(game)
+		_drown_some(game)
+		await _wait(2.8)
+		await _shot("look_%d_build" % side)
+		await _fight(game, bot, 330)
+		await _shot("look_%d_wave" % side)
+		await _price_of_water(game)
+
+
+## What the sheet with its rings and signs costs a frame, against the same frame without it.
+func _price_of_water(game: Game) -> void:
+	var water: WaterLayer = game.room.moving.water
+	var view: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	var spent: Array[float] = [0.0, 0.0]
+	for frame: int in WATER_FRAMES:
+		var shown: int = int(frame % 40 < 20)
+		water.visible = shown == 1
+		await get_tree().process_frame
+		if frame % 20 > 4:
+			spent[shown] += RenderingServer.viewport_get_measured_render_time_gpu(view)
+	water.visible = true
+	RenderingServer.viewport_set_measure_render_time(view, false)
+	var begin: int = Time.get_ticks_usec()
+	for turn: int in 100:
+		water.update(0.0, game.sim)
+	var script: float = float(Time.get_ticks_usec() - begin) / 100000.0
+	var many: float = float(WATER_FRAMES) * 15.0 / 40.0
+	var extra: float = (spent[1] - spent[0]) / many
+	print("water: %.3f ms gpu of %.3f, %.3f ms script" % [extra, spent[1] / many, script])
+	_expect(extra + script < WATER_BUDGET, "the water costs under half a millisecond")
+
+
+## Soldiers where the water stands: a bot would never put them there.
+func _drown_some(game: Game) -> void:
+	game.sim.coins += 200
+	var left: int = 3
+	for index: int in TdGrid.SIZE:
+		var cell: Vector2i = TdGrid.cell_of(index)
+		if left > 0 and TdMoves.is_wet(game.sim.grid, cell):
+			left -= int(game.sim.buy_toy(ToyCatalog.Toy.SOLDIER, cell))
+	_expect(left < 3, "a soldier stands in the water")
+	game.build.reset()
+	game.build.changed.emit()
