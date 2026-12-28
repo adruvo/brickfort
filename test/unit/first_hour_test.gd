@@ -25,6 +25,8 @@ func test_every_lost_run_adds_a_gift_until_the_first_win() -> void:
 		_lose(data, 1)
 		assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(mini(gifts, HelpParcel.MAX))
 	assert_int(MetaProgress.parcel(data, RoomCatalog.Room.KITCHEN)).is_equal(0)
+	for room: int in HelpParcel.PACKED:
+		assert_int(MetaProgress.parcel(data, room)).is_equal(HelpParcel.PACKED[room])
 	MetaProgress.set_help_off(data, true)
 	assert_int(MetaProgress.parcel(data, BEDROOM)).is_equal(0)
 	assert_int(MetaProgress.parcel_waiting(data, BEDROOM)).is_equal(HelpParcel.MAX)

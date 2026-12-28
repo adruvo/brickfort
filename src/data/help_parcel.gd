@@ -2,13 +2,16 @@ class_name HelpParcel
 extends RefCounted
 ## Teddy's parcel: an open helping hand for a room that was not won yet. Every lost run adds
 ## one gift to the next try there, the first win ends it. The results and the room select
-## screen name the gifts, and the player can leave the parcel closed.
+## screen name the gifts, and the player can leave the parcel closed. For the two hardest rooms
+## something is packed before the first try.
 
 enum Gift { BRICK, COINS, STICKER, LIVES }
 
 ## One gift per lost run, in this order.
 const ORDER: Array[int] = [Gift.BRICK, Gift.COINS, Gift.STICKER, Gift.LIVES]
 const MAX: int = 4
+## Gifts that lie ready before anything was lost, by room.
+const PACKED: Dictionary[int, int] = {RoomCatalog.Room.ATTIC: 2, RoomCatalog.Room.CELLAR: 2}
 const BRICKS: int = 2
 const COINS: int = 60
 const LIVES: int = 5

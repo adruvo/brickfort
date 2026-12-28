@@ -18,6 +18,8 @@ const FOCUS_RADIUS: float = 3.2
 const FOCUS_BASE: int = 4
 const FOCUS_OPEN: int = 4
 const NOVICE_UPGRADE_CHANCE: float = 0.4
+## How often a new player follows the golden pennant in the shop (TdCounsel).
+const NOVICE_READS: float = 0.6
 ## The tips of the first run ask for this many tin soldiers.
 const NOVICE_TIP_TOYS: int = 2
 ## What the ways to the later places of the toy box count against the way to it now.
@@ -62,6 +64,8 @@ var style: Style = Style.MAZER
 ## Uses the flicks of the player, on the bug closest to the toy box. Off by default: the balance
 ## has to hold for somebody who never touches a bug.
 var flicks: bool = false
+## A new player looks at the pennant in the shop now and then.
+var reads: bool = true
 var bought: int = 0
 ## What it does with bricks that lie, and with the woodworm.
 var maze: TdBotMaze = TdBotMaze.new()
@@ -324,6 +328,9 @@ func _spend_like_a_novice(sim: TdSim) -> void:
 			var wanted: int = choice[rng.pick_index(choice.size())]
 			if sim.combat.towers.size() < NOVICE_TIP_TOYS:
 				wanted = choice[0]
+			elif reads and rng.chance(NOVICE_READS):
+				var missing: int = TdCounsel.missing(sim)
+				wanted = missing if choice.has(missing) else wanted
 			var spots: Array[Vector2i] = []
 			for cell: Vector2i in _free_bricks(sim):
 				var near: bool = coverage(cell, path, ToyCatalog.reach(wanted, 0)) >= 3

@@ -146,6 +146,7 @@ TIP_TOY_PLACE,"Tap a brick near the path of the bugs, best at a bend.","Ťukni n
 TIP_START,Put a second soldier there and start the wave. No bug may reach the toy box.,Postav tam ešte druhého vojačika a spusti vlnu. Nepusť chrobáky k debne.
 TIP_MAZE,A longer path gives your toys more time. The blue arrows show the new path.,Dlhšia cesta dá hračkám viac času. Modré šípky ukazujú novú cestu.
 TIP_UPGRADE,Tap a toy to upgrade it. You pick one of two ways and it stays.,"Ťukni na hračku a vylepši ju. Vyber jednu z dvoch ciest, druhá sa zavrie."
+TIP_WANTED,The gold pennant in the shop marks a toy your floor lacks for the next wave.,"Zlatá zástavka v obchode označuje hračku, ktorá ti chýba na ďalšiu vlnu."
 TIP_BRICK_PAD,Pick a brick with {accept} and move it onto the rug. Bugs must walk around bricks.,Vyber kocku tlačidlom {accept} a presuň ju na koberec. Chrobáky musia kocky obchádzať.
 TIP_PLACE_PAD,"Put it in their way. {turn} turns it, {accept} places it.","Polož ju chrobákom do cesty. {turn} ju otočí, {accept} ju položí."
 TIP_TOY_PLACE_PAD,"Move to a brick near the path of the bugs, best at a bend, and press {accept}.","Prejdi na kocku blízko cesty chrobákov, najlepšie pri zákrute, a stlač {accept}."

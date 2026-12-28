@@ -480,4 +480,5 @@ static func parcel(data: Dictionary, room: int) -> int:
 static func parcel_waiting(data: Dictionary, room: int) -> int:
 	if room_wins(data, room) > 0:
 		return 0
-	return clampi(room_losses(data, room), 0, HelpParcel.MAX)
+	var packed: int = HelpParcel.PACKED.get(room, 0)
+	return clampi(room_losses(data, room) + packed, 0, HelpParcel.MAX)

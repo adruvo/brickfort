@@ -50,6 +50,12 @@ var known: bool = false:
 			_place()
 ## It waits in the suitcase of a long night and costs nothing: a golden frame.
 var gift: bool = false
+## The floor lacks it for the wave that comes (TdCounsel): a golden pennant.
+var wanted: bool = false:
+	set(value):
+		if wanted != value:
+			wanted = value
+			queue_redraw()
 var look: TrayLook = TrayLook.of(RoomCatalog.Room.BEDROOM)
 
 var _picture: TextureRect = TextureRect.new()
@@ -280,6 +286,8 @@ func _draw() -> void:
 		draw_style_box(box, _tag)
 	elif _name.visible:
 		draw_rect(_tag, Color(SHADE, 0.62))
+	if wanted:
+		_draw_pennant()
 	if gift:
 		box.draw_center = false
 		box.shadow_size = 0
@@ -288,3 +296,21 @@ func _draw() -> void:
 		draw_style_box(box, Rect2(Vector2.ZERO, size))
 	if armed:
 		draw_style_box(get_theme_stylebox(&"focus", &"Button"), Rect2(Vector2.ZERO, size))
+
+
+## It hangs from the upper right corner, away from the toy and from its name.
+func _draw_pennant() -> void:
+	var wide: float = clampf(size.x * 0.2, 16.0, 26.0)
+	var right: float = size.x - 4.0
+	var high: float = wide * 1.5
+	var cloth: PackedVector2Array = [
+		Vector2(right - wide, 0.0),
+		Vector2(right, 0.0),
+		Vector2(right, high),
+		Vector2(right - wide * 0.5, high - wide * 0.42),
+		Vector2(right - wide, high),
+	]
+	draw_colored_polygon(cloth, Palette.STAR)
+	var middle: float = right - wide * 0.5
+	draw_rect(Rect2(middle - wide * 0.09, wide * 0.16, wide * 0.18, wide * 0.5), SHADE)
+	draw_rect(Rect2(middle - wide * 0.09, wide * 0.76, wide * 0.18, wide * 0.16), SHADE)

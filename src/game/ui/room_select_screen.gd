@@ -350,7 +350,7 @@ func _refresh() -> void:
 	_layout.call_deferred()
 
 
-## Teddy's parcel lies here while the room was lost and never won.
+## Teddy's parcel lies here while the room was never won, and lost or a hard one.
 func _refresh_parcel() -> void:
 	var gifts: int = MetaProgress.parcel_waiting(Save.data, room)
 	_parcel.visible = gifts > 0 and rung == 0

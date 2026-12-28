@@ -48,6 +48,8 @@ static func tip(sim: TdSim, holds_piece: bool, holds_toy: bool) -> String:
 		return "TIP_FLYERS"
 	if not seen("upgrade") and sim.wave >= 3 and not sim.combat.towers.is_empty():
 		return "TIP_UPGRADE"
+	if not seen("wanted") and sim.wave >= 4 and TdCounsel.missing(sim) >= 0:
+		return "TIP_WANTED"
 	if not seen("door") and sim.entry_active(1):
 		return "TIP_DOOR" if sim.room == RoomCatalog.Room.BEDROOM else "TIP_HOLE"
 	var news: String = MoveNews.tip(sim)
@@ -211,6 +213,8 @@ static func mark_wave(sim: TdSim) -> void:
 	mark("start")
 	if sim.wave >= 2:
 		mark("maze")
+	if sim.wave >= 4 and TdCounsel.missing(sim) >= 0:
+		mark("wanted")
 	for kind: Vector2i in sim.plan.summary(sim.wave):
 		if EnemyCatalog.FLYING[kind.x]:
 			mark("flyers")

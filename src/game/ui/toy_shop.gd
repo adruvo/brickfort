@@ -69,7 +69,9 @@ func turn(portrait: bool) -> void:
 ## Prices and light of the niches. armed: the toy in the hand, -1 without one.
 func refresh(sim: TdSim, armed: int) -> void:
 	var count: int = 0
+	var missing: int = TdCounsel.missing(sim)
 	for button: ToyButton in buttons:
+		button.wanted = button.toy == missing
 		var locked: bool = not sim.setup.allows_toy(button.toy)
 		var left: int = sim.toys_left(button.toy)
 		var price: int = sim.toy_price(button.toy)
