@@ -20,8 +20,9 @@ const ROW_FIGHT: float = 100.0
 const ROW_FIGHT_MANY: float = 76.0
 ## A bug on the low note beside the start button: a single kind has room for more.
 const LOW: Array[float] = [64.0, 150.0, 104.0, 76.0, 62.0, 52.0]
-## Picture sizes of the big cards during a wave, by the number of bug kinds (1 to 5).
-const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0]
+## Picture sizes of the big cards during a wave, by the number of bug kinds: more than five made the
+## panel beside the rug wider and pushed it over the pause button.
+const BIG: Array[float] = [140.0, 140.0, 140.0, 140.0, 112.0, 92.0, 74.0, 62.0]
 const COUNT_EVERY: int = 6
 ## Up to this many stickers keep their full size.
 const STICKERS_FULL: int = 10

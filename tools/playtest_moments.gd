@@ -153,6 +153,7 @@ func _record(label: String, seconds: float, game: Game, focus: Vector3) -> void:
 		await RenderingServer.frame_post_draw
 		var image: Image = get_viewport().get_texture().get_image()
 		image.save_png(ProjectSettings.globalize_path("%s/%03d.png" % [folder, index]))
+		_check_size(image.get_size())
 		var size: Vector2 = Vector2(image.get_size())
 		var span: Vector2 = Vector2(SHEET_SPAN * size.y * 16.0 / 9.0, SHEET_SPAN * size.y)
 		span = span.min(size)

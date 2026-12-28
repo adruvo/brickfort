@@ -3,7 +3,9 @@ extends VBoxContainer
 ## What a kit can do in this room (KitPage): every bug that comes with the best answer that was
 ## packed, or a red ring when nobody has one, and what the kit has and lacks.
 
-const PICTURE: float = 68.0
+## Upright there is room for large pictures, lying down the button must stay on the screen.
+const PICTURE: float = 122.0
+const PICTURE_WIDE: float = 88.0
 const LETTERS: int = 28
 const BUGS: int = 7
 
@@ -14,6 +16,7 @@ var _icons: ToyIcons
 var _owned: Array[int] = []
 var _kit: Array[int] = []
 var _answers: Array[TextureRect] = []
+var _pictures: Array[TextureRect] = []
 var _checks: Array[Check] = []
 var _advice: Label = Label.new()
 
@@ -67,17 +70,23 @@ static func create(sim: TdSim, icons: ToyIcons, owned: Array[int]) -> KitBoard:
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 12)
+	var title: Label = Label.new()
+	title.name = "Title"
+	title.theme_type_variation = &"SmallBoldLabel"
+	title.text = "KIT_WHO_STOPS"
+	title.add_theme_font_size_override("font_size", LETTERS)
+	add_child(title)
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
 	for kind: int in bugs:
 		var pair: Control = Control.new()
-		pair.custom_minimum_size = Vector2(PICTURE, PICTURE * 1.85)
 		pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(pair)
-		var bug: TextureRect = _picture(_icons.bug_texture(kind), 0.0)
+		var bug: TextureRect = _picture(_icons.bug_texture(kind))
 		pair.add_child(bug)
-		var answer: TextureRect = _picture(null, PICTURE * 0.85)
+		_pictures.append(bug)
+		var answer: TextureRect = _picture(null)
 		answer.draw.connect(_draw_ring.bind(answer))
 		pair.add_child(answer)
 		_answers.append(answer)
@@ -98,7 +107,21 @@ func _ready() -> void:
 	# The big button must not move under the finger.
 	_advice.custom_minimum_size.y = 40.0
 	add_child(_advice)
+	layout(true, self)
 	refresh(_kit)
+
+
+## Lying down the advice goes to the column at the side.
+func layout(portrait: bool, side: Control) -> void:
+	var size_now: float = PICTURE if portrait else PICTURE_WIDE
+	for index: int in _pictures.size():
+		_put(_pictures[index], 0.0, size_now)
+		_put(_answers[index], size_now * 0.8, size_now)
+		var pair: Control = _pictures[index].get_parent()
+		pair.custom_minimum_size = Vector2(size_now, size_now * 1.8)
+	var home: Control = self if portrait else side
+	if _advice.get_parent() != home:
+		_advice.reparent(home, false)
 
 
 func refresh(kit: Array[int]) -> void:
@@ -132,19 +155,22 @@ func _draw_ring(answer: TextureRect) -> void:
 
 
 static func draw_ring(on: Control, middle: Vector2) -> void:
-	on.draw_arc(middle, 20.0, 0.0, TAU, 28, Palette.negative(), 4.0, true)
+	on.draw_arc(middle, 32.0, 0.0, TAU, 28, Palette.negative(), 4.0, true)
 	on.draw_line(
-		middle + Vector2(-13.0, 13.0), middle + Vector2(13.0, -13.0), Palette.negative(), 4.0, true
+		middle + Vector2(-22.0, 22.0), middle + Vector2(22.0, -22.0), Palette.negative(), 4.0, true
 	)
 
 
-static func _picture(texture: Texture2D, top: float) -> TextureRect:
+static func _put(picture: TextureRect, top: float, tall: float) -> void:
+	picture.offset_top = top
+	picture.offset_bottom = top + tall
+
+
+static func _picture(texture: Texture2D) -> TextureRect:
 	var picture: TextureRect = TextureRect.new()
 	picture.texture = texture
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	picture.offset_top = top
-	picture.offset_bottom = top + PICTURE
 	return picture

@@ -38,6 +38,8 @@ func _kit() -> void:
 	_expect(page != null, "the kit is chosen before the first wave")
 	if page == null:
 		return
+	var screen: Rect2 = page.get_viewport_rect()
+	_expect(screen.encloses(page.back_button.get_global_rect()), "the button is on the screen")
 	await _shot("kit_first")
 	_expect(not game.sim.start_wave(), "no wave starts before that")
 	for build: int in KitCatalog.COUNT:

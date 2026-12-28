@@ -1107,3 +1107,4 @@ STAIRS_MUSIC,Two music boxes,Dve hracie skrinky
 STAIRS_MUSIC_TEXT,In every wave of the next room {count} bugs carry one. Beat them and everybody dances.,V každej vlne ďalšej miestnosti ich nesú {count} chrobáky. Poraz ich a všetci tancujú.
 STAIRS_SHELF,{toy},{toy}
 STAIRS_SHELF_TEXT,It was not in your kit. It stays with you for the rest of the night.,Nemáš ju vo výbave. Ostane s tebou do konca noci.
+KIT_WHO_STOPS,"Who comes, and who stops them","Kto príde a kto ho zastaví"

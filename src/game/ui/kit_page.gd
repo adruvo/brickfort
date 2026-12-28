@@ -20,6 +20,7 @@ var _count: Label
 var _board: KitBoard
 ## The board, with the pairs under it or beside it.
 var _low: BoxContainer = BoxContainer.new()
+var _side: VBoxContainer = VBoxContainer.new()
 
 
 static func create(sim: TdSim, icons: ToyIcons) -> KitPage:
@@ -69,7 +70,9 @@ func _ready() -> void:
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_low.add_theme_constant_override("separation", 20)
 	_low.add_child(_board)
-	_low.add_child(_pairs)
+	_side.add_theme_constant_override("separation", 14)
+	_side.add_child(_pairs)
+	_low.add_child(_side)
 	body.add_child(_low)
 	back_button.name = "Go"
 	back_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -86,11 +89,15 @@ func layout(portrait: bool, full: Vector2) -> void:
 	set_page_width(minf(full.x - 60.0, 960.0 if portrait else 1360.0))
 	_words.add_theme_font_size_override("font_size", 34 if portrait else 28)
 	# Two lines, always: the tiles must not move under the finger.
-	_words.custom_minimum_size.y = 100.0 if portrait else 80.0
+	_words.custom_minimum_size.y = 100.0 if portrait else 72.0
 	_low.vertical = portrait
-	_pairs.custom_minimum_size = Vector2(0.0 if portrait else 300.0, PairPlate.SMALL + 4.0)
+	_side.custom_minimum_size.x = 0.0 if portrait else 340.0
+	_pairs.custom_minimum_size.y = PairPlate.SMALL + 4.0
+	_board.layout(portrait, _side)
+	for way: Button in builds:
+		way.custom_minimum_size.y = 84.0 if portrait else 72.0
 	for tile: KitTile in tiles:
-		tile.custom_minimum_size.y = KitTile.SIDE.y - (0.0 if portrait else 24.0)
+		tile.custom_minimum_size.y = KitTile.SIDE.y - (0.0 if portrait else 34.0)
 
 
 func kit() -> Array[int]:

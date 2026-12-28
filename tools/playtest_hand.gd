@@ -6,7 +6,15 @@ extends Node
 const OUT_DIR: String = "res://out/autoplay"
 ## Walks whose pictures show a real run take the kit that lies there.
 const PACKING: Array[String] = [
-	"gallery", "galleryrooms", "gallerylife", "gallerycrowd", "late", "grey"
+	"gallery",
+	"galleryrooms",
+	"gallerylife",
+	"gallerycrowd",
+	"late",
+	"grey",
+	"second",
+	"secondcellar",
+	"secondbugs"
 ]
 
 var packs_kit: bool = false
@@ -123,6 +131,7 @@ func _click(point: Vector2) -> void:
 func _shot(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
+	_check_size(image.get_size())
 	_shot_index += 1
 	var file: String = "%s/%02d_%s.png" % [OUT_DIR, _shot_index, label]
 	var error: Error = image.save_png(ProjectSettings.globalize_path(file))
@@ -130,6 +139,19 @@ func _shot(label: String) -> void:
 		_fail("cannot save %s" % file)
 	if _scan_text:
 		_scan_overflow(get_tree().root, label)
+
+
+## A window that does not fit on the monitor is cut without a word: then the picture proves nothing.
+## --size=WxH says what was asked for.
+func _check_size(got: Vector2i) -> void:
+	for word: String in OS.get_cmdline_user_args():
+		if word.begins_with("--size="):
+			var want: PackedStringArray = word.trim_prefix("--size=").split("x")
+			var asked: Vector2i = Vector2i(int(want[0]), int(want[1]))
+			if got != asked:
+				_fail("the picture is %s, not %s: take a smaller size" % [got, asked])
+			return
+	_fail("say --size=WxH, or nobody knows whether the picture is whole")
 
 
 ## Prints every button and one-line label on show whose text is wider than its box, so the

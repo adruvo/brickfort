@@ -207,7 +207,7 @@ jobs:
         run: >
           xvfb-run -a -s "-screen 0 1280x800x24"
           godot --path . --rendering-driver opengl3 --audio-driver Dummy
-          --resolution 1280x800 -- --autoplay=smoke
+          --resolution 1280x800 -- --autoplay=smoke --size=1280x800
 
       - name: Upload screenshots
         if: always()

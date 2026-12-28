@@ -29,5 +29,5 @@ set "FIXED="
 if "%SCENARIO:~0,7%"=="moments" set "FIXED=--fixed-fps 60"
 if "%SCENARIO%"=="endgame" set "FIXED=--fixed-fps 60"
 if "%SCENARIO:~0,7%"=="gallery" set "FIXED=--fixed-fps 60"
-"%GODOT_BIN%" --path . --resolution %SIZE% %FIXED% -- --autoplay=%SCENARIO%
+"%GODOT_BIN%" --path . --resolution %SIZE% %FIXED% -- --autoplay=%SCENARIO% --size=%SIZE%
 exit /b %ERRORLEVEL%

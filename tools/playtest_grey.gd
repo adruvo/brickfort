@@ -72,6 +72,7 @@ func _grey_room(room: int) -> void:
 	var share: float = float(close) / float(maxi(body, 1))
 	print("grey %-9s %5d pixels of bugs, %2d%% hard to see" % [label, body, roundi(share * 100.0)])
 	_expect(body > 0 and share < MOST_CLOSE, "the bugs in the %s stand out in grey" % label)
+	_check_size(full.get_size())
 	full.convert(Image.FORMAT_L8)
 	_shot_index += 1
 	var file: String = "%s/%02d_grey_%s.png" % [OUT_DIR, _shot_index, label]
