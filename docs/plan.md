@@ -46,6 +46,7 @@ Not planned for 1.0: online co-op, a story campaign, Steam Workshop.
 | 5z. Proof 0.25.0 | one system of rules, layers checked by a test, stickers that all ask something, measures | done |
 | 5aa. The second half 0.26.0 | goals that come milder after two losses, keys for every win, promises as an offer, a kit page that warns | done |
 | 5ab. Things after the ending 0.27.0 | a cellar with water that moves, four bugs and two guests that arrive one by one, a second boss for every old room: `docs/second-half.md` | done |
+| 5ac. Bosses that ask 0.30.0 | a moment and an answer in every boss fight: `docs/bosses.md` | done |
 | 6. Release | a person plays every room, balance from real players, store pages, real phones and Steam Deck, demo festival build | next |
 
 ## Done in milestone 4
@@ -286,6 +287,15 @@ The three small things the 0.9.5 audit left open, checked in the `endgame` walk 
 An audit of 0.18.0 found the content large and the runs alike: the waves of a room are the same every time, a
 brick that lies stays for the whole run, and in every room about fifteen waves pass without anything new. The
 milestones 5u to 5y answer that, in this order.
+
+## Done in 0.30.0: bosses that ask something
+
+- **A moment in every boss fight**: the boss gathers itself in a golden ring, a flick spoils it and throws it on its back, where
+  every hit counts three times. Eleven bosses, eleven answers: `docs/bosses.md`. The answer never costs a flick.
+- **The page after a lost run** names the boss, how often its moment passed and what to do about it.
+- **Novices**: a gold pennant on the toy the floor lacks, and two gifts packed for the attic and the cellar. 21, 23 and 23% in the
+  garden, the attic and the cellar (17, 10 and 17% before).
+- **Known weakness**: a fight still takes one to three minutes at 1x.
 
 ## Done in 0.29.0
 

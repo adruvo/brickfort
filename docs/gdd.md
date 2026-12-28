@@ -85,9 +85,11 @@ build phase                               wave
 - **Nobody waits long in a wave** (`TdCall`, the button beside the speed). While others still wait behind the
   door they can all be called in at once; when only a few are left and far away the next wave comes now and they
   return, healthy, as its first bugs; else everybody can be driven on, 35% faster each time, at most three times and nine seconds apart. A call pays 1 to
-  12 coins. In no wave pass more than 12 seconds without a bug that falls or something to call; long fights with a
-  boss stay long. The setting "Waves start by themselves" (off at first) starts the next wave six seconds after
+  12 coins. In no wave pass more than 12 seconds without a bug that falls or something to call; the fights with a
+  boss ask for a flick instead ([bosses.md](bosses.md)). The setting "Waves start by themselves" (off at first) starts the next wave six seconds after
   the last choice, and any press gives the time back.
+- A golden pennant in the shop marks the toy the floor lacks for the heaviest group of the next wave
+  (`TdCounsel`). It hangs only while no toy on the floor answers that group.
 - The tray shows which bugs come next and how many. A bug met for the first time is
   introduced with one sentence about how to fight it.
 - News, tips, refusals and the health of a boss share one lane on top of the tray, so nothing
@@ -123,7 +125,7 @@ About a third of the offered pieces carry one special stud:
 | Floor | a worn rug on boards, the bed | a checked cloth on stone tiles, cupboards, the stove |
 | Mazing rule | the beach ball: after waves 6, 11 and 15 it rolls onto four cells, pushes out what lies there and stays until it rolls on | conveyor belts. No brick fits on a belt. A bug walking with it is 1.8 times as fast, against it half as fast. The belts turn around after waves 4, 8, 12 and 16 |
 | Own bugs | spider, dust bunny, wasp | roach, fruit fly, snail |
-| Boss | the ant queen: lays ants | the roach king: his stomp knocks toys over for 3 seconds |
+| Boss | the ant queen: stops and lays ants | the roach king: his stomp knocks toys over for 3 seconds |
 
 The kitchen has three belt layouts; the seed of the run picks one. The path preview counts
 belts, so the number next to the arrows is always the walk in steps of open floor. The good maze
@@ -205,6 +207,7 @@ the next one closer. Nothing of this is hidden:
 - **The parcel.** Every lost run puts one gift into the parcel for the next run in that
   room: 2 bricks, 60 coins, a sticker, 5 lives. The results and the room select screen list
   them, a button leaves the parcel closed, the first win ends it (`HelpParcel`). Step 0 only.
+  For the attic and the cellar two gifts are packed before the first try.
 - **A toy after every run** that cleared five waves, one of two (`ToyGifts`, [road.md](road.md)).
 - **What is next.** The results show how many stars are missing to the next unlock.
 
@@ -451,22 +454,22 @@ The numbers are in `src/data/toy_catalog.gd`: five columns per toy (bought, A1, 
 | Dust bunny | 85 | 0.7 | tanky, splits into 2 dustlings, costs 2 lives |
 | Beetle | 70 | 0.8 | armor 5: weak shots barely scratch it, costs 2 lives |
 | Wasp | 30 | 1.35 | flies straight over the bricks |
-| Ant queen (boss) | 1700 | 0.42 | armor 3, lays 2 ants every 6 s, costs 8 lives |
+| Ant queen (boss) | 1700 | 0.42 | armor 3, stops every 6 s and lays 2 ants, a flick before spoils it, costs 8 lives |
 | Roach | 44 | 0.95 | a hit makes it run 2.3 times as fast for 1.3 s, then it needs a rest |
 | Fruit fly | 9 | 1.5 | tiny, flies, comes in swarms of up to 50 |
 | Snail | 95 | 0.6 | the shell swallows 8 hits however strong they are: many weak shots first |
-| Roach king (boss) | 1750 | 0.45 | armor 4, stamps every 6 s: toys within 2.3 cells fall over for 3 s, costs 8 lives |
+| Roach king (boss) | 1750 | 0.45 | armor 4, rears up every 6 s and stamps: toys within 2.3 cells fall over for 3 s, a flick before throws him on his back, costs 8 lives |
 | Silverfish | 24 | 1.45 | slippery: nothing slows, holds or pushes it |
 | Woodlouse | 72 | 0.75 | armor 2; below 60% health it rolls up for 2.4 s, takes a fifth of the damage and rolls faster, once. Costs 2 lives |
-| Centipede (boss) | 1250 and 6 tail pieces with 130 | 0.5 | armor 3; with tail pieces left the head takes 30% of the damage, without the head they run. Costs 8 lives |
+| Centipede (boss) | 1250 and 6 tail pieces with 130 | 0.5 | armor 3; with tail pieces left the head takes 30% of the damage, without the head they run. Flicks tear the pieces off; every 7 s the head rears up and then runs. Costs 8 lives |
 | Firefly | 34 | 1.0 | flies and heals everybody around it by 6% of the full health per second |
 | Long-legs | 48 | 0.6 | steps over every brick straight to the box, but every toy can hit it |
-| Stag beetle (boss) | 1900 | 0.42 | armor 5, charges every 7 s at three times the pace until something holds it. Costs 8 lives |
+| Stag beetle (boss) | 1900 | 0.42 | armor 5, aims every 7 s and charges at three times the pace until something holds or flicks it. Costs 8 lives |
 | Earwig | 46 | 1.05 | garden. Armor 1. Walks to the next place of the toy box and gets through there |
 | Caterpillar | 105 | 0.6 | garden. Costs 2 lives. A butterfly comes out where it pops |
 | Butterfly | 30 | 0.9 | flies straight to the toy box |
 | Woodworm | 200 | 0.85 | in waves 12, 15 and 18, in the last one two. Stops at the brick that costs it the most steps (8 or more), gnaws 7 s and goes through; a push makes it start anew. The brick comes back to the hand with its toys. Costs 2 lives |
-| Dung beetle (boss) | 1800 | 0.45 | armor 4, kicks the wagon at 70% and 40% health, costs 8 lives |
+| Dung beetle (boss) | 1800 | 0.45 | armor 4, throws dung at the closest toy every 7 s (silent for 3.5 s), below 70% and 40% health it kicks the wagon instead, costs 8 lives |
 
 Wide bugs (dust bunnies, beetles, snails, woodlice) walk in two lanes and keep their distance in each,
 so a slowed crowd forms a queue instead of one lump.

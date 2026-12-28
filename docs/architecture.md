@@ -200,6 +200,8 @@ each other (`game_flow_test.gd` checks it).
 | `LooseBrick`, `TdSim.loose` | A brick that a worm or the room took off the rug, with its toys and their seats. It is the first offer of the next build phase |
 | `TdWorm` | The woodworms: which brick costs each of them the most steps (`look`), the marks for the build phase, the gnawing |
 | `TdMoves`, `MoveCatalog` | When bricks can be lifted, when worms come, when ball, plug and trapdoor move and what falls out then. `ahead()` is the rug after the next move, for the view, the tips and the bot |
+| `TdCounsel` | Which toy the floor lacks for the next wave, for the pennant in the shop and the novice bot |
+| `TdMoments` | The moment of a boss: who gathers itself, who lies on its back, what was missed ([bosses.md](bosses.md)). `BossTilt` and `FlickHand` show it |
 | `TideCatalog` | Where the water of the cellar stands after which wave, from the seed alone. `TdMoves` floods the rug, `TdBotTide` is what the bots think of it `TdMoves.next_tide()` is where it stands next, for the marks on the floor. `WaterLayer` draws sheet, wet floor and marks, `WaterMarks` the rings around bugs and the signs over toys |
 | `LateCatalog`, `TdLate`, `SextonAct` | The four bugs and two guests after the ending: which run brings which, and what they do ([second-half.md](second-half.md)) |
 | `TdRug` | A `TdGrid` as a whole: a copy to try something on, the save format, the cells of one brick |

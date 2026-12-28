@@ -67,13 +67,15 @@ page after a run names who has crept in.
 
 ## Second bosses
 
+What every boss asks of the player during the fight is in [bosses.md](bosses.md).
+
 | Room | First | Second | What the second does |
 |---|---|---|---|
-| Bedroom | ant queen | bed bug | splits in two at half its health |
+| Bedroom | ant queen | bed bug | drinks from the closest toy, which falls asleep; splits in two at half its health |
 | Kitchen | roach king | blowfly | flies over the maze, sits down in between |
 | Bathroom | centipede | giant pill bug | rolls up again and again, fast and nearly safe |
 | Attic | stag beetle | house longhorn | creaks, and all the others run |
-| Garden | dung beetle | mole cricket | digs under the maze three times |
+| Garden | dung beetle | mole cricket | digs a few cells on every 8 seconds, far under the maze three times |
 
 Early guests and the first of two bosses on the high steps of the ladder stay the first boss.
 
@@ -82,6 +84,12 @@ Early guests and the first of two bosses on the high steps of the ladder stay th
 For novices, 48 runs each (0.29.0): with the next tide marked on the floor 35% while the room is new, 29% on the same seeds
 when only the next wave shows it. Once the lessons are over 17% against 13%, as in the garden (17%) and the attic (10%). Without any
 drowning 38%: the warning has given what it can. Lifting the bricks that would drown made it worse (17%).
+
+**0.30.0**, 48 runs each and the same bot without a hand: garden 21, attic 8, cellar 15% with a gold pennant on the toy the floor lacks
+(`TdCounsel`; the novice heeds it six times out of ten). With the two gifts that are packed for the attic and the cellar before the first try
+(`HelpParcel.PACKED`) attic and cellar 23%. With a hand that flicks and answers the bosses: garden 33, attic 25, cellar 33%
+(measured before a toy's hold stopped spoiling the moment).
+48 runs are good for about six points either way.
 
 The cellar, step 0, 16 runs: the building bot wins 88%, while the room is still new to it 100%; novices 13% and 19%. In the first
 runs there the water comes two rows less far, until the room is won once. The late bugs and second bosses together change what

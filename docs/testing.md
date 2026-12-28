@@ -774,5 +774,6 @@ CI do it) and fails when a picture has another size, or when nobody said which. 
 `tools\autoplay.cmd 1280x800 second` shows what comes after the ending: the rooms page, the cellar with its water from
 each side, all late bugs in a row and the second bosses (`secondcellar` and `secondbugs` do one half each).
 `secondlook` takes the water in all its states and measures its price, `secondfaces` puts the late bugs, guests and second
-bosses on one sheet, close.
+bosses on one sheet, close. `secondmoments` shows every boss in its moment and on its back (docs/bosses.md).
+`tools/bosses.gd -- [runs]` (headless) plays every boss with and without a hand and prints the longest quiet stretch.
 `tools\balance.cmd 12 rooms late second` plays the rooms with all of them.
